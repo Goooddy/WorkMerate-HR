@@ -55,7 +55,7 @@ function SideNav({ collapsed, onCollapse }: { collapsed: boolean; onCollapse: ()
   const { full } = useApp()
   return (
     <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label="My space">
-      <div className="sidenav-head">{collapsed ? <span className="mini-logo" aria-label="WorkMerate HR">W</span> : <Logo width={205} version="auto" />}</div>
+      <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
       <div className="sidenav-body">
         {NAV.map((g, i) => (
           <div key={i} className="sidenav-group">

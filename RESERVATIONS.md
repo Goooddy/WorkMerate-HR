@@ -47,3 +47,4 @@
 | 43 | Guarantor decline (E4 · 29, E5 · 17) | Decline has no next screen and no way to add a reason, but Halima’s side (E4 · 31) shows "Their note". | Decline opens a sheet with an optional note for Halima. (should fix) |
 | 44 | Query reply (E10 · 01) | Says the reply goes to "Bala Usman", who is Halima’s manager, but the query is Kunle’s (his manager is Ngozi Eze). | Uses Ngozi Eze. (should fix) |
 | 45 | Appraisal result (E12 · 02) | "I disagree · ask HR for a review" has no designed next screen. | Sends the review request to HR through the Ask a question "Sent to HR" screen. (nice to have) |
+| 46 | App icon and name (installed app) | The installed app showed "WorkMerate" and the main WorkMerate icon. | Now "WorkMerate HR" with the WorkMerate HR app icon (node 16:160), plus a maskable Android version and an iPhone home-screen version. The collapsed side menu uses the same icon. (should fix) |
