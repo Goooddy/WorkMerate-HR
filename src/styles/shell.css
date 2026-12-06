@@ -73,3 +73,18 @@
 .proto-panel .seg button { border: 1px solid var(--color-border-default); background: var(--color-bg-surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
 .proto-panel .seg button.on { background: var(--color-bg-brand); color: #fff; border-color: var(--color-bg-brand); }
 .proto-hidden .proto-fab, .proto-hidden .proto-panel { display: none !important; }
+
+/* Onboarding (careers layout) */
+.onb { min-height: 100vh; background: var(--color-bg-canvas); display: flex; flex-direction: column; }
+.onb-head { height: 64px; display: flex; align-items: center; gap: var(--gap-sm); padding: 0 var(--grid-margin); background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border-subtle); }
+.onb-body { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; display: flex; gap: var(--gap-2xl); padding: var(--grid-margin); align-items: flex-start; }
+.onb-body.single { max-width: 680px; }
+.onb-main { flex: 1; min-width: 0; max-width: 640px; display: flex; flex-direction: column; gap: var(--gap-xl); }
+.onb-steps { list-style: none; margin: 0; padding: 0; width: 200px; flex: none; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 24px; }
+.onb-steps li { display: flex; align-items: center; gap: 12px; color: var(--color-text-tertiary); position: relative; }
+.onb-steps li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 32px; height: 22px; width: 1px; background: var(--color-border-default); }
+.onb-steps .n { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--color-border-default); display: flex; align-items: center; justify-content: center; font-size: 13px; background: var(--color-bg-surface); flex: none; }
+.onb-steps li.on { color: var(--color-text-primary); font-weight: 500; }
+.onb-steps li.on .n { background: var(--color-bg-brand); border-color: var(--color-bg-brand); color: #fff; }
+.onb-steps li.done .n { background: var(--color-bg-brand-subtle); border-color: var(--color-border-brand); color: var(--color-text-brand); }
+@media (max-width: 959px) { .onb-head { height: 56px; } .onb-body { padding: var(--inset-xl) var(--grid-margin); } }
