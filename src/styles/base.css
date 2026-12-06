@@ -505,3 +505,11 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .table .num-r { text-align: right; }
 .lrow.card { border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-md) var(--inset-lg); }
 .list.checks { border: 0; background: none; border-radius: 0; }
+/* Notifications (S3 · 04): no box around the list, round tinted icons */
+.notif-list .lrow { border-bottom: var(--border-width-default) solid var(--color-border-subtle); }
+.notif-list > .lrow:last-child { border-bottom: var(--border-width-default) solid var(--color-border-subtle); }
+.lrow .lead.round { border-radius: 50%; }
+.lrow .lead.round.warning { background: var(--color-bg-warning-subtle); color: var(--color-icon-warning); }
+.lrow .lead.round.info { background: var(--color-bg-info-subtle); color: var(--color-icon-info); }
+.lrow .lead.round.success { background: var(--color-bg-success-subtle); color: var(--color-icon-success); }
+.lrow .lead.round.error { background: var(--color-bg-error-subtle); color: var(--color-icon-error); }

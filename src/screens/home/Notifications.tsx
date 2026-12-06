@@ -12,6 +12,9 @@ const ICONS: Record<string, I.Icon> = {
   GraduationCap: I.GraduationCapIcon, HandCoins: I.HandCoinsIcon, FileText: I.FileTextIcon, MapPin: I.MapPinIcon,
 }
 
+/** Lead circle colour by kind (S3 · 04): waiting = warning, messages = info, done = success, problems = error. */
+const TONE: Record<string, string> = { Stamp: 'warning', ChatText: 'info', PaperPlaneTilt: 'info', ArrowUUpLeft: 'warning', Receipt: 'success', CheckCircle: 'success', Warning: 'error', XCircle: 'error' }
+
 export function Notifications() {
   const { s, set } = useApp()
   const nav = useNavigate()
@@ -30,13 +33,13 @@ export function Notifications() {
             <button className="icon-btn only-mobile" aria-label="Notification settings" onClick={() => nav('/notifications/settings')}><I.GearIcon /></button>
           </div>
           {notes.length === 0 ? <Empty icon={<I.BellIcon />} title="No notifications">You’re all caught up.</Empty> : (
-            <div className="list">
+            <div className="list bare notif-list">
               {notes.map((n) => {
                 const Ic = ICONS[n.icon] ?? I.BellIcon
                 return (
-                  <button key={n.id} className="lrow" style={{ alignItems: 'flex-start', background: n.unread ? 'var(--color-bg-brand-subtle)' : undefined }}
+                  <button key={n.id} className="lrow" style={{ alignItems: 'flex-start' }}
                     onClick={() => { markRead([n.id]); if (n.to) nav(n.to) }}>
-                    <span className="lead"><Ic /></span>
+                    <span className={`lead round ${TONE[n.icon] ?? ''}`}><Ic /></span>
                     <span className="t">
                       <span className="n">{n.title}{n.unread && <span className="sr-only"> (unread)</span>}</span>
                       <span className="s">{n.sub}</span>
