@@ -109,8 +109,9 @@ export const ACCOUNTS: Account[] = [
 
 export const COMPANY = {
   name: 'McGeorge Consulting Ltd',
-  hrPhone: '+234 700 626 4367',
-  hrEmail: 'hr@mcgeorgeconsulting.com',
+  // Set in Vercel env vars (VITE_HR_PHONE / VITE_HR_EMAIL); placeholders used otherwise.
+  hrPhone: import.meta.env.VITE_HR_PHONE || '+234 700 626 4367',
+  hrEmail: import.meta.env.VITE_HR_EMAIL || 'hr@mcgeorgeconsulting.com',
   hrHours: 'Mon–Fri, 08:00–17:00',
   md: 'Adebayo Okafor',
   hrManager: 'Funke Adeyemi',
