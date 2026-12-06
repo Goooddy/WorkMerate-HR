@@ -5,6 +5,19 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/shell.css'
 import App from './App'
+import { registerSW } from 'virtual:pwa-register'
+
+// Pick up a new deploy without a manual hard refresh: check when the tab comes back into view, and every 10 minutes.
+// With autoUpdate the page reloads onto the new version once it's installed.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return
+    const check = () => { if (navigator.onLine) reg.update().catch(() => {}) }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check() })
+    setInterval(check, 10 * 60 * 1000)
+  },
+})
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
