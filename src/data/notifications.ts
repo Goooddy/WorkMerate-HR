@@ -18,6 +18,20 @@ export const NOTES: Note[] = [
   { id: 'n2', icon: 'ChatText', title: 'Ibrahim Musa added a minute', sub: '“Request to approve November 2026 payroll”', time: '1 h ago', unread: true },
   { id: 'n3', icon: 'PaperPlaneTilt', title: 'Your leave request was sent', sub: '14/12/2026 – 18/12/2026 · waiting for your HOD', time: '3 h ago', unread: true, to: '/requests' },
   { id: 'n4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Net pay ₦265,000.00', time: '25/11/2026', to: '/payslips' },
+  // Page 5 · things that come to her
+  { id: 'z-car', icon: 'HandCoins', title: 'Guarantee Halima Bello’s car loan', sub: '₦2,400,000 over 36 months · accept or decline', time: '1 h ago', unread: true, to: '/guarantee/car', personas: ['zainab'] },
+  { id: 'z-coop', icon: 'HandCoins', title: 'Guarantee Halima Bello’s cooperative loan', sub: '₦200,000 over 10 months · accept or decline', time: '05/12/2026', unread: true, to: '/guarantee/coop', personas: ['zainab'] },
+  { id: 'k-query', icon: 'FileText', title: 'Query: reply by Fri 04/12, 17:00', sub: 'Absent without permission on 24/11 and 25/11 · from HR', time: '02/12/2026', unread: true, to: '/memos/query', personas: ['kunle'] },
+  { id: 'k-warn', icon: 'FileText', title: 'Outcome of your hearing', sub: 'Written warning · you can appeal by 17/12', time: '10/12/2026', unread: true, to: '/memos/outcome/warning', personas: ['kunle'] },
+  { id: 'k-susp', icon: 'FileText', title: 'Outcome that affects your pay', sub: 'Suspension without pay, 14/12 – 18/12', time: '10/12/2026', unread: true, to: '/memos/outcome/suspension', personas: ['kunle'] },
+  { id: 'k-dem', icon: 'FileText', title: 'Outcome that affects your pay', sub: 'Demotion from 01/01/2027', time: '10/12/2026', to: '/memos/outcome/demotion', personas: ['kunle'] },
+  { id: 'k-slip', icon: 'Receipt', title: 'December payslip is ready', sub: 'Net pay ₦184,273.09 · shows the unpaid suspension', time: '24/12/2026', to: '/payslips/kunle-2026-12', personas: ['kunle'] },
+  { id: 'h-self', icon: 'Star', title: 'Your 2026 self-review is due', sub: 'Due 12/12/2026 · Bala Usman reviews it next', time: '01/12/2026', unread: true, to: '/appraisals/self-review', personas: ['halima', 'zainab'] },
+  { id: 'h-survey', icon: 'Megaphone', title: 'Staff survey: how is work going?', sub: 'Anonymous · answer by 11/12', time: '01/12/2026', to: '/notifications/survey', personas: ['halima', 'zainab', 'kunle', 'tunde'] },
+  { id: 'h-med', icon: 'Warning', title: 'Your medical certificate expires soon', sub: 'Expires 31/03/2027 · upload a new one', time: '30/11/2026', to: '/me/documents?expiring=1', personas: ['halima'] },
+  { id: 'h-train', icon: 'GraduationCap', title: 'Training request: CRM admin', sub: 'Tap to see if your place is booked', time: '03/12/2026', to: '/requests/TR-0077', personas: ['halima'] },
+  { id: 'h-result', icon: 'Star', title: 'Your 2026 appraisal result is ready', sub: '4 · Exceeds expectations · step increase', time: '12/01/2027', to: '/appraisals/result', personas: ['halima'] },
+  { id: 'h-transfer', icon: 'MapPin', title: 'You’re being transferred to Lagos HQ', sub: 'From 01/02/2027 · read the transfer letter', time: '15/01/2027', to: '/transfer', personas: ['halima'] },
   { id: 'n5', icon: 'Warning', title: 'Add your National Identification Number (NIN)', sub: 'Payroll needs it by 20/12/2026', time: '24/11/2026', to: '/me/tax-id' },
 ]
 

@@ -11,7 +11,7 @@ import { groupDigits, naira, parseNaira } from '../../data/dates'
 import { ResultHead } from '../common'
 
 interface Line { k: ReactNode; v: string; note?: string }
-export interface Slip { id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean }
+export interface Slip { persona?: string; bank?: string; id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean }
 
 const BASE_EARN: Line[] = [
   { k: 'Basic', v: '₦155,000.00' }, { k: 'Housing', v: '₦46,500.00' }, { k: 'Transport', v: '₦31,000.00' }, { k: 'Other allowances', v: '₦77,500.00' },
@@ -42,6 +42,14 @@ export const SLIPS: Slip[] = [
     earnings: [...BASE_EARN, { k: 'Leave allowance', v: '₦186,000.00', note: '10% of your yearly basic, paid each December.' }], gross: '₦496,000.00',
     deductions: [{ k: 'PAYE (income tax)', v: '₦67,734.50', note: 'Higher this month: the tax on your leave allowance is taken now. Paid to Kano State, where you live.' }, PENSION, NHF, COOP],
     total: '₦110,209.50', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%). Your staff loan repayments start with January’s pay.',
+  },
+  {
+    persona: 'kunle', bank: 'Zenith Bank ••••2045', id: 'kunle-2026-12', name: 'December', year: 2026, paid: 'Pay day 24/12', paidFull: '24/12/2026', net: '₦184,273.09', preview: true,
+    earnings: [{ k: 'Basic', v: '₦140,000.00' }, { k: 'Housing', v: '₦42,000.00' }, { k: 'Transport', v: '₦28,000.00' }, { k: 'Other allowances', v: '₦70,000.00' },
+      { k: 'Unpaid suspension', v: '−₦63,636.36', note: '5 of 22 working days, 14–18/12/2026, from the panel’s decision MCG/HR/2026/0152.' }], gross: '₦216,363.64',
+    deductions: [{ k: 'PAYE (income tax)', v: '₦19,108.73', note: 'Lower this month because your pay was lower. Paid to Lagos State, where you live.' },
+      { k: 'Pension (8%)', v: '₦12,981.82', note: '8% of your basic, housing and transport pay for the 17 days you were paid.' }],
+    total: '₦32,090.55', foot: 'McGeorge also paid ₦16,227.27 into your pension (10%).',
   },
   regular('2026-11', 'November', '25/11'),
   regular('2026-10', 'October', '23/10'),
@@ -83,12 +91,12 @@ export function PayslipsPage() {
           {s.persona === 'halima' && !offline && (
             <div className="stack gsm">
               <h2 className="h4">Coming next · preview</h2>
-              <div className="list card flush">{SLIPS.filter((m) => m.preview).map(row)}</div>
+              <div className="list card flush">{SLIPS.filter((m) => m.preview && (s.persona === 'kunle' ? m.persona === 'kunle' : !m.persona)).map(row)}</div>
             </div>
           )}
           <div className="stack gsm">
             <h2 className="h4">2026</h2>
-            <div className="list card flush">{SLIPS.filter((m) => !m.preview).map(row)}</div>
+            <div className="list card flush">{SLIPS.filter((m) => !m.preview && !m.persona).map(row)}</div>
           </div>
           <Row className="card" title="Earlier years" onClick={() => toast('Earlier years aren’t in this prototype.')} />
         </>
@@ -103,7 +111,7 @@ export function PayslipPage() {
   const { id = '2026-11' } = useParams()
   const { toast, s } = useApp()
   const loading = useLoading()
-  const m = SLIPS.find((x) => x.id === id) ?? SLIPS[2]
+  const m = SLIPS.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
   const dl = () => (s.online ? toast(`Downloading ${m.name} ${m.year} payslip (PDF)…`) : toast('Downloads work when you’re back online.'))
   const lineRow = (l: Line, i: number) => (
     <div key={i} className="pslip-line">
@@ -116,11 +124,11 @@ export function PayslipPage() {
       actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={dl} className="only-desktop">Download PDF</Btn>}>
       {loading ? <Skeleton lines={8} /> : (
         <>
-          {m.preview && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it’s paid.</Alert>}
+          {m.preview && !m.persona && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it’s paid.</Alert>}
           <div className="card brand stack gxs">
             <span className="label c2">Net pay</span>
             <span className="kv-big">{m.net}</span>
-            <span className="small c2 num">Paid into GTBank ••••4412 on {m.paidFull}</span>
+            <span className="small c2 num">Paid into {m.bank ?? 'GTBank ••••4412'} on {m.paidFull}</span>
           </div>
           <div className="stack gsm">
             <h2 className="h4">Earnings</h2>
@@ -138,7 +146,7 @@ export function PayslipPage() {
           </div>
           <Alert tone="info">{m.foot}</Alert>
           <Btn block icon={<DownloadSimpleIcon />} onClick={dl} className="only-mobile">Download PDF</Btn>
-          {s.persona !== 'halima' && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
+          {s.persona !== 'halima' && !m.persona && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
         </>
       )}
     </Page>

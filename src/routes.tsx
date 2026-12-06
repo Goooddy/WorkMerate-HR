@@ -18,6 +18,7 @@ import { AppraisalsPage, SelfReview, SelfReviewSent, GoalsPage, UpdateGoal, Impr
 import { ChangeSaving, Borrow, JoinCoop, JoinForm } from './screens/coop/CoopMore'
 import { NotificationSettings } from './screens/home/Notifications'
 import { useParams } from 'react-router-dom'
+import { QueryPage, QuerySent, OutcomePage, AppealPage, GuaranteePage, AppraisalResult, StaffSurvey, SurveyDone, TransferPage, TransferLetter } from './screens/notes/ComesToHer'
 import { MePage, Beneficiaries, ChangeBeneficiaries, ChangeBank, PensionPage, ExtraPension, NhfPage } from './screens/me/Me'
 
 export const employeeRoutes: { path: string; element: ReactNode }[] = [
@@ -122,6 +123,18 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/me/ask/answer', element: <AskAnswer /> },
   { path: '/me/ask/sent', element: <AskSent /> },
   { path: '/me/sign-out', element: <SignOutNow /> },
+  // Batch 5
+  { path: '/memos/query', element: <QueryPage /> },
+  { path: '/memos/query/sent', element: <QuerySent /> },
+  { path: '/memos/outcome/:kind', element: <OutcomePage /> },
+  { path: '/memos/outcome/:kind/appeal', element: <AppealPage /> },
+  { path: '/guarantee/car', element: <GuaranteePage type="car" /> },
+  { path: '/guarantee/coop', element: <GuaranteePage type="coop" /> },
+  { path: '/appraisals/result', element: <AppraisalResult /> },
+  { path: '/notifications/survey', element: <StaffSurvey /> },
+  { path: '/notifications/survey/done', element: <SurveyDone /> },
+  { path: '/transfer', element: <TransferPage /> },
+  { path: '/transfer/letter', element: <TransferLetter /> },
 ]
 
 function PassportMonthRoute() {

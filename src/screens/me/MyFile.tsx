@@ -91,11 +91,19 @@ export function MemosPage() {
   const kano = s.persona === 'halima' || s.persona === 'zainab'
   const conf = pflag<string>('circularConfirmed')
   const survey = pflag('surveyDone')
+  const k = s.persona === 'kunle'
+  const out = (x: string) => !!pflag('outcome-' + x)
   const act = [
+    k && !pflag('queryReplied') && { title: 'Query: absent 24/11 and 25/11', sub: 'Reply by 04/12, 17:00 · from HR', to: '/memos/query', icon: <FileTextIcon /> },
+    k && !out('warning') && { title: 'Outcome: written warning', sub: 'Confirm · appeal by 17/12 · from HR', to: '/memos/outcome/warning', icon: <FileTextIcon /> },
+    k && !out('suspension') && { title: 'Outcome: suspension without pay', sub: 'Confirm · appeal by 11/12 · from HR', to: '/memos/outcome/suspension', icon: <FileTextIcon /> },
+    k && !out('demotion') && { title: 'Outcome: demotion', sub: 'Confirm · appeal by 17/12 · from HR', to: '/memos/outcome/demotion', icon: <FileTextIcon /> },
     kano && !conf && { title: 'Kano branch closing time', sub: 'Confirm by 11/12 · from the MD', to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> },
     !survey && { title: 'Staff survey', sub: 'Answer by 11/12 · from HR · anonymous', to: '/notifications/survey', icon: <FileTextIcon /> },
   ].filter(Boolean) as { title: string; sub: string; to: string; icon: React.ReactNode }[]
   const earlier = [
+    k && !!pflag('queryReplied') && { title: 'Query: absent 24/11 and 25/11', sub: 'Replied · from HR', to: '/memos/query/sent', icon: <FileTextIcon /> },
+    ...(['warning', 'suspension', 'demotion'] as const).map((x) => k && out(x) && { title: `Outcome: ${x === 'warning' ? 'written warning' : x === 'suspension' ? 'suspension without pay' : 'demotion'}`, sub: 'Confirmed · from HR', to: `/memos/outcome/${x}`, icon: <FileTextIcon /> }),
     kano && conf && { title: 'Kano branch closing time', sub: `Confirmed · ${conf.slice(0, 5)} · from the MD`, to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> },
     survey && { title: 'Staff survey', sub: 'Answered · anonymous', to: '/notifications/survey', icon: <FileTextIcon /> },
     { title: 'Christmas closure', sub: 'Confirmed · 25/11 · from the MD', to: '/memos/old/christmas-closure', icon: <MegaphoneIcon /> },
