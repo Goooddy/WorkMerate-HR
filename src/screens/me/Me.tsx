@@ -225,7 +225,7 @@ export function Beneficiaries() {
       <div className="stack gsm">
         <h2 className="h4">Who receives it</h2>
         <div className="list card flush">
-          {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} to={req?.status === 'waiting' ? undefined : '/me/beneficiaries/change'} />)}
+          {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} />)}
         </div>
       </div>
       {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}

@@ -157,7 +157,7 @@ export function GoalsPage() {
               ))}
             </div>
           </div>
-          <Btn block to="/appraisals/goals/update">Update progress</Btn>
+          {/* No "Update progress" button: each goal row opens its own update (RESERVATIONS #83) */}
         </>
       )}
     </Page>
@@ -347,7 +347,7 @@ export function SkillsPage() {
       <div className="stack gsm">
         <h2 className="h4">Your skills</h2>
         <div className="list card flush">
-          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<Badge tone={t}>{w}</Badge>} to={t === 'warning' && !done ? '/requests/new/training' : undefined} chevron={t === 'warning' && !done} /> })}
+          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
         </div>
       </div>
       <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Gaps can be closed with training.</Alert>
