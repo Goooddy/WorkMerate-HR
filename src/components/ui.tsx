@@ -418,7 +418,7 @@ export function Calendar({ value, onPick, range, min, max, booked = [], counting
     <div className="cal">
       <div className="cal-head">
         <button type="button" className="icon-btn" aria-label={`Previous ${unit}`} onClick={prev}><CaretLeftIcon /></button>
-        <button type="button" className="cal-title h4" aria-label={view === 'years' ? 'Back to days' : `Choose ${view === 'days' ? 'month and year' : 'year'}, ${heading}`}
+        <button type="button" className="cal-title h4" aria-expanded={view !== 'days'} aria-label={view === 'years' ? 'Back to days' : `Choose ${view === 'days' ? 'month and year' : 'year'}, ${heading}`}
           onClick={() => { if (view === 'days') { setYearPage(y - (y % 12)); setView('years') } else if (view === 'months') { setYearPage(y - (y % 12)); setView('years') } else setView('days') }}>
           {heading}<CaretDownIcon size={14} />
         </button>

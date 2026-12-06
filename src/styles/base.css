@@ -428,3 +428,14 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .scale button.on { background: var(--color-bg-brand); border-color: var(--color-bg-brand); color: var(--color-text-on-brand); font-weight: 600; }
 .scale button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 @media (max-width: 959px) { .scale.scale-11 { grid-template-columns: repeat(6, 1fr); } }
+
+/* Carets flip when their menu or list is open */
+[aria-expanded] > svg:last-child { transition: transform .15s; }
+[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+
+/* Sign out is a danger action: red text and icon, red-tinted hover */
+.menu-item.danger, .menu-item.danger svg { color: var(--color-text-error); }
+.menu-item.danger:hover { background: var(--color-bg-error-subtle); }
+.lrow.danger .n { color: var(--color-text-error); }
+.lrow.danger .lead { color: var(--color-icon-error); background: var(--color-bg-error-subtle); }
+.lrow.danger:hover { background: var(--color-bg-error-subtle); }

@@ -36,7 +36,7 @@ export function SettingsPage() {
         <Row lead={<LockIcon />} title="Change password" sub={<span className="num">Changed {pflag<string>('pwChanged') ?? '14/09/2026'}</span>} to="/me/security/password" />
         <Row lead={<LockIcon />} title="Where you’re signed in" sub="3 devices" to="/me/security" />
         <Row lead={<UserCircleIcon />} title="Your name, phone and email" sub="From your HR record" to="/me/details" />
-        <Row lead={<SignOutIcon />} title="Sign out" chevron={false} onClick={() => nav('/me/sign-out')} />
+        <Row className="danger" lead={<SignOutIcon />} title="Sign out" chevron={false} onClick={() => nav('/me/sign-out')} />
       </div>
     </Page>
   )

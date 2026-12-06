@@ -104,7 +104,7 @@ function AccountMenu() {
           <div className="popover" role="menu" style={{ right: 0, top: '100%', marginTop: 8, width: 220 }}>
             <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me') }}><UserCircleIcon />My profile</button>
             <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me/settings') }}><GearIcon />Settings</button>
-            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me/sign-out') }}><SignOutIcon />Sign out</button>
+            <button className="menu-item danger" role="menuitem" onClick={() => { setOpen(false); nav('/me/sign-out') }}><SignOutIcon />Sign out</button>
           </div>
         </>
       )}

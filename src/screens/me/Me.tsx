@@ -91,7 +91,7 @@ export function MePage() {
             <Row lead={<LockIcon />} title="Sign-in and security" to="/me/security" />
             <Row lead={<GearIcon />} title="Your settings" to="/me/settings" />
             <Row lead={<LockIcon />} title="Privacy and consent" to="/me/privacy" />
-            <Row lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+            <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
           </>)}
         </div>
       )}
