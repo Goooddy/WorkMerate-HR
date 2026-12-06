@@ -1,20 +1,25 @@
 // The Me tab (E8 · 01 / E8 · 18) and its money pages: beneficiaries (E8 · 19 – 23), bank account change (E8 · 02 – 03),
 // pension and extra pension (E9 · 01, 05, 06), NHF stop or join (E2 · 09 – 12).
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
+  CaretRightIcon,
   UserCircleIcon, UsersIcon, BankIcon, PercentIcon, BriefcaseIcon, FileTextIcon, CertificateIcon, FoldersIcon, LaptopIcon,
   PiggyBankIcon, CurrencyNgnIcon, ListChecksIcon, HouseLineIcon, ShieldCheckIcon, UserPlusIcon, UserMinusIcon, StarIcon,
   GraduationCapIcon, QuestionIcon, BellIcon, LockIcon, GearIcon, SignOutIcon, HourglassMediumIcon, CheckCircleIcon, PlusIcon, TrashIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, Check, CodeInput, CodeTimers, Details, Field, Row, Select, useLoading, Skeleton } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, Check, CodeInput, CodeTimers, Details, Field, Row, Select, TextLink, useLoading, Skeleton } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
+import { INFO } from './Details'
+import { JOB } from './MyFile'
+import type { Req } from '../../data/requests'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
 import { BANKS, currentBank } from '../../data/bank'
 import { groupDigits, naira, parseNaira } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
-import { ResultHead } from '../common'
+import { ResultHead, Timeline } from '../common'
 import { useCoop } from '../coop/Cooperative'
 
 export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
@@ -31,8 +36,28 @@ export function useNhf() {
   return (pflag<string>('nhf') ?? 'in') as 'in' | 'stopped'
 }
 
+/** The bank change in progress, beside My profile on the computer (E8 · 05). */
+function BankProgressCard({ r }: { r: Req }) {
+  const { updateRequest, toast } = useApp()
+  const d = { to: 'Access Bank ••••7781', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026', ...(r.data ?? {}) }
+  const hr = !!d.hrChecked
+  return (
+    <section className="card pad-lg stack gmd">
+      <h2 className="h4">Change to {String(d.to).split(' ••••')[0]}</h2>
+      <Timeline items={[
+        { title: 'You sent it', sub: `${String(d.sentAt)} · confirmed by code`, state: 'done' },
+        { title: hr ? 'HR checked it' : 'HR checks it', sub: hr ? String(d.hrChecked) : 'Funke Adeyemi', state: hr ? 'done' : 'now' },
+        { title: 'Second approval', sub: 'Waiting for Adebayo Okafor (MD)', state: hr ? 'now' : 'todo' },
+        { title: 'Used from your next pay', sub: 'January 2027, if approved by 15/01', state: 'todo' },
+      ]} />
+      <Btn block v="secondary" size="sm" onClick={() => { updateRequest(r.id, { status: 'cancelled', data: { ...r.data, autoDecide: undefined, decideAt: undefined } }); toast({ text: 'Bank change cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: r.data }) }) }}>Cancel this request</Btn>
+    </section>
+  )
+}
+
 export function MePage() {
   const { s, person, full, signOut } = useApp()
+  const mobile = useIsMobile()
   const nav = useNavigate()
   const loading = useLoading()
   const coop = useCoop()
@@ -42,6 +67,73 @@ export function MePage() {
   const openExp = s.requests.filter((r) => r.persona === s.persona && r.type === 'expense' && r.status === 'waiting').length
   const P = PENSION[s.persona]
   const g = (title: string, rows: React.ReactNode) => <div className="stack gsm"><h2 className="h4">{title}</h2><div className="list card flush">{rows}</div></div>
+  if (!mobile) {
+    // E8 · 05 (desktop): one page of sections with the facts inline; a change in progress sits on the right.
+    const i = INFO[s.persona], j = JOB[s.persona]
+    const kv = (k: React.ReactNode, v: React.ReactNode, to?: string) => to
+      ? <Link key={String(k)} to={to} className="kvrow link-row"><span className="k">{k}</span><span className="v">{v}</span><CaretRightIcon className="chev" /></Link>
+      : <div key={String(k)} className="kvrow"><span className="k">{k}</span><span className="v">{v}</span></div>
+    const sec = (title: string, rows: React.ReactNode, act?: React.ReactNode, foot?: React.ReactNode) => (
+      <section className="card pad-lg stack gsm"><div className="row gmd"><h2 className="h4 grow">{title}</h2>{act}</div><div className="kvlist">{rows}</div>{foot && <p className="small c2">{foot}</p>}</section>
+    )
+    const leaving = s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
+    return (
+      <Page title="Me" tab section="My profile" noHeading>
+        <div className="row gmd">
+          <Avatar initials={person.initials} size="lg" />
+          <div className="stack g2xs" style={{ minWidth: 0 }}>
+            <h1 className="h2">{person.first} {person.last}</h1>
+            <span className="small c2 num">{person.title} · {person.dept} · {i.state} · {person.staffId}</span>
+          </div>
+        </div>
+        {loading ? <Skeleton lines={8} /> : (
+          <div className="cols-main-side">
+            <div className="stack glg">
+              {sec('Personal details', <>
+                {kv('Phone', <span className="num">{person.phoneMasked}</span>)}
+                {kv('Home address', i.address)}
+                {kv('State you live in', `${i.state} · your PAYE (income tax) goes here`)}
+                {kv('Next of kin', <span className="num">{i.kin} · {i.kinPhone}</span>)}
+                {kv('Date of birth', <span className="num">••/••/{i.dob.slice(6)}</span>, '/me/details')}
+                {kv('Beneficiaries', 'Group life cover · who receives it', '/me/beneficiaries')}
+              </>, <TextLink to="/me/details/change">Request a change</TextLink>)}
+              {sec('Bank and pension', <>
+                {kv('Salary paid into', <span className="num">{bank}</span>, bankReq ? `/requests/${bankReq.id}` : '/me/bank')}
+                {kv('Pension', <span className="num">{P.pfa} · {maskPin(P.pin)}</span>, '/me/pension')}
+                {kv('Tax ID', <span className="num">••••••8830 · Kano State Internal Revenue Service</span>, '/me/tax-id')}
+              </>, bankReq ? <Badge tone="warning">Bank change in progress</Badge> : <TextLink to="/me/bank">Change bank account</TextLink>,
+              bankReq ? `You can change your bank account again once the change to ${String(bankReq.data?.to ?? 'Access Bank ••••7781').split(' ••••')[0]} is finished or cancelled.` : undefined)}
+              {sec('Job', <>
+                {kv('Position', person.title)}
+                {kv('State of work', j.state)}
+                {kv('Line manager', person.manager)}
+                {kv('Grade', j.grade)}
+                {kv('Joined', <span className="num">{j.started}</span>, '/me/job')}
+              </>, undefined, 'Only HR can change your job details. Ask them if something is wrong.')}
+              {sec('Documents', <>
+                {kv('Certificates', 'B.Sc. Business Administration · NYSC discharge', '/me/documents')}
+                {kv('Guarantors', 'Musa Bello, Aisha Lawal · checked by HR', '/me/documents')}
+                {kv('ID and medical', 'Staff ID card · medical certificate expires 03/2027', '/me/documents')}
+              </>, <TextLink to="/me/documents">Upload a document</TextLink>)}
+              {sec('More', <>
+                {kv('Refer someone', 'For an open job · ₦50,000 if they pass probation', '/me/refer')}
+                {kv('My assets', 'Laptop, ID card, headset, uniform', '/me/assets')}
+                {kv('My insurance', 'Leadway group life · Hygeia HMO', '/me/insurance')}
+                {kv('Privacy and consent', 'What you’ve agreed to', '/me/privacy')}
+                {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Tell us you’re leaving', '/me/resign')}
+                {kv('Rent relief', 'Lowers your tax', '/me/rent-relief')}
+                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'You’re in · ₦3,875 a month' : 'Stops from January 2027 · join again any time', '/me/nhf')}
+                {kv('Ask a question', 'Leave, pay and policies', '/me/ask')}
+              </>)}
+            </div>
+            <div className="stack gmd">
+              {bankReq && <BankProgressCard r={bankReq} />}
+            </div>
+          </div>
+        )}
+      </Page>
+    )
+  }
   return (
     <Page title="Me" tab section="My profile">
       <div className="row gmd">

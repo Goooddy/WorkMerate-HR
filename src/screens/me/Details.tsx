@@ -8,7 +8,7 @@ import { useApp } from '../../store/app'
 import type { PersonaId } from '../../data/people'
 
 interface Info { dob: string; address: string; street: string; lga: string; state: string; kin: string; kinPhone: string; kinPhoneFull: string }
-const INFO: Record<PersonaId, Info> = {
+export const INFO: Record<PersonaId, Info> = {
   halima: { dob: '14/06/1996', street: '14 Zoo Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '14 Zoo Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Abdullahi Bello · spouse', kinPhone: '+234 806 ••• 1190', kinPhoneFull: '+234 806 221 1190' },
   kunle: { dob: '02/09/1991', street: '22 Adeniran Ogunsanya Street, Surulere', lga: 'Surulere', state: 'Lagos', address: '22 Adeniran Ogunsanya Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Bisi Adebisi · spouse', kinPhone: '+234 802 ••• 7731', kinPhoneFull: '+234 802 114 7731' },
   tunde: { dob: '19/03/1988', street: '5 Bode Thomas Street, Surulere', lga: 'Surulere', state: 'Lagos', address: '5 Bode Thomas Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Kemi Bakare · sister', kinPhone: '+234 805 ••• 2290', kinPhoneFull: '+234 805 330 2290' },

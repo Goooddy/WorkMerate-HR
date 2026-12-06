@@ -532,3 +532,11 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 }
 .qr-box { display: flex; align-items: center; gap: var(--gap-md); background: var(--color-bg-surface-subtle); border-radius: var(--radius-md); padding: var(--inset-md) var(--inset-lg); }
 .qr-box svg { width: 48px; height: 48px; flex: none; color: var(--color-icon-primary); }
+/* My profile (E8 · 05 desktop): facts inline in each section */
+.kvlist { display: flex; flex-direction: column; }
+.kvrow { display: flex; align-items: center; gap: var(--gap-md); padding: var(--inset-sm) 0; border-bottom: var(--border-width-default) solid var(--color-border-subtle); color: inherit; text-decoration: none; min-height: 40px; }
+.kvrow:last-child { border-bottom: 0; }
+.kvrow .k { flex: 0 0 140px; font-size: var(--font-size-body-small); color: var(--color-text-secondary); }
+.kvrow .v { flex: 1; min-width: 0; font-size: var(--font-size-body-small); overflow-wrap: anywhere; }
+.kvrow .chev { width: 16px; height: 16px; color: var(--color-icon-secondary); flex: none; }
+.kvrow.link-row:hover { background: var(--color-bg-surface-subtle); }

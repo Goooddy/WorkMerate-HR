@@ -57,7 +57,7 @@ export function TaxIds() {
   )
 }
 
-const JOB: Record<PersonaId, { branch: string; state: string; grade: string; started: string; contract: string }> = {
+export const JOB: Record<PersonaId, { branch: string; state: string; grade: string; started: string; contract: string }> = {
   halima: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 2', started: '06/03/2023', contract: 'Permanent · 1 month’s notice' },
   kunle: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 5 · Step 1', started: '14/01/2022', contract: 'Permanent · 1 month’s notice' },
   tunde: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 5 · Step 3', started: '02/05/2021', contract: 'Permanent · leaving on 31/12/2026' },
