@@ -487,3 +487,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .check input:disabled { background: var(--color-bg-surface-subtle); border-color: var(--color-border-subtle); }
 .check .t { display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0; }
 @media (max-width: 959px) { .radio-list .check { min-height: 0; align-items: flex-start; } .radio-list .check input { margin-top: 2px; } .radio-list { gap: var(--gap-md); } }
+.new-req { position: absolute; right: 0; top: calc(100% + 4px); width: 320px; z-index: 30; padding: var(--inset-sm); }
+.new-req-title { padding: var(--inset-xs) var(--inset-sm) var(--inset-sm); }
+.new-req .menu-item svg { width: 20px; height: 20px; color: var(--color-icon-secondary); }
+.popover.new-req { max-height: none; overflow: visible; } .new-req .menu-item { min-height: 40px; padding-top: var(--inset-sm); padding-bottom: var(--inset-sm); }

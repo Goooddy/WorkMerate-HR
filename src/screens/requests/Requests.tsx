@@ -2,14 +2,15 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
-  ClipboardTextIcon, CalendarBlankIcon, HandCoinsIcon, CertificateIcon, CurrencyNgnIcon, GraduationCapIcon, UserCircleIcon, HandPalmIcon,
+  ClipboardTextIcon, CalendarBlankIcon, HandCoinsIcon, CertificateIcon, CurrencyNgnIcon, GraduationCapIcon, UserCircleIcon, HandPalmIcon, PencilSimpleIcon,
   PiggyBankIcon, PlusIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, BankIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, Tabs, TextLink, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
-import { ResultHead, Timeline } from '../common'
+import { ResultHead, Timeline, useManager } from '../common'
 import { LeaveStatus } from '../leave/Leave'
 import { LetterStatus } from '../letters/Letters'
 import { LoanStatus, PartnerStatus } from '../loans/Loans'
@@ -26,6 +27,14 @@ const TYPE_ICON: Record<string, typeof ClipboardTextIcon> = {
 export function NewRequestSheet({ onClose }: { onClose: () => void }) {
   const { full } = useApp()
   const nav = useNavigate()
+  const mobile = useIsMobile()
+  useEffect(() => {
+    if (mobile) return
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const h = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.new-req, .new-req-btn')) onClose() }
+    document.addEventListener('keydown', k); document.addEventListener('mousedown', h)
+    return () => { document.removeEventListener('keydown', k); document.removeEventListener('mousedown', h) }
+  }, [mobile, onClose])
   const items = [
     { label: 'Leave', sub: 'Annual, sick, casual and more', icon: <CalendarBlankIcon />, to: '/leave/new' },
     full && { label: 'Loan or salary advance', sub: 'Staff loan, salary advance or a partner lender', icon: <HandCoinsIcon />, to: '/loans' },
@@ -33,9 +42,17 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
     { label: 'Letter', sub: 'Employment letter, reference and more', icon: <CertificateIcon />, to: '/requests/new/letter' },
     { label: 'Expense claim', sub: 'Get back money you spent for work', icon: <CurrencyNgnIcon />, to: '/requests/new/expense' },
     { label: 'Training', sub: 'A course or certificate', icon: <GraduationCapIcon />, to: '/requests/new/training' },
-    { label: 'Change my details', sub: 'Phone, address and next of kin', icon: <UserCircleIcon />, to: '/me/details' },
+    { label: 'Change my details', sub: 'Phone, address and next of kin', icon: <PencilSimpleIcon />, to: '/me/details' },
     { label: 'Raise a concern', sub: 'A grievance, or report wrongdoing', icon: <HandPalmIcon />, to: '/requests/new/concern' },
   ].filter(Boolean) as { label: string; sub: string; icon: React.ReactNode; to: string }[]
+  if (!mobile) {
+    return (
+      <div className="popover new-req" role="menu" aria-label="What do you need?">
+        <p className="h4 new-req-title">What do you need?</p>
+        {items.map((it) => <button key={it.label} role="menuitem" className="menu-item" onClick={() => { onClose(); nav(it.to) }}>{it.icon}<span>{it.label}</span></button>)}
+      </div>
+    )
+  }
   return (
     <Sheet title="What do you need?" onClose={onClose}>
       <div className="list">
@@ -56,6 +73,10 @@ export function RequestsPage() {
   const { s } = useApp()
   const loading = useLoading()
   const [sheet, setSheet] = useState(false)
+  const [tab, setTab] = useState<'open' | 'done'>('open')
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const m = useManager()
   const mine = s.requests.filter((r) => r.persona === s.persona && r.status !== 'draft')
   const isOpen = (r: Req) => ['waiting', 'returned'].includes(r.status)
   const open = mine.filter(isOpen)
@@ -68,9 +89,59 @@ export function RequestsPage() {
       })}
     </div>
   )
+  if (!mobile) {
+    const rows = tab === 'open' ? open : done
+    const sentOf = (r: Req) => {
+      const at = String(r.data?.sentAt ?? '')
+      if (/^\d\d\/\d\d\/\d{4}/.test(at)) return at.slice(0, 10)
+      const m = /(?:sent|paid|Issued|approved)?\s?(\d\d\/\d\d)(?:\/(\d{4}))?/.exec(r.sub ?? '')
+      return m ? `${m[1]}/${m[2] ?? '2026'}` : '—'
+    }
+    const isMgr = (w?: string) => w === 'Manager' || w === m.name
+    const whoHas = (r: Req) => {
+      if (r.status !== 'waiting') return r.waitingOn && r.waitingOn !== 'With HR' && !isMgr(r.waitingOn) ? r.waitingOn : isMgr(r.waitingOn) ? m.name : 'Funke Adeyemi (HR)'
+      if (isMgr(r.waitingOn)) return m.name
+      if (r.waitingOn === 'With HR') return r.type === 'bank' ? 'Funke Adeyemi (HR), then the MD' : 'Funke Adeyemi (HR)'
+      return r.waitingOn ?? '—'
+    }
+    const withWhom = (r: Req) => (isMgr(r.waitingOn) ? 'With your manager' : r.waitingOn === 'With HR' ? 'With HR' : `With ${r.waitingOn}`)
+    const subOf = (r: Req) => (r.sub ?? '').replace(/\s·\s(sent|paid)\s\d\d\/\d\d.*$/, '')
+    return (
+      <Page title="Requests" tab sub="Everything you’ve asked for and where it is. You get an SMS and an app message at each step." actions={<div className="new-req-btn" style={{ position: 'relative' }}><Btn icon={<PlusIcon />} aria-expanded={sheet} aria-haspopup="menu" onClick={() => setSheet(!sheet)}>New request</Btn>{sheet && <NewRequestSheet onClose={() => setSheet(false)} />}</div>}>
+        <Tabs value={tab} onChange={setTab} tabs={[
+          { value: 'open', label: <span className="row gsm">Open{open.length > 0 && <span className="count-pill num">{open.length}</span>}</span> },
+          { value: 'done', label: 'Done' },
+        ]} />
+        {loading ? <Skeleton lines={6} /> : rows.length === 0 ? (
+          <div className="card"><Empty icon={<ClipboardTextIcon />} title={tab === 'open' ? 'Nothing open' : 'Nothing done yet'}>{tab === 'open' ? 'Requests you send show here, with who has them now.' : 'Requests that are decided show here.'}</Empty></div>
+        ) : (
+          <div className="table-card">
+            <table className="table">
+              <colgroup><col style={{ width: '33%' }} /><col style={{ width: '14%' }} /><col style={{ width: '27%' }} /><col /></colgroup>
+              <thead><tr><th>Request</th><th>Sent</th><th>{tab === 'open' ? 'Waiting on' : 'Decided by'}</th><th>Status</th></tr></thead>
+              <tbody>
+                {rows.map((r) => {
+                  const to = r.to ?? `/requests/${r.id}`
+                  return (
+                    <tr key={r.id} className="click" tabIndex={0} onClick={() => nav(to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(to) }}>
+                      <td><div className="stack"><span className="body">{r.title}</span><span className="small c2 num">{subOf(r)}</span></div></td>
+                      <td className="num">{sentOf(r)}</td>
+                      <td>{whoHas(r)}</td>
+                      <td>{r.status === 'waiting' ? <Badge tone="warning">{withWhom(r)}</Badge> : badgeFor(r)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div><TextLink to="/requests/check-report" caret>Check replies to a report you made anonymously</TextLink></div>
+      </Page>
+    )
+  }
   return (
-    <Page title="Requests" tab actions={<Btn icon={<PlusIcon />} onClick={() => setSheet(true)} className="only-desktop">New request</Btn>}>
-      <Btn block icon={<PlusIcon />} onClick={() => setSheet(true)} className="only-mobile">New request</Btn>
+    <Page title="Requests" tab>
+      <Btn block icon={<PlusIcon />} onClick={() => setSheet(true)}>New request</Btn>
       {loading ? <Skeleton lines={6} /> : mine.length === 0 ? (
         <div className="card"><Empty icon={<ClipboardTextIcon />} title="No requests yet">Requests you send show here, with who has them now.</Empty></div>
       ) : (
