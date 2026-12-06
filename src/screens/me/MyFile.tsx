@@ -17,9 +17,10 @@ export function MeRentRelief() {
   if (r.status !== 'approved') return <Navigate to={`/requests/${r.id}`} replace />
   const d = r.data ?? {}
   return (
-    <Page title="Rent relief" back="/me" backLabel="Me" width="narrow" sub="2027">
+    <Page title="Rent relief" back="/me" backLabel="Me" width="narrow">
+      <h2 className="h4">2027</h2>
       <Details variant="stacked-boxed" rows={[
-        ['Status', <span className="row gsm"><Badge tone="success">Applied</Badge><span className="small c2 num">checked by payroll on 08/12/2026</span></span>],
+        ['Status', <span className="num">Applied · checked by payroll on 08/12/2026</span>],
         ['Yearly rent', <span className="num">{naira(Number(d.rent), 0)}</span>],
         ['Relief', <span className="num">{naira(Number(d.relief), 0)} a year · about ₦2,700 less tax a month</span>],
         ['Proof', String(d.proof)],

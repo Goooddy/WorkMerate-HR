@@ -37,6 +37,7 @@ img, svg { display: block; }
 .h4 { font-size: var(--font-size-h4); line-height: var(--line-height-h4); font-weight: 600; }
 .body-lg { font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
 .body { font-size: var(--font-size-body-medium); line-height: var(--line-height-body-medium); }
+h2.body, h3.body { font-weight: 400; }
 .small { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
 .label { font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: 500; }
 .label-sm { font-size: var(--font-size-label-medium); line-height: var(--line-height-label-medium); font-weight: 500; }
@@ -494,6 +495,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 
 /* Loans (E4 · 01, E4 · 02/08) */
 .row.end { justify-content: flex-end; }
+.row.center { justify-content: center; }
 .row.flexwrap { flex-wrap: wrap; row-gap: var(--gap-xs); }
 .row.flexwrap > .badge { white-space: normal; max-width: 100%; }
 .form-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-md); }

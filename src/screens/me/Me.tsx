@@ -225,7 +225,7 @@ export function Beneficiaries() {
       <div className="stack gsm">
         <h2 className="h4">Who receives it</h2>
         <div className="list card flush">
-          {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} />)}
+          {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} to={req?.status === 'waiting' ? undefined : '/me/beneficiaries/change'} />)}
         </div>
       </div>
       {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
@@ -233,8 +233,8 @@ export function Beneficiaries() {
       {req?.status === 'rejected' && <Alert tone="error">HR didn’t approve the change: “{req.rejectReason}” Your list hasn’t changed.</Alert>}
       {!req || req.status !== 'waiting' ? (
         <>
-          {!req && <p className="small c2">If you die in service, the insurer pays these people. Keep the list up to date.</p>}
-          <Btn block v={req?.status === 'rejected' ? 'primary' : 'secondary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Change and send again' : 'Request a change'}</Btn>
+          {!req && <Alert tone="info">If you die in service, the insurer pays these people. Keep the list up to date.</Alert>}
+          <Btn block v={req?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Change and send again' : 'Request a change'}</Btn>
         </>
       ) : null}
     </Page>
@@ -263,10 +263,10 @@ export function ChangeBeneficiaries() {
     nav('/me/beneficiaries', { replace: true })
   }
   return (
-    <Page title="Change beneficiaries" back="/me/beneficiaries" backLabel="Beneficiaries" width="form" bar={<Btn block onClick={send} disabled={total !== 100}>Send to HR</Btn>}>
+    <Page title="Change beneficiaries" back="/me/beneficiaries" backLabel="Beneficiaries" width="narrow" bar={<Btn block onClick={send} disabled={total !== 100}>Send to HR</Btn>}>
       {rows.map((b, i) => (
-        <div key={i} className="card stack gmd">
-          <div className="row gsm"><h2 className="h4 grow">Person {i + 1}</h2>{rows.length > 1 && <button className="icon-btn" aria-label={`Remove person ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></button>}</div>
+        <div key={i} className="stack gsm">
+          <div className="row gsm"><h2 className="body c2 grow">Person {i + 1}</h2>{rows.length > 1 && <button className="icon-btn" aria-label={`Remove person ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></button>}</div>
           <div className="form-grid">
             <Field label="Full name" required value={b.name} onChange={(v) => up(i, 'name', v)} error={tried && !b.name.trim() ? 'Enter their full name.' : undefined} />
             <Select label="Relationship" required value={b.rel} onChange={(v) => up(i, 'rel', v)} options={RELS} title="Relationship" />
@@ -275,8 +275,8 @@ export function ChangeBeneficiaries() {
           </div>
         </div>
       ))}
-      <Btn v="secondary" icon={<PlusIcon />} onClick={() => setRows([...rows, { name: '', rel: '', phone: '', share: '' }])} disabled={rows.length >= 5}>Add another person</Btn>
-      <div className="card row gsm"><span className="label grow">Total</span><span className={total === 100 ? 'label num cs' : 'label num ce'}>{total}% {total === 100 ? '✓' : `· must be 100%`}</span></div>
+      {rows.length < 5 && <div className="row center"><button type="button" className="link" onClick={() => setRows([...rows, { name: '', rel: '', phone: '', share: '' }])}><PlusIcon />Add another person</button></div>}
+      <Details variant="stacked-boxed" rows={[['Total', <span className={total === 100 ? 'num' : 'num ce'}>{total}% {total === 100 ? '✓' : '· must be 100%'}</span>]]} />
       <Alert tone="info">Shares must add up to 100%. HR checks the change, then tells the insurer.</Alert>
     </Page>
   )
@@ -372,7 +372,7 @@ export function ExtraPension() {
   const tax = a * 0.18
   if (done) {
     return (
-      <Page title="Pension" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
+      <Page title="Add extra to your pension" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Extra pension from January 2027">{naira(a, 0)} a month goes to {P.pfa} on top of your 8%.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 19:20</span>], ['Change or stop', 'Any time in Me › Pension']]} />
         <Btn block to="/me/pension">Back to Pension</Btn>
@@ -385,7 +385,7 @@ export function ExtraPension() {
     setPflag('pensionExtra', a); setDone(true)
   }
   return (
-    <Page title="Pension" back="/me/pension" backLabel="Pension" width="narrow" bar={<Btn block onClick={start}>Start extra contribution</Btn>}>
+    <Page title="Add extra to your pension" back="/me/pension" backLabel="Pension" width="narrow" bar={<Btn block onClick={start}>Start extra contribution</Btn>}>
       <h1 className="h2 only-mobile">Add extra to your pension</h1>
       <Field label="Extra each month" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="10,000" help="On top of your 8%. It comes off before tax." error={err} />
       {a > 0 && (
@@ -423,14 +423,14 @@ export function NhfPage() {
   }
   if (step === 'stop') {
     return (
-      <Page title="National Housing Fund (NHF)" back="/me/nhf" backLabel="NHF" width="narrow">
+      <Page title="Stop paying into NHF" back="/me/nhf" backLabel="National Housing Fund (NHF)" width="narrow">
         <h2 className="h4">If you stop</h2>
         <Details variant="stacked-boxed" rows={[
           ['From', 'Your January 2027 pay'],
           ['Take-home pay', <span className="num">About ₦3,177.50 more a month: ₦3,875 less NHF, but ₦697.50 more tax</span>],
           ['What you’ve paid', 'Stays in your NHF account. Ask the Federal Mortgage Bank about getting it back.'],
         ]} />
-        <div className="card stack gsm">
+        <div className="card subtle stack gsm">
           <h2 className="h4">Your choice</h2>
           <p className="body">I want McGeorge to stop deducting NHF from my pay from January 2027. I can join again later.</p>
           <Check checked={agree} onChange={setAgree}>I understand that stopping NHF ends my monthly contribution from January 2027</Check>
@@ -449,9 +449,9 @@ export function NhfPage() {
       setPflag('nhf', 'in'); toast({ text: 'You’re back in NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
     }
     return (
-      <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={join} disabled={!agree}>Join NHF</Btn>}>
-        <div className="stack gxs"><Badge>You’re not in NHF</Badge><span className="small c2">Since your January 2027 pay</span></div>
-        <div className="card stack gsm">
+      <Page title="Join National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={join} disabled={!agree}>Join NHF</Btn>}>
+        <Details variant="stacked-boxed" rows={[['You’re not in NHF', 'Since your January 2027 pay']]} />
+        <div className="card subtle stack gsm">
           <h2 className="h4">Join NHF</h2>
           <p className="body">I agree that McGeorge Consulting Ltd can deduct 2.5% of my basic pay (₦3,875 a month) and pay it into my NHF account at the Federal Mortgage Bank of Nigeria.</p>
           <Check checked={agree} onChange={setAgree}>I agree to this deduction and to McGeorge paying it to my NHF account</Check>
@@ -464,8 +464,8 @@ export function NhfPage() {
   }
   return (
     <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow">
-      <div className="stack gxs"><Badge tone="success">You’re in</Badge><span className="small c2 num">Since 06/03/2023 · you signed your consent</span></div>
       <Details variant="stacked-boxed" rows={[
+        ['You’re in', <span className="num">Since 06/03/2023 · you signed your consent</span>],
         ['Each month', <span className="num">₦3,875.00 · 2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'], ['NHF number', <span className="num">••••2207</span>],
       ]} />
       <Alert tone="info">NHF is your choice. It’s a savings fund that can help you get a home loan later, and it lowers your tax a little.</Alert>
