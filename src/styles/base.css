@@ -403,3 +403,8 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .cal-pick button.sel { background: var(--color-bg-brand); color: var(--color-text-on-brand); }
 .stack > .badge, .hero > .badge, .hero .stack > .badge { align-self: flex-start; }
 .hero:not(.result-head) > .badge { align-self: center; }
+/* One focus state per field: the box shows it, so the text input inside doesn't draw its own ring. */
+.field-box input:focus-visible, .field-box textarea:focus-visible, .field-box select:focus-visible,
+.topbar-search input:focus-visible, .cal input:focus-visible { outline: none; }
+.topbar-search:focus-within { box-shadow: 0 0 0 3px var(--color-effect-focus-ring); }
+.code-digits input:focus-visible, .field-select:focus-visible, .field-box button.trail:focus-visible { outline: none; }
