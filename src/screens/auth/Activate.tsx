@@ -10,14 +10,17 @@ import { useApp } from '../../store/app'
 
 const P = PEOPLE.halima
 
+const HR_WHATSAPP = `https://wa.me/${COMPANY.hrPhone.replace(/\D/g, '')}`
+
 export function ContactHrSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Contact HR" onClose={onClose}>
       <div className="stack">
-        <a className="menu-item" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`}><PhoneIcon />Call {COMPANY.hrPhone}</a>
-        <a className="menu-item" href={`https://wa.me/${COMPANY.hrPhone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><ChatTextIcon />WhatsApp {COMPANY.hrPhone}</a>
+        {/* HR's line is WhatsApp only (RESERVATIONS #88) */}
+        <a className="btn primary block" href={HR_WHATSAPP} target="_blank" rel="noreferrer"><ChatTextIcon />Chat on WhatsApp</a>
         <a className="menu-item" href={`mailto:${COMPANY.hrEmail}`}><EnvelopeIcon /><span className="ellipsis">Email {COMPANY.hrEmail}</span></a>
       </div>
+      <p className="small c2 num">WhatsApp {COMPANY.hrPhone}</p>
       <p className="small c2">HR office hours: {COMPANY.hrHours}</p>
     </Sheet>
   )
@@ -181,8 +184,8 @@ export function ActivateNotApproved() {
         <h1 className="h2">Account not approved</h1>
         <p className="body c2">HR couldn’t approve your WorkMerate account yet.</p>
       </div>
-      <Details variant="stacked-boxed" rows={[['Why', 'The phone number on your HR record is out of date.'], ['What to do', `Visit HR or call ${COMPANY.hrPhone} to update it. They’ll send a new invite.`]]} />
-      <a className="btn primary block" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`} onClick={() => toast('Calling HR…')}>Call HR</a>
+      <Details variant="stacked-boxed" rows={[['Why', 'The phone number on your HR record is out of date.'], ['What to do', `Visit HR or message them on WhatsApp (${COMPANY.hrPhone}) to update it. They’ll send a new invite.`]]} />
+      <a className="btn primary block" href={HR_WHATSAPP} target="_blank" rel="noreferrer" onClick={() => toast('Opening WhatsApp…')}><ChatTextIcon />Chat with HR on WhatsApp</a>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in">Back to sign in</TextLink></div>
     </AuthLayout>
   )
