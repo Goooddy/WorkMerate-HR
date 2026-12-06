@@ -162,7 +162,7 @@ export function ClaimExpense() {
           <Btn className="grow" onClick={() => setStep('form')}>Use this photo</Btn>
         </div>}>
         <ReceiptPhoto />
-        <Alert tone="info" title="Read from the receipt"><span className="num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></Alert>
+        <div className="card pad-md stack g2xs"><span className="label">Read from the receipt</span><span className="small c2 num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></div>
       </Page>
     )
   }
@@ -203,13 +203,13 @@ export function ClaimExpense() {
         <Select label="What was it for?" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="What was it for?" error={tried && !purpose ? 'Choose what it was for.' : undefined} />
         {purpose === 'Something else' && <Field className="full" label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
       </div>
-      <div className="list card flush">
+      <div className="list flush checks">
         {t.limit > 0 && (
-          <Row leadPlain lead={over ? <XCircleIcon className="ce" /> : <CheckCircleIcon className="cs" />}
+          <Row lead={over ? <XCircleIcon weight="fill" className="ce" /> : <CheckCircleIcon weight="fill" className="cs" />}
             title={over ? `Over the ${type.toLowerCase()} limit` : `Within the ${type.toLowerCase()} limit`}
             sub={<span className="num">{naira(t.limit, 0)} {t.per} · you spent {naira(Math.round(per), 0)}{type === 'Hotel' ? ' a night' : ''}</span>} />
         )}
-        <Row leadPlain lead={<CheckCircleIcon className="cs" />} title="This receipt hasn’t been claimed before" />
+        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} title="This receipt hasn’t been claimed before" />
       </div>
       <Alert tone="info">{big ? `Over ₦100,000, so after ${m.name} it also goes to Chidi Nwosu (Finance). ` : `Goes to ${m.name} to approve. `}Paid with your next salary, or sooner if Finance pays it by transfer.</Alert>
       <Btn block v="tertiary" onClick={saveDraft}>Save and finish later</Btn>
@@ -266,8 +266,8 @@ export function ExpenseStatus({ r }: { r: Req }) {
         ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: 'todo' as const }] : []),
         { title: 'Paid', sub: 'With December pay on 24/12, or by transfer', state: 'todo' },
       ]} />
-      <Details variant="stacked-boxed" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />
-      <Btn block v="tertiary" onClick={withdraw}>Withdraw claim</Btn>
+      <Details variant="auto" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />
+      <Btn block v="secondary" onClick={withdraw}>Withdraw claim</Btn>
     </Page>
   )
 }

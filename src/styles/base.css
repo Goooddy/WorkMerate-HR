@@ -524,3 +524,9 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .ps-col .drow .v { text-align: left; font-size: var(--font-size-body-small); }
 .ps-col .drow:last-child { border-bottom: 0; }
 .net-row { display: flex; align-items: center; gap: var(--gap-md); justify-content: space-between; background: var(--color-bg-brand-subtle); border-radius: var(--radius-md); padding: var(--inset-md) var(--inset-lg); flex-wrap: wrap; }
+/* Details "auto": label beside value on the computer, label above value on the phone */
+@media (max-width: 959px) {
+  .details.auto .drow { flex-direction: column; gap: 2px; align-items: stretch; }
+  .details.auto .drow .k { flex: none; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .details.auto .drow .v { text-align: left; font-size: var(--font-size-body-medium); }
+}

@@ -277,8 +277,8 @@ export function Row({ title, sub, to, onClick, lead, leadPlain, end, chevron = t
   return <div className={cx('lrow', className)}>{inner}</div>
 }
 
-export function Details({ rows, variant, className }: { rows: ([ReactNode, ReactNode] | [ReactNode, ReactNode, 'total'] | null | false)[]; variant?: 'stacked' | 'boxed' | 'card' | 'stacked-boxed'; className?: string }) {
-  const v = variant === 'stacked-boxed' ? 'stacked boxed' : variant === 'card' ? 'card-like' : variant
+export function Details({ rows, variant, className }: { rows: ([ReactNode, ReactNode] | [ReactNode, ReactNode, 'total'] | null | false)[]; variant?: 'stacked' | 'boxed' | 'card' | 'stacked-boxed' | 'auto'; className?: string }) {
+  const v = variant === 'auto' ? 'boxed auto' : variant === 'stacked-boxed' ? 'stacked boxed' : variant === 'card' ? 'card-like' : variant
   return (
     <div className={cx('details', v, className)}>
       {rows.filter(Boolean).map((r, i) => {
