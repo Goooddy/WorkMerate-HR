@@ -6,7 +6,7 @@ import { LeavePage, RequestLeave, LeaveBalance } from './screens/leave/Leave'
 import { CircularPage, CircularAsk } from './screens/memos/Circular'
 import { RequestsPage, RequestDetail } from './screens/requests/Requests'
 import { LettersPage, IssuedLetter, RequestLetter } from './screens/letters/Letters'
-import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders, PartnerApply } from './screens/loans/Loans'
+import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders, PartnerApply, PastLoan } from './screens/loans/Loans'
 import { CooperativePage } from './screens/coop/Cooperative'
 import { PayslipsPage, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
 import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
@@ -47,6 +47,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/loans/staff', element: <ApplyLoan /> },
   { path: '/loans/advance', element: <ApplyLoan advance /> },
   { path: '/loans/statement', element: <LoanStatement /> },
+  { path: '/loans/past', element: <PastLoan /> },
   { path: '/loans/repaid', element: <EarlyRepaid /> },
   { path: '/loans/top-up', element: <TopUp /> },
   { path: '/loans/partners', element: <PartnerLenders /> },

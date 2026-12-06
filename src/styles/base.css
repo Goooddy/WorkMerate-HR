@@ -491,3 +491,17 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .new-req-title { padding: var(--inset-xs) var(--inset-sm) var(--inset-sm); }
 .new-req .menu-item svg { width: 20px; height: 20px; color: var(--color-icon-secondary); }
 .popover.new-req { max-height: none; overflow: visible; } .new-req .menu-item { min-height: 40px; padding-top: var(--inset-sm); padding-bottom: var(--inset-sm); }
+
+/* Loans (E4 · 01, E4 · 02/08) */
+.row.end { justify-content: flex-end; }
+.form-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-md); }
+@media (max-width: 1279px) { .form-grid.four { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 959px) { .form-grid.four { grid-template-columns: minmax(0, 1fr); } }
+.checks .lrow { padding-left: 0; padding-right: 0; }
+.checks .lrow .lead { border-radius: 50%; background: var(--color-bg-success-subtle); }
+.checks .lrow .lead .cs { color: var(--color-icon-success); }
+.checks .lrow .lead .ce { color: var(--color-icon-error); }
+.checks .lrow:has(.ce) .lead { background: var(--color-bg-error-subtle); }
+.table .num-r { text-align: right; }
+.lrow.card { border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-md) var(--inset-lg); }
+.list.checks { border: 0; background: none; border-radius: 0; }

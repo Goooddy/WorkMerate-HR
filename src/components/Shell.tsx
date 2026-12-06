@@ -8,7 +8,7 @@ import {
 } from '@phosphor-icons/react'
 import { Logo } from './Logo'
 import { TopbarSearch, SearchButton } from './Search'
-import { Avatar, cx } from './ui'
+import { Avatar, Tabs, cx } from './ui'
 import { useApp } from '../store/app'
 import { useIsMobile } from './useIsMobile'
 import { unreadCount } from '../data/notifications'
@@ -54,8 +54,8 @@ function isActive(path: string, it: NavItem) {
 }
 
 function SideNav({ collapsed, onCollapse }: { collapsed: boolean; onCollapse: () => void }) {
-  const { pathname } = useLocation()
   const { full } = useApp()
+  const { pathname } = useLocation()
   return (
     <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label="My space">
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
@@ -151,16 +151,19 @@ interface PageProps {
   bare?: boolean
   /** computer: this page is a side-menu item, so no "← parent" link (the phone keeps its back arrow) */
   top?: boolean
+  /** computer: page title and subtitle when they differ from the phone's */
+  dTitle?: string
+  dSub?: ReactNode
   children: ReactNode
   /** phone action bar fixed at the bottom */
   bar?: ReactNode
 }
 
-export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top }: PageProps) {
+export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub }: PageProps) {
   const here = useLocation().pathname
   const mobile = useIsMobile()
   const nav = useNavigate()
-  const { person } = useApp()
+  const { person, full } = useApp()
   const [collapsed, setCollapsed] = useState(false)
   if (mobile) {
     return (
@@ -183,6 +186,12 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
     )
   }
   const dBack = top || TOP_PATHS.has(here) ? undefined : back
+  // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
+  const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
+  const h1 = dTitle ?? (noHeading ? (money ? 'Loans & cooperative' : title) : heading ?? title)
+  const showH = !noHeading || !!dBack || money
+  const subD = dSub ?? (noHeading ? undefined : sub)
+  const boxed = !bare && ((dBack && width !== 'full') || money)
   return (
     <div className="d-shell">
       <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} />
@@ -195,26 +204,31 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
           <AccountMenu />
         </header>
         <OfflineBanner />
-        <main className={cx('d-content', width)}>
-          {(dBack || !noHeading || actions) && (
+        <main className={cx('d-content', money ? 'full' : width)}>
+          {(showH || actions) && (
             <div className="stack gsm">
               {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
-              {(!noHeading || dBack || actions) && (
-                <div className="row gmd wrap-row">
-                  {(!noHeading || dBack) && <div className="stack g2xs grow"><h1 className="h1">{noHeading ? title : heading ?? title}</h1>{sub && !noHeading && <p className="body c2">{sub}</p>}</div>}
-                  {actions}
-                </div>
-              )}
+              <div className="row gmd wrap-row">
+                {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && <p className="body c2">{subD}</p>}</div>}
+                {actions}
+              </div>
             </div>
           )}
-          {dBack && width !== 'full' && !bare ? (
+          {money && <MoneyTabs here={here} />}
+          {boxed ? (
             <div className="card pad-xl page-card">{children}{bar && <div className="d-bar">{bar}</div>}</div>
           ) : (<>{children}{bar && <div className="d-bar">{bar}</div>}</>)}
         </main>
       </div>
     </div>
   )
+}
+
+function MoneyTabs({ here }: { here: string }) {
+  const nav = useNavigate()
+  const v = here.startsWith('/cooperative') ? 'coop' : 'loans'
+  return <Tabs value={v} onChange={(t) => nav(t === 'coop' ? '/cooperative' : '/loans')} tabs={[{ value: 'loans', label: 'Loans and advances' }, { value: 'coop', label: 'Cooperative' }]} />
 }
 
 export function BottomNav() {

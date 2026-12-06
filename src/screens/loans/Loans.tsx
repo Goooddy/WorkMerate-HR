@@ -5,7 +5,8 @@ import {
   HandCoinsIcon, WalletIcon, HandshakeIcon, CheckCircleIcon, XCircleIcon, WarningCircleIcon, ArrowClockwiseIcon, HourglassMediumIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Check, Details, Empty, Field, RadioCards, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
+import { Alert, Badge, Btn, cx, Check, Details, Empty, Field, RadioCards, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor, type Req } from '../../data/requests'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
@@ -44,14 +45,12 @@ export function LoansPage() {
   const open = loans.filter((r) => r.status === 'waiting' || r.status === 'rejected' || (r.type === 'partner' && r.status === 'approved'))
   if (!full) return <Page title="Loans and advances" back="/" backLabel="Home"><div className="card"><Empty icon={<HandCoinsIcon />} title="Not on your company’s plan">Loans and the cooperative aren’t part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   return (
-    <Page title="Loans and advances" back="/" backLabel="Home" section="Loans & cooperative" actions={<Btn v="secondary" to="/cooperative" className="only-desktop">Cooperative</Btn>}>
+    <Page title="Loans and advances" back="/" backLabel="Home" section="Loans & cooperative" dTitle="Loans & cooperative">
       {loading ? <Skeleton lines={5} /> : !s.online ? (
-        <div className="card">
-          <Empty icon={<WarningCircleIcon />} title="We couldn’t work out your limit"
-            action={<Btn v="secondary" icon={<ArrowClockwiseIcon />} onClick={() => setRetry(retry + 1)}>Try again</Btn>}>
-            Your limit comes from this month’s pay and deductions. Check your connection and try again. Your past loans are safe.
-          </Empty>
-        </div>
+        <Empty icon={<WarningCircleIcon />} title="We couldn’t work out your limit"
+          action={<Btn v="secondary" icon={<ArrowClockwiseIcon />} onClick={() => setRetry(retry + 1)}>Try again</Btn>}>
+          Your limit comes from this month’s pay and deductions. Check your connection and try again. Your past loans are safe.
+        </Empty>
       ) : (
         <>
           <div className="card brand stack gxs">
@@ -61,35 +60,34 @@ export function LoansPage() {
               ? `One-third of your ${n0(L.pay)} pay, minus your ${n0(L.other)} ${L.otherLabel}. Rules set by your company.`
               : `30% of your ${n0(L.pay)} pay. Rules set by your company.`}</span>
           </div>
-          <div className="tile-grid">
+          <div className="stack gsm">
             <Row className="card" lead={<HandCoinsIcon />} title="Staff loan" sub="Up to 12 months · no interest" to="/loans/staff" />
             <Row className="card" lead={<WalletIcon />} title="Salary advance" sub={`Up to ${n0(L.pay)} · paid back over 3 months or more`} to="/loans/advance" />
             {s.persona !== 'aisha' && <Row className="card" lead={<HandshakeIcon />} title="From a partner lender" sub="Amana Finance or Bloom MFB · they decide · interest applies" to="/loans/partners" />}
           </div>
           {active.length > 0 && (
             <div className="stack gsm">
-              <h2 className="h4">Current</h2>
+              <h2 className="label c2">Current</h2>
               <div className="list card flush">
-                {active.map((r) => <Row key={r.id} to="/loans/statement" lead={r.type === 'advance' ? <WalletIcon /> : <HandCoinsIcon />} title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={<Badge tone="success">Paid out</Badge>} />)}
+                {active.map((r) => <Row key={r.id} to="/loans/statement" title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={<span className="label">Paid out</span>} />)}
               </div>
             </div>
           )}
           {open.length > 0 && (
             <div className="stack gsm">
-              <h2 className="h4">Requests</h2>
+              <h2 className="label c2">Requests</h2>
               <div className="list card flush">
-                {open.map((r) => <Row key={r.id} to={`/requests/${r.id}`} lead={r.type === 'partner' ? <HandshakeIcon /> : r.type === 'advance' ? <WalletIcon /> : <HandCoinsIcon />} title={r.title} sub={<span className="num">{r.sub}</span>}
+                {open.map((r) => <Row key={r.id} to={`/requests/${r.id}`} title={r.title} sub={<span className="num">{r.sub}</span>}
                   end={r.status === 'waiting' ? <Badge tone="warning">Waiting</Badge> : r.status === 'approved' ? <Badge tone="success">Approved</Badge> : <Badge tone="error">Not approved</Badge>} />)}
               </div>
             </div>
           )}
           <div className="stack gsm">
-            <h2 className="h4">Past</h2>
+            <h2 className="label c2">Past</h2>
             {s.persona === 'halima' ? (
-              <div className="list card flush"><Row lead={<HandCoinsIcon />} title="Staff loan · ₦240,000" sub={<span className="num">Paid off 30/06/2025</span>} end={<Badge>Closed</Badge>} /></div>
-            ) : <div className="card"><Empty icon={<HandCoinsIcon />} title="No loans yet">Loans you take will show here with their statements.</Empty></div>}
+              <div className="list card flush"><Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Paid off 30/06/2025</span>} end={<span className="label">Closed</span>} /></div>
+            ) : <Empty icon={<HandCoinsIcon />} title="No loans yet">Loans you take will show here with their statements.</Empty>}
           </div>
-          <Btn v="secondary" block className="only-mobile" onClick={() => nav('/cooperative')}>Cooperative</Btn>
         </>
       )}
     </Page>
@@ -117,6 +115,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const L = useLimits()
   const m = useManager()
   const nav = useNavigate()
+  const mobile = useIsMobile()
   const [kind, setKind] = useState<LoanKind>('personal')
   const K = KINDS[kind]
   const [guar, setGuar] = useState<string[]>([])
@@ -163,47 +162,85 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   }
   const err = tried && !amt ? 'Enter how much.' : overCap ? `Up to ${n0(cap)}` : overLimit ? `The most you can borrow over ${mo} months is ${n0(maxBorrow)}` : undefined
   const totalDed = monthly + L.other
-  return (
-    <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans and advances" width="form" bar={<Btn block onClick={send} disabled={overLimit || overCap}>Send request</Btn>}>
-      <div className="form-grid">
-        {!advance && <Select className="full" label="Loan type" required value={kind} title="Loan type"
-          onChange={(v) => { const k = v as LoanKind; setKind(k); setMonths(String(KINDS[k].months[KINDS[k].months.length - (k === 'personal' ? 1 : 2)])); setGuar([]) }}
-          options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: KINDS[k].sub }))} help={K.sub} />}
-        <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
-          error={err} help={advance ? `Up to one month’s pay: ${n0(L.pay)}` : undefined} />
-        <Select label="Pay back over" required value={months} onChange={setMonths} options={monthsOpts} title="Pay back over" help={advance && months === '3' ? '3 months is the shortest allowed' : undefined} />
-        {!advance && <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />}
-        {!advance && purpose === 'Something else' && <Field label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
-        {!advance && Array.from({ length: K.guarantors }, (_, gi) => (
-          <Select key={gi} label={K.guarantors > 1 ? `Guarantor ${gi + 1}` : 'Guarantor'} required value={guar[gi] ?? ''} title="Guarantor"
-            onChange={(v) => { const n = [...guar]; n[gi] = v; setGuar(n) }}
-            options={GUARANTORS.filter((x) => x.value !== `${s.persona === 'zainab' ? 'Zainab Ibrahim' : ''}` && !guar.some((y, yi) => yi !== gi && y === x.value))}
-            help="A permanent staff member. They accept in WorkMerate HR." error={tried && !guar[gi] ? 'Choose a guarantor.' : undefined} />
-        ))}
-      </div>
-      {amt > 0 && (
-        <>
-          <div className="card stack gxs">
-            <span className="label c2">{overLimit ? 'You’d repay' : 'You’ll repay'}</span>
-            <span className="kv-big">{Number.isInteger(Math.round(monthly * 100) / 100) ? n0(monthly) : naira(monthly)} a month</span>
-            <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : `For ${mo} months from your January 2027 pay.${overLimit ? '' : ' No interest.'}`}</span>
+  const fields = (
+    <>
+      {!advance && <Select className={mobile ? 'full' : undefined} label="Loan type" required value={kind} title="Loan type"
+        onChange={(v) => { const k = v as LoanKind; setKind(k); setMonths(String(KINDS[k].months[KINDS[k].months.length - (k === 'personal' ? 1 : 2)])); setGuar([]) }}
+        options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: KINDS[k].sub }))} help={K.sub} />}
+      <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
+        error={err} help={advance ? `Up to one month’s pay: ${n0(L.pay)}` : undefined} />
+      <Select label="Pay back over" required value={months} onChange={setMonths} options={monthsOpts} title="Pay back over" help={advance && months === '3' ? '3 months is the shortest allowed' : undefined} />
+      {!advance && <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />}
+      {!advance && purpose === 'Something else' && <Field className="full" label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
+      {!advance && Array.from({ length: K.guarantors }, (_, gi) => (
+        <Select key={gi} label={K.guarantors > 1 ? `Guarantor ${gi + 1}` : 'Guarantor'} required value={guar[gi] ?? ''} title="Guarantor"
+          onChange={(v) => { const n = [...guar]; n[gi] = v; setGuar(n) }}
+          options={GUARANTORS.filter((x) => x.value !== `${s.persona === 'zainab' ? 'Zainab Ibrahim' : ''}` && !guar.some((y, yi) => yi !== gi && y === x.value))}
+          help="A permanent staff member. They accept in WorkMerate HR." error={tried && !guar[gi] ? 'Choose a guarantor.' : undefined} />
+      ))}
+    </>
+  )
+  const repay = amt > 0 && (
+    <div className="card brand stack gxs">
+      <span className="label c2">{overLimit ? 'You’d repay' : 'You’ll repay'}</span>
+      <span className="kv-big">{Number.isInteger(Math.round(monthly * 100) / 100) ? n0(monthly) : naira(monthly)} a month</span>
+      <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : `For ${mo} months from your January 2027 pay.${overLimit || !mobile ? '' : ' No interest.'}`}</span>
+    </div>
+  )
+  const checks = amt > 0 && (
+    <div className="list flush checks">
+      <Row chevron={false} lead={monthly <= L.cap30 ? <CheckCircleIcon weight="fill" className="cs" /> : <XCircleIcon weight="fill" className="ce" />}
+        title={`Repayment is ${pct(monthly, L.pay)}% of your pay`} sub={`The limit is 30% (${n0(L.cap30)}).`} />
+      <Row chevron={false} lead={totalDed <= L.third ? <CheckCircleIcon weight="fill" className="cs" /> : <XCircleIcon weight="fill" className="ce" />}
+        title={totalDed <= L.third ? 'All deductions stay within one-third' : 'Deductions go over one-third'}
+        sub={`${n0(Math.round(totalDed))} of ${n0(Math.round(L.third))} a month${L.other ? `, with your ${n0(L.other)} ${L.otherLabel}` : ''}.`} />
+    </div>
+  )
+  const instead = amt > 0 && overLimit && !overCap && <Btn block={mobile} v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>
+  const route = !advance && (K.guarantors
+    ? <Alert tone="info">Goes to {guar.filter(Boolean).join(' and ') || (K.guarantors > 1 ? 'your guarantors' : 'your guarantor')} to accept as guarantor, then {m.name}, HR and the MD.</Alert>
+    : <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it’s approved.</Alert>)
+  if (!mobile) {
+    // E4 · 08 (desktop): one form for both kinds, four fields in a row, the repayment and checks beside it.
+    return (
+      <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" bare
+        dTitle={advance ? 'Apply for a salary advance' : 'Apply for a staff loan'} dSub={advance ? 'No interest. Up to one month’s pay, paid back over 3 months or more.' : 'No interest. Paid back from your salary.'}>
+        <div className="cols-main-side">
+          <div className="card pad-xl stack glg">
+            <div className="stack gsm" role="group" aria-label="What kind?">
+              <span className="label">What kind?</span>
+              <RadioCards name="kind" value={advance ? 'advance' : 'staff'} onChange={(v) => nav(v === 'advance' ? '/loans/advance' : '/loans/staff', { replace: true })} options={[
+                { value: 'staff', label: 'Staff loan', sub: 'Up to 12 months' },
+                { value: 'advance', label: 'Salary advance', sub: `Up to ${n0(L.pay)}, paid back over 3 months or more` },
+              ]} />
+            </div>
+            <div className={cx('form-grid', advance ? 'pair' : 'four')}>{fields}</div>
+            {instead}
+            {route}
+            <div className="row end"><Btn onClick={send} disabled={overLimit || overCap}>Send request</Btn></div>
           </div>
-          <div className="stack gsm">
-            <h2 className="h4">Can you take it?</h2>
-            <div className="list card flush">
-              <Row lead={monthly <= L.cap30 ? <CheckCircleIcon className="cs" /> : <XCircleIcon className="ce" />} leadPlain
-                title={`Repayment is ${pct(monthly, L.pay)}% of your pay`} sub={`The limit is 30% (${n0(L.cap30)}).`} />
-              <Row lead={totalDed <= L.third ? <CheckCircleIcon className="cs" /> : <XCircleIcon className="ce" />} leadPlain
-                title={totalDed <= L.third ? 'All deductions stay within one-third' : 'Deductions go over one-third'}
-                sub={`${n0(Math.round(totalDed))} of ${n0(Math.round(L.third))} a month${L.other ? `, with your ${n0(L.other)} ${L.otherLabel}` : ''}.`} />
+          <div className="stack gmd">
+            {repay}
+            <div className="card pad-lg stack gsm">
+              <h2 className="h4">Can you take it?</h2>
+              {checks || <p className="small c2">Enter how much you need to see if it fits your pay.</p>}
             </div>
           </div>
-          {overLimit && !overCap && <Btn block v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>}
+        </div>
+      </Page>
+    )
+  }
+  return (
+    <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={overLimit || overCap}>Send request</Btn>}>
+      <div className="form-grid">{fields}</div>
+      {amt > 0 && (
+        <>
+          {repay}
+          {advance ? checks : <div className="stack gsm"><h2 className="h4">Can you take it?</h2>{checks}</div>}
+          {instead}
         </>
       )}
-      {!advance && (K.guarantors
-        ? <Alert tone="info">Goes to {guar.filter(Boolean).join(' and ') || (K.guarantors > 1 ? 'your guarantors' : 'your guarantor')} to accept as guarantor, then {m.name}, HR and the MD.</Alert>
-        : <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it’s approved.</Alert>)}
+      {route}
     </Page>
   )
 }
@@ -220,7 +257,7 @@ export function LoanStatus({ r }: { r: Req }) {
   if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
   if (r.status === 'rejected') {
     return (
-      <Page title="Request" back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+      <Page title="Request" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">Funke Adeyemi (HR) didn’t approve your {n0(Number(d.amount))} {r.type === 'advance' ? 'salary advance' : 'staff loan'}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['HR’s reason', r.rejectReason], ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
         <div className="stack gsm">
@@ -237,7 +274,7 @@ export function LoanStatus({ r }: { r: Req }) {
   }
   const hrStage = d.stage === 'hr'
   return (
-    <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+    <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
       <div className="stack gsm">
         <Badge tone="warning">{hrStage ? 'With HR' : `Waiting for ${m.name}`}</Badge>
         <h1 className="h2">{isTop ? `Top-up · ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} over ${d.months} months`}</h1>
@@ -251,8 +288,8 @@ export function LoanStatus({ r }: { r: Req }) {
         { title: 'Paid into your account', sub: 'By payroll, after a second check', state: 'todo' },
       ]} />
       <div className="stack gsm">
-        <Btn block v="secondary" to="/loans">Back to Loans</Btn>
-        <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
+        <Btn block to="/loans">Back to Loans</Btn>
+        <Btn block v="secondary" onClick={cancel}>Cancel request</Btn>
       </div>
     </Page>
   )
@@ -268,7 +305,7 @@ export function LoanStatement() {
   const [how, setHow] = useState('salary')
   const [err, setErr] = useState('')
   const early = pflag<number>('earlyRepay')
-  if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans and advances"><div className="card"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></div></Page>
+  if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans & cooperative"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></Page>
   const total = Number(loan.data?.amount)
   const monthly = Number(loan.data?.monthly)
   const months = Number(loan.data?.months)
@@ -282,13 +319,14 @@ export function LoanStatement() {
   }
   const sched = ['January 2027', 'February 2027', 'March 2027', 'April 2027', 'May 2027', 'June 2027'].slice(0, Math.min(6, months))
   return (
-    <Page title={loan.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans and advances" width="narrow" sub={<span className="num">Paid into your account 09/12/2026</span>}>
+    <Page title={loan.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="narrow" dTitle="Loans & cooperative">
       <Badge tone="success">Paid into your account 09/12/2026</Badge>
-      <div className="card stack gxs">
+      <div className="card brand stack gxs">
         <span className="label c2">Left to pay</span>
         <span className="kv-big">{n0(left)}</span>
         <span className="small c2 num">0 of {months} repayments made</span>
       </div>
+      <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - left) / total) * 100}%` }} /></div>
       <Details variant="stacked-boxed" rows={[
         ['Next deduction', <span className="num">{n0(monthly)} on 25/01/2027</span>],
         ['Last deduction', <span className="num">{months === 12 ? '25/12/2027' : `25/${String(months).padStart(2, '0')}/2027`}</span>],
@@ -296,7 +334,7 @@ export function LoanStatement() {
         early ? ['Early repayment', <span className="num">{naira(early)} from December’s pay</span>] : null,
       ]} />
       <div className="stack gsm">
-        <h2 className="h4">Repayments</h2>
+        <h2 className="label c2">Repayments</h2>
         <div className="list card flush">
           {sched.map((mth) => <Row key={mth} title={mth} sub="From your payslip" end={<span className="label num">{n0(monthly)}</span>} />)}
         </div>
@@ -326,7 +364,7 @@ export function EarlyRepaid() {
   const monthly = Number(loan?.data?.monthly ?? 50000)
   const sooner = Math.floor(a / monthly)
   return (
-    <Page title="Done" back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+    <Page title="Done" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Early repayment set up">{naira(a)} comes off your loan in December’s pay. Your new balance shows after 24/12.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Paying now', <span className="num">{naira(a)}</span>], ['Left after', <span className="num">{naira(total - a)}</span>], ['Monthly from January', <span className="num">{naira(monthly)}{sooner ? ` · ends ${sooner} months sooner` : ''}</span>]]} />
       <Btn block to="/loans">Back to Loans</Btn>
@@ -390,13 +428,15 @@ type LenderId = keyof typeof LENDERS
 /** E4 · 19 Partner lenders */
 export function PartnerLenders() {
   return (
-    <Page title="Partner lenders" back="/loans" backLabel="Loans and advances" width="narrow" sub="Lenders McGeorge works with">
-      <h2 className="h4 only-mobile">Lenders McGeorge works with</h2>
+    <Page title="Partner lenders" back="/loans" backLabel="Loans & cooperative" width="narrow">
+      <div className="stack gsm">
+      <h2 className="label c2">Lenders McGeorge works with</h2>
       <div className="list card flush">
         {(Object.keys(LENDERS) as LenderId[]).map((k) => {
           const l = LENDERS[k]
-          return <Row key={k} to={`/loans/partners/${k}`} lead={<HandshakeIcon />} title={l.name} sub={<span className="num">Up to {n0(l.max)} · {l.rateText} · {l.decision} · Federal Competition and Consumer Protection Commission (FCCPC) registered</span>} />
+          return <Row key={k} to={`/loans/partners/${k}`} title={l.name} sub={<span className="num">Up to {n0(l.max)} · {l.rateText} · {l.decision} · Federal Competition and Consumer Protection Commission (FCCPC) registered</span>} />
         })}
+      </div>
       </div>
       <Alert tone="info">The lender decides, not McGeorge. McGeorge only checks your one-third limit and takes the repayment from your pay. Compare with a staff loan first: it’s interest-free.</Alert>
     </Page>
@@ -483,7 +523,7 @@ export function PartnerStatus({ r }: { r: Req }) {
   const short = l.name.split(' ')[0]
   if (r.status === 'approved') {
     return (
-      <Page title={l.name} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+      <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title={`${short} approved your loan`}>{n0(Number(d.amount))} is paid into {L.bank} within 1 working day. {n0(Math.round(Number(d.monthly)))} comes off your pay from January 2027 and goes to {short}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Loan agreement', 'Sent to your email · filed in Documents']]} />
         <Btn block to="/loans">Back to Loans</Btn>
@@ -492,7 +532,7 @@ export function PartnerStatus({ r }: { r: Req }) {
   }
   if (r.status === 'rejected') {
     return (
-      <Page title={l.name} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+      <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title={`${short} couldn’t approve it`}>Nothing comes off your pay.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Their reason', r.rejectReason], ['Other options', 'A staff loan from McGeorge is interest-free.']]} />
         <Btn block to="/loans">Back to Loans</Btn>
@@ -505,12 +545,12 @@ export function PartnerStatus({ r }: { r: Req }) {
     nav('/loans')
   }
   return (
-    <Page title={l.name} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+    <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
       <ResultHead tone="info" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{String(d.sentAt)}</span>], ['Status', `Waiting for ${l.name} · ${l.wait}`]]} />
       <div className="stack gsm">
-        <Btn block v="secondary" to="/loans">Back to Loans</Btn>
-        <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
+        <Btn block to="/loans">Back to Loans</Btn>
+        <Btn block v="secondary" onClick={cancel}>Cancel request</Btn>
       </div>
     </Page>
   )
@@ -526,7 +566,7 @@ function GuarantorStatus({ r }: { r: Req }) {
   const first = g[0]?.split(' ')[0] ?? 'They'
   if (r.status === 'rejected') {
     return (
-      <Page title={r.title} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+      <Page title={r.title} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title={`${r.title} not sent`}>{g[0]} declined to guarantee your {r.title.toLowerCase()}, so it didn’t go to {m.name}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Their note', r.rejectReason], ['What you can do', 'Choose another guarantor. It must be a permanent staff member.']]} />
         <Btn block onClick={() => { updateRequest(r.id, { status: 'cancelled' }); nav('/loans/staff') }}>Choose another guarantor</Btn>
@@ -539,7 +579,7 @@ function GuarantorStatus({ r }: { r: Req }) {
     nav('/loans')
   }
   return (
-    <Page title={r.title} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+    <Page title={r.title} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
       <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
       <Timeline items={[
         ...g.map((x) => ({ title: x, sub: 'Waiting to accept as guarantor', state: 'now' as const })),
@@ -550,6 +590,27 @@ function GuarantorStatus({ r }: { r: Req }) {
         <Btn block v="secondary" to="/loans">Back to Loans and advances</Btn>
         <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
       </div>
+    </Page>
+  )
+}
+
+/** Past loan (the "Closed" row on E4 · 01). Figma has no frame for it: a read-only statement, logged in RESERVATIONS. */
+export function PastLoan() {
+  const { toast } = useApp()
+  return (
+    <Page title="Staff loan" back="/loans" backLabel="Loans & cooperative" width="narrow" dTitle="Loans & cooperative">
+      <Badge>Closed</Badge>
+      <div className="card brand stack gxs">
+        <span className="label c2">Staff loan</span>
+        <span className="kv-big">₦240,000</span>
+        <span className="small c2 num">Paid off 30/06/2025 · 12 of 12 repayments made</span>
+      </div>
+      <Details variant="stacked-boxed" rows={[
+        ['Paid into your account', <span className="num">05/07/2024</span>],
+        ['Repayments', <span className="num">₦20,000 a month · July 2024 to June 2025</span>],
+        ['Loan', <span className="num">₦240,000 · no interest</span>],
+      ]} />
+      <Btn block v="secondary" onClick={() => toast('Downloading your loan statement (PDF)…')}>Download statement (PDF)</Btn>
     </Page>
   )
 }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { PiggyBankIcon, CheckCircleIcon, HourglassMediumIcon, XCircleIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
+import { useIsMobile } from '../../components/useIsMobile'
 import { Alert, Btn, Details, Empty, Field, RadioCards, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
@@ -32,6 +33,7 @@ export function useCoop() {
 export function CooperativePage() {
   const { s, full, toast, addRequest } = useApp()
   const nav = useNavigate()
+  const mobile = useIsMobile()
   const loading = useLoading()
   const c = useCoop()
   const req = (k: string) => s.requests.find((r) => r.persona === s.persona && r.type === 'cooperative' && r.data?.kind === k && r.status !== 'cancelled')
@@ -91,37 +93,7 @@ export function CooperativePage() {
     ['September 2026', 'From your pay', `+${n0(c.monthly)}`],
     ['August 2026', 'Dividend for 2025', `+${n0(c.dividend)}`],
   ]
-  return (
-    <Page title="Cooperative" back="/loans" backLabel="Loans and advances" section="Loans & cooperative">
-      {loading ? <Skeleton lines={5} /> : (
-        <>
-          <div className="card brand stack gxs">
-            <span className="label c2">Savings balance</span>
-            <span className="kv-big">{n0(c.balance)}</span>
-            <span className="small c2 num">Member since {c.since} · {saving?.status === 'approved' ? `${n0(Number(saving.data?.amount))} a month from January 2027` : `${n0(c.monthly)} a month`}</span>
-          </div>
-          {saving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Sent to Yetunde Bakare. Your saving stays {n0(c.monthly)} until she approves.</Alert>}
-          {saving?.status === 'approved' && <Alert tone="success">Approved by Yetunde Bakare. {n0(Number(saving.data?.amount))} from your January pay.</Alert>}
-          {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>See why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
-          {leaving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Request to leave sent to Yetunde Bakare. Your savings stay in until she approves.</Alert>}
-          {leaving?.status === 'rejected' && <Alert tone="error" title="Can’t leave yet" action={<button className="link" onClick={() => nav(`/requests/${leaving.id}`)}>See why</button>}>Yetunde Bakare couldn’t approve your request to leave.</Alert>}
-          {loanReq && loanReq.status !== 'approved' && loanReq.status !== 'rejected' && <Alert tone="info" icon={<HourglassMediumIcon />} action={<button className="link" onClick={() => nav(`/requests/${loanReq.id}`)}>See progress</button>}>Cooperative loan of {n0(Number(loanReq.data?.amount))}: {loanReq.status === 'returned' ? 'a guarantor declined' : 'waiting for your guarantors'}.</Alert>}
-          <Details variant="stacked-boxed" rows={[['Cooperative loan', c.loan ? <span className="num">{n0(c.loan.amount)} · {n0(c.loan.monthly)} a month from January 2027</span> : 'None'], ['You could borrow', <span className="num">Up to {n0(c.balance * 2)}</span>]]} />
-          <div className="stack gsm">
-            <h2 className="h4">This year</h2>
-            <div className="list card flush">
-              {rows.map(([t, sub, v]) => <Row key={t} title={t} sub={sub} end={<span className="label num cs">{v}</span>} />)}
-            </div>
-          </div>
-          <div className="stack gsm">
-            <Btn block v="secondary" to="/cooperative/saving">Change monthly savings</Btn>
-            {!c.loan && !(loanReq && loanReq.status !== 'rejected') && <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>}
-            <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
-            {!(leaving?.status === 'waiting') && <Btn block v="tertiary" onClick={() => { setAmount(''); setErr(''); setMode('part'); setSheet(true) }}>Withdraw from the cooperative</Btn>}
-          </div>
-        </>
-      )}
-      {sheet && (
+  const withdrawSheet = (
         <Sheet title="Withdraw" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>{mode === 'leave' ? 'Ask to leave' : 'Send request'}</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
           <RadioCards name="mode" value={mode} onChange={setMode} options={[
             { value: 'part', label: 'Take out part of my savings', sub: 'Stay a member and keep saving' },
@@ -136,7 +108,96 @@ export function CooperativePage() {
           )}
           {mode === 'leave' && <p className="small c2">You get all {n0(c.balance)}, plus your share of the 2026 dividend when it’s declared. The secretary checks you have no society loan and aren’t a guarantor, then the society pays into {currentBank(s)} within 14 days. Deductions stop from January 2027.</p>}
         </Sheet>
+  )
+  const alerts = (
+    <>
+      {saving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Sent to Yetunde Bakare. Your saving stays {n0(c.monthly)} until she approves.</Alert>}
+      {saving?.status === 'approved' && <Alert tone="success">Approved by Yetunde Bakare. {n0(Number(saving.data?.amount))} from your January pay.</Alert>}
+      {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>See why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
+      {leaving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Request to leave sent to Yetunde Bakare. Your savings stay in until she approves.</Alert>}
+      {leaving?.status === 'rejected' && <Alert tone="error" title="Can’t leave yet" action={<button className="link" onClick={() => nav(`/requests/${leaving.id}`)}>See why</button>}>Yetunde Bakare couldn’t approve your request to leave.</Alert>}
+      {loanReq && loanReq.status !== 'approved' && loanReq.status !== 'rejected' && <Alert tone="info" icon={<HourglassMediumIcon />} action={<button className="link" onClick={() => nav(`/requests/${loanReq.id}`)}>See progress</button>}>Cooperative loan of {n0(Number(loanReq.data?.amount))}: {loanReq.status === 'returned' ? 'a guarantor declined' : 'waiting for your guarantors'}.</Alert>}
+    </>
+  )
+  const canBorrow = !c.loan && !(loanReq && loanReq.status !== 'rejected')
+  const openWithdraw = () => { setAmount(''); setErr(''); setMode('part'); setSheet(true) }
+  if (!mobile) {
+    // E5 · 06 (desktop): statement table on the left; balance, monthly saving and loan cards on the right.
+    const hist: [string, string, number][] = [
+      ['November 2026', 'Saving from your pay', c.monthly], ['October 2026', 'Saving from your pay', c.monthly], ['September 2026', 'Saving from your pay', c.monthly],
+      ['August 2026', 'Saving from your pay', c.monthly], ['August 2026', `Dividend for 2025`, c.dividend], ['July 2026', 'Saving from your pay', c.monthly], ['June 2026', 'Saving from your pay', c.monthly],
+    ]
+    let bal = c.balance
+    const tRows = hist.map(([mth, what, amt]) => { const row = { mth, what, amt, bal }; bal -= amt; return row })
+    return (
+      <Page title="Cooperative" back="/loans" backLabel="Loans & cooperative" bare dTitle="Loans & cooperative" dSub={<span className="num">McGeorge Staff Cooperative · member since {c.since}</span>}
+        actions={<div className="row gsm">
+          <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
+          {!(leaving?.status === 'waiting') && <Btn v="secondary" onClick={openWithdraw}>Withdraw from the cooperative</Btn>}
+        </div>}>
+        {loading ? <Skeleton lines={5} /> : (
+          <>
+            {alerts}
+            <div className="cols-main-side">
+              <div className="card pad-xl stack gmd">
+                <h2 className="h4">2026 statement</h2>
+                <div className="table-card">
+                  <table className="table">
+                    <thead><tr><th>Month</th><th>What</th><th className="num-r">Amount</th><th className="num-r">Balance</th></tr></thead>
+                    <tbody>{tRows.map((r, i) => <tr key={i}><td>{r.mth}</td><td>{r.what}</td><td className="num num-r">{n0(r.amt)}</td><td className="num num-r">{n0(r.bal)}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="stack gmd">
+                <div className="card brand stack gxs">
+                  <span className="label c2">Savings balance</span>
+                  <span className="kv-big">{n0(c.balance)}</span>
+                  <span className="small c2 num">You could borrow up to {n0(c.balance * 2)}</span>
+                </div>
+                <div className="card pad-lg stack gmd">
+                  <h2 className="h4">Monthly saving</h2>
+                  <Details rows={[['From your pay', <span className="num">{saving?.status === 'approved' ? `${n0(Number(saving.data?.amount))} from January 2027` : n0(c.monthly)}</span>], ['Next change allowed', <span className="num">From 01/01/2027</span>]]} />
+                  <Btn block v="secondary" to="/cooperative/saving">Change monthly savings</Btn>
+                </div>
+                <div className="card pad-lg stack gmd">
+                  <h2 className="h4">Cooperative loan</h2>
+                  <p className="small c2 num">{c.loan ? `${n0(c.loan.amount)} · ${n0(c.loan.monthly)} a month from January 2027.` : `No cooperative loan. Borrow up to twice your savings at 5% flat.`}</p>
+                  {canBorrow && <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+        {sheet && withdrawSheet}
+      </Page>
+    )
+  }
+  return (
+    <Page title="Cooperative" back="/loans" backLabel="Loans & cooperative" section="Loans & cooperative">
+      {loading ? <Skeleton lines={5} /> : (
+        <>
+          <div className="card brand stack gxs">
+            <span className="label c2">Savings balance</span>
+            <span className="kv-big">{n0(c.balance)}</span>
+            <span className="small c2 num">Member since {c.since} · {saving?.status === 'approved' ? `${n0(Number(saving.data?.amount))} a month from January 2027` : `${n0(c.monthly)} a month`}</span>
+          </div>
+          {alerts}
+          <Details variant="stacked-boxed" rows={[['Cooperative loan', c.loan ? <span className="num">{n0(c.loan.amount)} · {n0(c.loan.monthly)} a month from January 2027</span> : 'None'], ['You could borrow', <span className="num">Up to {n0(c.balance * 2)}</span>]]} />
+          <div className="stack gsm">
+            <h2 className="h4">This year</h2>
+            <div className="list card flush">
+              {rows.map(([t, sub, v]) => <Row key={t} title={t} sub={sub} end={<span className="label num cs">{v}</span>} />)}
+            </div>
+          </div>
+          <div className="stack gsm">
+            <Btn block v="secondary" to="/cooperative/saving">Change monthly savings</Btn>
+            {canBorrow && <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>}
+            <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
+            {!(leaving?.status === 'waiting') && <Btn block v="tertiary" onClick={openWithdraw}>Withdraw from the cooperative</Btn>}
+          </div>
+        </>
       )}
+      {sheet && withdrawSheet}
     </Page>
   )
 }
