@@ -1,0 +1,381 @@
+// The Me tab (E8 · 01 / E8 · 18) and its money pages: beneficiaries (E8 · 19 – 23), bank account change (E8 · 02 – 03),
+// pension and extra pension (E9 · 01, 05, 06), NHF stop or join (E2 · 09 – 12).
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  UserCircleIcon, UsersIcon, BankIcon, PercentIcon, BriefcaseIcon, FileTextIcon, CertificateIcon, FoldersIcon, LaptopIcon,
+  PiggyBankIcon, CurrencyNgnIcon, ListChecksIcon, HouseLineIcon, ShieldCheckIcon, UserPlusIcon, UserMinusIcon, StarIcon,
+  GraduationCapIcon, QuestionIcon, BellIcon, LockIcon, GearIcon, SignOutIcon, HourglassMediumIcon, CheckCircleIcon, PlusIcon, TrashIcon,
+} from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Avatar, Badge, Btn, Check, CodeInput, Details, Field, Row, Select, useLoading, Skeleton } from '../../components/ui'
+import { useApp } from '../../store/app'
+import { outcomeFor } from '../../data/requests'
+import { BANKS, currentBank } from '../../data/bank'
+import { groupDigits, naira, parseNaira } from '../../data/dates'
+import type { PersonaId } from '../../data/people'
+import { ResultHead } from '../common'
+import { useCoop } from '../coop/Cooperative'
+
+const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
+  halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
+  kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '14/01/2022', grade: 'Grade 5 · Step 1' },
+  tunde: { pfa: 'ARM Pension', pin: 'PEN100290017720', since: '02/05/2021', grade: 'Grade 5 · Step 3' },
+  zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
+  aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 1' },
+}
+const maskPin = (p: string) => `PEN••••••${p.slice(-4)}`
+
+export function useNhf() {
+  const { pflag } = useApp()
+  return (pflag<string>('nhf') ?? 'in') as 'in' | 'stopped'
+}
+
+export function MePage() {
+  const { s, person, full, signOut } = useApp()
+  const nav = useNavigate()
+  const loading = useLoading()
+  const coop = useCoop()
+  const nhf = useNhf()
+  const bankReq = s.requests.find((r) => r.persona === s.persona && r.type === 'bank' && r.status === 'waiting')
+  const bank = currentBank(s)
+  const openExp = s.requests.filter((r) => r.persona === s.persona && r.type === 'expense' && r.status === 'waiting').length
+  const P = PENSION[s.persona]
+  const g = (title: string, rows: React.ReactNode) => <div className="stack gsm"><h2 className="h4">{title}</h2><div className="list card flush">{rows}</div></div>
+  return (
+    <Page title="Me" tab section="My profile">
+      <div className="row gmd">
+        <Avatar initials={person.initials} size="lg" />
+        <div className="stack g2xs" style={{ minWidth: 0 }}>
+          <span className="h3">{person.first} {person.last}</span>
+          <span className="small c2">{person.title} · {person.location.replace(' branch', '').replace('Head office, ', '')}</span>
+          <span className="small c2 num">{person.staffId}</span>
+        </div>
+      </div>
+      {bankReq && <Alert tone="warning" icon={<HourglassMediumIcon />} title="Bank change waiting for approval" action={<button className="link" onClick={() => nav(`/requests/${bankReq.id}`)}>See progress</button>}>Your pay keeps going to {bank} until it’s approved.</Alert>}
+      {loading ? <Skeleton lines={8} /> : (
+        <div className="me-grid">
+          {g('My details', <>
+            <Row lead={<UserCircleIcon />} title="Personal details" sub="Phone, address, next of kin" to="/me/details" />
+            <Row lead={<UsersIcon />} title="Beneficiaries" sub="2 people · group life cover" to="/me/beneficiaries" />
+            <Row lead={<BankIcon />} title="Bank account" sub={<span className="num">{bank} · {bankReq ? 'change waiting' : 'change it here'}</span>} to={bankReq ? `/requests/${bankReq.id}` : '/me/bank'} />
+            <Row lead={<BankIcon />} title="Pension" sub={<span className="num">{P.pfa} · {maskPin(P.pin)}</span>} to="/me/pension" />
+            <Row lead={<PercentIcon />} title="Tax ID and National Identification Number (NIN)" sub="Kano State Internal Revenue Service" to="/me/tax-id" />
+            <Row lead={<BriefcaseIcon />} title="Job" sub={<span className="num">{P.grade} · since {P.since}</span>} to="/me/job" />
+          </>)}
+          {g('My file', <>
+            <Row lead={<FileTextIcon />} title="Memos" sub="Circulars and memos sent to you" to="/memos" />
+            <Row lead={<CertificateIcon />} title="Letters" sub="Letters McGeorge has issued to you" to="/letters" />
+            <Row lead={<FoldersIcon />} title="Documents" sub="Certificates, guarantor forms, ID" to="/me/documents" />
+            <Row lead={<LaptopIcon />} title="My assets" sub="Laptop, ID card, headset, uniform" to="/me/assets" />
+          </>)}
+          {g('Money and more', <>
+            {full && <Row lead={<PiggyBankIcon />} title="Cooperative" sub={coop ? <span className="num">{naira(coop.balance, 0)} saved · {naira(coop.monthly, 0)} a month</span> : 'Not a member yet · join'} to="/cooperative" />}
+            <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
+            <Row lead={<ListChecksIcon />} title="Contribution passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
+            <Row lead={<HouseLineIcon />} title="Rent relief" sub="Send your tenancy agreement · lowers your tax" to="/me/rent-relief" />
+            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'You’re in · ₦3,875 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
+            <Row lead={<ShieldCheckIcon />} title="My insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
+            <Row lead={<UserPlusIcon />} title="Refer someone for a job" sub="₦50,000 if they pass probation" to="/me/refer" />
+            <Row lead={<UserMinusIcon />} title="Resign" sub="Tell us you’re leaving" to="/me/resign" />
+          </>)}
+          {g('My growth', <>
+            <Row lead={<StarIcon />} title="Appraisals" sub="2026 self-review due 12/12" to="/appraisals" />
+            <Row lead={<GraduationCapIcon />} title="Training" sub="CRM admin booked for February" to="/training" />
+          </>)}
+          {g('Help', <Row lead={<QuestionIcon />} title="Ask a question" to="/me/ask" />)}
+          {g('Settings', <>
+            <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
+            <Row lead={<LockIcon />} title="Sign-in and security" to="/me/security" />
+            <Row lead={<GearIcon />} title="Your settings" to="/me/settings" />
+            <Row lead={<LockIcon />} title="Privacy and consent" to="/me/privacy" />
+            <Row lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+          </>)}
+        </div>
+      )}
+      {false && <button onClick={signOut} />}
+    </Page>
+  )
+}
+
+/* ---------------- Beneficiaries ---------------- */
+interface Ben { name: string; rel: string; phone: string; share: string }
+const BENS: Record<PersonaId, Ben[]> = {
+  halima: [{ name: 'Abdullahi Bello', rel: 'Spouse', phone: '+234 806 221 1190', share: '60' }, { name: 'Hauwa Bello', rel: 'Mother', phone: '+234 803 445 7712', share: '40' }],
+  kunle: [{ name: 'Bisi Adebisi', rel: 'Spouse', phone: '+234 802 114 7731', share: '70' }, { name: 'Tolu Adebisi', rel: 'Son', phone: '', share: '30' }],
+  tunde: [{ name: 'Kemi Bakare', rel: 'Sister', phone: '+234 805 330 2290', share: '100' }],
+  zainab: [{ name: 'Ibrahim Sani', rel: 'Brother', phone: '+234 809 772 5521', share: '100' }],
+  aisha: [{ name: 'Musa Lawal', rel: 'Father', phone: '+234 803 440 6612', share: '100' }],
+}
+const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
+const maskPhone = (p: string) => (p ? p.replace(/(\+234 \d{3}) \d{3} (\d{4})/, '$1 ••• $2') : '')
+const CHILD = ['Daughter', 'Son']
+
+function useBens() {
+  const { s } = useApp()
+  const req = s.requests.find((r) => r.persona === s.persona && r.type === 'details' && r.data?.kind === 'beneficiaries' && r.status !== 'cancelled')
+  const approved = req?.status === 'approved' ? (req.data?.list as Ben[]) : undefined
+  return { list: approved ?? BENS[s.persona], req }
+}
+
+export function Beneficiaries() {
+  const { s } = useApp()
+  const { list, req } = useBens()
+  const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your yearly pay'
+  return (
+    <Page title="Beneficiaries" back="/me" backLabel="Me" width="narrow">
+      <div className="stack gsm">
+        <h2 className="h4">Group life cover</h2>
+        <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your yearly pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
+      </div>
+      <div className="stack gsm">
+        <h2 className="h4">Who receives it</h2>
+        <div className="list card flush">
+          {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} />)}
+        </div>
+      </div>
+      {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
+      {req?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
+      {req?.status === 'rejected' && <Alert tone="error">HR didn’t approve the change: “{req.rejectReason}” Your list hasn’t changed.</Alert>}
+      {!req || req.status !== 'waiting' ? (
+        <>
+          {!req && <p className="small c2">If you die in service, the insurer pays these people. Keep the list up to date.</p>}
+          <Btn block v={req?.status === 'rejected' ? 'primary' : 'secondary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Change and send again' : 'Request a change'}</Btn>
+        </>
+      ) : null}
+    </Page>
+  )
+}
+
+export function ChangeBeneficiaries() {
+  const { s, addRequest, updateRequest, toast } = useApp()
+  const nav = useNavigate()
+  const { list, req } = useBens()
+  const [rows, setRows] = useState<Ben[]>(list.map((b) => ({ ...b })))
+  const [tried, setTried] = useState(false)
+  const total = rows.reduce((n, b) => n + (Number(b.share) || 0), 0)
+  const up = (i: number, k: keyof Ben, v: string) => setRows(rows.map((b, j) => (j === i ? { ...b, [k]: v } : b)))
+  const send = () => {
+    setTried(true)
+    if (total !== 100 || rows.some((b) => !b.name.trim() || !b.rel || !Number(b.share))) return
+    const data = { kind: 'beneficiaries', list: rows, autoDecide: outcomeFor(s.persona) }
+    if (req) updateRequest(req.id, { status: 'cancelled' })
+    addRequest({
+      id: 'BEN-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Beneficiary change', sub: `${rows.length} people · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/beneficiaries',
+      rejectReason: rows.some((b) => CHILD.includes(b.rel)) ? `${rows.find((b) => CHILD.includes(b.rel))!.name.split(' ')[0]} is under 18. Name an adult trustee to receive their share.` : 'Please add a phone number for each adult beneficiary.',
+      data,
+    })
+    toast('Sent to HR. We’ll tell you when it’s approved.')
+    nav('/me/beneficiaries', { replace: true })
+  }
+  return (
+    <Page title="Change beneficiaries" back="/me/beneficiaries" backLabel="Beneficiaries" width="form" bar={<Btn block onClick={send} disabled={total !== 100}>Send to HR</Btn>}>
+      {rows.map((b, i) => (
+        <div key={i} className="card stack gmd">
+          <div className="row gsm"><h2 className="h4 grow">Person {i + 1}</h2>{rows.length > 1 && <button className="icon-btn" aria-label={`Remove person ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></button>}</div>
+          <div className="form-grid">
+            <Field label="Full name" required value={b.name} onChange={(v) => up(i, 'name', v)} error={tried && !b.name.trim() ? 'Enter their full name.' : undefined} />
+            <Select label="Relationship" required value={b.rel} onChange={(v) => up(i, 'rel', v)} options={RELS} title="Relationship" />
+            <Field label="Phone" optional inputMode="tel" value={b.phone} onChange={(v) => up(i, 'phone', v)} placeholder="—" />
+            <Field label="Share (%)" required inputMode="numeric" suffix="%" value={b.share} onChange={(v) => up(i, 'share', v.replace(/\D/g, '').slice(0, 3))} />
+          </div>
+        </div>
+      ))}
+      <Btn v="secondary" icon={<PlusIcon />} onClick={() => setRows([...rows, { name: '', rel: '', phone: '', share: '' }])} disabled={rows.length >= 5}>Add another person</Btn>
+      <div className="card row gsm"><span className="label grow">Total</span><span className={total === 100 ? 'label num cs' : 'label num ce'}>{total}% {total === 100 ? '✓' : `· must be 100%`}</span></div>
+      <Alert tone="info">Shares must add up to 100%. HR checks the change, then tells the insurer.</Alert>
+    </Page>
+  )
+}
+
+/* ---------------- Bank account change ---------------- */
+export function ChangeBank() {
+  const { s, person, addRequest } = useApp()
+  const nav = useNavigate()
+  const now = currentBank(s)
+  const [bank, setBank] = useState('')
+  const [acct, setAcct] = useState('')
+  const [step, setStep] = useState<'form' | 'code'>('form')
+  const [code, setCode] = useState('')
+  const [tried, setTried] = useState(false)
+  const full = `${person.first} ${person.last}`.toUpperCase()
+  const ok10 = /^\d{10}$/.test(acct)
+  const pending = s.requests.find((r) => r.persona === s.persona && r.type === 'bank' && r.status === 'waiting')
+  if (pending) return <Page title="Bank account" back="/me" backLabel="Me"><Alert tone="info">A bank change is already in progress.</Alert><Btn to={`/requests/${pending.id}`}>See progress</Btn></Page>
+  if (step === 'code') {
+    const send = () => {
+      if (code.length < 6) { setTried(true); return }
+      const id = 'BNK-' + Date.now().toString().slice(-4)
+      addRequest({
+        id, persona: s.persona, type: 'bank', title: 'Bank account change', sub: `To ${bank} ••••${acct.slice(-4)} · sent 05/12`, status: 'waiting', waitingOn: 'With HR', to: `/requests/${id}`,
+        data: { from: now, to: `${bank} ••••${acct.slice(-4)}`, name: full, sentAt: '05/12/2026, 19:42', wrongName: `${person.first.toUpperCase()} B. ${s.persona === 'kunle' ? 'ADEBAYO' : 'MUSA'}`, autoDecide: outcomeFor(s.persona) },
+      })
+      nav(`/requests/${id}`, { replace: true })
+    }
+    return (
+      <Page title="Bank account" back="/me/bank" backLabel="Bank account" width="narrow" bar={<Btn block onClick={send}>Send request</Btn>}>
+        <h1 className="h2">Confirm it’s you</h1>
+        <p className="body c2 num">We sent a 6-digit code to {person.phoneMasked}, the phone on your record.</p>
+        <CodeInput value={code} onChange={setCode} error={tried && code.length < 6} />
+        {tried && code.length < 6 && <span className="small ce">Enter all 6 digits.</span>}
+        <p className="small c2 num">Code expires in 4:52 · Send it again in 0:58</p>
+      </Page>
+    )
+  }
+  return (
+    <Page title="Bank account" back="/me" backLabel="Me" width="form" bar={<Btn block onClick={() => { setTried(true); if (bank && ok10) setStep('code') }}>Continue</Btn>}>
+      <p className="body c2">Your salary, loans and refunds will be paid into the new account. The account must be in your own name.</p>
+      <Details variant="stacked-boxed" rows={[['Paid into now', <span className="num">{now}</span>]]} />
+      <div className="form-grid">
+        <Select label="New bank" required value={bank} onChange={setBank} title="New bank"
+          options={BANKS.map((b) => ({ value: b, label: b, sub: now.startsWith(b) ? 'Your current bank' : undefined, disabled: now.startsWith(b) }))} error={tried && !bank ? 'Choose the bank.' : undefined} />
+        <Field label="Account number" required inputMode="numeric" maxLength={10} value={acct} onChange={(v) => setAcct(v.replace(/\D/g, ''))} help="10 digits (NUBAN)"
+          error={tried && !ok10 ? 'Enter the 10-digit account number.' : undefined} />
+      </div>
+      {bank && ok10 && <Alert tone="success" title={full}>The bank’s name for this account matches your record</Alert>}
+      <Alert tone="info">HR checks it and a second approver signs it off. Until then your pay goes to {now.split(' ••••')[0]}. We’ll text {person.phoneMasked} at each step — if you didn’t ask for this, tell HR straight away.</Alert>
+    </Page>
+  )
+}
+
+/* ---------------- Pension ---------------- */
+export function PensionPage() {
+  const { s, toast, pflag } = useApp()
+  const P = PENSION[s.persona]
+  const [show, setShow] = useState(false)
+  const extra = pflag<number>('pensionExtra')
+  return (
+    <Page title="Pension" back="/me" backLabel="Me" width="narrow">
+      <Details variant="stacked-boxed" rows={[
+        ['Pension fund administrator', `${P.pfa} Pension Managers`.replace('Pension Pension', 'Pension')],
+        ['RSA PIN (Retirement Savings Account number)', <span className="row gsm"><span className="num">{show ? P.pin : maskPin(P.pin)}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
+        ['Each month', `You 8% · McGeorge 10%${extra ? ` · extra ${naira(extra, 0)} from January 2027` : ''}`],
+      ]} />
+      <div className="stack gsm">
+        <h2 className="h4">Last remittance</h2>
+        <div className="card stack gxs">
+          <div className="row gsm"><span className="label grow">November 2026</span><Badge tone="info">Paid, waiting for pension fund administrator (PFA)</Badge></div>
+          <span className="small c2 num">₦41,850.00 sent to {P.pfa} on 02/12/2026 (you ₦18,600 + McGeorge ₦23,250).</span>
+        </div>
+      </div>
+      <Alert tone="info">To change your PFA, ask HR. PenCom allows a transfer once a year, and your new PFA starts the move.</Alert>
+      <div className="stack gsm">
+        <Btn block v="secondary" onClick={() => toast('Downloading your pension statement (PDF)…')}>Download pension statement</Btn>
+        <Btn block to="/me/pension/extra">{extra ? 'Change extra contribution' : 'Add extra to your pension'}</Btn>
+      </div>
+    </Page>
+  )
+}
+
+export function ExtraPension() {
+  const { s, pflag, setPflag } = useApp()
+  const nav = useNavigate()
+  const P = PENSION[s.persona]
+  const [amount, setAmount] = useState(pflag<number>('pensionExtra') ? groupDigits(String(pflag<number>('pensionExtra'))) : '')
+  const [done, setDone] = useState(false)
+  const [err, setErr] = useState('')
+  const a = parseNaira(amount)
+  const tax = a * 0.18
+  if (done) {
+    return (
+      <Page title="Pension" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Extra pension from January 2027">{naira(a, 0)} a month goes to {P.pfa} on top of your 8%.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 19:20</span>], ['Change or stop', 'Any time in Me › Pension']]} />
+        <Btn block to="/me/pension">Back to Pension</Btn>
+      </Page>
+    )
+  }
+  const start = () => {
+    if (!a) { setErr('Enter how much extra each month.'); return }
+    if (a > 100000) { setErr('Up to ₦100,000 a month.'); return }
+    setPflag('pensionExtra', a); setDone(true)
+  }
+  return (
+    <Page title="Pension" back="/me/pension" backLabel="Pension" width="narrow" bar={<Btn block onClick={start}>Start extra contribution</Btn>}>
+      <h1 className="h2 only-mobile">Add extra to your pension</h1>
+      <Field label="Extra each month" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="10,000" help="On top of your 8%. It comes off before tax." error={err} />
+      {a > 0 && (
+        <Details variant="stacked-boxed" rows={[
+          ['To your Retirement Savings Account (RSA) each month', <span className="num">{naira(41850 + a, 0)} · you {naira(18600 + a, 0)} + McGeorge ₦23,250</span>],
+          ['Your tax', <span className="num">{naira(tax, 0)} less a month</span>],
+          ['Take-home pay', <span className="num">{naira(a - tax, 0)} less a month</span>],
+          ['Starts', 'Your January 2027 pay'],
+        ]} />
+      )}
+      <Alert tone="info">You can stop any time. If you take the extra money out within 5 years, the tax you saved is charged then.</Alert>
+      {pflag<number>('pensionExtra') ? <Btn block v="tertiary" onClick={() => { setPflag('pensionExtra', undefined); nav('/me/pension') }}>Stop extra contribution</Btn> : null}
+    </Page>
+  )
+}
+
+/* ---------------- NHF ---------------- */
+export function NhfPage() {
+  const { person, setPflag, toast } = useApp()
+  const nhf = useNhf()
+  const nav = useNavigate()
+  const [step, setStep] = useState<'view' | 'stop' | 'stopped'>('view')
+  const [agree, setAgree] = useState(false)
+  const [sign, setSign] = useState('')
+  const [tried, setTried] = useState(false)
+  const full = `${person.first} ${person.last}`
+  if (step === 'stopped') {
+    return (
+      <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="NHF stops from January 2027">Your choice is saved in your file. Your December pay still includes NHF.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 18:55</span>], ['Take-home from January', <span className="num">About ₦3,177.50 more a month</span>]]} />
+        <Btn block to="/me">Back to Me</Btn>
+      </Page>
+    )
+  }
+  if (step === 'stop') {
+    return (
+      <Page title="National Housing Fund (NHF)" back="/me/nhf" backLabel="NHF" width="narrow">
+        <h2 className="h4">If you stop</h2>
+        <Details variant="stacked-boxed" rows={[
+          ['From', 'Your January 2027 pay'],
+          ['Take-home pay', <span className="num">About ₦3,177.50 more a month: ₦3,875 less NHF, but ₦697.50 more tax</span>],
+          ['What you’ve paid', 'Stays in your NHF account. Ask the Federal Mortgage Bank about getting it back.'],
+        ]} />
+        <div className="card stack gsm">
+          <h2 className="h4">Your choice</h2>
+          <p className="body">I want McGeorge to stop deducting NHF from my pay from January 2027. I can join again later.</p>
+          <Check checked={agree} onChange={setAgree}>I understand that stopping NHF ends my monthly contribution from January 2027</Check>
+        </div>
+        <div className="stack gsm">
+          <Btn block v="danger" disabled={!agree} onClick={() => { setPflag('nhf', 'stopped'); setStep('stopped') }}>Stop NHF</Btn>
+          <Btn block v="secondary" onClick={() => setStep('view')}>Keep paying</Btn>
+        </div>
+      </Page>
+    )
+  }
+  if (nhf === 'stopped') {
+    const join = () => {
+      setTried(true)
+      if (!agree || sign.trim().toLowerCase() !== full.toLowerCase()) return
+      setPflag('nhf', 'in'); toast({ text: 'You’re back in NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
+    }
+    return (
+      <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={join} disabled={!agree}>Join NHF</Btn>}>
+        <div className="stack gxs"><Badge>You’re not in NHF</Badge><span className="small c2">Since your January 2027 pay</span></div>
+        <div className="card stack gsm">
+          <h2 className="h4">Join NHF</h2>
+          <p className="body">I agree that McGeorge Consulting Ltd can deduct 2.5% of my basic pay (₦3,875 a month) and pay it into my NHF account at the Federal Mortgage Bank of Nigeria.</p>
+          <Check checked={agree} onChange={setAgree}>I agree to this deduction and to McGeorge paying it to my NHF account</Check>
+        </div>
+        <Field label="Type your full name to sign" required value={sign} onChange={setSign} placeholder={full}
+          error={tried && sign.trim().toLowerCase() !== full.toLowerCase() ? `Type your name as it is on your record: ${full}.` : undefined} />
+        <p className="small c2">Starts with your next pay. A copy goes to your staff file.</p>
+      </Page>
+    )
+  }
+  return (
+    <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow">
+      <div className="stack gxs"><Badge tone="success">You’re in</Badge><span className="small c2 num">Since 06/03/2023 · you signed your consent</span></div>
+      <Details variant="stacked-boxed" rows={[
+        ['Each month', <span className="num">₦3,875.00 · 2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'], ['NHF number', <span className="num">••••2207</span>],
+      ]} />
+      <Alert tone="info">NHF is your choice. It’s a savings fund that can help you get a home loan later, and it lowers your tax a little.</Alert>
+      <Btn block v="secondary" onClick={() => { setAgree(false); setStep('stop') }}>Stop paying into NHF</Btn>
+    </Page>
+  )
+}

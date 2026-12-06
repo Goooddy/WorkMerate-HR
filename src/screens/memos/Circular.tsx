@@ -39,18 +39,18 @@ export function CircularPage() {
       <div className="doc"><p className="body">{CIRCULAR.body}</p></div>
       {confirmed ? (
         <>
-          <Check checked onChange={() => {}}>I’ve read and understood it</Check>
+          <Check checked onChange={() => {}}>I confirm I have read and understood this circular</Check>
           <Btn block to="/">Back to Home</Btn>
         </>
       ) : (
         <>
           <div className="stack gxs">
-            <Check checked={read} onChange={(v) => { setRead(v); setErr(false) }}>I’ve read and understood it</Check>
+            <Check checked={read} onChange={(v) => { setRead(v); setErr(false) }}>I confirm I have read and understood this circular</Check>
             {err && <span className="small ce">Tick the box to confirm.</span>}
           </div>
           <Alert tone="info" icon={<MegaphoneIcon />}>Confirming means you’ve read it, not that you agree. If something worries you, ask HR first — you can confirm after.</Alert>
           <div className="stack gsm">
-            <Btn block onClick={confirm}>Confirm</Btn>
+            <Btn block onClick={confirm} disabled={!read}>Confirm</Btn>
             <Btn block v="secondary" onClick={() => nav(`/memos/${CIRCULAR.id}/ask`)}>Ask HR a question</Btn>
           </div>
         </>

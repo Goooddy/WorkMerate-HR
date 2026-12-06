@@ -27,3 +27,8 @@
 | 23 | E4 · 25 | Housing loan (2 guarantors) has no screens. | Built like the car loan with two guarantor fields. (nice to have) |
 | 24 | E4 · 26 / people | Figma shows Zainab Ibrahim in Sales; the brief didn't say. | Zainab is now a sales officer in Kano under Ngozi Eze. (nice to have) |
 | 25 | E4 · 27 | "If McGeorge charges interest (later)" is a future setting. | Not built. (nice to have) |
+| 26 | S2 · privacy notice ("Before you start") | "I’ve read this" didn’t say what she agrees to, and "Agree and continue" worked before ticking. | Now reads "I understand how McGeorge Consulting Ltd uses my personal information, and I agree to it being used to run my employment, as set out above." The button stays off until ticked. (should fix) |
+| 27 | E10 · 05 circular | "I’ve read and understood it" → "I confirm I have read and understood this circular". Confirm stays off until ticked. | (should fix) |
+| 28 | E18 · step 7 sign documents | "I agree" → "I have read these documents and agree to be bound by them". Continue stays off until ticked. | (should fix) |
+| 29 | E4 · 20 partner lender consent | → "I agree that McGeorge Consulting Ltd may share the details above with Amana Finance, only to assess this loan". Button was already off until ticked. | (should fix) |
+| 30 | E2 · 10 / E2 · 12 NHF stop and join | "I understand" → "I understand that stopping NHF ends my monthly contribution from January 2027"; "I agree" → "I agree to this deduction and to McGeorge paying it to my NHF account". Both buttons stay off until ticked. | (should fix) |

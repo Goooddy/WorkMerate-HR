@@ -67,13 +67,13 @@ function Head({ title, children }: { title: string; children?: ReactNode }) {
   return <div className="stack gsm"><h1 className="h1">{title}</h1>{children && <p className="body c2">{children}</p>}</div>
 }
 
-function Nav({ step, onNext, nextLabel = 'Continue', noLater }: { step: number; onNext: () => void; nextLabel?: string; noLater?: boolean }) {
+function Nav({ step, onNext, nextLabel = 'Continue', noLater, disabled }: { step: number; onNext: () => void; nextLabel?: string; noLater?: boolean; disabled?: boolean }) {
   const nav = useNavigate()
   const { save } = useOnb()
   const { toast, signOut } = useApp()
   return (
     <div className="stack gsm">
-      <Btn block onClick={onNext}>{nextLabel}</Btn>
+      <Btn block onClick={onNext} disabled={disabled}>{nextLabel}</Btn>
       {step > 1 && <Btn block v="secondary" onClick={() => nav(`/onboarding/step/${step - 1}`)}>Back</Btn>}
       {!noLater && <Btn block v="tertiary" onClick={() => { save({ done: Math.max(step - 1, 0) }); toast('Saved. Sign in again to carry on.'); signOut(); nav('/sign-in') }}>Save and finish later</Btn>}
     </div>
@@ -331,12 +331,12 @@ export function OnboardingStep() {
       <div className="card stack gmd">
         <h2 className="h4">Your signature</h2>
         <p className="body c2">I’ve read my employment contract, the non-disclosure agreement (NDA) and the staff handbook, and I agree to them. My typed name is my signature.</p>
-        <Check checked={agree} onChange={setAgree}>I agree</Check>
+        <Check checked={agree} onChange={setAgree}>I have read these documents and agree to be bound by them</Check>
         {errs.agree && <span className="small ce">{errs.agree}</span>}
       </div>
       <Field label="Type your full name to sign" required value={f.sign} onChange={u('sign')} error={errs.sign}
         help={f.sign.trim().toLowerCase() === f.name.trim().toLowerCase() ? 'Signed 24/04/2026, 10:12' : undefined} />
-      <Nav step={7} onNext={() => {
+      <Nav step={7} disabled={!agree} onNext={() => {
         const e: Record<string, string> = {}
         if (!agree) e.agree = 'Tick “I agree” to sign.'
         if (f.sign.trim().toLowerCase() !== f.name.trim().toLowerCase()) e.sign = `Type your full name exactly: ${f.name}.`

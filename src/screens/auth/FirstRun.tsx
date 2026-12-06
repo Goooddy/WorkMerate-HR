@@ -26,11 +26,11 @@ export function PrivacyNotice() {
       ]} />
       <Alert tone="info">You can see what you’ve agreed to, and change it, any time in Me › Privacy and consent.</Alert>
       <div className="stack gxs">
-        <Check checked={ok} onChange={(v) => { setOk(v); setErr(false) }}>I’ve read this</Check>
-        {err && <span className="small ce">Tick “I’ve read this” to carry on.</span>}
+        <Check checked={ok} onChange={(v) => { setOk(v); setErr(false) }}>I understand how McGeorge Consulting Ltd uses my personal information, and I agree to it being used to run my employment, as set out above.</Check>
+        {err && <span className="small ce">Tick the box to agree before you carry on.</span>}
       </div>
       <div className="btn-row stack-mobile">
-        <Btn onClick={() => {
+        <Btn disabled={!ok} onClick={() => {
           if (!ok) { setErr(true); return }
           setFlag('firstDone:' + acc.email, true)
           setFlag('e19', acc.start ? 'done' : 'install')

@@ -1,0 +1,18 @@
+// Salary bank accounts. An approved bank change request switches the account.
+import type { AppState } from '../store/app'
+import type { PersonaId } from './people'
+
+export const START_BANK: Record<PersonaId, string> = {
+  halima: 'GTBank ••••4412',
+  kunle: 'Zenith Bank ••••2045',
+  tunde: 'First Bank ••••3318',
+  zainab: 'UBA ••••6620',
+  aisha: 'Access Bank ••••9034',
+}
+
+export function currentBank(s: AppState) {
+  const done = s.requests.filter((r) => r.persona === s.persona && r.type === 'bank' && r.status === 'approved')
+  return done.length ? String(done[0].data?.to) : START_BANK[s.persona]
+}
+
+export const BANKS = ['Access Bank', 'Ecobank', 'Fidelity Bank', 'First Bank', 'GTBank', 'Kuda Microfinance Bank', 'Moniepoint Microfinance Bank', 'UBA', 'Zenith Bank']

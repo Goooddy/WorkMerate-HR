@@ -28,7 +28,7 @@ export function initialRequests(): Req[] {
   return [
     {
       id: 'BNK-0412', persona: 'halima', type: 'bank', title: 'Bank account change', sub: 'To Access Bank ••••7781 · sent 02/12',
-      status: 'waiting', created: '02/12/2026', waitingOn: 'With HR', to: '/requests/BNK-0412', data: { decideOnView: true },
+      status: 'waiting', created: '02/12/2026', waitingOn: 'With HR', to: '/requests/BNK-0412', data: { decideOnView: true, from: 'GTBank ••••4412', to: 'Access Bank ••••7781', name: 'HALIMA BELLO', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026, 10:15', wrongName: 'HALIMA B. MUSA' },
       rejectReason: 'The account name on the bank letter doesn’t match your name on file.',
       returnReason: 'Please upload a bank letter or statement dated in the last 3 months.',
     },

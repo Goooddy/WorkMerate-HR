@@ -435,7 +435,7 @@ export function PartnerApply() {
           ['Your Bank Verification Number (BVN)', 'To check your credit history'],
         ]} />
         <Alert tone="info">Only if you agree. You can withdraw this in Me › Privacy and consent, but a loan already approved keeps its repayments.</Alert>
-        <Check checked={agree} onChange={setAgree}>I agree McGeorge shares these with {l.name}</Check>
+        <Check checked={agree} onChange={setAgree}>I agree that McGeorge Consulting Ltd may share the details above with {l.name}, only to assess this loan</Check>
       </Page>
     )
   }
