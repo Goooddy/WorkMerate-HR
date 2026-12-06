@@ -299,6 +299,7 @@ export function LoanStatus({ r }: { r: Req }) {
 export function LoanStatement() {
   const { s, pflag, setPflag } = useApp()
   const nav = useNavigate()
+  const mobile = useIsMobile()
   const loan = s.requests.find((r) => r.persona === s.persona && (r.type === 'loan' || r.type === 'advance') && r.status === 'approved')
   const [sheet, setSheet] = useState(false)
   const [amount, setAmount] = useState('')
@@ -327,7 +328,7 @@ export function LoanStatement() {
         <span className="small c2 num">0 of {months} repayments made</span>
       </div>
       <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - left) / total) * 100}%` }} /></div>
-      <Details variant="stacked-boxed" rows={[
+      <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
         ['Next deduction', <span className="num">{n0(monthly)} on 25/01/2027</span>],
         ['Last deduction', <span className="num">{months === 12 ? '25/12/2027' : `25/${String(months).padStart(2, '0')}/2027`}</span>],
         ['Loan', <span className="num">{n0(total)} · no interest</span>],

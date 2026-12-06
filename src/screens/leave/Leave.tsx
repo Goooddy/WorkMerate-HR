@@ -238,6 +238,7 @@ function RequestLeaveCard() {
 }
 
 export function LeaveStatus({ r }: { r: Req }) {
+  const mobile = useIsMobile()
   const { updateRequest, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
@@ -295,10 +296,10 @@ export function LeaveStatus({ r }: { r: Req }) {
         { title: 'HR records it', sub: 'Funke Adeyemi', state: 'todo' },
         { title: 'Approved', sub: d.kind === 'annual' ? `Your balance drops to ${L.annualLeft - L.booked.filter((x) => x.status === 'approved' && x.data?.kind === 'annual').reduce((n, x) => n + Number(x.data?.days), 0) - Number(d.days)} days` : undefined, state: 'todo' },
       ]} />
-      <Details variant="stacked-boxed" rows={[['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>]]} />
+      <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>]]} />
       <div className="stack gsm">
-        <Btn block v="secondary" to="/leave">Back to Leave</Btn>
-        <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
+        <Btn block to="/leave">Back to Leave</Btn>
+        <Btn block v="secondary" onClick={cancel}>Cancel request</Btn>
       </div>
     </Page>
   )
@@ -313,9 +314,9 @@ export function LeaveBalance() {
   const left = L.annualLeft - booked
   const lost = Math.max(0, left - 5)
   return (
-    <Page title="Annual leave" back="/leave" backLabel="Leave" width="narrow" sub="2026">
+    <Page title="Annual leave" back="/leave" backLabel="Leave" width="narrow" dTitle="Annual leave balance">
       <div className="stack gsm">
-        <h2 className="h4">Your yearly leave</h2>
+        <h2 className="label c2">2026</h2>
         <Details variant="stacked-boxed" rows={[
           ['Your yearly leave', <span className="num">{L.annualTotal} days · Grade 5</span>],
           ['Carried from 2025', <span className="num">0 days</span>],
@@ -326,7 +327,7 @@ export function LeaveBalance() {
         ]} />
       </div>
       <div className="stack gsm">
-        <h2 className="h4">Into 2027</h2>
+        <h2 className="label c2">Into 2027</h2>
         <Details variant="stacked-boxed" rows={[
           ['You can carry', <span className="num">Up to 5 days · use them by 31/03/2027</span>],
           ['Lost on 31/12/2026', <span className="num">{lost} days{lost ? ', unless you book them' : ''}</span>],
@@ -334,7 +335,7 @@ export function LeaveBalance() {
         {lost > 0 && <Alert tone="warning">Book {lost} days before 31/12/2026 or you lose them.</Alert>}
       </div>
       <div className="stack gsm">
-        <h2 className="h4">Leave allowance</h2>
+        <h2 className="label c2">Leave allowance</h2>
         <Details variant="stacked-boxed" rows={[['Amount', <span className="num">₦186,000.00 · 10% of your yearly basic</span>], ['Paid', 'With your December 2026 pay']]} />
       </div>
       <Btn block to="/leave/new">Request leave</Btn>

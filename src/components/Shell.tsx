@@ -53,9 +53,10 @@ function isActive(path: string, it: NavItem) {
   return path === it.to || path.startsWith(it.to + '/') || !!it.match?.some((m) => path.startsWith(m))
 }
 
-function SideNav({ collapsed, onCollapse }: { collapsed: boolean; onCollapse: () => void }) {
+function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse: () => void; at?: string }) {
   const { full } = useApp()
-  const { pathname } = useLocation()
+  const here = useLocation().pathname
+  const pathname = here.startsWith('/requests/') && at ? at : here
   return (
     <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label="My space">
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
@@ -194,7 +195,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
   const boxed = !bare && ((dBack && width !== 'full') || money)
   return (
     <div className="d-shell">
-      <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} />
+      <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} at={back && back !== '-1' && back !== '/' ? back : undefined} />
       <div className="d-main">
         <header className="topbar">
           <span className="grow" />
