@@ -28,9 +28,10 @@ const DEFAULT: Onb = {
 }
 
 export function useOnb() {
-  const { flag, setFlag } = useApp()
-  const o = { ...DEFAULT, ...(flag<Onb>('onb') ?? {}) }
-  const save = (p: Partial<Onb>) => setFlag('onb', { ...o, ...p })
+  const { flag, setFlag, account } = useApp()
+  const key = account?.onbKey ?? 'onb'
+  const o = { ...DEFAULT, ...(flag<Onb>(key) ?? {}) }
+  const save = (p: Partial<Onb>) => setFlag(key, { ...o, ...p })
   return { o, save }
 }
 

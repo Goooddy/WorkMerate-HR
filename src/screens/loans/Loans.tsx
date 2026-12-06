@@ -35,7 +35,7 @@ const n0 = (n: number) => naira(n, 0)
 const pct = (a: number, b: number) => Math.round((a / b) * 100)
 
 export function LoansPage() {
-  const { s, full } = useApp()
+  const { s, full, account } = useApp()
   const L = useLimits()
   const loading = useLoading()
   const [retry, setRetry] = useState(0)
@@ -61,7 +61,7 @@ export function LoansPage() {
               : `30% of your ${n0(L.pay)} pay. Rules set by your company.`}</span>
           </div>
           <div className="stack gsm">
-            <Row className="card" lead={<HandCoinsIcon />} title="Staff loan" sub="Up to 12 months · no interest" to="/loans/staff" />
+            <Row className="card" lead={<HandCoinsIcon />} title="Staff loan" sub={account?.interest ? 'Up to 12 months · 5% a year, reducing' : 'Up to 12 months · no interest'} to="/loans/staff" />
             <Row className="card" lead={<WalletIcon />} title="Salary advance" sub={`Up to ${n0(L.pay)} · paid back over 3 months or more`} to="/loans/advance" />
             {s.persona !== 'aisha' && <Row className="card" lead={<HandshakeIcon />} title="From a partner lender" sub="Amana Finance or Bloom MFB · they decide · interest applies" to="/loans/partners" />}
           </div>
@@ -109,9 +109,15 @@ const GUARANTORS = [
   { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Operations' },
 ]
 
+/** E4 · 27: 5% a year on the reducing balance, as a fixed monthly payment. */
+const RATE = 0.05 / 12
+export const pmt = (p: number, n: number) => (p && n ? (p * RATE) / (1 - Math.pow(1 + RATE, -n)) : 0)
+const principalFor = (pay: number, n: number) => (pay * (1 - Math.pow(1 + RATE, -n))) / RATE
+
 /** E4 · 02 Apply for a staff loan; E4 · 05 more than you can repay; E4 · 06 salary advance. */
 export function ApplyLoan({ advance }: { advance?: boolean }) {
-  const { s, addRequest } = useApp()
+  const { s, addRequest, account } = useApp()
+  const interest = !!account?.interest && !advance
   const L = useLimits()
   const m = useManager()
   const nav = useNavigate()
@@ -126,16 +132,18 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const [tried, setTried] = useState(false)
   const amt = parseNaira(amount)
   const mo = Number(months)
-  const monthly = amt && mo ? amt / mo : 0
+  const monthly = amt && mo ? (interest ? pmt(amt, mo) : amt / mo) : 0
+  const totalInterest = interest ? Math.round((monthly * mo - amt) * 100) / 100 : 0
   const cap = advance ? L.pay : K.cap
-  const maxBorrow = L.max * mo
+  const maxBorrow = interest ? Math.floor(principalFor(L.max, mo)) : L.max * mo
   const overLimit = monthly > L.max
   const overCap = amt > cap
   const suggest = Math.min(cap, Math.floor(maxBorrow / 10000) * 10000)
+  const kindSub = (k: LoanKind) => (interest ? KINDS[k].sub.replace(/ · (no guarantor|\d guarantors?)$/, '').replace('up to ', '') + ' · 5% a year, reducing' : KINDS[k].sub)
   const guarOk = advance || guar.filter(Boolean).length >= K.guarantors
   const ok = amt > 0 && !overLimit && !overCap && guarOk && (advance || (purpose && (purpose !== 'Something else' || other.trim())))
   const monthsOpts = (advance ? [3, 4, 5, 6] : K.months).map((x) => {
-    const per = amt ? amt / x : 0
+    const per = amt ? (interest ? pmt(amt, x) : amt / x) : 0
     return { value: String(x), label: `${x} months`, sub: amt ? `${naira(per)} a month · ${per > L.max ? 'above your limit' : 'within your limit'}` : undefined }
   })
   const send = () => {
@@ -156,7 +164,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
       id, persona: s.persona, type: advance ? 'advance' : 'loan', title: advance ? 'Salary advance' : 'Staff loan',
       sub: `${n0(amt)} over ${mo} months · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
       rejectReason: 'This year’s loan budget is used up. You can ask again from 05/01/2027.',
-      data: { amount: amt, months: mo, monthly, purpose: advance ? 'Salary advance' : purpose === 'Something else' ? other : purpose, sentAt: '04/12/2026, 09:40', autoDecide: outcomeFor(s.persona) },
+      data: { amount: amt, months: mo, monthly, purpose: advance ? 'Salary advance' : purpose === 'Something else' ? other : purpose, sentAt: '04/12/2026, 09:40', autoDecide: outcomeFor(s.persona), ...(interest ? { interest: totalInterest } : {}) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -166,7 +174,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     <>
       {!advance && <Select className={mobile ? 'full' : undefined} label="Loan type" required value={kind} title="Loan type"
         onChange={(v) => { const k = v as LoanKind; setKind(k); setMonths(String(KINDS[k].months[KINDS[k].months.length - (k === 'personal' ? 1 : 2)])); setGuar([]) }}
-        options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: KINDS[k].sub }))} help={K.sub} />}
+        options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: kindSub(k) }))} help={kindSub(kind)} />}
       <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
         error={err} help={advance ? `Up to one month’s pay: ${n0(L.pay)}` : undefined} />
       <Select label="Pay back over" required value={months} onChange={setMonths} options={monthsOpts} title="Pay back over" help={advance && months === '3' ? '3 months is the shortest allowed' : undefined} />
@@ -184,7 +192,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     <div className="card brand stack gxs">
       <span className="label c2">{overLimit ? 'You’d repay' : 'You’ll repay'}</span>
       <span className="kv-big">{Number.isInteger(Math.round(monthly * 100) / 100) ? n0(monthly) : naira(monthly)} a month</span>
-      <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : `For ${mo} months from your January 2027 pay.${overLimit || !mobile ? '' : ' No interest.'}`}</span>
+      <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : interest ? `For ${mo} months from your January 2027 pay · ${naira(totalInterest)} interest in total` : `For ${mo} months from your January 2027 pay.${overLimit || !mobile ? '' : ' No interest.'}`}</span>
     </div>
   )
   const checks = amt > 0 && (
@@ -199,12 +207,13 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const instead = amt > 0 && overLimit && !overCap && <Btn block={mobile} v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>
   const route = !advance && (K.guarantors
     ? <Alert tone="info">Goes to {guar.filter(Boolean).join(' and ') || (K.guarantors > 1 ? 'your guarantors' : 'your guarantor')} to accept as guarantor, then {m.name}, HR and the MD.</Alert>
+    : interest ? <Alert tone="info">McGeorge charges 5% a year, reducing. That’s below bank rates, so the difference counts as a benefit and adds a little to your PAYE (income tax). Goes to {m.name}, then HR, then the MD.</Alert>
     : <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it’s approved.</Alert>)
   if (!mobile) {
     // E4 · 08 (desktop): one form for both kinds, four fields in a row, the repayment and checks beside it.
     return (
       <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" bare
-        dTitle={advance ? 'Apply for a salary advance' : 'Apply for a staff loan'} dSub={advance ? 'No interest. Up to one month’s pay, paid back over 3 months or more.' : 'No interest. Paid back from your salary.'}>
+        dTitle={advance ? 'Apply for a salary advance' : 'Apply for a staff loan'} dSub={advance ? 'No interest. Up to one month’s pay, paid back over 3 months or more.' : interest ? '5% a year, reducing. Paid back from your salary.' : 'No interest. Paid back from your salary.'}>
         <div className="cols-main-side">
           <div className="card pad-xl stack glg">
             <div className="stack gsm" role="group" aria-label="What kind?">
@@ -309,11 +318,12 @@ export function LoanStatement() {
   if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans & cooperative"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></Page>
   const total = Number(loan.data?.amount)
   const monthly = Number(loan.data?.monthly)
+  const money = (x: number) => (Number.isInteger(Math.round(x * 100) / 100) ? n0(x) : naira(x))
   const months = Number(loan.data?.months)
-  const left = total - (early ?? 0)
+  const left = total + Number(loan.data?.interest ?? 0) - (early ?? 0)
   const cont = () => {
     const a = parseNaira(amount)
-    if (!a || a < monthly || a > left) { setErr(`Pay it all, or any amount from ${n0(monthly)}`); return }
+    if (!a || a < monthly || a > left) { setErr(`Pay it all, or any amount from ${money(monthly)}`); return }
     setPflag('earlyRepay', a)
     setSheet(false)
     nav('/loans/repaid')
@@ -324,20 +334,20 @@ export function LoanStatement() {
       <Badge tone="success">Paid into your account 09/12/2026</Badge>
       <div className="card brand stack gxs">
         <span className="label c2">Left to pay</span>
-        <span className="kv-big">{n0(left)}</span>
+        <span className="kv-big">{money(left)}</span>
         <span className="small c2 num">0 of {months} repayments made</span>
       </div>
       <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - left) / total) * 100}%` }} /></div>
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
-        ['Next deduction', <span className="num">{n0(monthly)} on 25/01/2027</span>],
+        ['Next deduction', <span className="num">{money(monthly)} on 25/01/2027</span>],
         ['Last deduction', <span className="num">{months === 12 ? '25/12/2027' : `25/${String(months).padStart(2, '0')}/2027`}</span>],
-        ['Loan', <span className="num">{n0(total)} · no interest</span>],
+        ['Loan', <span className="num">{n0(total)} · {loan.data?.interest ? `5% a year, reducing · ${naira(Number(loan.data.interest))} interest` : 'no interest'}</span>],
         early ? ['Early repayment', <span className="num">{naira(early)} from December’s pay</span>] : null,
       ]} />
       <div className="stack gsm">
         <h2 className="label c2">Repayments</h2>
         <div className="list card flush">
-          {sched.map((mth) => <Row key={mth} title={mth} sub="From your payslip" end={<span className="label num">{n0(monthly)}</span>} />)}
+          {sched.map((mth) => <Row key={mth} title={mth} sub="From your payslip" end={<span className="label num">{money(monthly)}</span>} />)}
         </div>
       </div>
       <div className="stack gsm">
@@ -346,7 +356,7 @@ export function LoanStatement() {
       </div>
       {sheet && (
         <Sheet title="Repay early" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={cont}>Continue</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
-          <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} error={err} help={`Pay it all, or any amount from ${n0(monthly)}`} />
+          <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} error={err} help={`Pay it all, or any amount from ${money(monthly)}`} />
           <RadioCards name="how" value={how} onChange={setHow} options={[
             { value: 'salary', label: 'Take it from my next salary', sub: 'Must leave at least two-thirds of your pay' },
             { value: 'transfer', label: 'Pay by bank transfer', sub: 'We’ll show McGeorge’s account and a reference' },

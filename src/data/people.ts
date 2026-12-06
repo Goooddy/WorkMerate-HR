@@ -84,6 +84,12 @@ export interface Account {
   persona: PersonaId
   label: string
   plan?: 'full' | 'essentials'
+  /** E4 · 27: McGeorge charges 5% a year, reducing, on staff loans */
+  interest?: boolean
+  /** flag key for the new-starter form, so a demo login can have its own copy */
+  onbKey?: string
+  /** flags set the first time this login signs in */
+  seed?: Record<string, unknown>
   /** where the account lands after sign-in */
   start?: string
 }
@@ -97,6 +103,8 @@ export const ACCOUNTS: Account[] = [
   { email: PEOPLE.tunde.email, password: DEMO_PASSWORD, role: 'employee', persona: 'tunde', label: 'Staff who resigned, leaving 31/12' },
   { email: PEOPLE.zainab.email, password: DEMO_PASSWORD, role: 'employee', persona: 'zainab', label: 'Colleague asked to guarantee a car loan' },
   { email: 'essentials.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', plan: 'essentials', label: 'Halima on the Essentials plan (no loans or cooperative)' },
+  { email: 'interest.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', interest: true, label: 'Halima when McGeorge charges 5% interest on staff loans', start: '/loans/staff' },
+  { email: 'sentback.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'aisha', onbKey: 'onb-sentback', seed: { 'onb-sentback': { done: 8, sent: 'returned' } }, label: 'New staff whose form HR sent back for one fix', start: '/onboarding' },
 ]
 
 export const COMPANY = {

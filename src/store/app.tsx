@@ -109,7 +109,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       full: s.plan === 'full',
       pflag: (k) => s.flags[s.persona + ':' + k] as never,
       setPflag: (k, v) => setFlag(s.persona + ':' + k, v),
-      signIn: (a) => set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full' }),
+      signIn: (a) => {
+        const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags)))
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', ...(Object.keys(seed).length ? { flags: { ...s.flags, ...seed } } : {}) })
+      },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },
       addRequest: (r) => {

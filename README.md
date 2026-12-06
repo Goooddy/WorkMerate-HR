@@ -16,6 +16,8 @@ Every account uses the password **`Demo@2026`**. They are also listed on the sig
 | Tunde Bakare | tunde.bakare@mcgeorgeconsulting.com | Resigned, leaving 31/12: final settlement and pension |
 | Zainab Ibrahim | zainab.ibrahim@mcgeorgeconsulting.com | Colleague asked to guarantee a car loan |
 | Halima on Essentials | essentials.demo@mcgeorgeconsulting.com | Essentials plan: no loans or cooperative anywhere |
+| Halima, loans with interest | interest.demo@mcgeorgeconsulting.com | Staff loans at 5% a year, reducing (E4 · 27). Opens on the loan form |
+| New staff, sent back | sentback.demo@mcgeorgeconsulting.com | New-starter form already sent; HR sent back the passport photo to fix |
 
 - The **first sign-in** of each account asks for a 6-digit text code (any 6 digits work) and the privacy notice. Later sign-ins go straight to Home.
 - **Account activation** starts from "Open the invite email" on the sign-in screen. Halima's date of birth on file is 14/06/1994.
