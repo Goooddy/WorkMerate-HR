@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LockIcon, KeyIcon, EnvelopeIcon, CopyIcon } from '@phosphor-icons/react'
 import { AuthLayout } from '../../components/Shell'
-import { Alert, Btn, Check, CodeInput, Field, TextLink } from '../../components/ui'
+import { Alert, Btn, Check, CodeInput, Field, ResendCode, TextLink } from '../../components/ui'
 import { ACCOUNTS, DEMO_PASSWORD, PEOPLE } from '../../data/people'
 import { useApp } from '../../store/app'
 
@@ -57,7 +57,7 @@ export function SignIn() {
     setFlag('pwTries', 0)
     setFlag('justSignedOut', undefined)
     const firstKey = 'firstDone:' + acc.email
-    if (!s.flags[firstKey]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
+    if (s.flags.justActivated === acc.email && !s.flags[firstKey]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
     signIn(acc)
     nav(acc.start ?? '/')
   }
@@ -118,7 +118,7 @@ export function TwoFactor() {
       <div className="field">
         <span className="field-label">Code</span>
         <CodeInput value={code} onChange={(v) => { setCode(v); setErr(false) }} error={err} />
-        <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : 'Didn’t get it? Resend in 0:45'}</span>
+        <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : <ResendCode sentTo={p.phoneMasked} />}</span>
       </div>
       <Check checked={trust} onChange={setTrust}>Trust this phone for 30 days</Check>
       <Btn block onClick={() => { if (code.length < 6) { setErr(true); return } nav('/sign-in/privacy') }}>Verify and sign in</Btn>

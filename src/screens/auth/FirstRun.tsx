@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { XCircleIcon } from '@phosphor-icons/react'
-import { Page } from '../../components/Shell'
+import { AuthLayout, Page } from '../../components/Shell'
 import { Alert, Btn, Check, Details, Sheet } from '../../components/ui'
 import { ACCOUNTS } from '../../data/people'
 import { useApp } from '../../store/app'
@@ -16,7 +16,8 @@ export function PrivacyNotice() {
   const acc = ACCOUNTS.find((a) => a.email === flag<string>('pendingAccount'))
   if (!acc) return <Navigate to="/sign-in" replace />
   return (
-    <Page title="Before you start" back="/sign-in" backLabel="Sign in" width="form" heading="How McGeorge uses your information">
+    <AuthLayout>
+      <h1 className="body c2" style={{ fontWeight: 400 }}>How McGeorge uses your information</h1>
       <Details variant="stacked" className="card" rows={[
         ['What we keep', 'Your HR record, pay, bank details and IDs, leave and clock-in times'],
         ['Why', 'To pay you, meet tax and pension law, and run HR'],
@@ -29,16 +30,15 @@ export function PrivacyNotice() {
         <Check checked={ok} onChange={(v) => { setOk(v); setErr(false) }}>I understand how McGeorge Consulting Ltd uses my personal information, and I agree to it being used to run my employment, as set out above.</Check>
         {err && <span className="small ce">Tick the box to agree before you carry on.</span>}
       </div>
-      <div className="btn-row stack-mobile">
-        <Btn disabled={!ok} onClick={() => {
+      <Btn block disabled={!ok} onClick={() => {
           if (!ok) { setErr(true); return }
           setFlag('firstDone:' + acc.email, true)
+          setFlag('justActivated', undefined)
           setFlag('e19', acc.start ? 'done' : 'install')
           signIn(acc)
           nav(acc.start ?? '/')
         }}>Agree and continue</Btn>
-      </div>
-    </Page>
+    </AuthLayout>
   )
 }
 

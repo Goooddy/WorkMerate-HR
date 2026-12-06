@@ -547,3 +547,33 @@ export function DateField({ label, value, onChange, required, help, error, min, 
 }
 
 export function useScrollTop() { useLayoutEffect(() => { window.scrollTo(0, 0) }, []) }
+
+/* ---------- Resend code countdown (S1 · 03, S2 · 03, E8 · 03) ---------- */
+const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
+export function useCountdown(from: number) {
+  const [left, setLeft] = useState(from)
+  useEffect(() => {
+    if (left <= 0) return
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000)
+    return () => clearTimeout(t)
+  }, [left])
+  return [left, () => setLeft(from)] as const
+}
+export function ResendCode({ seconds = 45, sentTo, label = 'Resend code', lead = 'Didn’t get it?' }: { seconds?: number; sentTo: string; label?: string; lead?: string }) {
+  const { toast } = useApp()
+  const [left, restart] = useCountdown(seconds)
+  return left > 0
+    ? <span className="num" aria-live="polite">{lead} Resend in {mmss(left)}</span>
+    : <span>{lead} <TextLink onClick={() => { toast({ text: `New code sent to ${sentTo}.`, tone: 'success' }); restart() }}>{label}</TextLink></span>
+}
+/** "Code expires in 4:52 · Send it again in 0:58" (E8 · 03) */
+export function CodeTimers({ expires = 292, again = 58, sentTo }: { expires?: number; again?: number; sentTo: string }) {
+  const { toast } = useApp()
+  const [exp, restartExp] = useCountdown(expires)
+  const [left, restart] = useCountdown(again)
+  return (
+    <span className="num" aria-live="polite">
+      {exp > 0 ? `Code expires in ${mmss(exp)}` : 'Code expired'} · {left > 0 ? `Send it again in ${mmss(left)}` : <TextLink onClick={() => { toast({ text: `New code sent to ${sentTo}.`, tone: 'success' }); restart(); restartExp() }}>Send it again</TextLink>}
+    </span>
+  )
+}

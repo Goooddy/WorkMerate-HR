@@ -8,7 +8,7 @@ import {
   GraduationCapIcon, QuestionIcon, BellIcon, LockIcon, GearIcon, SignOutIcon, HourglassMediumIcon, CheckCircleIcon, PlusIcon, TrashIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, Check, CodeInput, Details, Field, Row, Select, useLoading, Skeleton } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, Check, CodeInput, CodeTimers, Details, Field, Row, Select, useLoading, Skeleton } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
 import { BANKS, currentBank } from '../../data/bank'
@@ -220,7 +220,7 @@ export function ChangeBank() {
         <p className="body c2 num">We sent a 6-digit code to {person.phoneMasked}, the phone on your record.</p>
         <CodeInput value={code} onChange={setCode} error={tried && code.length < 6} />
         {tried && code.length < 6 && <span className="small ce">Enter all 6 digits.</span>}
-        <p className="small c2 num">Code expires in 4:52 · Send it again in 0:58</p>
+        <p className="small c2"><CodeTimers sentTo={person.phoneMasked} /></p>
       </Page>
     )
   }

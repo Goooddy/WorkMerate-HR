@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HourglassMediumIcon, CheckCircleIcon, PhoneIcon, ChatTextIcon, EnvelopeIcon, XCircleIcon } from '@phosphor-icons/react'
 import { AuthLayout } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
-import { Alert, Btn, CodeInput, DateField, Details, Field, Progress, Sheet, TextLink } from '../../components/ui'
+import { Alert, Btn, CodeInput, ResendCode, DateField, Details, Field, Progress, Sheet, TextLink } from '../../components/ui'
 import { COMPANY, PEOPLE } from '../../data/people'
 import { PasswordRules } from './SignIn'
 import { useApp } from '../../store/app'
@@ -79,7 +79,7 @@ export function ActivateCode() {
       <div className="field">
         <span className="field-label">Code</span>
         <CodeInput value={code} onChange={(v) => { setCode(v); setErr(false) }} error={err} />
-        <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : 'Didn’t get it? Resend in 0:45'}</span>
+        <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : <ResendCode sentTo={P.phoneMasked} />}</span>
       </div>
       <Btn block onClick={() => (code.length === 6 ? nav('/activate/dob') : setErr(true))}>Continue</Btn>
       <p className="small c2">Not your number? Ask HR to update your phone number, then use the invite link again.</p>
@@ -158,6 +158,8 @@ export function ActivateWaiting() {
 }
 
 export function ActivateReady() {
+  const { setFlag } = useApp()
+  useEffect(() => { setFlag('justActivated', P.email) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <AuthLayout>
       <div className="hero">
