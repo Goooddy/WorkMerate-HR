@@ -266,9 +266,11 @@ export function DateFilterChip({ label = 'Date', value, onChange, options }: { l
         <DateField label="From" value={from} onChange={setFrom} title="From" />
         <DateField label="To" value={to} onChange={setTo} title="To" error={bad ? 'Select a date on or after From.' : undefined} />
       </div>
-      <div className="row gsm" style={{ justifyContent: 'flex-end' }}>
-        <Btn v="secondary" size="sm" onClick={() => { onChange(options[0]?.value ?? 'any'); setFrom(''); setTo(''); close() }}>Clear</Btn>
-        <Btn size="sm" disabled={!fd || !td || bad} onClick={() => { onChange(`custom:${from}|${to}`); close() }}>Apply</Btn>
+      {/* Phone: full-width 48 px buttons, the main one first; computer: small buttons on the right */}
+      <div className={mobile ? 'stack gsm' : 'row gsm'} style={mobile ? undefined : { justifyContent: 'flex-end' }}>
+        {mobile && <Btn block disabled={!fd || !td || bad} onClick={() => { onChange(`custom:${from}|${to}`); close() }}>Apply</Btn>}
+        <Btn v="secondary" block={mobile} size={mobile ? undefined : 'sm'} onClick={() => { onChange(options[0]?.value ?? 'any'); setFrom(''); setTo(''); close() }}>Clear</Btn>
+        {!mobile && <Btn size="sm" disabled={!fd || !td || bad} onClick={() => { onChange(`custom:${from}|${to}`); close() }}>Apply</Btn>}
       </div>
     </div>
   )
