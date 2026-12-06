@@ -211,12 +211,13 @@ function GenericStatus({ r }: { r: Req }) {
 function BankStatus({ r }: { r: Req }) {
   const { updateRequest, toast, person } = useApp()
   const nav = useNavigate()
+  const mobile = useIsMobile()
   // older saved demo data has no bank details on the seeded request
   const d = { from: 'GTBank ••••4412', to: 'Access Bank ••••7781', name: 'HALIMA BELLO', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026, 10:15', wrongName: 'HALIMA B. MUSA', ...(r.data ?? {}) }
   const from = String(d.from), to = String(d.to), toBank = to.split(' ••••')[0]
   if (r.status === 'approved') {
     return (
-      <Page title="Done" back="/me" backLabel="Me" width="narrow" noHeading>
+      <Page title="Done" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Bank account changed">From the December pay run, your salary goes to {to}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Approved by', 'Funke Adeyemi (HR) and Adebayo Okafor (MD)'], ['First pay to the new account', <span className="num">24/12/2026</span>]]} />
         <Btn block to="/me">Back to Me</Btn>
@@ -225,7 +226,7 @@ function BankStatus({ r }: { r: Req }) {
   }
   if (r.status === 'rejected') {
     return (
-      <Page title="Request" back="/me" backLabel="Me" width="narrow" noHeading>
+      <Page title="Request" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Bank change not approved">Your salary keeps going to {from}.</ResultHead>
         <Details variant="stacked-boxed" rows={[
           ['Why', `The account name at ${toBank} is “${String(d.wrongName)}”. It doesn’t match your HR record, “${person.first} ${person.last}”.`],
@@ -237,7 +238,7 @@ function BankStatus({ r }: { r: Req }) {
   }
   if (r.status === 'cancelled') {
     return (
-      <Page title="Bank account" back="/me" backLabel="Me" width="narrow" noHeading>
+      <Page title="Bank account" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
         <ResultHead tone="neutral" icon={<BankIcon />} title="Bank change cancelled">Your salary keeps going to {from}.</ResultHead>
         <Btn block to="/me">Back to Me</Btn>
       </Page>
@@ -250,11 +251,10 @@ function BankStatus({ r }: { r: Req }) {
   }
   const hr = !!d.hrChecked
   return (
-    <Page title="Bank account" back="/me" backLabel="Me" width="narrow" noHeading>
-      <div className="stack gsm">
-        <Badge tone="warning">In progress</Badge>
-        <h1 className="h2">Change to {toBank}</h1>
-        <p className="body c2 num">Sent {String(d.sentAt)}</p>
+    <Page title="Bank account" back="/me" backLabel="My profile" width="narrow">
+      <div className="stack g2xs">
+        <div className="row gsm wrap-row"><h2 className="h3">Change to {toBank}</h2><Badge tone="warning">In progress</Badge></div>
+        <p className="small c2 num">Sent {String(d.sentAt)}</p>
       </div>
       <Timeline items={[
         { title: 'You sent it', sub: 'Confirmed with the code on your phone', state: 'done' },
@@ -262,8 +262,8 @@ function BankStatus({ r }: { r: Req }) {
         { title: 'Second approval', sub: hr ? 'Waiting for Adebayo Okafor (MD)' : 'Adebayo Okafor (MD)', state: hr ? 'now' : 'todo' },
         { title: 'Used from your next pay', sub: 'January 2027 pay, if approved by 15/01/2027', state: 'todo' },
       ]} />
-      <Details variant="stacked-boxed" rows={[['From', <span className="num">{from}</span>], ['To', <span className="num">{to}</span>], ['Name on account', String(d.name)]]} />
-      <Btn block v="tertiary" onClick={cancel}>Cancel this request</Btn>
+      <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['From', <span className="num">{from}</span>], ['To', <span className="num">{to}</span>], ['Name on account', String(d.name)]]} />
+      <Btn block v="secondary" onClick={cancel}>Cancel this request</Btn>
     </Page>
   )
 }

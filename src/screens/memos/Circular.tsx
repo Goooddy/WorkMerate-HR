@@ -33,10 +33,11 @@ export function CircularPage() {
     <Page title="Circular" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm">
         {confirmed ? <Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>Confirmed on {confirmed}</Badge> : <Badge tone="warning">Please confirm by {CIRCULAR.due}</Badge>}
-        <h1 className="h2">{CIRCULAR.title}</h1>
-        <p className="small c2 num">{CIRCULAR.from}</p>
       </div>
-      <div className="doc"><p className="body">{CIRCULAR.body}</p></div>
+      <div className="doc stack gsm">
+        <div className="stack g2xs"><h1 className="h3">{CIRCULAR.title}</h1><p className="small c2 num">{CIRCULAR.from}</p></div>
+        <p className="body">{CIRCULAR.body}</p>
+      </div>
       {confirmed ? (
         <>
           <Check checked onChange={() => {}}>I confirm I have read and understood this circular</Check>
@@ -48,7 +49,7 @@ export function CircularPage() {
             <Check checked={read} onChange={(v) => { setRead(v); setErr(false) }}>I confirm I have read and understood this circular</Check>
             {err && <span className="small ce">Tick the box to confirm.</span>}
           </div>
-          <Alert tone="info" icon={<MegaphoneIcon />}>Confirming means you’ve read it, not that you agree. If something worries you, ask HR first — you can confirm after.</Alert>
+          <p className="small c2">Confirming means you’ve read it, not that you agree. If something worries you, ask HR first — you can confirm after.</p>
           <div className="stack gsm">
             <Btn block onClick={confirm} disabled={!read}>Confirm</Btn>
             <Btn block v="secondary" onClick={() => nav(`/memos/${CIRCULAR.id}/ask`)}>Ask HR a question</Btn>
@@ -71,7 +72,9 @@ export function CircularAsk() {
     nav(`/memos/${CIRCULAR.id}`, { replace: true })
   }
   return (
-    <Page title="Ask HR" back={`/memos/${CIRCULAR.id}`} backLabel="Circular" width="form" sub={`About circular ${CIRCULAR.ref}`} bar={<Btn block onClick={send}>Send to HR</Btn>}>
+    <Page title="Ask HR" back={`/memos/${CIRCULAR.id}`} backLabel="Circular" width="narrow" bar={<Btn block onClick={send}>Send to HR</Btn>}>
+      <Badge tone="warning">About circular {CIRCULAR.ref}</Badge>
+      <div className="doc stack g2xs"><h2 className="h3">{CIRCULAR.title}</h2><p className="small c2 num">{CIRCULAR.from}</p></div>
       <Field label="Your question" required multiline maxLength={200} count value={q} onChange={(v) => { setQ(v); setErr('') }} error={err}
         placeholder="I collect my son from school at 17:15. Can I start at 07:30 instead so I can still leave at 17:00?" />
     </Page>
