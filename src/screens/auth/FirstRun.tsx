@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { XCircleIcon } from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Btn, Check, Details, Sheet } from '../../components/ui'
+import { ACCOUNTS } from '../../data/people'
+import { useApp } from '../../store/app'
+import { ContactHrSheet } from './Activate'
+
+/** E14 · 01 Privacy notice: shown on the first sign-in, before Home. */
+export function PrivacyNotice() {
+  const { flag, setFlag, signIn } = useApp()
+  const nav = useNavigate()
+  const [ok, setOk] = useState(false)
+  const [err, setErr] = useState(false)
+  const acc = ACCOUNTS.find((a) => a.email === flag<string>('pendingAccount'))
+  if (!acc) return <Navigate to="/sign-in" replace />
+  return (
+    <Page title="Before you start" back="/sign-in" backLabel="Sign in" width="form" heading="How McGeorge uses your information">
+      <Details variant="stacked" className="card" rows={[
+        ['What we keep', 'Your HR record, pay, bank details and IDs, leave and clock-in times'],
+        ['Why', 'To pay you, meet tax and pension law, and run HR'],
+        ['Who can see it', 'You, HR and payroll; your manager sees your team work. Never sold.'],
+        ['How long', '6 years after you leave, as the law requires'],
+        ['Your rights', 'See, correct or ask about your data under the Nigeria Data Protection Act 2023'],
+      ]} />
+      <Alert tone="info">You can see what you’ve agreed to, and change it, any time in Me › Privacy and consent.</Alert>
+      <div className="stack gxs">
+        <Check checked={ok} onChange={(v) => { setOk(v); setErr(false) }}>I’ve read this</Check>
+        {err && <span className="small ce">Tick “I’ve read this” to carry on.</span>}
+      </div>
+      <div className="btn-row stack-mobile">
+        <Btn onClick={() => {
+          if (!ok) { setErr(true); return }
+          setFlag('firstDone:' + acc.email, true)
+          setFlag('e19', acc.start ? 'done' : 'install')
+          signIn(acc)
+          nav(acc.start ?? '/')
+        }}>Agree and continue</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** S8 · 09 No permission */
+export function NoAccess() {
+  const [contact, setContact] = useState(false)
+  return (
+    <Page title="No access" back="/" backLabel="Home" width="narrow" noHeading>
+      <div className="hero" style={{ paddingTop: 24 }}>
+        <span className="ring error"><XCircleIcon /></span>
+        <h1 className="h2">You can’t open this page</h1>
+        <p className="body c2">This page is for HR and payroll. If you need something from it, ask HR.</p>
+      </div>
+      <div className="stack gsm">
+        <Btn block to="/">Back to Home</Btn>
+        <Btn block v="secondary" onClick={() => setContact(true)}>Contact HR</Btn>
+      </div>
+      {contact && <ContactHrSheet onClose={() => setContact(false)} />}
+    </Page>
+  )
+}
+
+/** S1 · 04 inactivity warning, then sign-out after 15 minutes without activity. */
+export function InactivityGuard() {
+  const { s, signOut } = useApp()
+  const nav = useNavigate()
+  const [warn, setWarn] = useState(false)
+  const [left, setLeft] = useState(59)
+  useEffect(() => {
+    if (!s.signedIn) return
+    let last = Date.now()
+    const bump = () => { last = Date.now() }
+    const evs = ['mousemove', 'keydown', 'touchstart', 'scroll', 'click']
+    evs.forEach((e) => window.addEventListener(e, bump, { passive: true }))
+    const t = setInterval(() => {
+      const idle = (Date.now() - last) / 1000
+      if (idle >= 15 * 60) { signOut(); nav('/sign-in', { state: { timedOut: true } }) }
+      else if (idle >= 14 * 60) { setWarn(true); setLeft(Math.max(0, Math.round(15 * 60 - idle))) }
+    }, 1000)
+    return () => { clearInterval(t); evs.forEach((e) => window.removeEventListener(e, bump)) }
+  }, [s.signedIn, signOut, nav])
+  if (!warn || !s.signedIn) return null
+  return (
+    <Sheet title="Are you still there?" onClose={() => setWarn(false)}>
+      <p className="body c2">For your security, we’ll sign you out in <span className="num">0:{String(left).padStart(2, '0')}</span> because there’s been no activity for 14 minutes.</p>
+      <div className="stack gsm">
+        <Btn block onClick={() => setWarn(false)}>Stay signed in</Btn>
+        <Btn block v="secondary" onClick={() => { setWarn(false); signOut(); nav('/sign-in') }}>Sign out now</Btn>
+      </div>
+    </Sheet>
+  )
+}
+
+export function ComingSoon({ title }: { title: string }) {
+  return (
+    <Page title={title} back="/" backLabel="Home" width="narrow">
+      <Alert tone="info" title="Coming in the next batch">This part of the employee portal is being built. Check back after the next update.</Alert>
+      <Btn to="/">Back to Home</Btn>
+    </Page>
+  )
+}

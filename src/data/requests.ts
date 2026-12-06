@@ -1,0 +1,58 @@
+// Requests are shared between the employee and (later) the approver portals.
+// The prototype panel's "Decide waiting requests" changes `status`, which is what an
+// approver would do. `waitingOn` names who acts next.
+import type { PersonaId } from './people'
+
+export type ReqStatus = 'draft' | 'waiting' | 'approved' | 'rejected' | 'returned' | 'done' | 'cancelled'
+export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'other'
+
+export interface Req {
+  id: string
+  persona: PersonaId
+  type: ReqType
+  title: string
+  sub: string
+  status: ReqStatus
+  created: string
+  waitingOn?: string
+  rejectReason?: string
+  returnReason?: string
+  decidedAt?: string
+  /** link to the request's own page */
+  to?: string
+  data?: Record<string, unknown>
+}
+
+export function initialRequests(): Req[] {
+  // Figma E1 · 10 / Requests list
+  return [
+    {
+      id: 'BNK-0412', persona: 'halima', type: 'bank', title: 'Bank account change', sub: 'To Access Bank ••••7781 · sent 02/12',
+      status: 'waiting', created: '02/12/2026', waitingOn: 'With HR', to: '/requests/BNK-0412',
+      rejectReason: 'The account name on the bank letter doesn’t match your name on file.',
+      returnReason: 'Please upload a bank letter or statement dated in the last 3 months.',
+    },
+    {
+      id: 'LN-0311', persona: 'halima', type: 'loan', title: 'Staff loan', sub: '₦600,000 over 12 months · sent 01/12',
+      status: 'waiting', created: '01/12/2026', waitingOn: 'With HR', to: '/requests/LN-0311',
+      rejectReason: 'The repayment is more than a third of your pay after other deductions.',
+      returnReason: 'Please tell us what the loan is for.',
+    },
+    {
+      id: 'TR-0077', persona: 'halima', type: 'training', title: 'Training: CRM admin', sub: 'Sent to Bala Usman 03/12',
+      status: 'waiting', created: '03/12/2026', waitingOn: 'Manager', to: '/requests/TR-0077',
+      rejectReason: 'The training budget for this quarter is used up. Ask again in January.',
+      returnReason: 'Please add the course dates.',
+    },
+    { id: 'LT-0145', persona: 'halima', type: 'letter', title: 'Employment letter', sub: 'Issued 20/11 · MCG/HR/2026/0145', status: 'done', created: '18/11/2026', to: '/requests/LT-0145' },
+    { id: 'OT-0105', persona: 'halima', type: 'overtime', title: 'Overtime · 2 hours', sub: '05/11 · approved by Bala Usman', status: 'approved', created: '05/11/2026', to: '/requests/OT-0105' },
+    { id: 'LV-1013', persona: 'halima', type: 'leave', title: 'Annual leave · 5 days', sub: '13/10 – 17/10 · approved', status: 'approved', created: '01/10/2026', to: '/requests/LV-1013' },
+  ]
+}
+
+export const STATUS_LABEL: Record<ReqStatus, string> = {
+  draft: 'Draft', waiting: 'Waiting', approved: 'Approved', rejected: 'Not approved', returned: 'Sent back', done: 'Done', cancelled: 'Cancelled',
+}
+export const STATUS_TONE: Record<ReqStatus, string> = {
+  draft: '', waiting: 'warning', approved: 'success', rejected: 'error', returned: 'warning', done: 'success', cancelled: '',
+}

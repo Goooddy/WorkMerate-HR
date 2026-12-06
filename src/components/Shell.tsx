@@ -1,0 +1,244 @@
+import { useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import {
+  HouseIcon, FileTextIcon, CalendarBlankIcon, FingerprintIcon, ClipboardTextIcon, ReceiptIcon, HandCoinsIcon,
+  CurrencyNgnIcon, ListChecksIcon, StarIcon, GraduationCapIcon, CertificateIcon, UserCircleIcon, GearIcon,
+  SidebarSimpleIcon, BellIcon, MagnifyingGlassIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
+  WifiSlashIcon, type Icon,
+} from '@phosphor-icons/react'
+import { Logo } from './Logo'
+import { Avatar, cx } from './ui'
+import { useApp } from '../store/app'
+import { useIsMobile } from './useIsMobile'
+import { unreadCount } from '../data/notifications'
+
+interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[] }
+const NAV: { group?: string; items: NavItem[] }[] = [
+  { items: [{ to: '/', label: 'Home', icon: HouseIcon }, { to: '/memos', label: 'Memos', icon: FileTextIcon }] },
+  { group: 'My time', items: [
+    { to: '/leave', label: 'Leave', icon: CalendarBlankIcon },
+    { to: '/clock', label: 'Clock in', icon: FingerprintIcon },
+    { to: '/requests', label: 'Requests', icon: ClipboardTextIcon },
+  ] },
+  { group: 'My pay', items: [
+    { to: '/payslips', label: 'Payslips', icon: ReceiptIcon, match: ['/tax'] },
+    { to: '/loans', label: 'Loans & cooperative', icon: HandCoinsIcon, full: true, match: ['/cooperative'] },
+    { to: '/expenses', label: 'Expenses', icon: CurrencyNgnIcon },
+    { to: '/passport', label: 'Contribution passport', icon: ListChecksIcon },
+  ] },
+  { group: 'My growth', items: [
+    { to: '/appraisals', label: 'Appraisals', icon: StarIcon },
+    { to: '/training', label: 'Training', icon: GraduationCapIcon },
+  ] },
+  { group: 'My file', items: [
+    { to: '/letters', label: 'Letters', icon: CertificateIcon },
+    { to: '/me', label: 'My profile', icon: UserCircleIcon },
+  ] },
+]
+
+const TABS: NavItem[] = [
+  { to: '/', label: 'Home', icon: HouseIcon },
+  { to: '/leave', label: 'Leave', icon: CalendarBlankIcon },
+  { to: '/payslips', label: 'Payslips', icon: ReceiptIcon },
+  { to: '/requests', label: 'Requests', icon: ClipboardTextIcon },
+  { to: '/me', label: 'Me', icon: UserCircleIcon },
+]
+
+function isActive(path: string, it: NavItem) {
+  if (it.to === '/') return path === '/'
+  return path === it.to || path.startsWith(it.to + '/') || !!it.match?.some((m) => path.startsWith(m))
+}
+
+function SideNav({ collapsed, onCollapse }: { collapsed: boolean; onCollapse: () => void }) {
+  const { pathname } = useLocation()
+  const { full } = useApp()
+  return (
+    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label="My space">
+      <div className="sidenav-head">{collapsed ? <span className="mini-logo" aria-label="WorkMerate HR">W</span> : <Logo width={205} version="auto" />}</div>
+      <div className="sidenav-body">
+        {NAV.map((g, i) => (
+          <div key={i} className="sidenav-group">
+            {g.group && !collapsed && <span className="overline sidenav-label">{g.group}</span>}
+            {g.items.filter((it) => full || !it.full).map((it) => {
+              const on = isActive(pathname, it)
+              const I = it.icon
+              return (
+                <Link key={it.to} to={it.to} className={cx('sidenav-item', on && 'on')} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
+                  <I weight={on ? 'fill' : 'regular'} />{!collapsed && <span>{it.label}</span>}
+                </Link>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="sidenav-foot">
+        <Link to="/me/settings" className={cx('sidenav-item', pathname.startsWith('/me/settings') && 'on')} title={collapsed ? 'Settings' : undefined}>
+          <GearIcon weight={pathname.startsWith('/me/settings') ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
+        </Link>
+        <button className="sidenav-item" onClick={onCollapse} title={collapsed ? 'Expand menu' : undefined}>
+          <SidebarSimpleIcon />{!collapsed && <span>Collapse menu</span>}
+        </button>
+      </div>
+    </nav>
+  )
+}
+
+function AccountMenu() {
+  const { person, signOut } = useApp()
+  const [open, setOpen] = useState(false)
+  const nav = useNavigate()
+  return (
+    <div style={{ position: 'relative' }}>
+      <button className="topbar-user" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Avatar initials={person.initials} />
+        <span className="stack" style={{ textAlign: 'left' }}>
+          <span className="label">{person.first} {person.last}</span>
+          <span className="small c2">{person.title}</span>
+        </span>
+        <CaretDownIcon size={16} />
+      </button>
+      {open && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 39 }} onClick={() => setOpen(false)} />
+          <div className="popover" role="menu" style={{ right: 0, top: '100%', marginTop: 8, width: 220 }}>
+            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me') }}><UserCircleIcon />My profile</button>
+            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me/settings') }}><GearIcon />Settings</button>
+            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me/sign-out') }}><SignOutIcon />Sign out</button>
+          </div>
+        </>
+      )}
+      {false && signOut}
+    </div>
+  )
+}
+
+function Bell() {
+  const { s } = useApp()
+  const n = unreadCount(s)
+  return (
+    <Link to="/notifications" className="icon-btn" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'}>
+      <BellIcon />{n > 0 && <span className="dot" />}
+    </Link>
+  )
+}
+
+export function OfflineBanner() {
+  const { s } = useApp()
+  if (s.online) return null
+  return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. You can see saved payslips and clock in; we’ll send it when you’re back online.</span></div>
+}
+
+interface PageProps {
+  title: string
+  /** desktop top-bar title (the section). Defaults to title */
+  section?: string
+  /** path for the back arrow (phone) and the "← parent" link (computer) */
+  back?: string
+  backLabel?: string
+  /** phone: show bottom nav (only on the five tab screens) */
+  tab?: boolean
+  /** hide the H1 in the content area on computer */
+  noHeading?: boolean
+  heading?: ReactNode
+  sub?: ReactNode
+  actions?: ReactNode
+  width?: 'full' | 'form' | 'narrow'
+  children: ReactNode
+  /** phone action bar fixed at the bottom */
+  bar?: ReactNode
+}
+
+export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar }: PageProps) {
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const { person } = useApp()
+  const [collapsed, setCollapsed] = useState(false)
+  if (mobile) {
+    return (
+      <div className={cx('m-shell', tab && 'with-tabs', bar && 'with-bar')}>
+        <header className="topbar">
+          {back && <button className="icon-btn" aria-label={`Back${backLabel ? ' to ' + backLabel : ''}`} onClick={() => (back === '-1' ? nav(-1) : nav(back))}><CaretLeftIcon /></button>}
+          <span className={cx('h3 grow ellipsis', !back && 'pad-l')}>{title}</span>
+          <Bell />
+          <Link to="/me" className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
+        </header>
+        <OfflineBanner />
+        <main className="m-content">
+          {(heading || sub) && !noHeading && <div className="stack g2xs">{heading && <h1 className="h2">{heading}</h1>}{sub && <p className="body c2">{sub}</p>}</div>}
+          {children}
+        </main>
+        {bar && <div className="actionbar">{bar}</div>}
+        {tab && <BottomNav />}
+      </div>
+    )
+  }
+  return (
+    <div className="d-shell">
+      <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} />
+      <div className="d-main">
+        <header className="topbar">
+          <span className="h2 grow ellipsis">{section ?? title}</span>
+          <label className="topbar-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search staff, memos, payslips" aria-label="Search" /></label>
+          <Bell />
+          <span className="vdiv" />
+          <AccountMenu />
+        </header>
+        <OfflineBanner />
+        <main className={cx('d-content', width)}>
+          {(back || !noHeading || actions) && (
+            <div className="stack gxs">
+              {back && back !== '-1' && <Link to={back} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
+              {back === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
+              {(!noHeading || actions) && (
+                <div className="row gmd wrap-row">
+                  {!noHeading && <div className="stack g2xs grow"><h1 className="h1">{heading ?? title}</h1>{sub && <p className="body c2">{sub}</p>}</div>}
+                  {actions}
+                </div>
+              )}
+            </div>
+          )}
+          {children}
+          {bar && <div className="d-bar">{bar}</div>}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export function BottomNav() {
+  const { pathname } = useLocation()
+  return (
+    <nav className="bottomnav" aria-label="Main">
+      {TABS.map((t) => {
+        const on = t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)
+        const I = t.icon
+        return (
+          <NavLink key={t.to} to={t.to} className={cx('bn-item', on && 'on')} aria-current={on ? 'page' : undefined}>
+            <span className="ind"><I weight={on ? 'fill' : 'regular'} /></span>
+            <span>{t.label}</span>
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+}
+
+/* Auth layout: green brand panel on computer, plain on phone */
+export function AuthLayout({ children, center }: { children: ReactNode; center?: boolean }) {
+  return (
+    <div className="auth">
+      <aside className="auth-brand">
+        <Logo version="onGreen" width={284} />
+        <div className="stack gmd" style={{ maxWidth: 432 }}>
+          <p className="auth-headline">Memos, people and payroll in one place.</p>
+          <p className="body-lg" style={{ opacity: .9 }}>Approve pay runs, sign memos and manage your team — from your desk or your phone.</p>
+        </div>
+        <p className="small" style={{ opacity: .85 }}>McGeorge Consulting Ltd · Lagos</p>
+      </aside>
+      <div className="auth-main">
+        <div className="only-mobile auth-mlogo"><Logo width={190} version="auto" /></div>
+        <div className={cx('auth-form', center && 'center')}>{children}</div>
+      </div>
+    </div>
+  )
+}
