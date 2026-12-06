@@ -163,10 +163,10 @@ export function PrivacyPage() {
       <div className="stack gsm">
         <h2 className="h4">What you’ve agreed to</h2>
         <div className="list card flush">
-          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => toast('Opening the privacy notice (PDF)…')} end={<span className="label">Agreed</span>} />
-          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<span className="label">{loc ? 'Withdrawn' : 'Agreed'}</span>} />
-          <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<span className="label">{coop ? 'Agreed' : 'Not yet'}</span>} />
-          <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<span className="label">{partner ? 'Agreed' : 'Not yet'}</span>} />
+          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => toast('Opening the privacy notice (PDF)…')} end={<Badge tone="success">Agreed</Badge>} />
+          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<Badge tone={loc ? '' : 'success'}>{loc ? 'Withdrawn' : 'Agreed'}</Badge>} />
+          <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<Badge tone={coop ? 'success' : ''}>{coop ? 'Agreed' : 'Not yet'}</Badge>} />
+          <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<Badge tone={partner ? 'success' : ''}>{partner ? 'Agreed' : 'Not yet'}</Badge>} />
         </div>
       </div>
       <Alert tone="info">Withdrawing stops that use from now on. It doesn’t delete records the law makes us keep.</Alert>

@@ -86,9 +86,9 @@ function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table
       {items.map((r) => (
         <Row key={r.key} to={r.to} title={<span className="num">{r.day}</span>}
           sub={<span className="num">{r.in} – {r.out} · {r.worked}</span>}
-          end={<span className="label">{r.status}</span>} />
+          end={<Badge tone={r.tone}>{r.status}</Badge>} />
       ))}
-      {today && <Row title={<span className="num">{today.label}</span>} sub={<span className="num">{today.sub}</span>} end={<span className="label">{today.status}</span>} />}
+      {today && <Row title={<span className="num">{today.label}</span>} sub={<span className="num">{today.sub}</span>} end={<Badge tone={today.tone}>{today.status}</Badge>} />}
     </div>
   )
 }

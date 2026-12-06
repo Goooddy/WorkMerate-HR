@@ -152,7 +152,7 @@ export function GoalsPage() {
             <h2 className="h4">Your goals</h2>
             <div className="list card flush">
               {goals.map((g) => (
-                <Row key={g.k} title={g.title} sub={<span className="num">{g.text ?? `Target ${g.target}% · now ${g.now}%`}</span>} end={<span className="label">{g.state}</span>}
+                <Row key={g.k} title={g.title} sub={<span className="num">{g.text ?? `Target ${g.target}% · now ${g.now}%`}</span>} end={<Badge tone={g.tone}>{g.state}</Badge>}
                   onClick={() => nav(g.target ? '/appraisals/goals/update' : '/training', { state: { k: g.k } })} />
               ))}
             </div>
@@ -246,7 +246,7 @@ export function PlanDetail({ loading, commented }: { loading?: boolean; commente
           <div className="stack gsm">
             <h2 className="h4">Targets</h2>
             <div className="list card flush">
-              {targets.map(([t, sub], i) => <Row key={t} title={t} sub={sub} chevron={false} end={<span className={done ? (i === 0 ? 'label cs' : 'label ce') : 'label'}>{done ? (i === 0 ? 'Met' : 'Not met') : 'In progress'}</span>} />)}
+              {targets.map(([t, sub], i) => <Row key={t} title={t} sub={sub} chevron={false} end={<Badge tone={done ? (i === 0 ? 'success' : 'error') : 'info'}>{done ? (i === 0 ? 'Met' : 'Not met') : 'In progress'}</Badge>} />)}
             </div>
           </div>
           <div className="stack gsm">
@@ -340,14 +340,14 @@ export function SkillsPage() {
   const skills = [
     ['Customer care', 3, 2], ['CRM admin', done ? 2 : 1, 2], ['Complaint handling', 2, 2], ['Report writing', 2, 1],
   ] as const
-  const word = (you: number, need: number) => (you > need ? ['Strong', 'success'] : you === need ? ['Met', 'info'] : ['Gap', 'error'])
+  const word = (you: number, need: number) => (you > need ? ['Strong', 'success'] : you === need ? ['Met', ''] : ['Gap', 'warning'])
   return (
     <Page title="My skills" back="/training" backLabel="My training" section="Training" width="narrow" sub={`${person.title} needs`}>
       <Details variant="stacked-boxed" rows={[['Scale', '0 none · 1 learning · 2 can do it · 3 can teach it']]} />
       <div className="stack gsm">
         <h2 className="h4">Your skills</h2>
         <div className="list card flush">
-          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<span className="label">{w}</span>} to={t === 'error' && !done ? '/requests/new/training' : undefined} chevron={t === 'error' && !done} /> })}
+          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<Badge tone={t}>{w}</Badge>} to={t === 'warning' && !done ? '/requests/new/training' : undefined} chevron={t === 'warning' && !done} /> })}
         </div>
       </div>
       <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Gaps can be closed with training.</Alert>

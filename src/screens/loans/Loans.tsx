@@ -69,7 +69,7 @@ export function LoansPage() {
             <div className="stack gsm">
               <h2 className="label c2">Current</h2>
               <div className="list card flush">
-                {active.map((r) => <Row key={r.id} to="/loans/statement" title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={<span className="label">Paid out</span>} />)}
+                {active.map((r) => <Row key={r.id} to="/loans/statement" title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={<Badge tone="success">Paid out</Badge>} />)}
               </div>
             </div>
           )}
@@ -85,7 +85,7 @@ export function LoansPage() {
           <div className="stack gsm">
             <h2 className="label c2">Past</h2>
             {s.persona === 'halima' ? (
-              <div className="list card flush"><Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Paid off 30/06/2025</span>} end={<span className="label">Closed</span>} /></div>
+              <div className="list card flush"><Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Paid off 30/06/2025</span>} end={<Badge>Closed</Badge>} /></div>
             ) : <Empty icon={<HandCoinsIcon />} title="No loans yet">Loans you take will show here with their statements.</Empty>}
           </div>
         </>

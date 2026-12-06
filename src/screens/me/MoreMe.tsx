@@ -220,7 +220,7 @@ export function PassportPage() {
             <div className="list card flush">
               {months.map((m, i) => (
                 <Row key={m} lead={mobile ? <ListChecksIcon /> : undefined} title={`${m} 2026`} sub={<span className="num">Pension ₦41,850 · NHF ₦3,875 · PAYE ₦34,254.50</span>}
-                  onClick={() => nav(`/passport/${m.toLowerCase()}`)} end={mobile ? <Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge> : <span className="label c2">{i === 0 ? 'Not confirmed' : 'Confirmed'}</span>} />
+                  onClick={() => nav(`/passport/${m.toLowerCase()}`)} end={<Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge>} />
               ))}
             </div>
           </div>
