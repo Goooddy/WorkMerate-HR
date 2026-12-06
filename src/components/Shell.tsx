@@ -208,7 +208,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         <main className={cx('d-content', money ? 'full' : width)}>
           {(showH || actions) && (
             <div className="stack gsm">
-              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
+              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{dBack === '/me' && backLabel === 'Me' ? 'My profile' : backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
               <div className="row gmd wrap-row">
                 {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && <p className="body c2">{subD}</p>}</div>}

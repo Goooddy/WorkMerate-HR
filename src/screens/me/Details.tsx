@@ -15,6 +15,10 @@ export const INFO: Record<PersonaId, Info> = {
   aisha: { dob: '11/08/2000', street: '3 Gidan Murtala Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '3 Gidan Murtala Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Musa Lawal · father', kinPhone: '+234 803 ••• 6612', kinPhoneFull: '+234 803 440 6612' },
   zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
 }
+const LGAS: Record<string, string[]> = {
+  Kano: ['Dala', 'Fagge', 'Gwale', 'Kano Municipal', 'Nassarawa', 'Tarauni', 'Ungogo'],
+  Lagos: ['Alimosho', 'Eti-Osa', 'Ikeja', 'Lagos Island', 'Lagos Mainland', 'Surulere'],
+}
 const STATES = ['Kano', 'Lagos', 'Abuja (FCT)', 'Kaduna', 'Ogun', 'Oyo', 'Rivers'].map((x) => ({ value: x, label: x }))
 
 export function PersonalDetails() {
@@ -79,10 +83,10 @@ export function ChangeDetails() {
   return (
     <Page title="Change details" back="/me/details" backLabel="Personal details" width="form" bar={<Btn block onClick={send}>Send to HR</Btn>}>
       <div className="form-grid">
-        <Field label="Phone" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
-        <Field label="Street address" value={street} onChange={setStreet} />
-        <Select label="State" required value={state} onChange={setState} options={STATES} title="State" />
-        <Field label="Local Government Area (LGA)" required value={lga} onChange={setLga} error={err.lga} />
+        <Field className="full" label="Phone" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
+        <Field className="full" label="Street address" value={street} onChange={setStreet} />
+        <Select label="State" required value={state} onChange={(v) => { setState(v); if (v !== state) setLga('') }} options={STATES} title="State" />
+        {LGAS[state] ? <Select label="Local Government Area (LGA)" required value={lga} onChange={setLga} options={LGAS[state].map((x) => ({ value: x, label: x }))} title="Local Government Area (LGA)" error={err.lga} /> : <Field label="Local Government Area (LGA)" required value={lga} onChange={setLga} error={err.lga} />}
         <Field label="Next of kin" value={kin} onChange={setKin} />
         <Field label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
       </div>
