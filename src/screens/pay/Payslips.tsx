@@ -2,8 +2,10 @@
 // tax summary and the rent relief claim, empty state for new staff, offline saved payslips (S8 · 07, S8 · 08).
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ReceiptIcon, DownloadSimpleIcon, InfoIcon, CheckCircleIcon, XCircleIcon, HourglassMediumIcon, WifiSlashIcon } from '@phosphor-icons/react'
+import { ReceiptIcon, DownloadSimpleIcon, InfoIcon, PercentIcon, CaretRightIcon, CheckCircleIcon, XCircleIcon, HourglassMediumIcon, WifiSlashIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
+import { useIsMobile } from '../../components/useIsMobile'
+import { cx } from '../../components/ui'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Skeleton, TextLink, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor, type Req } from '../../data/requests'
@@ -64,6 +66,8 @@ export function PayslipsPage() {
   const { s, toast } = useApp()
   const nav = useNavigate()
   const loading = useLoading()
+  const mobile = useIsMobile()
+  const [sel, setSel] = useState('2026-11')
   if (s.persona === 'aisha') {
     return (
       <Page title="Payslips" tab>
@@ -76,6 +80,57 @@ export function PayslipsPage() {
     const unavailable = offline && !SAVED.includes(m.id)
     return <Row key={m.id} onClick={() => unavailable ? toast('This payslip isn’t saved on this phone. Open it when you’re back online.') : nav(`/payslips/${m.id}`)} lead={<ReceiptIcon />}
       title={m.name} sub={<span className="num">{offline ? (SAVED.includes(m.id) ? `${m.paid} · saved` : 'Not saved on this phone') : m.paid}</span>} end={<span className="label num">{m.net}</span>} />
+  }
+  if (!mobile) {
+    // E2 · 04 (desktop): months on the left, the chosen payslip beside them.
+    const months = [
+      ...(s.persona === 'halima' && !offline ? SLIPS.filter((m) => m.preview && !m.persona) : []),
+      ...SLIPS.filter((m) => !m.preview && !m.persona),
+    ]
+    const m = months.find((x) => x.id === sel) ?? months.find((x) => x.id === '2026-11') ?? months[0]
+    const dl = () => (s.online ? toast(`Downloading ${m.name} ${m.year} payslip (PDF)…`) : toast('Downloads work when you’re back online.'))
+    const lines = (ls: Line[], total: [string, string]) => (
+      <div className="details ps-col">
+        {ls.map((l, i) => <div key={i} className="drow"><span className="k">{l.k}</span><span className="v num">{l.v}</span></div>)}
+        <div className="drow"><span className="k">{total[0]}</span><span className="v num">{total[1]}</span></div>
+      </div>
+    )
+    return (
+      <Page title="Payslips" tab sub={<span className="num">Tax in 2026 so far: ₦376,799.50 · December pay on 24/12</span>}
+        actions={<Btn v="secondary" icon={<PercentIcon />} to="/tax">Tax summary</Btn>}>
+        {offline && <Alert tone="warning" icon={<WifiSlashIcon />}>You’re offline. Showing the 3 payslips saved on this computer. Downloads work when you’re back online.</Alert>}
+        {loading ? <Skeleton lines={6} /> : (
+          <div className="cols-list-detail">
+            <div className="list card flush ps-months" role="listbox" aria-label="Payslips">
+              {months.map((x) => {
+                const unavailable = offline && !SAVED.includes(x.id)
+                return (
+                  <button key={x.id} type="button" role="option" aria-selected={x.id === m.id} className={cx('lrow', x.id === m.id && 'on')}
+                    onClick={() => unavailable ? toast('This payslip isn’t saved on this computer. Open it when you’re back online.') : setSel(x.id)}>
+                    <span className="t"><span className="n">{x.name} {x.year}</span><span className="s num">{x.preview ? `${x.paid} · preview` : offline ? (SAVED.includes(x.id) ? `${x.paid} · saved` : 'Not saved on this computer') : x.paid}</span></span>
+                    <span className="end"><span className="label num">{x.net}</span></span>
+                  </button>
+                )
+              })}
+              <button type="button" className="lrow" onClick={() => toast('Earlier years aren’t in this prototype.')}><span className="t"><span className="n">Earlier years</span></span><CaretRightIcon className="chev" /></button>
+            </div>
+            <section className="card pad-lg stack glg" aria-label={`${m.name} ${m.year} payslip`}>
+              <div className="row gmd"><h2 className="h3 grow">{m.name} {m.year}</h2><Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={dl}>Download PDF</Btn></div>
+              {m.preview && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it’s paid.</Alert>}
+              <div className="ps-cols">
+                <div className="stack gsm"><span className="label c2">Earnings</span>{lines(m.earnings, ['Gross pay', m.gross])}</div>
+                <div className="stack gsm"><span className="label c2">Deductions</span>{lines(m.deductions, ['Total', m.total])}</div>
+              </div>
+              <div className="net-row">
+                <span className="body">Net pay · paid into {m.bank ?? 'GTBank ••••4412'}</span>
+                <span className="kv-md num">{m.net}</span>
+              </div>
+              <div><TextLink to={`/payslips/${m.id}`} caret>See every line explained</TextLink></div>
+            </section>
+          </div>
+        )}
+      </Page>
+    )
   }
   return (
     <Page title="Payslips" tab>
@@ -151,22 +206,22 @@ export function PayslipPage() {
 /** E2 · 03 Tax summary */
 export function TaxSummary() {
   const { s, toast } = useApp()
+  const mobile = useIsMobile()
   const rent = s.requests.find((r) => r.persona === s.persona && r.type === 'rent' && r.status !== 'cancelled')
+  const line = (k: string, v: string) => <div className="pslip-line"><div className="row gsm" style={{ alignItems: 'flex-start' }}><span className="body grow">{k}</span><Amount v={v} /></div></div>
   return (
-    <Page title="Tax summary" back="/payslips" backLabel="Payslips" width="narrow"
-      sub="2026 so far · January to November. The final summary is ready after December’s pay and McGeorge’s annual return (by 31/01/2027).">
-      <div className="stack gsm">
-        <h2 className="h4">2026 so far</h2>
-        <Details variant="card" rows={[
-          ['Gross pay', <span className="num">₦3,410,000.00</span>],
-          ['Pension (8%)', <span className="num">−₦204,600.00</span>],
-          ['National Housing Fund (NHF)', <span className="num">−₦42,625.00</span>],
-          ['Rent relief', <span className="num">{rent?.status === 'approved' ? '₦180,000.00 a year · from January 2027' : rent?.status === 'waiting' ? 'Claimed · payroll is checking it' : '₦0.00 · not claimed'}</span>],
-          ['Taxable pay', <span className="num">₦3,162,775.00</span>, 'total'],
-          ['PAYE (income tax) paid', <span className="num">₦376,799.50</span>, 'total'],
-        ]} />
-      </div>
-      <Details variant="stacked-boxed" rows={[
+    <Page title="Tax summary" back="/payslips" backLabel="Payslips" width="narrow">
+      <p className="small c2 num">2026 so far · January to November. The final summary is ready after December’s pay and McGeorge’s annual return (by 31/01/2027).</p>
+      <section className="card pslip" aria-label="2026 so far">
+        <span className="body c2">2026 so far</span>
+        {line('Gross pay', '₦3,410,000.00')}
+        {line('Pension (8%)', '−₦204,600.00')}
+        {line('National Housing Fund (NHF)', '−₦42,625.00')}
+        {line('Rent relief', rent?.status === 'approved' ? '₦180,000.00 a year · from January 2027' : rent?.status === 'waiting' ? 'Claimed · payroll is checking it' : '₦0.00 · not claimed')}
+        {line('Taxable pay', '₦3,162,775.00')}
+        <div className="pslip-line total"><div className="row gsm"><span className="label grow">PAYE (income tax) paid</span><Amount v="₦376,799.50" /></div></div>
+      </section>
+      <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
         ['Tax office (where you live)', 'Kano State Internal Revenue Service'],
         ['Your tax ID', <span className="num">••••••8830</span>],
         ['Rules used', 'Nigeria Tax Act 2025'],
@@ -174,13 +229,12 @@ export function TaxSummary() {
       {rent ? (
         <Btn block v="secondary" to={`/requests/${rent.id}`}>See your rent relief claim</Btn>
       ) : (
-        <div className="card stack gsm">
-          <h2 className="h4">Pay rent?</h2>
-          <p className="body c2">20% of your yearly rent, up to ₦500,000, comes off your taxable pay, so you pay less tax.</p>
+        <>
+          <Alert tone="info" title="Pay rent?">20% of your yearly rent, up to ₦500,000, comes off your taxable pay, so you pay less tax.</Alert>
           <Btn block to="/tax/rent-relief">Claim rent relief</Btn>
-        </div>
+        </>
       )}
-      <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your 2025 tax summary (PDF)…')}>Download 2025 summary</Btn>
+      <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your 2025 tax summary (PDF)…')}>Download 2025 summary</Btn>
     </Page>
   )
 }
@@ -211,8 +265,8 @@ export function ClaimRentRelief() {
   }
   const e = (cond: boolean, msg: string) => (tried && cond ? msg : undefined)
   return (
-    <Page title="Rent relief" back="/tax" backLabel="Tax summary" width="form" bar={<Btn block onClick={send}>Send to payroll</Btn>}>
-      <h2 className="h4">Your rent</h2>
+    <Page title="Rent relief" back="/tax" backLabel="Tax summary" width="narrow" dTitle="Claim rent relief" bar={<Btn block onClick={send}>Send to payroll</Btn>}>
+      <h2 className="label c2">Your rent</h2>
       <div className="form-grid">
         <Field label="Yearly rent" required prefix="₦" inputMode="numeric" value={rent} onChange={(v) => setRent(groupDigits(v))} placeholder="900,000"
           help="What you pay for a year, not the deposit or agent’s fee" error={e(!amt, 'Enter your yearly rent.')} />
@@ -227,14 +281,14 @@ export function ClaimRentRelief() {
       </div>
       {amt > 0 && (
         <div className="stack gsm">
-          <h2 className="h4">What you’ll get</h2>
+          <h2 className="label c2">What you’ll get</h2>
           <Details variant="stacked-boxed" rows={[
             ['Relief', <span className="num">{naira(relief, 0)} a year · 20% of your rent (the most is ₦500,000)</span>],
             ['Your tax each month', <span className="num">₦34,254.50 → {amt === 900000 ? '₦31,554.50' : naira(34254.5 - relief * 0.18 / 12)} from your January 2027 pay</span>],
           ]} />
         </div>
       )}
-      <Alert tone="warning">Payroll checks your document before it counts. Claiming relief you’re not entitled to can lead to a tax penalty.</Alert>
+      <Alert tone="info">Payroll checks your document before it counts. Claiming relief you’re not entitled to can lead to a tax penalty.</Alert>
     </Page>
   )
 }

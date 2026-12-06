@@ -516,3 +516,11 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 /* Computer detail boxes (E3 · 03, E4 · 04, E8 · 04): label column, value beside it on the left */
 .details.boxed:not(.stacked) .drow .k { flex: 0 0 160px; font-size: var(--font-size-body-small); }
 .details.boxed:not(.stacked) .drow .v { text-align: left; font-size: var(--font-size-body-small); }
+/* Payslips (E2 · 04 desktop) */
+.cols-list-detail { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
+.ps-months .lrow.on { background: var(--color-bg-brand-subtle); }
+.ps-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-xl); }
+.ps-col .drow .k { flex: 0 0 50%; font-size: var(--font-size-body-small); }
+.ps-col .drow .v { text-align: left; font-size: var(--font-size-body-small); }
+.ps-col .drow:last-child { border-bottom: 0; }
+.net-row { display: flex; align-items: center; gap: var(--gap-md); justify-content: space-between; background: var(--color-bg-brand-subtle); border-radius: var(--radius-md); padding: var(--inset-md) var(--inset-lg); flex-wrap: wrap; }
