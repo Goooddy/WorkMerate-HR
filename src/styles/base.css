@@ -562,3 +562,13 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .select-anchor { position: relative; }
 .select-pop { min-width: 100%; width: max-content; max-width: min(360px, calc(100vw - 32px)); }
 .select-pop .menu-item:has(.small) { padding-top: var(--inset-xs); padding-bottom: var(--inset-xs); }
+/* S3 · 02 Notifications page and S3 · 03 settings table (computer) */
+.tabs-row { align-items: center; }
+.tabs-row > .grow { min-width: 0; }
+.notif-card > .lrow { padding: var(--inset-md) var(--inset-lg); border-radius: 0; }
+.notif-card > .lrow:last-child { border-bottom: 0; }
+.notif-table td { height: 56px; }
+.range-pop { width: 420px; max-height: none; overflow: visible; padding: var(--inset-md); }
+/* Outlined red buttons (Leave without finishing, etc.): light red tint on hover, red text and border kept */
+.btn.danger-outline:hover:not(:disabled), .btn.secondary.danger-outline:hover:not(:disabled), .btn.danger-outline:active:not(:disabled) { background: var(--color-bg-error-subtle); border-color: var(--color-border-error); color: var(--color-text-error); }
+.btn.danger-outline:hover svg { color: var(--color-icon-error); }

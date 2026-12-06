@@ -212,6 +212,77 @@ export function FilterChip({ label, value, onChange, options, title }: { label: 
   )
 }
 
+/* ---------- Date filter chip with a custom From/To range (RESERVATIONS #79) ---------- */
+/** Value is a preset's value, or "custom:DD/MM/YYYY|DD/MM/YYYY". */
+export function inDateFilter(date: string, value: string, presets: Record<string, (d: Date) => boolean> = {}) {
+  if (!value || value === 'any') return true
+  const d = parseDate(date.slice(0, 10))
+  if (!d) return true
+  if (value.startsWith('custom:')) {
+    const [a, b] = value.slice(7).split('|').map((x) => parseDate(x))
+    return (!a || d >= a) && (!b || d <= b)
+  }
+  return presets[value]?.(d) ?? true
+}
+export function DateFilterChip({ label = 'Date', value, onChange, options }: { label?: string; value: string; onChange: (v: string) => void; options: Opt[] }) {
+  const mobile = useIsMobile()
+  const [open, setOpen] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const box = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null)
+  const placeStyle = usePopPlace(open && !mobile, box, pop)
+  const isCustom = value.startsWith('custom:')
+  const [cf, ct] = isCustom ? value.slice(7).split('|') : ['', '']
+  const [from, setFrom] = useState(cf), [to, setTo] = useState(ct)
+  const fd = parseDate(from), td = parseDate(to)
+  const bad = !!fd && !!td && td < fd
+  const cur = options.find((o) => o.value === value)
+  const isAll = !isCustom && (!cur || cur.value === options[0]?.value)
+  const short = (x: string) => x.slice(0, 5)
+  const chip = isCustom ? `${cf.slice(6) === ct.slice(6) ? short(cf) : cf} – ${ct}` : isAll ? label : cur!.label
+  useEffect(() => {
+    if (!open || mobile) return
+    const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [open, mobile])
+  const close = () => { setOpen(false); setCustom(false) }
+  const startCustom = () => { setFrom(cf); setTo(ct); setCustom(true) }
+  const list = (
+    <div role="listbox" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="option" aria-selected={o.value === value} className={cx('menu-item', o.value === value && 'on')}
+          onClick={() => { onChange(o.value); close() }}>
+          <span className="grow">{o.label}</span>{o.value === value && <CheckIcon className="check-mark" />}
+        </button>
+      ))}
+      <button type="button" role="option" aria-selected={isCustom} className={cx('menu-item', isCustom && 'on')} onClick={startCustom}>
+        <CalendarBlankIcon /><span className="grow">{isCustom ? chip : 'Custom range…'}</span>{isCustom && <CheckIcon className="check-mark" />}
+      </button>
+    </div>
+  )
+  const range = (
+    <div className="stack gmd range-pick">
+      <div className={mobile ? 'stack gmd' : 'form-grid pair'}>
+        <DateField label="From" value={from} onChange={setFrom} title="From" />
+        <DateField label="To" value={to} onChange={setTo} title="To" error={bad ? 'Pick a date on or after From.' : undefined} />
+      </div>
+      <div className="row gsm" style={{ justifyContent: 'flex-end' }}>
+        <Btn v="secondary" size="sm" onClick={() => { onChange(options[0]?.value ?? 'any'); setFrom(''); setTo(''); close() }}>Clear</Btn>
+        <Btn size="sm" disabled={!fd || !td || bad} onClick={() => { onChange(`custom:${from}|${to}`); close() }}>Apply</Btn>
+      </div>
+    </div>
+  )
+  return (
+    <div className="filter-chip-wrap" ref={box}>
+      <button type="button" className={cx('filter-chip', !isAll && 'on')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
+        <span className="ellipsis num">{chip}</span><CaretDownIcon />
+      </button>
+      {open && !mobile && <div ref={pop} className={cx('popover select-pop', custom && 'range-pop')} style={{ ...placeStyle, minWidth: 220 }}>{custom ? range : list}</div>}
+      {open && mobile && <Sheet title={custom ? 'Custom range' : label} onClose={close}>{custom ? range : list}</Sheet>}
+    </div>
+  )
+}
+
 /* ---------- Choice (radio cards) ---------- */
 export function RadioCards({ value, onChange, options, name }: { value?: string; onChange: (v: string) => void; options: Opt[]; name: string }) {
   // Figma "Radio": a plain radio with a label and an optional line under it.

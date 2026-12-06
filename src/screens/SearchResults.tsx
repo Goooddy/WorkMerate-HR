@@ -1,0 +1,90 @@
+// S9 · 01 Search results (shared design 237:2052), computer. The phone keeps the full-screen search (S9 · 02).
+import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
+import { Page } from '../components/Shell'
+import { Results, useRecent, hitsFor, type Hit } from '../components/Search'
+import { Badge, Empty, Tabs } from '../components/ui'
+import { useIsMobile } from '../components/useIsMobile'
+import { useApp } from '../store/app'
+
+const COLS: Record<string, [string, string, string]> = {
+  Pages: ['Page', 'Where', ''],
+  Requests: ['Request', 'Sent', 'Status'],
+  Memos: ['Memo', 'Reference', ''],
+  Payslips: ['Payslip', 'Net pay', ''],
+}
+
+/** S9 · 02 Search, phone: normal top bar, the field in the page, results grouped in cards. */
+function SearchPage() {
+  const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const [q, setQ] = useState(params.get('q') ?? '')
+  const { recent, remember, clear } = useRecent()
+  const change = (v: string) => { setQ(v); setParams(v.trim() ? { q: v } : {}, { replace: true }) }
+  return (
+    <Page title="Search" back="-1" backLabel="Back">
+      <label className="filter-search search-field"><MagnifyingGlassIcon size={20} />
+        <input autoFocus placeholder="Search pages, memos, payslips" aria-label="Search" value={q} onChange={(e) => change(e.target.value)} />
+        {q && <button className="icon-btn sm" aria-label="Clear search" onClick={() => change('')}><XIcon size={16} /></button>}
+      </label>
+      <Results cards q={q} onPick={(h) => { remember(q); nav(h.to) }} recent={recent} onRecent={change} onClear={clear} />
+    </Page>
+  )
+}
+
+export function SearchRoute() {
+  const [params] = useSearchParams()
+  return useIsMobile() ? <SearchPage /> : <SearchResults key={params.get('q') ?? ''} />
+}
+
+function SearchResults() {
+  const { s } = useApp()
+  const nav = useNavigate()
+  const [params] = useSearchParams()
+  const q = (params.get('q') ?? '').trim()
+  const [tab, setTab] = useState('all')
+  const hits = hitsFor(s, q)
+  const groups = [...new Set(hits.map((h) => h.group))]
+  const shown = tab === 'all' ? groups : groups.filter((g) => g === tab)
+  const second = (h: Hit) => h.group === 'Requests' ? (h.date ?? '') : h.group === 'Payslips' ? h.sub.replace(/^.*Net pay /, '') : h.group === 'Memos' ? h.sub.split(' · ')[1] ?? h.sub : h.sub
+  const first = (h: Hit) => h.group === 'Memos' ? h.sub.split(' · ')[0] : h.group === 'Requests' ? h.sub.split(' · ')[1] : h.group === 'Payslips' && h.sub.startsWith('Preview') ? 'Preview' : ''
+  return (
+    <Page title={q ? `Results for “${q}”` : 'Search'} sub={q ? `${hits.length} result${hits.length === 1 ? '' : 's'}. Only things you’re allowed to see are shown.` : 'Type in the search bar at the top and press Enter.'}>
+      {q && hits.length > 0 && (
+        <Tabs value={tab} onChange={setTab} tabs={[
+          { value: 'all', label: <span className="row gsm">All<span className="count-pill num">{hits.length}</span></span> },
+          ...groups.map((g) => ({ value: g, label: <span className="row gsm">{g}<span className="count-pill num">{hits.filter((h) => h.group === g).length}</span></span> })),
+        ]} />
+      )}
+      {q && hits.length === 0 && (
+        <div className="card"><Empty icon={<MagnifyingGlassIcon />} title={`No results for “${q}”`}>Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.</Empty></div>
+      )}
+      {shown.map((g) => {
+        const list = hits.filter((h) => h.group === g)
+        const cut = tab === 'all' ? list.slice(0, 5) : list
+        const [c1, c2, c3] = COLS[g] ?? ['Name', '', '']
+        return (
+          <section key={g} className="card stack gmd">
+            <div className="row gmd"><h2 className="h4 grow">{g}</h2>{tab === 'all' && list.length > cut.length && <button className="link small" onClick={() => setTab(g)}>See all {list.length}</button>}</div>
+            <div className="table-card">
+              <table className="table">
+                <colgroup><col style={{ width: '45%' }} /><col style={{ width: '25%' }} /><col /></colgroup>
+                <thead><tr><th>{c1}</th><th>{c2}</th><th>{c3}</th></tr></thead>
+                <tbody>
+                  {cut.map((h) => (
+                    <tr key={h.to + h.title} className="click" tabIndex={0} onClick={() => nav(h.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(h.to) }}>
+                      <td><div className="stack"><span className="body">{h.title}</span>{first(h) && <span className="small c2">{first(h)}</span>}</div></td>
+                      <td className="num">{second(h)}</td>
+                      <td>{h.status ? <Badge tone={h.tone}>{h.status}</Badge> : null}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
+      })}
+    </Page>
+  )
+}

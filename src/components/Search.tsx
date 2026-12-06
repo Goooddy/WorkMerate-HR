@@ -2,13 +2,14 @@
 // a list under the bar on a computer, a full-screen page on the phone. Searches pages, memos, payslips and her requests.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MagnifyingGlassIcon, XIcon, ClockCounterClockwiseIcon, CaretLeftIcon, ArrowRightIcon, FileTextIcon, ReceiptIcon, ClipboardTextIcon, MegaphoneIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, XIcon, ClockCounterClockwiseIcon, ArrowRightIcon, FileTextIcon, ReceiptIcon, ClipboardTextIcon, MegaphoneIcon } from '@phosphor-icons/react'
 import { useApp, type AppState } from '../store/app'
 import { SLIPS } from '../screens/pay/Payslips'
 import { CIRCULAR } from '../screens/memos/Circular'
-import { STATUS_LABEL } from '../data/requests'
+import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
+import { Badge, Row } from './ui'
 
-interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode }
+export interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode; status?: string; tone?: string; date?: string }
 
 const PAGES: [string, string, string, string?, string?][] = [
   ['Home', '/', 'Home', 'dashboard start'],
@@ -55,7 +56,7 @@ const PAGES: [string, string, string, string?, string?][] = [
   ['Privacy and consent', '/me/privacy', 'Settings', 'data location'],
 ]
 
-function hitsFor(s: AppState, q: string): Hit[] {
+export function hitsFor(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
   const words = t.split(/\s+/)
@@ -71,12 +72,12 @@ function hitsFor(s: AppState, q: string): Hit[] {
   memos.forEach((m) => { if (has(`${m.title} ${m.sub} memo circular`)) out.push({ group: 'Memos', ...m }) })
   if (s.persona !== 'aisha') SLIPS.filter((p) => (s.persona === 'kunle' ? p.persona === 'kunle' || !p.preview : !p.persona)).forEach((p) => { if (has(`${p.name} ${p.year} payslip pay ${p.net}`)) out.push({ group: 'Payslips', title: `${p.name} ${p.year}`, sub: `${p.preview ? 'Preview · ' : ''}Net pay ${p.net}`, to: `/payslips/${p.id}`, icon: <ReceiptIcon /> }) })
   s.requests.filter((r) => r.persona === s.persona && r.status !== 'cancelled').forEach((r) => {
-    if (has(`${r.title} ${r.sub} ${r.id} ${r.type} request ${STATUS_LABEL[r.status]}`)) out.push({ group: 'Requests', title: r.title, sub: `${STATUS_LABEL[r.status]} · ${r.id}`, to: r.to ?? `/requests/${r.id}`, icon: <ClipboardTextIcon /> })
+    if (has(`${r.title} ${r.sub} ${r.id} ${r.type} request ${STATUS_LABEL[r.status]}`)) out.push({ group: 'Requests', title: r.title, sub: `${STATUS_LABEL[r.status]} · ${r.id}`, to: r.to ?? `/requests/${r.id}`, icon: <ClipboardTextIcon />, status: STATUS_LABEL[r.status], tone: STATUS_TONE[r.status], date: r.created })
   })
   return out
 }
 
-function Results({ q, onPick, recent, onRecent, onClear }: { q: string; onPick: (h: Hit) => void; recent: string[]; onRecent: (r: string) => void; onClear: () => void }) {
+export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards?: boolean; q: string; onPick: (h: Hit) => void; recent: string[]; onRecent: (r: string) => void; onClear: () => void }) {
   const { s } = useApp()
   const hits = hitsFor(s, q)
   if (!q.trim()) {
@@ -90,6 +91,20 @@ function Results({ q, onPick, recent, onRecent, onClear }: { q: string; onPick: 
   }
   if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
+  if (cards) return (
+    <div className="stack glg" aria-label="Search results">
+      {groups.map((g) => (
+        <section key={g} className="stack gsm">
+          <h2 className="h4">{g}</h2>
+          <div className="list card flush">
+            {hits.filter((h) => h.group === g).map((h) => (
+              <Row key={h.group + h.to + h.title} leadPlain lead={h.icon} title={h.title} sub={h.sub} end={h.status ? <Badge tone={h.tone}>{h.status}</Badge> : undefined} onClick={() => onPick(h)} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
   return (
     <div className="stack gsm" role="listbox" aria-label="Search results">
       {groups.map((g) => (
@@ -106,7 +121,7 @@ function Results({ q, onPick, recent, onRecent, onClear }: { q: string; onPick: 
   )
 }
 
-function useRecent() {
+export function useRecent() {
   const { flag, setFlag } = useApp()
   const recent = flag<string[]>('recentSearches') ?? []
   return {
@@ -146,10 +161,12 @@ export function TopbarSearch() {
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
         <input ref={input} placeholder="Search pages, memos, payslips" aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
-          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter') { const first = box.current?.querySelector<HTMLButtonElement>('.search-hit'); first?.click() } }} />
+          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}
       </label>
-      {open && <div className="popover search-pop"><Results q={q} onPick={pick} recent={recent} onRecent={setQ} onClear={clear} /></div>}
+      {open && <div className="popover search-pop"><Results q={q} onPick={pick} recent={recent} onRecent={setQ} onClear={clear} />
+        {q.trim() && <button className="menu-item search-all" onClick={() => { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) }}><MagnifyingGlassIcon /><span className="grow ellipsis">See all results for “{q.trim()}”</span><kbd className="kbd" aria-hidden>Enter</kbd></button>}
+      </div>}
     </div>
   )
 }
@@ -160,23 +177,3 @@ export function SearchButton() {
   return <button className="icon-btn" aria-label="Search" onClick={() => nav('/search')}><MagnifyingGlassIcon /></button>
 }
 
-/** Phone: full-screen search. */
-export function SearchPage() {
-  const nav = useNavigate()
-  const [q, setQ] = useState('')
-  const { recent, remember, clear } = useRecent()
-  return (
-    <div className="m-shell search-screen">
-      <header className="topbar">
-        <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}><CaretLeftIcon /></button>
-        <label className="topbar-search grow"><MagnifyingGlassIcon size={16} />
-          <input autoFocus placeholder="Search pages, memos, payslips" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
-          {q && <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button>}
-        </label>
-      </header>
-      <main className="m-content">
-        <Results q={q} onPick={(h) => { remember(q); nav(h.to, { replace: true }) }} recent={recent} onRecent={setQ} onClear={clear} />
-      </main>
-    </div>
-  )
-}

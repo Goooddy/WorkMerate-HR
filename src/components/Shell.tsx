@@ -4,7 +4,7 @@ import {
   HouseIcon, FileTextIcon, CalendarBlankIcon, FingerprintIcon, ClipboardTextIcon, ReceiptIcon, HandCoinsIcon,
   CurrencyNgnIcon, ListChecksIcon, StarIcon, GraduationCapIcon, CertificateIcon, UserCircleIcon, GearIcon,
   SidebarSimpleIcon, BellIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
-  WifiSlashIcon, type Icon,
+  WifiSlashIcon, CheckIcon, type Icon,
 } from '@phosphor-icons/react'
 import { Logo } from './Logo'
 import { TopbarSearch, SearchButton } from './Search'
@@ -109,12 +109,23 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
   )
 }
 
+/** Other workspaces a person can switch to (S6 · 01). Employees have only My space, so the section stays hidden;
+ *  approver roles (head of department, cooperative officer…) add theirs here when those portals are built. */
+export interface Workspace { id: string; label: string; sub: string; icon: ReactNode; to: string }
+function useWorkspaces(): Workspace[] {
+  const { account } = useApp()
+  const extra = (account as { workspaces?: Workspace[] } | undefined)?.workspaces ?? []
+  return extra.length ? [{ id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' }, ...extra] : []
+}
+
 function AccountMenu() {
-  const { person, signOut } = useApp()
+  const { person } = useApp()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
+  const spaces = useWorkspaces()
+  const go = (to: string) => { setOpen(false); nav(to) }
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative' }} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
       <button className="topbar-user" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Avatar initials={person.initials} />
         <span className="stack" style={{ textAlign: 'left' }}>
@@ -126,14 +137,35 @@ function AccountMenu() {
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 39 }} onClick={() => setOpen(false)} />
-          <div className="popover" role="menu" style={{ right: 0, top: '100%', marginTop: 8, width: 220 }}>
-            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me') }}><UserCircleIcon />My profile</button>
-            <button className="menu-item" role="menuitem" onClick={() => { setOpen(false); nav('/me/settings') }}><GearIcon />Settings</button>
-            <button className="menu-item danger" role="menuitem" onClick={() => { setOpen(false); nav('/me/sign-out') }}><SignOutIcon />Sign out</button>
+          <div className="popover account-pop" role="menu" aria-label="Account">
+            <div className="account-head">
+              <Avatar initials={person.initials} />
+              <span className="stack" style={{ minWidth: 0 }}>
+                <span className="label ellipsis">{person.first} {person.last}</span>
+                <span className="small c2 ellipsis">{person.email}</span>
+              </span>
+            </div>
+            {spaces.length > 0 && (
+              <div className="account-group">
+                <span className="overline c2 account-label">Switch workspace</span>
+                {spaces.map((w) => (
+                  <button key={w.id} className={cx('menu-item', w.id === 'me' && 'on')} role="menuitemradio" aria-checked={w.id === 'me'} onClick={() => go(w.to)}>
+                    {w.icon}<span className="grow stack"><span>{w.label}</span><span className="small c2">{w.sub}</span></span>
+                    {w.id === 'me' && <CheckIcon className="check-mark" />}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="account-group">
+              <button className="menu-item" role="menuitem" onClick={() => go('/me')}><UserCircleIcon />My profile</button>
+              <button className="menu-item" role="menuitem" onClick={() => go('/notifications/settings')}><BellIcon />Notification settings</button>
+            </div>
+            <div className="account-group">
+              <button className="menu-item danger" role="menuitem" onClick={() => go('/me/sign-out')}><SignOutIcon />Sign out</button>
+            </div>
           </div>
         </>
       )}
-      {false && signOut}
     </div>
   )
 }

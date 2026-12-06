@@ -14,8 +14,8 @@ export interface Note {
 }
 
 export const NOTES: Note[] = [
-  { id: 'n1', icon: 'Stamp', title: 'Pay run waiting for your approval', sub: 'November 2026 · ₦54,427,550.00 for 205 staff', time: '2 min ago', unread: true },
-  { id: 'n2', icon: 'ChatText', title: 'Ibrahim Musa added a minute', sub: '“Request to approve November 2026 payroll”', time: '1 h ago', unread: true },
+  { id: 'n1', icon: 'Stamp', title: 'Pay run waiting for your approval', sub: 'November 2026 · ₦54,427,550.00 for 205 staff', time: '2 min ago', unread: true, personas: [] },  // approver notification from the shared design; employees never get it
+  { id: 'n2', icon: 'ChatText', title: 'Ibrahim Musa added a minute', sub: '“Request to approve November 2026 payroll”', time: '1 h ago', unread: true, personas: [] },
   { id: 'n3', icon: 'PaperPlaneTilt', title: 'Your leave request was sent', sub: '14/12/2026 – 18/12/2026 · waiting for your HOD', time: '3 h ago', unread: true, to: '/requests' },
   { id: 'n4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Net pay ₦265,000.00', time: '25/11/2026', to: '/payslips' },
   // Page 5 · things that come to her

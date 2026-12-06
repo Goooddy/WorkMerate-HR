@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MegaphoneIcon, FileTextIcon, CertificateIcon, UsersIcon, IdentificationCardIcon, CheckCircleIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, Row, Tabs, Upload, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, DateFilterChip, inDateFilter, Row, Tabs, Upload, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import type { PersonaId } from '../../data/people'
@@ -127,12 +127,11 @@ export function MemosPage() {
   const [from, setFrom] = useState('any')
   const [date, setDate] = useState('any')
   const senders = [...new Set(all.map((m) => m.from))]
-  const month = (d: string) => d.slice(3, 5)
   const rows = all
     .filter((m) => tab === 'all' || m.act)
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || m.from === from)
-    .filter((m) => date === 'any' || (date === 'dec' ? month(m.date) === '12' : month(m.date) === '11'))
+    .filter((m) => inDateFilter(m.date, date, { dec: (d) => d.getMonth() === 11 && d.getFullYear() === 2026, nov: (d) => d.getMonth() === 10 && d.getFullYear() === 2026 }))
     .sort((a, b) => Number(b.act) - Number(a.act))
   const tabs = (
     <Tabs value={tab} onChange={setTab} tabs={[
@@ -147,7 +146,7 @@ export function MemosPage() {
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       <FilterChip label="From" value={from} onChange={setFrom} options={[{ value: 'any', label: 'Anyone' }, ...senders.map((x) => ({ value: x, label: x }))]} />
-      <FilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
+      <DateFilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
     </div>
   )
   if (mobile) {

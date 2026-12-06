@@ -121,3 +121,12 @@
 .bell-list .lrow { padding: var(--inset-md) var(--inset-lg); border-radius: 0; }
 .bell-list > .lrow:last-child { border-bottom: 0; }
 .bell-empty { padding: var(--inset-lg); }
+/* Profile menu (S6 · 01) */
+.account-pop { right: 0; top: 100%; margin-top: 8px; width: 320px; max-height: none; padding: 0; overflow: hidden; }
+.account-head { display: flex; align-items: center; gap: var(--gap-md); padding: var(--inset-md); border-bottom: 1px solid var(--color-border-subtle); }
+.account-group { display: flex; flex-direction: column; padding: var(--inset-xs); }
+.account-group + .account-group { border-top: 1px solid var(--color-border-subtle); }
+.account-label { padding: var(--inset-xs) var(--inset-sm); }
+.account-group .menu-item.on { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); }
+.search-all { border-top: 1px solid var(--color-border-subtle); border-radius: 0; margin-top: var(--inset-xs); }
+.search-field { width: 100%; }
