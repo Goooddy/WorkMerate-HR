@@ -34,6 +34,7 @@ export function SignIn() {
   const nav = useNavigate()
   const loc = useLocation()
   const signedOut = (loc.state as { timedOut?: boolean } | null)?.timedOut
+  const byChoice = !!flag('justSignedOut')
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
@@ -54,6 +55,7 @@ export function SignIn() {
       return
     }
     setFlag('pwTries', 0)
+    setFlag('justSignedOut', undefined)
     const firstKey = 'firstDone:' + acc.email
     if (!s.flags[firstKey]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
     signIn(acc)
@@ -64,7 +66,8 @@ export function SignIn() {
     <AuthLayout>
       {signedOut && <Alert tone="info" title="You were signed out">For your security, we sign you out after 15 minutes without activity. Sign in again to carry on where you stopped.</Alert>}
       {err && tries > 0 && <Alert tone="error">{err}</Alert>}
-      <div className="stack gsm"><h1 className="h1">Sign in</h1><p className="body c2">Use your email and password.</p></div>
+      {byChoice && <div className="stack gsm"><h1 className="h1">You’ve signed out</h1><p className="body c2">Sign in again when you next need WorkMerate HR.</p></div>}
+      <div className="stack gsm">{byChoice ? <h2 className="h3">Sign in</h2> : <h1 className="h1">Sign in</h1>}<p className="body c2">Use your email and password.</p></div>
       <form className="stack gxl" onSubmit={(e) => { e.preventDefault(); submit() }} noValidate>
         <div className="stack glg">
           <Field label="Email" type="email" autoComplete="username" placeholder="name@example.com" value={email} onChange={setEmail} error={emailErr} />

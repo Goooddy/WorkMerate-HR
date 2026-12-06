@@ -1,12 +1,13 @@
 // Cooperative statement (E5 · 04), withdraw part of savings (E5 · 05) and the request sent (E5 · 07).
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { PiggyBankIcon, CheckCircleIcon, HourglassMediumIcon, XCircleIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Btn, Details, Empty, Field, RadioCards, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Btn, Details, Empty, Field, RadioCards, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
-import type { Req } from '../../data/requests'
+import { outcomeFor, type Req } from '../../data/requests'
+import { currentBank } from '../../data/bank'
 import type { PersonaId } from '../../data/people'
 import { ResultHead } from '../common'
 
@@ -19,9 +20,13 @@ const n0 = (n: number) => naira(n, 0)
 
 export function useCoop() {
   const { s } = useApp()
-  const c = COOP[s.persona]
+  const mine = (k: string) => s.requests.find((r) => r.persona === s.persona && r.type === 'cooperative' && r.data?.kind === k && r.status === 'approved')
+  const joined = mine('join')
+  if (mine('leave')) return undefined
+  const c = COOP[s.persona] ?? (joined ? { balance: 0, monthly: Number(joined.data?.amount), since: '12/2026', dividend: 0 } : undefined)
   const out = s.requests.filter((r) => r.persona === s.persona && r.type === 'withdrawal' && r.status === 'approved').reduce((n, r) => n + Number(r.data?.amount ?? 0), 0)
-  return c ? { ...c, balance: c.balance - out } : undefined
+  const loan = mine('loan')
+  return c ? { ...c, balance: c.balance - out, loan: loan ? { amount: Number(loan.data?.amount), monthly: Number(loan.data?.monthly), months: Number(loan.data?.months) } : undefined } : undefined
 }
 
 export function CooperativePage() {
@@ -29,11 +34,23 @@ export function CooperativePage() {
   const nav = useNavigate()
   const loading = useLoading()
   const c = useCoop()
+  const req = (k: string) => s.requests.find((r) => r.persona === s.persona && r.type === 'cooperative' && r.data?.kind === k && r.status !== 'cancelled')
+  const saving = req('saving'), leaving = req('leave'), joining = req('join'), loanReq = req('loan')
   const [sheet, setSheet] = useState(false)
   const [mode, setMode] = useState('part')
   const [amount, setAmount] = useState('')
   const [err, setErr] = useState('')
   if (!full) return <Page title="Cooperative" back="/" backLabel="Home"><div className="card"><Empty icon={<PiggyBankIcon />} title="Not on your company’s plan">Loans and the cooperative aren’t part of McGeorge’s WorkMerate plan.</Empty></div></Page>
+  if (!c && leaving?.status === 'approved') {
+    return (
+      <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & cooperative" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="You’ve left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents']]} />
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your final statement (PDF)…')}>Download final statement</Btn>
+      </Page>
+    )
+  }
+  if (!c && joining && joining.status === 'waiting') return <Navigate to={`/requests/${joining.id}`} replace />
   if (!c) {
     return (
       <Page title="Cooperative" back="/" backLabel="Home" section="Loans & cooperative">
@@ -45,7 +62,17 @@ export function CooperativePage() {
   }
   const maxOut = c.balance - MIN_KEEP
   const send = () => {
-    if (mode === 'leave') { setSheet(false); nav('/cooperative/leave'); return }
+    if (mode === 'leave') {
+      const id = 'CX-' + Date.now().toString().slice(-4)
+      addRequest({
+        id, persona: s.persona, type: 'cooperative', title: 'Leave the cooperative', sub: `${n0(c.balance)} · waiting for Yetunde Bakare`, status: 'waiting', waitingOn: 'Yetunde Bakare', to: `/requests/${id}`,
+        rejectReason: 'You’re a guarantor for Musa Danjuma’s loan until 06/2027. Ask him to find another guarantor, then try again.',
+        data: { kind: 'leave', amount: c.balance, autoDecide: s.persona === 'zainab' ? 'rejected' : outcomeFor(s.persona) },
+      })
+      setSheet(false)
+      toast({ text: 'Sent to Yetunde Bakare. Your savings stay in until she approves.', tone: 'success' })
+      return
+    }
     const a = parseNaira(amount)
     if (!a) { setErr('Enter how much.'); return }
     if (a > maxOut) { setErr(`Up to ${n0(maxOut)}. You must keep at least ${n0(MIN_KEEP)} in.`); return }
@@ -71,9 +98,15 @@ export function CooperativePage() {
           <div className="card brand stack gxs">
             <span className="label c2">Savings balance</span>
             <span className="kv-big">{n0(c.balance)}</span>
-            <span className="small c2 num">Member since {c.since} · {n0(c.monthly)} a month</span>
+            <span className="small c2 num">Member since {c.since} · {saving?.status === 'approved' ? `${n0(Number(saving.data?.amount))} a month from January 2027` : `${n0(c.monthly)} a month`}</span>
           </div>
-          <Details variant="stacked-boxed" rows={[['Cooperative loan', 'None'], ['You could borrow', <span className="num">Up to {n0(c.balance * 2)}</span>]]} />
+          {saving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Sent to Yetunde Bakare. Your saving stays {n0(c.monthly)} until she approves.</Alert>}
+          {saving?.status === 'approved' && <Alert tone="success">Approved by Yetunde Bakare. {n0(Number(saving.data?.amount))} from your January pay.</Alert>}
+          {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>See why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
+          {leaving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Request to leave sent to Yetunde Bakare. Your savings stay in until she approves.</Alert>}
+          {leaving?.status === 'rejected' && <Alert tone="error" title="Can’t leave yet" action={<button className="link" onClick={() => nav(`/requests/${leaving.id}`)}>See why</button>}>Yetunde Bakare couldn’t approve your request to leave.</Alert>}
+          {loanReq && loanReq.status !== 'approved' && loanReq.status !== 'rejected' && <Alert tone="info" icon={<HourglassMediumIcon />} action={<button className="link" onClick={() => nav(`/requests/${loanReq.id}`)}>See progress</button>}>Cooperative loan of {n0(Number(loanReq.data?.amount))}: {loanReq.status === 'returned' ? 'a guarantor declined' : 'waiting for your guarantors'}.</Alert>}
+          <Details variant="stacked-boxed" rows={[['Cooperative loan', c.loan ? <span className="num">{n0(c.loan.amount)} · {n0(c.loan.monthly)} a month from January 2027</span> : 'None'], ['You could borrow', <span className="num">Up to {n0(c.balance * 2)}</span>]]} />
           <div className="stack gsm">
             <h2 className="h4">This year</h2>
             <div className="list card flush">
@@ -82,14 +115,14 @@ export function CooperativePage() {
           </div>
           <div className="stack gsm">
             <Btn block v="secondary" to="/cooperative/saving">Change monthly savings</Btn>
-            <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>
+            {!c.loan && !(loanReq && loanReq.status !== 'rejected') && <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>}
             <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
-            <Btn block v="tertiary" onClick={() => { setAmount(''); setErr(''); setSheet(true) }}>Withdraw from the cooperative</Btn>
+            {!(leaving?.status === 'waiting') && <Btn block v="tertiary" onClick={() => { setAmount(''); setErr(''); setMode('part'); setSheet(true) }}>Withdraw from the cooperative</Btn>}
           </div>
         </>
       )}
       {sheet && (
-        <Sheet title="Withdraw" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>{mode === 'leave' ? 'Continue' : 'Send request'}</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
+        <Sheet title="Withdraw" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>{mode === 'leave' ? 'Ask to leave' : 'Send request'}</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
           <RadioCards name="mode" value={mode} onChange={setMode} options={[
             { value: 'part', label: 'Take out part of my savings', sub: 'Stay a member and keep saving' },
             { value: 'leave', label: 'Leave the cooperative', sub: `Get all ${n0(c.balance)} and stop the monthly deduction` },
@@ -98,9 +131,10 @@ export function CooperativePage() {
             <>
               <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="100,000"
                 error={err} help={`Up to ${n0(maxOut)}. You must keep at least ${n0(MIN_KEEP)} in.`} />
-              <p className="small c2">The secretary approves it, then the society pays it into your bank account within 14 days.</p>
+              <p className="small c2">The secretary approves it, then the society pays it into your {currentBank(s).split(' ')[0]} account within 14 days.</p>
             </>
           )}
+          {mode === 'leave' && <p className="small c2">You get all {n0(c.balance)}, plus your share of the 2026 dividend when it’s declared. The secretary checks you have no society loan and aren’t a guarantor, then the society pays into {currentBank(s)} within 14 days. Deductions stop from January 2027.</p>}
         </Sheet>
       )}
     </Page>

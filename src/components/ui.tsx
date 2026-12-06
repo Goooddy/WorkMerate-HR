@@ -19,15 +19,17 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: ReactNode
   iconEnd?: ReactNode
   loading?: boolean
+  /** router state passed along with `to` */
+  state?: unknown
 }
-export function Btn({ v = 'primary', size = 'md', block, to, icon, iconEnd, loading, className, children, onClick, ...rest }: BtnProps) {
+export function Btn({ v = 'primary', size = 'md', block, to, state, icon, iconEnd, loading, className, children, onClick, ...rest }: BtnProps) {
   const nav = useNavigate()
   const cls = cx('btn', v, size === 'sm' && 'sm', block && 'block', loading && 'loading', className)
   return (
     <button
       type="button"
       className={cls}
-      onClick={(e) => { onClick?.(e); if (to && !e.defaultPrevented) nav(to) }}
+      onClick={(e) => { onClick?.(e); if (to && !e.defaultPrevented) nav(to, state ? { state } : undefined) }}
       {...rest}
     >
       {icon}{children}{iconEnd}

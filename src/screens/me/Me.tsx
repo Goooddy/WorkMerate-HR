@@ -17,10 +17,10 @@ import type { PersonaId } from '../../data/people'
 import { ResultHead } from '../common'
 import { useCoop } from '../coop/Cooperative'
 
-const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
+export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
   halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
   kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '14/01/2022', grade: 'Grade 5 · Step 1' },
-  tunde: { pfa: 'ARM Pension', pin: 'PEN100290017720', since: '02/05/2021', grade: 'Grade 5 · Step 3' },
+  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '02/05/2021', grade: 'Grade 5 · Step 3' },
   zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
   aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 1' },
 }
@@ -77,7 +77,9 @@ export function MePage() {
             <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'You’re in · ₦3,875 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
             <Row lead={<ShieldCheckIcon />} title="My insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
             <Row lead={<UserPlusIcon />} title="Refer someone for a job" sub="₦50,000 if they pass probation" to="/me/refer" />
-            <Row lead={<UserMinusIcon />} title="Resign" sub="Tell us you’re leaving" to="/me/resign" />
+            {s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
+              ? <Row lead={<UserMinusIcon />} title="Leaving McGeorge" sub={s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent'} to="/me/leaving" />
+              : <Row lead={<UserMinusIcon />} title="Resign" sub="Tell us you’re leaving" to="/me/resign" />}
           </>)}
           {g('My growth', <>
             <Row lead={<StarIcon />} title="Appraisals" sub="2026 self-review due 12/12" to="/appraisals" />

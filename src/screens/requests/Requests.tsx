@@ -13,6 +13,7 @@ import { ResultHead, Timeline } from '../common'
 import { LeaveStatus } from '../leave/Leave'
 import { LetterStatus } from '../letters/Letters'
 import { LoanStatus, PartnerStatus } from '../loans/Loans'
+import { CoopRequestStatus } from '../coop/CoopMore'
 import { WithdrawalStatus } from '../coop/Cooperative'
 import { RentStatus } from '../pay/Payslips'
 import { TrainingStatus, ExpenseStatus, ConcernStatus } from './NewRequests'
@@ -112,6 +113,7 @@ export function RequestDetail() {
     case 'training': return <TrainingStatus r={r} />
     case 'expense': return <ExpenseStatus r={r} />
     case 'concern': return <ConcernStatus r={r} />
+    case 'cooperative': return <CoopRequestStatus r={r} />
     case 'details': return <Navigate to="/me/details" replace />
     default: return <GenericStatus r={r} />
   }

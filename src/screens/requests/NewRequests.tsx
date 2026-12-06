@@ -1,6 +1,6 @@
 // New request flows from the Requests tab: training (E12), expense claim (E13) and raise a concern (E10 · 03 – 18).
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Upload } from '../../components/ui'
@@ -172,7 +172,7 @@ export function ClaimExpense() {
     const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
     const sub = `${naira(amt)} · ${purpose === 'Something else' ? other : purpose}`
     if (editing) {
-      updateRequest(editing.id, { status: 'waiting', sub, data: { ...data, decideAt: Date.now() + 20000 }, waitingOn: m.name })
+      updateRequest(editing.id, { status: 'waiting', sub, title: `${type} · ${naira(amt)}`, to: `/requests/${editing.id}`, data: { ...data, decideAt: Date.now() + 20000 }, waitingOn: m.name })
       nav(`/requests/${editing.id}`, { replace: true })
       return
     }
@@ -183,8 +183,18 @@ export function ClaimExpense() {
     })
     nav(`/requests/${id}`, { replace: true })
   }
+  const saveDraft = () => {
+    const t = new Date(); const at = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
+    const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', savedAt: at, big }
+    const title = `${type}${data.purpose ? ' · ' + data.purpose.split(' · ')[0] : ''}`
+    if (editing) updateRequest(editing.id, { status: 'draft', title, sub: `Not sent · saved ${at}`, data })
+    else addRequest({ id: 'EX-' + Date.now().toString().slice(-4), persona: s.persona, type: 'expense', title, sub: `Not sent · saved ${at}`, status: 'draft', to: undefined, rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', data })
+    toast({ text: `Draft saved on this phone at ${at}. If your network drops, nothing is lost.`, tone: 'success' })
+    nav('/expenses', { replace: true })
+  }
   return (
     <Page title="New expense" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send} disabled={over}>Send claim</Btn>}>
+      {editing?.status === 'draft' && <Alert tone="info">Draft saved on this phone at {String(d.savedAt)}. If your network drops, nothing is lost.</Alert>}
       <div className="form-grid">
         <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" />
         <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it’s wrong"
@@ -202,6 +212,7 @@ export function ClaimExpense() {
         <Row leadPlain lead={<CheckCircleIcon className="cs" />} title="This receipt hasn’t been claimed before" />
       </div>
       <Alert tone="info">{big ? `Over ₦100,000, so after ${m.name} it also goes to Chidi Nwosu (Finance). ` : `Goes to ${m.name} to approve. `}Paid with your next salary, or sooner if Finance pays it by transfer.</Alert>
+      <Btn block v="tertiary" onClick={saveDraft}>Save and finish later</Btn>
     </Page>
   )
 }
@@ -213,10 +224,11 @@ export function ExpenseStatus({ r }: { r: Req }) {
   const nav = useNavigate()
   const d = r.data ?? {}
   const amt = naira(Number(d.amount))
+  if (r.status === 'draft') return <Navigate to="/requests/new/expense" replace state={{ edit: r.id }} />
   if (r.status === 'approved') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Expense approved">{m.name} approved your claim. {amt} is paid with your December pay on 24/12.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{m.name} approved your claim. {d.paid ? `${amt} was paid on ${String(d.paid)}.` : `${amt} is paid with your December pay on 24/12.`}</ResultHead>
         <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Approved. Thanks for the receipts.']]} />
         <Btn block to="/requests">Back to Requests</Btn>
       </Page>
@@ -254,7 +266,7 @@ export function ExpenseStatus({ r }: { r: Req }) {
         ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: 'todo' as const }] : []),
         { title: 'Paid', sub: 'With December pay on 24/12, or by transfer', state: 'todo' },
       ]} />
-      <Details variant="stacked-boxed" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', 'SS-0041287 · photo attached']]} />
+      <Details variant="stacked-boxed" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />
       <Btn block v="tertiary" onClick={withdraw}>Withdraw claim</Btn>
     </Page>
   )

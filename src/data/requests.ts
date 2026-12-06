@@ -45,6 +45,13 @@ export function initialRequests(): Req[] {
       rejectReason: 'Let’s do CRM admin in March, after the year-end close.',
       returnReason: 'Please add the course dates.',
     },
+    {
+      id: 'EX-0202', persona: 'halima', type: 'expense', title: 'Hotel · Abuja client visit', sub: '₦45,000.00 · sent 02/12', status: 'waiting', created: '02/12/2026', waitingOn: 'Bala Usman', to: '/requests/EX-0202',
+      data: { decideOnView: true, type: 'Hotel', amount: 45000, date: '01/12/2026', purpose: 'Client visit · FCT Water Board pitch', sentAt: '02/12/2026, 17:05', big: false, receipt: 'SS-0040911' },
+      rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.',
+    },
+    { id: 'EX-0125', persona: 'halima', type: 'expense', title: 'Transport · Kaduna branch', sub: '₦12,500.00 · paid 25/11', status: 'approved', created: '20/11/2026', to: '/requests/EX-0125', data: { type: 'Transport and fuel', amount: 12500, date: '19/11/2026', purpose: 'Kaduna branch visit', paid: '25/11/2026' } },
+    { id: 'EX-1014', persona: 'halima', type: 'expense', title: 'Lunch · team training', sub: '₦8,000.00 · 14/10', status: 'rejected', created: '14/10/2026', to: '/requests/EX-1014', data: { type: 'Meals with clients', amount: 8000, date: '14/10/2026', purpose: 'Team training' }, rejectReason: 'Lunch during in-house training is already provided, so it can’t be claimed.' },
     { id: 'LT-0145', persona: 'halima', type: 'letter', title: 'Employment letter', sub: 'Issued 20/11 · MCG/HR/2026/0145', status: 'done', created: '18/11/2026', to: '/requests/LT-0145' },
     { id: 'OT-0105', persona: 'halima', type: 'overtime', title: 'Overtime · 2 hours', sub: '05/11 · approved by Bala Usman', status: 'approved', created: '05/11/2026', to: '/requests/OT-0105' },
     { id: 'LV-1013', persona: 'halima', type: 'leave', title: 'Annual leave · 5 days', sub: '06/10 – 10/10 · approved', status: 'approved', created: '01/10/2026', to: '/requests/LV-1013' },
