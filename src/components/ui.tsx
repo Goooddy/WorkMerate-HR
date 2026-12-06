@@ -105,8 +105,8 @@ export function Field({ label, value, onChange, placeholder, type = 'text', requ
 
 /* ---------- Select (sheet on phone, menu on computer) ---------- */
 export interface Opt { value: string; label: string; sub?: string; icon?: ReactNode; disabled?: boolean }
-export function Select({ label, value, onChange, options, placeholder = 'Choose', required, help, error, className, title }: {
-  label: ReactNode; value?: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string; required?: boolean; help?: ReactNode; error?: ReactNode; className?: string; title?: string
+export function Select({ label, value, onChange, options, placeholder = 'Choose', required, help, error, className, title, display }: {
+  display?: string; label: ReactNode; value?: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string; required?: boolean; help?: ReactNode; error?: ReactNode; className?: string; title?: string
 }) {
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
@@ -137,7 +137,7 @@ export function Select({ label, value, onChange, options, placeholder = 'Choose'
     <div className={cx('field', error && 'error', className)} ref={box} style={{ position: 'relative' }}>
       <span className="field-label" id={fid}>{label}{required && <span className="req" aria-hidden>*</span>}</span>
       <button type="button" className="field-box field-select" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={fid} onClick={() => setOpen(!open)}>
-        <span className={cx('value ellipsis', !cur && 'placeholder')}>{cur ? cur.label : placeholder}</span>
+        <span className={cx('value ellipsis', !cur && 'placeholder')}>{cur ? (display ?? cur.label) : placeholder}</span>
         <CaretDownIcon />
       </button>
       {(error || help) && <span className="field-help">{error || help}</span>}

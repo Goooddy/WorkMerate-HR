@@ -1,10 +1,11 @@
 // Leave (Figma E3): balances, request leave, the request's status and outcomes, and how annual leave adds up.
 import { useMemo, useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { CalendarBlankIcon, CalendarCheckIcon, CheckCircleIcon, XCircleIcon, InfoIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Skeleton, TextLink, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
+import { useIsMobile } from '../../components/useIsMobile'
 import { COVER_PEOPLE, LEAVE_KINDS, kindLabel, leaveFor } from '../../data/leave'
 import { outcomeFor, type Req } from '../../data/requests'
 import { fmtDate, holidaysBetween, isWorkingDay, parseDate, TODAY, workingDays } from '../../data/dates'
@@ -14,20 +15,76 @@ const short = (d: string) => d.slice(0, 5)
 
 export function LeavePage() {
   const { s } = useApp()
+  const mobile = useIsMobile()
   const loading = useLoading()
   const L = leaveFor(s)
   const upcoming = L.booked
   const approved = upcoming.find((r) => r.status === 'approved' && r.data?.kind === 'annual')
+  const tiles = [
+    ['Annual', L.annualShown, L.annualTotal],
+    ['Sick', L.sickShown, L.sick[1]],
+    ['Casual', L.casualShown, L.casual[1]],
+  ] as const
+  const upcomingRows = upcoming.map((r) => (
+    <Row key={r.id} to={`/requests/${r.id}`} lead={r.status === 'approved' ? <CalendarCheckIcon /> : <CalendarBlankIcon />}
+      title={kindLabel(String(r.data?.kind))}
+      sub={<span className="num">{short(String(r.data?.from))} – {r.status === 'approved' ? String(r.data?.to) : short(String(r.data?.to))} · {r.status === 'approved' ? `${r.data?.days} days` : `waiting for ${r.waitingOn}`}</span>}
+      end={r.status === 'approved' ? <Badge tone="success">Approved</Badge> : <span className="label num">{String(r.data?.days)} days</span>} />
+  ))
+  const balanceLink = L.note ? <Alert tone="info">{L.note}</Alert> : <TextLink to="/leave/balance" caret>See how your annual leave adds up</TextLink>
+  const allowance = approved && <Alert tone="success">Your leave allowance of ₦186,000 (10% of your yearly basic) comes with your December pay.</Alert>
+
+  if (!mobile) {
+    return (
+      <Page title="Leave" tab sub="Your balances, what’s booked and what you’ve taken this year.">
+        <div className="cols-main-side">
+          <div className="stack gxl">
+            {loading ? <Skeleton lines={6} /> : (
+              <>
+                <div className="bal-grid d">
+                  {tiles.map(([k, n, t]) => (
+                    <div key={k} className="card">
+                      <span className="label-sm c2">{k} leave</span>
+                      <span className="row gxs" style={{ alignItems: 'baseline' }}><span className="kv-md">{n}</span><span className="small c3 num">of {t} days left</span></span>
+                    </div>
+                  ))}
+                </div>
+                {balanceLink}
+                {allowance}
+                <section className="card pad-xl stack gmd">
+                  <h2 className="h3">Coming up</h2>
+                  {upcoming.length === 0 ? <p className="body c2">Nothing booked yet. Requests show here until they’re approved and taken.</p>
+                    : <div className="stack gsm">{upcoming.map((r) => (
+                        <p key={r.id} className="body c2 num">{kindLabel(String(r.data?.kind))} · {short(String(r.data?.from))} – {short(String(r.data?.to))} · {String(r.data?.days)} working days — {r.status === 'approved' ? 'approved' : `waiting for ${r.waitingOn} to approve`}.</p>
+                      ))}</div>}
+                </section>
+                <section className="card pad-xl stack gmd">
+                  <h2 className="h3">Taken in 2026</h2>
+                  {L.taken.length === 0 ? <p className="body c2">Nothing taken yet. Leave you take this year shows here, with the dates and days used.</p> : (
+                    <div className="table-card">
+                      <table className="table">
+                        <colgroup><col style={{ width: '30%' }} /><col style={{ width: '40%' }} /><col /></colgroup>
+                        <thead><tr><th>Type</th><th>Dates</th><th className="r">Days</th></tr></thead>
+                        <tbody>{L.taken.map((t, i) => <tr key={i}><td>{t.kind}</td><td className="num">{t.dates}</td><td className="r num">{String(t.days).replace(/\D/g, '')}</td></tr>)}</tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+          <RequestLeaveCard />
+        </div>
+      </Page>
+    )
+  }
+
   return (
-    <Page title="Leave" tab actions={<Btn icon={<CalendarBlankIcon />} to="/leave/new" className="only-desktop">Request leave</Btn>}>
+    <Page title="Leave" tab>
       {loading ? <Skeleton lines={5} /> : (
         <>
           <div className="bal-grid">
-            {[
-              ['Annual', L.annualShown, L.annualTotal],
-              ['Sick', L.sickShown, L.sick[1]],
-              ['Casual', L.casualShown, L.casual[1]],
-            ].map(([k, n, t]) => (
+            {tiles.map(([k, n, t]) => (
               <div key={k} className="card">
                 <span className="label c2">{k}</span>
                 <span className="kv-big">{n}</span>
@@ -35,24 +92,15 @@ export function LeavePage() {
               </div>
             ))}
           </div>
-          {L.note ? <Alert tone="info">{L.note}</Alert> : <TextLink to="/leave/balance" caret>See how your annual leave adds up</TextLink>}
-          <Btn block icon={<CalendarBlankIcon />} to="/leave/new" className="only-mobile">Request leave</Btn>
-          {approved && <Alert tone="success">Your leave allowance of ₦186,000 (10% of your yearly basic) comes with your December pay.</Alert>}
+          {balanceLink}
+          <Btn block icon={<CalendarBlankIcon />} to="/leave/new">Request leave</Btn>
+          {allowance}
 
           <div className="stack gsm">
             <h2 className="h4">Coming up</h2>
             {upcoming.length === 0 ? (
               <div className="card"><Empty icon={<CalendarBlankIcon />} title="Nothing booked yet">Requests you send show here until they’re approved and taken.</Empty></div>
-            ) : (
-              <div className="list card flush">
-                {upcoming.map((r) => (
-                  <Row key={r.id} to={`/requests/${r.id}`} lead={r.status === 'approved' ? <CalendarCheckIcon /> : <CalendarBlankIcon />}
-                    title={kindLabel(String(r.data?.kind))}
-                    sub={<span className="num">{short(String(r.data?.from))} – {r.status === 'approved' ? String(r.data?.to) : short(String(r.data?.to))} · {r.status === 'approved' ? `${r.data?.days} days` : `waiting for ${r.waitingOn}`}</span>}
-                    end={r.status === 'approved' ? <Badge tone="success">Approved</Badge> : <span className="label num">{String(r.data?.days)} days</span>} />
-                ))}
-              </div>
-            )}
+            ) : <div className="list card flush">{upcomingRows}</div>}
           </div>
 
           <div className="stack gsm">
@@ -71,8 +119,8 @@ export function LeavePage() {
   )
 }
 
-/** E3 · 02 Request leave, with live working days and the balance check (E3 · 05). */
-export function RequestLeave() {
+/** E3 · 02 / E3 · 06 Request leave form, with live working days and the balance check (E3 · 05). */
+function useLeaveForm() {
   const { s, person, addRequest } = useApp()
   const m = useManager()
   const nav = useNavigate()
@@ -102,7 +150,7 @@ export function RequestLeave() {
 
   const err = {
     from: tried && !from ? 'Pick the first day.' : undefined,
-    to: tried && !to ? 'Pick the last day.' : backward ? 'The last day is before the first.' : over ? `That’s ${days} working days` : undefined,
+    to: tried && !to ? 'Pick the last day.' : backward ? 'The last day is before the first.' : over ? true : undefined,
     cover: tried && !cover ? 'Choose who covers your work.' : undefined,
   }
 
@@ -125,40 +173,70 @@ export function RequestLeave() {
       : k.value === 'maternity' ? '16 weeks on full pay' : k.value === 'exam' ? '5 days · with your timetable' : 'Up to 5 days · HR decides',
   }))
 
-  return (
-    <Page title="Request leave" back="/leave" backLabel="Leave" width="form" bar={<Btn block onClick={send} disabled={over || backward}>Send request</Btn>}>
+  const fields = (
+    <>
       <div className="form-grid">
         <Select className="full" label="Leave type" required value={kind} onChange={setKind} options={kindOpts} title="Leave type"
-          help={free !== undefined ? `${kindLabel(kind)} · ${free} days left` : kindOpts.find((k) => k.value === kind)?.sub} />
+          display={free !== undefined ? `${kindLabel(kind)} · ${free} days left` : undefined}
+          help={free !== undefined ? undefined : kindOpts.find((k) => k.value === kind)?.sub} />
+      </div>
+      <div className="form-grid pair">
         <DateField counting label="From" required value={from} onChange={setFrom} min={TODAY} error={err.from} title="Choose your dates" />
         <DateField counting label="To" required value={to} onChange={setTo} min={a ?? TODAY} error={err.to} title="Choose your dates" />
       </div>
       {over && free !== undefined && (
-        <Alert tone="error">
+        <Alert tone="error" title={`That’s ${days} working days`}>
           You have {free} days of {kindLabel(kind).toLowerCase()} left. {lastOk ? `Pick an end date on or before ${fmtDate(lastOk)}, or ask` : 'Ask'} HR about unpaid leave for the extra days.
         </Alert>
       )}
       {days > 0 && !over && (
-        <div className="card stack gsm">
-          <div className="row gsm" style={{ alignItems: 'baseline' }}><span className="kv-big">{days}</span><span className="body c2">working day{days === 1 ? '' : 's'}</span></div>
-          {free !== undefined && <span className="label num">{kindLabel(kind).split(' ')[0]} balance: {free} → {free - days} days</span>}
+        <div className="leave-sum">
+          <div className="row gsm" style={{ alignItems: 'baseline' }}><span className="kv-md">{days}</span><span className="label num">working day{days === 1 ? '' : 's'}<span className="only-desktop">{free !== undefined && ` · balance ${free} → ${free - days}`}</span></span></div>
+          {free !== undefined && <span className="body num only-mobile">{kindLabel(kind).split(' ')[0]} balance: {free} → {free - days} days</span>}
           <span className="small c2 num">
             {hols.length > 0 && `${hols.map((h) => fmtDate(h.date).slice(0, 5)).join(' and ')} ${hols.length > 1 ? 'are public holidays, so they aren’t' : 'is a public holiday, so it isn’t'} counted. `}
             {back && `Back at work ${back.toLocaleDateString('en-GB', { weekday: 'short' })} ${fmtDate(back)}.`}
           </span>
         </div>
       )}
-      <div className="form-grid">
+      <div className="form-grid one">
         <Select label="Who covers your work?" required value={cover} onChange={setCover} options={COVER_PEOPLE} title="Who covers your work?" error={err.cover}
           help={cover ? 'They’ll be told if your leave is approved' : undefined} />
         <Field label="Phone while you’re away" value={phone} onChange={setPhone} inputMode="tel" />
       </div>
-      <Alert tone="info" icon={<InfoIcon />}>Goes to {m.name} ({m.title}) to approve. HR is told once {m.first} does.</Alert>
+    </>
+  )
+  return { fields, send, blocked: over || backward, m }
+}
+
+/** Phone: its own screen (E3 · 02). Computer: the form sits on the Leave page (E3 · 06). */
+export function RequestLeave() {
+  const mobile = useIsMobile()
+  const loc = useLocation()
+  if (!mobile) return <Navigate to="/leave" replace state={loc.state} />
+  return <RequestLeavePhone />
+}
+function RequestLeavePhone() {
+  const f = useLeaveForm()
+  return (
+    <Page title="Request leave" back="/leave" backLabel="Leave" width="form" bar={<Btn block onClick={f.send} disabled={f.blocked}>Send request</Btn>}>
+      {f.fields}
+      <Alert tone="info" icon={<InfoIcon />}>Goes to {f.m.name} ({f.m.title}) to approve. HR is told once {f.m.first} does.</Alert>
     </Page>
   )
 }
+function RequestLeaveCard() {
+  const f = useLeaveForm()
+  return (
+    <section className="card pad-xl stack glg leave-form" aria-labelledby="rl-h">
+      <h2 className="h3" id="rl-h">Request leave</h2>
+      {f.fields}
+      <p className="small c2">Goes to {f.m.name} ({f.m.title}). HR is told once {f.m.first} approves.</p>
+      <Btn block onClick={f.send} disabled={f.blocked}>Send request</Btn>
+    </section>
+  )
+}
 
-/** E3 · 03 sent and waiting, E3 · 04 approved, E3 · 14 not approved. */
 export function LeaveStatus({ r }: { r: Req }) {
   const { updateRequest, toast } = useApp()
   const m = useManager()

@@ -453,3 +453,17 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .table-card{background:var(--color-bg-surface);border:1px solid var(--color-border-subtle);border-radius:8px;overflow:hidden}
 .table-card .avatar.sm{font-size:12px}
 @media (max-width:959px){.filter-search{height:48px;width:100%}.filter-search input{font-size:16px}.filter-chip{height:48px}}
+
+/* Computer page with a side card (Leave E3 · 06, Letters E6 · 05) */
+.cols-main-side { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: var(--gap-xl); align-items: start; }
+@media (max-width: 1279px) { .cols-main-side { grid-template-columns: minmax(0, 1fr) 380px; } }
+.card.pad-xl { padding: var(--inset-xl); }
+.kv-md { font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bal-grid.d { gap: var(--gap-lg); }
+.bal-grid.d .card { padding: var(--inset-lg); }
+.list.flush-x .lrow { padding-left: 0; padding-right: 0; }
+.leave-sum { background: var(--color-bg-brand-subtle); border-radius: var(--radius-lg); padding: var(--inset-md); display: flex; flex-direction: column; gap: var(--gap-xs); }
+.leave-form .form-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg) var(--gap-md); }
+.leave-form .form-grid > .full, .leave-form .form-grid.one > * { grid-column: 1 / -1; }
+.form-grid.pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg) var(--gap-md); }
+.table td { font-size: 14px; line-height: 20px; }
