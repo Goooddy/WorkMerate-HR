@@ -81,7 +81,7 @@ export function LeavePage() {
 
   return (
     <Page title="Leave" tab>
-      {loading ? <Skeleton lines={5} /> : (
+      {loading ? <Skeleton lines={5} kpis={3} kind="table" /> : (
         <>
           <div className="bal-grid">
             {tiles.map(([k, n, t]) => (

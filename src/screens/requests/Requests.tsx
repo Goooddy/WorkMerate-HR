@@ -112,7 +112,7 @@ export function RequestsPage() {
           { value: 'open', label: <span className="row gsm">Open{open.length > 0 && <span className="count-pill num">{open.length}</span>}</span> },
           { value: 'done', label: 'Done' },
         ]} />
-        {loading ? <Skeleton lines={6} /> : rows.length === 0 ? (
+        {loading ? <Skeleton lines={6} kind="table" /> : rows.length === 0 ? (
           <div className="card"><Empty icon={<ClipboardTextIcon />} title={tab === 'open' ? 'Nothing open' : 'Nothing done yet'}>{tab === 'open' ? 'Requests you send show here, with who has them now.' : 'Requests that are decided show here.'}</Empty></div>
         ) : (
           <div className="table-card">

@@ -572,3 +572,17 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* Outlined red buttons (Leave without finishing, etc.): light red tint on hover, red text and border kept */
 .btn.danger-outline:hover:not(:disabled), .btn.secondary.danger-outline:hover:not(:disabled), .btn.danger-outline:active:not(:disabled) { background: color-mix(in srgb, var(--color-bg-error) 18%, var(--color-bg-surface)); border-color: var(--color-border-error); color: var(--color-text-error); }
 .btn.danger-outline:hover svg { color: var(--color-icon-error); }
+/* S8 · 02 Loading (shared design 91:3409) */
+.skel { display: block; height: 12px; border-radius: 6px; }
+.skel.sm { height: 8px; }
+.skel.lg { height: 20px; }
+.skel.round { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+.skel.pill { width: 56px; height: 18px; border-radius: 99px; flex: none; }
+.skel-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-lg); }
+.skel-list { overflow: hidden; }
+.skel-list.with-head::before { content: ''; display: block; height: 32px; background: var(--color-bg-surface-subtle); border-bottom: 1px solid var(--color-border-subtle); }
+.skel-row { display: flex; align-items: center; gap: var(--gap-md); min-height: 56px; padding: var(--inset-sm) var(--inset-lg); border-bottom: 1px solid var(--color-border-subtle); }
+.skel-row:last-child { border-bottom: 0; }
+.skel-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.skel-row.table > .skel:not(.round):not(.pill) { flex: 0 0 12%; }
+.skel-row.table > .skel-lines { flex: 0 0 30%; margin-right: auto; }

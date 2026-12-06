@@ -164,7 +164,7 @@ export function MemosPage() {
     <Page title="Memos" sub="Circulars, queries and outcomes sent to you. Ones that ask you to confirm or reply stay under To act on until you do.">
       {tabs}
       {filters}
-      {loading ? <Skeleton lines={4} /> : rows.length === 0 ? (
+      {loading ? <Skeleton lines={4} kind="table" /> : rows.length === 0 ? (
         <div className="card">{empty}</div>
       ) : (
         <div className="table-card">

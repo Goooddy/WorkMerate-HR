@@ -496,14 +496,26 @@ export function useLoading(ms = 600) {
   useEffect(() => { const t = setTimeout(() => setLoading(false), ms); return () => clearTimeout(t) }, [ms])
   return loading
 }
-export function Skeleton({ lines = 4, card = true }: { lines?: number; card?: boolean }) {
-  const body = (
-    <div className="stack gmd" aria-busy="true" aria-label="Loading">
-      <div className="skel" style={{ height: 20, width: '40%' }} />
-      {Array.from({ length: lines }).map((_, i) => <div key={i} className="skel" style={{ height: 44 }} />)}
+/** Loading state, shaped like the content (shared design S8 · 02, node 91:3409): KPI tiles, then a list or a table
+ *  of rows (round avatar, two lines, a pill), shimmering. Shown for about 600 ms when a page first opens. */
+export function Skeleton({ lines = 4, card = true, kind, kpis = 0 }: { lines?: number; card?: boolean; kind?: 'list' | 'table'; kpis?: number }) {
+  const mobile = useIsMobile()
+  const k = kind ?? 'list'
+  const rows = Array.from({ length: Math.min(lines, 6) }).map((_, i) => (
+    <div key={i} className={cx('skel-row', k === 'table' && !mobile && 'table')}>
+      <span className="skel round" />
+      <span className="skel-lines"><span className="skel" style={{ width: '70%' }} /><span className="skel sm" style={{ width: '40%' }} /></span>
+      {k === 'table' && !mobile && <><span className="skel" /><span className="skel" /><span className="skel" /></>}
+      <span className="skel pill" />
     </div>
+  ))
+  const tiles = kpis > 0 && (
+    <div className="skel-kpis">{Array.from({ length: mobile ? Math.min(kpis, 2) : kpis }).map((_, i) => (
+      <div key={i} className="card stack gsm"><span className="skel" style={{ width: '55%' }} /><span className="skel lg" style={{ width: '35%' }} /><span className="skel sm" style={{ width: '70%' }} /></div>
+    ))}</div>
   )
-  return card ? <div className="card">{body}</div> : body
+  const list = <div className={cx(card ? 'card flush' : '', 'skel-list', k === 'table' && !mobile && 'with-head')}>{rows}</div>
+  return <div className="stack glg" aria-busy="true" aria-label="Loading" role="status">{tiles}{list}</div>
 }
 
 /* ---------- Upload (fake) ---------- */

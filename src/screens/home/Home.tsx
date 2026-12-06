@@ -104,7 +104,7 @@ export function Home() {
         <p className="body c2 num only-desktop">{h.date}{clockedIn && !clockedOut ? ` · clocked in at ${clockedIn} · Day shift ends 17:00` : ''}</p>
       </div>
 
-      {loading ? <Skeleton lines={3} /> : (
+      {loading ? <Skeleton lines={4} kpis={3} /> : (
         <>
           {/* Phone: clock card + to do list */}
           <div className="only-mobile stack gxl">
