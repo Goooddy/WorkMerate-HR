@@ -532,6 +532,23 @@ export function DateField({ label, value, onChange, required, help, error, min, 
     if (t.length === 10 && d && fmtDate(d) === t) onChange(t)
     else if (!t) onChange('')
   }
+  // Keep the calendar on screen: line it up with the field's right edge when there's no room on the right,
+  // and open it above the field when there's no room below.
+  const pop = useRef<HTMLDivElement>(null)
+  const [place, setPlace] = useState<{ right: boolean; up: boolean; shift: number }>({ right: false, up: false, shift: 0 })
+  useLayoutEffect(() => {
+    if (!open || mobile) { setPlace({ right: false, up: false, shift: 0 }); return }
+    const f = box.current?.getBoundingClientRect(), p = pop.current?.getBoundingClientRect()
+    if (!f || !p) return
+    const main = box.current?.closest('.d-main')?.getBoundingClientRect()
+    const edgeR = Math.min(window.innerWidth, main?.right ?? Infinity) - 16
+    const edgeL = Math.max(0, main?.left ?? 0) + 16
+    const right = f.left + p.width > edgeR
+    const leftIfRight = f.right - p.width
+    const shift = right && leftIfRight < edgeL ? edgeL - leftIfRight : 0
+    const up = f.bottom + p.height + 8 > window.innerHeight && f.top - p.height - 8 > 64
+    setPlace({ right, up, shift })
+  }, [open, mobile])
   const cal = <Calendar value={parseDate(value)} min={min} max={max} counting={counting} startView={dob && !value ? 'years' : 'days'} onPick={(d) => { onChange(fmtDate(d)); setText(fmtDate(d)); setOpen(false) }} />
   return (
     <div className={cx('field', (error || typedBad) && 'error')} ref={box} style={{ position: 'relative' }}>
@@ -541,7 +558,7 @@ export function DateField({ label, value, onChange, required, help, error, min, 
         <button type="button" className="trail" aria-label="Open calendar" onClick={() => setOpen(!open)}><CalendarBlankIcon /></button>
       </div>
       {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date doesn’t exist. Check the day, month and year.' : error || help}</span>}
-      {open && !mobile && <div className="popover" style={{ top: '100%', left: 0, marginTop: 4, width: 320, maxHeight: 'none', padding: 12 }}>{cal}</div>}
+      {open && !mobile && <div ref={pop} className="popover" style={{ ...(place.up ? { bottom: '100%', marginBottom: 4 } : { top: '100%', marginTop: 4 }), ...(place.right ? { right: -place.shift } : { left: 0 }), width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: 'none', padding: 12 }}>{cal}</div>}
       {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Pick a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
     </div>
   )

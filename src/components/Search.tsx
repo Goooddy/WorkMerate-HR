@@ -129,13 +129,25 @@ export function TopbarSearch() {
     return () => document.removeEventListener('mousedown', off)
   }, [])
   const pick = (h: Hit) => { remember(q); setOpen(false); setQ(''); nav(h.to) }
+  const input = useRef<HTMLInputElement>(null)
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+  useEffect(() => {
+    // Ctrl K (⌘K on a Mac) or "/" jumps to search, unless she is typing in a field already
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      const typing = t.closest('input, textarea, select, [contenteditable="true"]')
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); input.current?.focus() }
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [])
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input placeholder="Search pages, memos, payslips" aria-label="Search" value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder="Search pages, memos, payslips" aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter') { const first = box.current?.querySelector<HTMLButtonElement>('.search-hit'); first?.click() } }} />
-        {q && <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button>}
+        {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}
       </label>
       {open && <div className="popover search-pop"><Results q={q} onPick={pick} recent={recent} onRecent={setQ} onClear={clear} /></div>}
     </div>

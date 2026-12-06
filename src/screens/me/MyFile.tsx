@@ -87,7 +87,7 @@ const OLD_MEMOS: Record<string, { title: string; meta: string; body: string; sta
   'overtime-policy': { title: 'Overtime policy from 01/12/2026', meta: 'From Funke Adeyemi (HR) · 19/11/2026 · circular MCG/HR/2026/0158', state: 'Read on 19/11/2026',
     body: 'Overtime must be agreed with your manager before the shift. Approved overtime is paid at 1.5× your hourly rate with the next pay.' },
 }
-interface MemoItem { title: string; meta: string; mobileSub: string; from: string; role: string; initials: string; date: string; status: string; tone: string; to: string; act: boolean; icon: ReactNode; box: 'inbox' | 'sent' }
+interface MemoItem { title: string; meta: string; mobileSub: string; from: string; role: string; initials: string; date: string; status: string; tone: string; to: string; act: boolean; icon: ReactNode; box: 'inbox' }
 const HR = { from: 'Funke Adeyemi', role: 'HR manager', initials: 'FA' }
 const MD = { from: 'Adebayo Okafor', role: 'Managing Director', initials: 'AO' }
 
@@ -110,10 +110,8 @@ function useMemos(): MemoItem[] {
     { title: 'Staff survey: How is work going?', meta: 'Anonymous · closes 11/12/2026', mobileSub: survey ? 'Answered · anonymous' : 'Answer by 11/12 · from HR · anonymous', ...HR, date: '01/12/2026', status: survey ? 'Answered' : 'Answer by 11/12', tone: survey ? 'success' : 'warning', to: '/notifications/survey', act: !survey, icon: <FileTextIcon />, box: 'inbox' },
     { title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'MCG/ADM/2026/044 · circular', mobileSub: 'Confirmed · 25/11 · from the MD', ...MD, date: '25/11/2026', status: 'Confirmed', tone: 'success', to: '/memos/old/christmas-closure', act: false, icon: <MegaphoneIcon />, box: 'inbox' },
     { title: 'Overtime policy from 01/12/2026', meta: 'MCG/HR/2026/0158 · circular', mobileSub: 'Read · 19/11 · from HR', ...HR, date: '19/11/2026', status: 'Read', tone: '', to: '/memos/old/overtime-policy', act: false, icon: <FileTextIcon />, box: 'inbox' },
-    k && !!replied && { title: 'Your reply: absent 24/11 and 25/11', meta: 'Reply to query MCG/HRM/2026/402', mobileSub: 'Sent to HR', from: 'To Funke Adeyemi', role: 'HR manager', initials: 'FA', date: '04/12/2026', status: 'Sent', tone: 'success', to: '/memos/query/sent', act: false, icon: <FileTextIcon />, box: 'sent' },
   ]
-  // Questions she sent to HR about a circular or her records
-  s.requests.filter((r) => r.persona === s.persona && r.type === 'question').forEach((r) => items.push({ title: String(r.data?.q ?? r.title), meta: `Question · ${r.id}`, mobileSub: 'Sent to HR', from: 'To Funke Adeyemi', role: 'HR manager', initials: 'FA', date: r.created === 'Today' ? '04/12/2026' : r.created, status: 'Waiting for reply', tone: 'warning', to: `/requests/${r.id}`, act: false, icon: <FileTextIcon />, box: 'sent' }))
+  // Employees only read and respond to memos; her replies sit inside each memo and her questions in Requests.
   return items.filter(Boolean) as MemoItem[]
 }
 
@@ -123,57 +121,62 @@ export function MemosPage() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   const all = useMemos()
-  const [tab, setTab] = useState<'inbox' | 'sent' | 'archived'>('inbox')
+  const actN = all.filter((m) => m.act).length
+  const [tab, setTab] = useState<'act' | 'all'>(actN ? 'act' : 'all')
   const [q, setQ] = useState('')
   const [from, setFrom] = useState('any')
   const [date, setDate] = useState('any')
-  if (mobile) {
-    const inbox = all.filter((m) => m.box === 'inbox')
-    const act = inbox.filter((m) => m.act)
-    const earlier = inbox.filter((m) => !m.act)
-    return (
-      <Page title="Memos" back="/me" backLabel="Me">
-        {loading ? <Skeleton lines={5} /> : (
-          <>
-            {act.length > 0 && <div className="stack gsm"><h2 className="h4">To act on · {act.length}</h2><div className="list card flush">{act.map((m) => <Row key={m.to + m.title} lead={m.icon} title={m.title} sub={m.mobileSub} to={m.to} />)}</div></div>}
-            <div className="stack gsm"><h2 className="h4">Earlier</h2><div className="list card flush">{earlier.map((m) => <Row key={m.to + m.title} lead={m.icon} title={m.title} sub={m.mobileSub} to={m.to} />)}</div></div>
-          </>
-        )}
-      </Page>
-    )
-  }
-  const senders = [...new Set(all.filter((m) => m.box === (tab === 'sent' ? 'sent' : 'inbox')).map((m) => m.from))]
+  const senders = [...new Set(all.map((m) => m.from))]
   const month = (d: string) => d.slice(3, 5)
-  const rows = tab === 'archived' ? [] : all
-    .filter((m) => m.box === tab)
+  const rows = all
+    .filter((m) => tab === 'all' || m.act)
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || m.from === from)
     .filter((m) => date === 'any' || (date === 'dec' ? month(m.date) === '12' : month(m.date) === '11'))
     .sort((a, b) => Number(b.act) - Number(a.act))
-  const actN = all.filter((m) => m.box === 'inbox' && m.act).length
+  const tabs = (
+    <Tabs value={tab} onChange={setTab} tabs={[
+      { value: 'act', label: <span className="row gsm">To act on{actN > 0 && <span className="count-pill num">{actN}</span>}</span> },
+      { value: 'all', label: <span className="row gsm">All<span className="count-pill num">{all.length}</span></span> },
+    ]} />
+  )
+  const empty = tab === 'act' && !q.trim() && from === 'any' && date === 'any'
+    ? <Empty icon={<CheckCircleIcon />} title="You’re all caught up">Nothing to confirm or reply to. Everything you’ve received is under All.</Empty>
+    : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
+  const filters = (
+    <div className="filter-bar">
+      <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+      <FilterChip label="From" value={from} onChange={setFrom} options={[{ value: 'any', label: 'Anyone' }, ...senders.map((x) => ({ value: x, label: x }))]} />
+      <FilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
+    </div>
+  )
+  if (mobile) {
+    return (
+      <Page title="Memos" back="/me" backLabel="Me">
+        {tabs}
+        {filters}
+        {loading ? <Skeleton lines={5} /> : rows.length === 0 ? <div className="card">{empty}</div> : (
+          <div className="list card flush">{rows.map((m) => <Row key={m.to + m.title} lead={m.icon} title={m.title} sub={m.mobileSub} to={m.to} />)}</div>
+        )}
+      </Page>
+    )
+  }
   return (
-    <Page title="Memos" sub="Circulars and memos sent to you. Ones that ask you to confirm stay at the top until you do.">
-      <Tabs value={tab} onChange={(v) => { setTab(v); setFrom('any') }} tabs={[
-        { value: 'inbox', label: <span className="row gsm">Inbox{actN > 0 && <span className="count-pill num">{actN}</span>}</span> },
-        { value: 'sent', label: 'Sent' }, { value: 'archived', label: 'Archived' },
-      ]} />
-      <div className="filter-bar">
-        <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <FilterChip label="From" value={from} onChange={setFrom} options={[{ value: 'any', label: 'Anyone' }, ...senders.map((x) => ({ value: x, label: x.replace('To ', '') }))]} />
-        <FilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
-      </div>
+    <Page title="Memos" sub="Circulars, queries and outcomes sent to you. Ones that ask you to confirm or reply stay under To act on until you do.">
+      {tabs}
+      {filters}
       {loading ? <Skeleton lines={4} /> : rows.length === 0 ? (
-        <div className="card"><Empty icon={<FileTextIcon />} title={tab === 'archived' ? 'Nothing archived' : 'No memos match'}>{tab === 'archived' ? 'Memos you archive appear here.' : tab === 'sent' ? 'Replies and questions you send to HR appear here.' : 'Try another word or clear the filters.'}</Empty></div>
+        <div className="card">{empty}</div>
       ) : (
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '41%' }} /><col style={{ width: '25%' }} /><col style={{ width: '13.5%' }} /><col /></colgroup>
-            <thead><tr><th>Subject</th><th>{tab === 'sent' ? 'To' : 'From'}</th><th>Date</th><th>Status</th></tr></thead>
+            <thead><tr><th>Subject</th><th>From</th><th>Date</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((m) => (
                 <tr key={m.to + m.title} className="click" tabIndex={0} onClick={() => nav(m.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(m.to) }}>
                   <td><div className="stack"><span className="body">{m.title}</span><span className="small c2">{m.meta}</span></div></td>
-                  <td><div className="row gsm"><Avatar initials={m.initials} size="sm" /><div className="stack"><span className="label">{m.from.replace('To ', '')}</span><span className="small c2">{m.role}</span></div></div></td>
+                  <td><div className="row gsm"><Avatar initials={m.initials} size="sm" /><div className="stack"><span className="label">{m.from}</span><span className="small c2">{m.role}</span></div></div></td>
                   <td className="num">{m.date}</td>
                   <td><Badge tone={m.tone}>{m.status}</Badge></td>
                 </tr>

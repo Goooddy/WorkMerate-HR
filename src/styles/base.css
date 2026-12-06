@@ -439,10 +439,13 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 
 /* Sign out is a danger action: red text and icon, red-tinted hover */
 .menu-item.danger, .menu-item.danger svg { color: var(--color-text-error); }
-.menu-item.danger:hover { background: var(--color-bg-error-subtle); }
+.menu-item.danger:hover, .menu-item.danger:focus-visible { background: var(--color-bg-error); }
+.menu-item.danger:hover, .menu-item.danger:hover svg, .menu-item.danger:focus-visible, .menu-item.danger:focus-visible svg { color: var(--color-text-on-color); }
 .lrow.danger .n { color: var(--color-text-error); }
 .lrow.danger .lead { color: var(--color-icon-error); background: var(--color-bg-error-subtle); }
-.lrow.danger:hover { background: var(--color-bg-error-subtle); }
+.lrow.danger:hover, .lrow.danger:focus-visible { background: var(--color-bg-error); }
+.lrow.danger:hover .n, .lrow.danger:hover .lead, .lrow.danger:hover svg, .lrow.danger:focus-visible .n, .lrow.danger:focus-visible .lead, .lrow.danger:focus-visible svg { color: var(--color-text-on-color); }
+.lrow.danger:hover .lead, .lrow.danger:focus-visible .lead { background: transparent; }
 
 /* Figma "Tab" count, "Filter bar", "Filter chip", table card */
 .count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:16px;padding:0 var(--inset-sm);border-radius:999px;background:var(--color-bg-brand-subtle);color:var(--color-text-brand);font-size:12px;line-height:16px;font-weight:500}
@@ -554,3 +557,4 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
   .card.tight .toggle-row { min-height: 32px; }
 }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.unread-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--color-bg-brand); margin-top: 8px; flex: none; }

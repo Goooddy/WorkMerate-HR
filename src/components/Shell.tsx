@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   HouseIcon, FileTextIcon, CalendarBlankIcon, FingerprintIcon, ClipboardTextIcon, ReceiptIcon, HandCoinsIcon,
@@ -11,7 +11,8 @@ import { TopbarSearch, SearchButton } from './Search'
 import { Avatar, Tabs, cx } from './ui'
 import { useApp } from '../store/app'
 import { useIsMobile } from './useIsMobile'
-import { unreadCount } from '../data/notifications'
+import { notesFor } from '../data/notifications'
+import { NoteRow } from './NoteRow'
 
 interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[] }
 const NAV: { group?: string; items: NavItem[] }[] = [
@@ -56,14 +57,31 @@ function isActive(path: string, it: NavItem) {
   return path === it.to || path.startsWith(it.to + '/') || !!it.match?.some((m) => path.startsWith(m))
 }
 
+/** Where the side menu was scrolled to. Each page draws its own menu, so this keeps the place between pages. */
+let navScroll = 0
+
 function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse: () => void; at?: string }) {
   const { full } = useApp()
   const here = useLocation().pathname
   const pathname = here.startsWith('/requests/') && at ? at : here
+  const body = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = body.current
+    if (!el) return
+    el.scrollTop = navScroll
+    // Bring the active item into view only when it's hidden
+    const on = el.querySelector<HTMLElement>('.sidenav-item.on')
+    if (on) {
+      const top = on.offsetTop - el.offsetTop, pad = 8
+      if (top < el.scrollTop) el.scrollTop = top - pad
+      else if (top + on.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + on.offsetHeight - el.clientHeight + pad
+    }
+    navScroll = el.scrollTop
+  }, [pathname])
   return (
     <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label="My space">
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
-      <div className="sidenav-body">
+      <div className="sidenav-body" ref={body} onScroll={(e) => { navScroll = e.currentTarget.scrollTop }}>
         {NAV.map((g, i) => (
           <div key={i} className="sidenav-group">
             {g.group && !collapsed && <span className="overline sidenav-label">{g.group}</span>}
@@ -121,12 +139,43 @@ function AccountMenu() {
 }
 
 function Bell() {
-  const { s } = useApp()
-  const n = unreadCount(s)
+  const { s, set } = useApp()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const notes = notesFor(s)
+  const n = notes.filter((x) => x.unread).length
+  const label = n ? `Notifications, ${n} unread` : 'Notifications'
+  // Phone: the bell opens the Notifications page. Computer: a panel under the bell (admin design 88:1852, RESERVATIONS #70).
+  if (mobile) return <Link to="/notifications" className="icon-btn" aria-label={label}><BellIcon />{n > 0 && <span className="dot" />}</Link>
+  const markRead = (ids: string[]) => set({ readNotes: Array.from(new Set([...s.readNotes, ...ids])) })
+  const go = (to: string) => { setOpen(false); nav(to) }
   return (
-    <Link to="/notifications" className="icon-btn" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'}>
-      <BellIcon />{n > 0 && <span className="dot" />}
-    </Link>
+    <div style={{ position: 'relative' }} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
+      <button className="icon-btn" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <BellIcon weight={open ? 'fill' : 'regular'} />{n > 0 && <span className="dot" />}
+      </button>
+      {open && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 39 }} onClick={() => setOpen(false)} />
+          <div className="popover bell-pop" role="dialog" aria-label="Notifications">
+            <div className="bell-head">
+              <span className="label grow">Notifications</span>
+              {n > 0 && <button className="link" onClick={() => markRead(notes.filter((x) => x.unread).map((x) => x.id))}>Mark all as read</button>}
+            </div>
+            <div className="bell-list notif-list">
+              {notes.length === 0
+                ? <p className="small c2 bell-empty">You’re all caught up.</p>
+                : notes.slice(0, 5).map((x) => <NoteRow key={x.id} n={x} onOpen={() => { markRead([x.id]); go(x.to ?? '/notifications') }} />)}
+            </div>
+            <div className="bell-foot">
+              <button className="link grow" onClick={() => go('/notifications/settings')}>Notification settings</button>
+              <button className="link" onClick={() => go('/notifications')}>View all</button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
