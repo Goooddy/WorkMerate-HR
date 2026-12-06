@@ -144,12 +144,14 @@ interface PageProps {
   sub?: ReactNode
   actions?: ReactNode
   width?: 'full' | 'form' | 'narrow'
+  /** computer: don't wrap a sub-page's content in the white page card */
+  bare?: boolean
   children: ReactNode
   /** phone action bar fixed at the bottom */
   bar?: ReactNode
 }
 
-export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar }: PageProps) {
+export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare }: PageProps) {
   const mobile = useIsMobile()
   const nav = useNavigate()
   const { person } = useApp()
@@ -188,19 +190,20 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         <OfflineBanner />
         <main className={cx('d-content', width)}>
           {(back || !noHeading || actions) && (
-            <div className="stack gxs">
+            <div className="stack gsm">
               {back && back !== '-1' && <Link to={back} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
               {back === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
-              {(!noHeading || actions) && (
+              {(!noHeading || back || actions) && (
                 <div className="row gmd wrap-row">
-                  {!noHeading && <div className="stack g2xs grow"><h1 className="h1">{heading ?? title}</h1>{sub && <p className="body c2">{sub}</p>}</div>}
+                  {(!noHeading || back) && <div className="stack g2xs grow"><h1 className="h1">{noHeading ? title : heading ?? title}</h1>{sub && !noHeading && <p className="body c2">{sub}</p>}</div>}
                   {actions}
                 </div>
               )}
             </div>
           )}
-          {children}
-          {bar && <div className="d-bar">{bar}</div>}
+          {back && width !== 'full' && !bare ? (
+            <div className="card pad-xl page-card">{children}{bar && <div className="d-bar">{bar}</div>}</div>
+          ) : (<>{children}{bar && <div className="d-bar">{bar}</div>}</>)}
         </main>
       </div>
     </div>

@@ -209,7 +209,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .details.stacked .drow { flex-direction: column; gap: 2px; align-items: stretch; }
 .details.stacked .drow .k { flex: none; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
 .details.stacked .drow .v { text-align: left; }
-.details.boxed { background: var(--color-bg-surface-subtle); border-radius: var(--radius-lg); padding: var(--inset-xs) var(--inset-lg); }
+.details.boxed { background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-xs) var(--inset-lg); }
 .details.card-like { background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-xs) var(--inset-lg); }
 
 /* Alerts */
@@ -412,10 +412,11 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .topbar-search input:focus-visible, .cal input:focus-visible { outline: none; }
 .topbar-search:focus-within { box-shadow: 0 0 0 3px var(--color-effect-focus-ring); }
 .code-digits input:focus-visible, .field-select:focus-visible, .field-box button.trail:focus-visible { outline: none; }
-.pslip { padding: 0; }
-.pslip-line { display: flex; flex-direction: column; gap: 2px; padding: var(--inset-md) var(--inset-lg); border-bottom: 1px solid var(--color-border-subtle); }
-.pslip-line:last-child { border-bottom: 0; }
-.pslip-line.total { background: var(--color-bg-surface-subtle); }
+.pslip { padding: var(--inset-md) var(--inset-lg); display: flex; flex-direction: column; gap: var(--gap-md); }
+.pslip-line { display: flex; flex-direction: column; gap: var(--gap-2xs); }
+.pslip-line.total { border-top: 1px solid var(--color-border-subtle); padding-top: var(--inset-md); }
+.pslip-line.total .label { font-weight: 600; }
+.net-box { background: var(--color-bg-brand-subtle); border-radius: var(--radius-lg); padding: var(--inset-md) var(--inset-lg); display: flex; flex-direction: column; gap: var(--gap-2xs); }
 .receipt { background: #fff; color: #222; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.5; padding: var(--inset-lg); border-radius: var(--radius-md); box-shadow: 0 2px 8px var(--color-effect-shadow); transform: rotate(-1.5deg); max-width: 300px; margin: var(--gap-md) auto; }
 .receipt .r { display: flex; justify-content: space-between; gap: 8px; }
 .photo-frame { background: #1d1f1a; border-radius: var(--radius-lg); padding: var(--inset-xl) var(--inset-lg); }

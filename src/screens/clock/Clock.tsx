@@ -53,7 +53,7 @@ function useCorrection(key: string) {
 
 interface Today { label: string; sub: string; badge: React.ReactNode; status: string; tone: string; in: string; out: string; worked: string }
 /** This week: list on the phone (E7 · 01 phone), table on the computer (E7 · 01 computer). */
-function WeekRows({ rows, today }: { rows: DayRow[]; today?: Today }) {
+function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table?: boolean }) {
   const { s } = useApp()
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -64,7 +64,7 @@ function WeekRows({ rows, today }: { rows: DayRow[]; today?: Today }) {
     const [status, tone] = corr?.status === 'waiting' ? ['Correction asked', 'warning'] : late ? ['Late', 'error'] : ['On time', 'success']
     return { key: r.key, day: r.day, in: fixed ? '08:00' : r.in, out: r.out, worked: fixed ? '8 h 30 min' : r.worked, status, tone, to: `/clock/times/${r.key}` }
   })
-  if (!mobile) {
+  if (table && !mobile) {
     return (
       <div className="table-card">
         <table className="table">
@@ -86,7 +86,7 @@ function WeekRows({ rows, today }: { rows: DayRow[]; today?: Today }) {
       {items.map((r) => (
         <Row key={r.key} to={r.to} title={<span className="num">{r.day}</span>}
           sub={<span className="num">{r.in} – {r.out} · {r.worked}</span>}
-          end={<span className={cx('label', r.tone === 'error' && 'ce', r.tone === 'warning' && 'cw')}>{r.status}</span>} />
+          end={<span className="label">{r.status}</span>} />
       ))}
       {today && <Row title={<span className="num">{today.label}</span>} sub={<span className="num">{today.sub}</span>} end={<span className="label">{today.status}</span>} />}
     </div>
@@ -133,7 +133,7 @@ function ClockLayout({ left, sub }: { left: React.ReactNode; sub?: boolean }) {
   const week = (
     <div className="stack gsm">
       <h2 className={mobile ? 'label c2' : 'h3'}>This week</h2>
-      <WeekRows rows={THIS_WEEK} today={today} />
+      <WeekRows rows={THIS_WEEK} today={today} table />
       {!mobile && <p className="small c2">On a computer we use your browser’s location, once, when you click. If your browser blocks location, clock in on the app instead.</p>}
       <div className={mobile ? 'center' : ''}><TextLink to="/clock/times">See all my times</TextLink></div>
     </div>
@@ -346,6 +346,7 @@ export function OvertimeOutcome() {
 
 /** E7 · 10 My times */
 export function MyTimes() {
+  const mobile = useIsMobile()
   const m = useManager()
   const { toast } = useApp()
   const loading = useLoading()
@@ -355,21 +356,21 @@ export function MyTimes() {
   return (
     <Page title="My times" back="/clock" backLabel="Clock in" width="narrow">
       {loading ? <Skeleton lines={6} /> : (
-        <>
-          <Details variant="card" rows={[
+        <div className={mobile ? 'stack gxl' : 'card pad-xl stack gxl'}>
+          <Details variant="stacked" className="card pad-md" rows={[
             ['November', <span className="num">{lateDays} late day{lateDays === 1 ? '' : 's'} · 0 absent</span>],
             ['Rules', `15 minutes’ grace · 3 late days in a month alerts ${m.first} · lateness doesn’t come off your pay`],
           ]} />
           <div className="stack gsm">
-            <h2 className="h4 num">This week · 30/11 – 04/12</h2>
+            <h2 className="label c2 num">This week · 30/11 – 04/12</h2>
             <WeekRows rows={THIS_WEEK} today={today} />
           </div>
           <div className="stack gsm">
-            <h2 className="h4 num">Last week · 23/11 – 27/11</h2>
+            <h2 className="label c2 num">Last week · 23/11 – 27/11</h2>
             <WeekRows rows={LAST_WEEK} />
           </div>
-          <Row title="Earlier weeks" onClick={() => toast('Earlier weeks aren’t in this prototype.')} className="card" />
-        </>
+          <Btn v="secondary" block onClick={() => toast('Earlier weeks aren’t in this prototype.')}>Earlier weeks</Btn>
+        </div>
       )}
     </Page>
   )

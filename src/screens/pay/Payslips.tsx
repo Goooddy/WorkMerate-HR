@@ -120,32 +120,27 @@ export function PayslipPage() {
     </div>
   )
   return (
-    <Page title={`${m.name} ${m.year}`} back="/payslips" backLabel="Payslips" width="narrow"
-      actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={dl} className="only-desktop">Download PDF</Btn>}>
+    <Page title={`${m.name} ${m.year}`} back="/payslips" backLabel="Payslips" width="narrow">
       {loading ? <Skeleton lines={8} /> : (
         <>
           {m.preview && !m.persona && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it’s paid.</Alert>}
-          <div className="card brand stack gxs">
-            <span className="label c2">Net pay</span>
-            <span className="kv-big">{m.net}</span>
+          <div className="net-box">
+            <span className="small c2">Net pay</span>
+            <span className="kv-md">{m.net}</span>
             <span className="small c2 num">Paid into {m.bank ?? 'GTBank ••••4412'} on {m.paidFull}</span>
           </div>
-          <div className="stack gsm">
-            <h2 className="h4">Earnings</h2>
-            <div className="card pslip">
-              {m.earnings.map(lineRow)}
-              <div className="pslip-line total"><div className="row gsm"><span className="label grow">Gross pay</span><Amount v={m.gross} /></div></div>
-            </div>
-          </div>
-          <div className="stack gsm">
-            <h2 className="h4">Deductions</h2>
-            <div className="card pslip">
-              {m.deductions.map(lineRow)}
-              <div className="pslip-line total"><div className="row gsm"><span className="label grow">Total deductions</span><Amount v={m.total} /></div></div>
-            </div>
-          </div>
-          <Alert tone="info">{m.foot}</Alert>
-          <Btn block icon={<DownloadSimpleIcon />} onClick={dl} className="only-mobile">Download PDF</Btn>
+          <section className="card pslip" aria-label="Earnings">
+            <span className="body c2">Earnings</span>
+            {m.earnings.map(lineRow)}
+            <div className="pslip-line total"><div className="row gsm"><span className="label grow">Gross pay</span><Amount v={m.gross} /></div></div>
+          </section>
+          <section className="card pslip" aria-label="Deductions">
+            <span className="body c2">Deductions</span>
+            {m.deductions.map(lineRow)}
+            <div className="pslip-line total"><div className="row gsm"><span className="label grow">Total deductions</span><Amount v={m.total} /></div></div>
+          </section>
+          <p className="small c2">{m.foot}</p>
+          <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={dl}>Download PDF</Btn>
           {s.persona !== 'halima' && !m.persona && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
         </>
       )}

@@ -101,3 +101,7 @@
 .search-screen > .topbar .topbar-search { width: auto; height: 40px; margin-right: var(--inset-sm); }
 .search-screen > .topbar .topbar-search input { font-size: 16px; }
 .search-screen .menu-item { min-height: 56px; }
+/* Computer sub-pages sit in one white card (Figma desktop frames) */
+.page-card { display: flex; flex-direction: column; gap: var(--gap-xl); max-width: 640px; width: 100%; }
+.page-card .d-bar > * { flex: 1 1 100%; }
+.page-card > .card:not(.clock-face):not(.pad-md):not(.flush), .page-card > .stack > .card:not(.flush) { box-shadow: none; }
