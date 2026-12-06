@@ -166,7 +166,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         </header>
         <OfflineBanner />
         <main className="m-content">
-          {(heading || sub) && !noHeading && <div className="stack g2xs">{heading && <h1 className="h2">{heading}</h1>}{sub && <p className="body c2">{sub}</p>}</div>}
+          {((heading && heading !== title) || sub) && !noHeading && <div className="stack g2xs">{heading && heading !== title && <h1 className="h2">{heading}</h1>}{sub && <p className="body c2">{sub}</p>}</div>}
           {children}
         </main>
         {bar && <div className="actionbar">{bar}</div>}
@@ -179,7 +179,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
       <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} />
       <div className="d-main">
         <header className="topbar">
-          <span className="h2 grow ellipsis">{section ?? title}</span>
+          <span className="grow" />
           <TopbarSearch />
           <Bell />
           <span className="vdiv" />
