@@ -106,4 +106,4 @@
 .page-card .d-bar > * { flex: 1 1 100%; }
 .page-card > .card:not(.clock-face):not(.pad-md):not(.flush), .page-card > .stack > .card:not(.flush) { box-shadow: none; }
 /* Section labels inside a computer page card are small and grey (Figma desktop sub-pages: "You", "Next of kin", "2026"…) */
-.page-card > h2.h4, .page-card > .stack > h2.h4:first-child { font-size: var(--font-size-body-medium); line-height: var(--line-height-body-medium); font-weight: 400; color: var(--color-text-secondary); }
+.page-card > h2.h4, .page-card > .stack > h2.h4:first-child, .stack.gsm > h2.h4:first-child { font-size: var(--font-size-body-medium); line-height: var(--line-height-body-medium); font-weight: 400; color: var(--color-text-secondary); }

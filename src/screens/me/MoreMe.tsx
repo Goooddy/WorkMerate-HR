@@ -11,6 +11,7 @@ import { leaveFor } from '../../data/leave'
 import type { Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { PENSION } from './Me'
+import { useIsMobile } from '../../components/useIsMobile'
 
 /* ---------------- My assets ---------------- */
 const ASSETS = [
@@ -161,11 +162,8 @@ export function FamilySent() {
 
 /* ---------------- Expenses ---------------- */
 function expBadge(r: Req) {
-  if (r.status === 'waiting') return <Badge tone="warning">With {String(r.waitingOn ?? 'your manager').split(' ')[0]}</Badge>
-  if (r.status === 'approved') return <Badge tone="success">Paid</Badge>
-  if (r.status === 'rejected') return <Badge tone="error">Not approved</Badge>
-  if (r.status === 'cancelled') return <Badge>Withdrawn</Badge>
-  return <Badge>Draft</Badge>
+  const w = r.status === 'waiting' ? `With ${String(r.waitingOn ?? 'your manager').split(' ')[0]}` : r.status === 'approved' ? 'Paid' : r.status === 'rejected' ? 'Not approved' : r.status === 'cancelled' ? 'Withdrawn' : 'Draft'
+  return <span className="label">{w}</span>
 }
 export function ExpensesPage() {
   const { s } = useApp()
@@ -175,15 +173,15 @@ export function ExpensesPage() {
   const drafts = mine.filter((r) => r.status === 'draft')
   const open = mine.filter((r) => r.status === 'waiting')
   const done = mine.filter((r) => ['approved', 'rejected', 'cancelled'].includes(r.status))
-  const list = (rs: Req[]) => <div className="list card flush">{rs.map((r) => <Row key={r.id} lead={<CurrencyNgnIcon />} title={r.title} sub={r.sub} to={`/requests/${r.id}`} end={expBadge(r)} />)}</div>
+  const list = (rs: Req[]) => <div className="list card flush">{rs.map((r) => <Row key={r.id} title={r.title} sub={r.sub} to={`/requests/${r.id}`} end={expBadge(r)} />)}</div>
   return (
-    <Page title="Expenses" back="/me" backLabel="Me" section="Expenses" actions={<Btn to="/requests/new/expense">New claim</Btn>}>
+    <Page title="Expenses" back="/me" backLabel="Me" section="Expenses" width="narrow" boxed dTitle="Expenses">
       {loading ? <Skeleton lines={5} /> : (
         <>
-          <Btn block className="only-mobile" to="/requests/new/expense">New claim</Btn>
+          <Btn block to="/requests/new/expense">New claim</Btn>
           {drafts.length > 0 && (
             <div className="stack gsm"><h2 className="h4">Drafts · {drafts.length}</h2>
-              <div className="list card flush">{drafts.map((r) => <Row key={r.id} lead={<CurrencyNgnIcon />} title={r.title} sub={r.sub} onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })} end={<span className="link small">Continue</span>} chevron={false} />)}</div>
+              <div className="list card flush">{drafts.map((r) => <Row key={r.id} title={r.title} sub={r.sub} onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })} end={<span className="label">Continue</span>} />)}</div>
             </div>
           )}
           {open.length > 0 && <div className="stack gsm"><h2 className="h4">Open · {open.length}</h2>{list(open)}</div>}
@@ -204,8 +202,9 @@ export function PassportPage() {
   const nav = useNavigate()
   const tax = s.persona === 'halima' || s.persona === 'zainab' || s.persona === 'aisha' ? 'Kano State Internal Revenue Service' : 'Lagos State Internal Revenue Service'
   const months = s.persona === 'aisha' ? MONTHS.slice(0, 7) : MONTHS
+  const mobile = useIsMobile()
   return (
-    <Page title="Contribution passport" back="/me" backLabel="Me" section="Contribution passport" width="narrow">
+    <Page title="Contribution passport" back="/me" backLabel="Me" section="Contribution passport" width="narrow" boxed dTitle="Contribution passport">
       {loading ? <Skeleton lines={6} /> : (
         <>
           <div className="stack gsm">
@@ -220,8 +219,8 @@ export function PassportPage() {
             <h2 className="h4">Month by month</h2>
             <div className="list card flush">
               {months.map((m, i) => (
-                <Row key={m} lead={<ListChecksIcon />} title={`${m} 2026`} sub={<span className="num">Pension ₦41,850 · NHF ₦3,875 · PAYE ₦34,254.50</span>}
-                  onClick={() => nav(`/passport/${m.toLowerCase()}`)} end={<Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge>} />
+                <Row key={m} lead={mobile ? <ListChecksIcon /> : undefined} title={`${m} 2026`} sub={<span className="num">Pension ₦41,850 · NHF ₦3,875 · PAYE ₦34,254.50</span>}
+                  onClick={() => nav(`/passport/${m.toLowerCase()}`)} end={mobile ? <Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge> : <span className="label c2">{i === 0 ? 'Not confirmed' : 'Confirmed'}</span>} />
               ))}
             </div>
           </div>

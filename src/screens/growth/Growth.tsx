@@ -5,6 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, StarIcon, GraduationCapIcon, DownloadSimpleIcon, CertificateIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Progress, RadioCards, Row, Select, Skeleton, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
 import { fmtDate, TODAY } from '../../data/dates'
@@ -34,21 +35,26 @@ function Scale({ label, sub, value, onChange }: { label: string; sub: string; va
 
 export function AppraisalsPage() {
   const { s, pflag } = useApp()
+  const mobile = useIsMobile()
   const m = useManager()
   const loading = useLoading()
   const sent = pflag<string>('selfReview')
   const plan = s.persona === 'kunle'
   return (
-    <Page title="Appraisals" back="/me" backLabel="Me" section="Appraisals">
+    <Page title="Appraisals" back="/me" backLabel="Me" section="Appraisals" boxed dTitle="My appraisals">
       {loading ? <Skeleton lines={6} /> : (
         <>
           <div className="stack gsm">
             <h2 className="h4">2026 appraisal</h2>
-            <Timeline items={[
+            {!mobile ? <Details variant="stacked-boxed" rows={[
+              ['Your self-review', sent ? `Sent ${sent}` : 'Due 12/12/2026 · not started'],
+              [`${m.first}’s review`, sent ? 'Due 11/12/2026' : 'After yours'],
+              ['Results', 'With your January 2027 pay'],
+            ]} /> : <Timeline items={[
               { title: 'Your self-review', sub: sent ? `Sent ${sent}` : 'Due 12/12/2026 · not started', state: sent ? 'done' : 'now' },
               { title: `${m.first}’s review`, sub: sent ? 'Due 11/12/2026' : 'After yours', state: sent ? 'now' : 'todo' },
               { title: 'Results', sub: 'With your January 2027 pay', state: 'todo' },
-            ]} />
+            ]} />}
             {!sent && <Btn block to="/appraisals/self-review">Start self-review</Btn>}
           </div>
           <div className="stack gsm">
@@ -286,10 +292,10 @@ export function TrainingPage() {
   const booked = s.requests.filter((r) => r.persona === s.persona && r.type === 'training' && r.status !== 'cancelled' && r.status !== 'rejected')
   const pct = pflag<boolean>('courseDone') ? 100 : (pflag<number>('coursePct') ?? 60)
   return (
-    <Page title="Training" back="/me" backLabel="Me" section="Training" actions={<Btn to="/requests/new/training">Ask for training</Btn>}>
+    <Page title="Training" back="/me" backLabel="Me" section="Training" boxed dTitle="My training">
       {loading ? <Skeleton lines={6} /> : (
         <>
-          <Btn block className="only-mobile" to="/requests/new/training">Ask for training</Btn>
+          <Btn block to="/requests/new/training">Ask for training</Btn>
           <div className="stack gsm">
             <h2 className="h4">Also</h2>
             <div className="list card flush">

@@ -154,13 +154,15 @@ interface PageProps {
   top?: boolean
   /** computer: page title and subtitle when they differ from the phone's */
   dTitle?: string
+  /** computer: put a side-menu page's content in the white page card too */
+  boxed?: boolean
   dSub?: ReactNode
   children: ReactNode
   /** phone action bar fixed at the bottom */
   bar?: ReactNode
 }
 
-export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub }: PageProps) {
+export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub, boxed: boxedProp }: PageProps) {
   const here = useLocation().pathname
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -192,7 +194,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
   const h1 = dTitle ?? (noHeading ? (money ? 'Loans & cooperative' : title) : heading ?? title)
   const showH = !noHeading || !!dBack || money
   const subD = dSub ?? (noHeading ? undefined : sub)
-  const boxed = !bare && ((dBack && width !== 'full') || money)
+  const boxed = !bare && ((dBack && width !== 'full') || money || boxedProp)
   return (
     <div className="d-shell">
       <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} at={back && back !== '-1' && back !== '/' ? back : undefined} />

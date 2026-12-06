@@ -348,7 +348,7 @@ export function PensionPage() {
       <div className="stack gsm">
         <h2 className="h4">Last remittance</h2>
         <div className="card stack gxs">
-          <div className="row gsm"><span className="label grow">November 2026</span><Badge tone="info">Paid, waiting for pension fund administrator (PFA)</Badge></div>
+          <div className="row gsm flexwrap"><span className="label grow">November 2026</span><Badge tone="info">Paid, waiting for pension fund administrator (PFA)</Badge></div>
           <span className="small c2 num">₦41,850.00 sent to {P.pfa} on 02/12/2026 (you ₦18,600 + McGeorge ₦23,250).</span>
         </div>
       </div>
