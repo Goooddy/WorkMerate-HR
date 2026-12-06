@@ -462,7 +462,7 @@ export function ExitSurvey() {
     <Page title="Exit survey" back="/me/leaving" backLabel="Leaving McGeorge" width="form" bar={
       <div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={() => finish(true)} disabled={nps == null && !why && !change.trim()}>Send survey</Btn><Btn block v="tertiary" onClick={() => finish(false)}>Skip</Btn></div>}>
       <Alert tone="info">Your manager never sees your answers. HR only sees them in groups of 5 or more people.</Alert>
-      <fieldset className="card stack gsm" style={{ border: 0 }}>
+      <fieldset className="plain stack gsm">
         <legend className="label" style={{ padding: 0 }}>How likely are you to recommend McGeorge as a place to work?</legend>
         <div className="scale scale-11" role="radiogroup" aria-label="How likely are you to recommend McGeorge">
           {Array.from({ length: 11 }, (_, n) => <button key={n} type="button" role="radio" aria-checked={nps === n} className={nps === n ? 'on' : undefined} onClick={() => setNps(n)}>{n}</button>)}

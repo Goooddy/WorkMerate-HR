@@ -20,7 +20,7 @@ const REVIEW_GOALS = [
 
 function Scale({ label, sub, value, onChange }: { label: string; sub: string; value?: number; onChange: (n: number) => void }) {
   return (
-    <fieldset className="card stack gsm" style={{ border: 0 }}>
+    <fieldset className="plain stack gsm">
       <legend className="sr-only">{label}</legend>
       <div className="stack g2xs"><span className="label">{label}</span><span className="small c2">{sub}</span></div>
       <div className="scale" role="radiogroup" aria-label={label}>
@@ -98,9 +98,10 @@ export function SelfReview() {
     nav('/appraisals/self-review/sent', { replace: true })
   }
   return (
-    <Page title="2026 appraisal" back="/appraisals" backLabel="Appraisals" width="form" heading="Rate yourself on your 2026 goals"
+    <Page title="2026 appraisal" back="/appraisals" backLabel="Appraisals" width="narrow" heading="Rate yourself on your 2026 goals" dTitle="2026 appraisal"
       bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
-      <Alert tone="info">Due 12/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</Alert>
+      <div className="stack g2xs only-desktop"><h2 className="h3">Rate yourself on your 2026 goals</h2><p className="small c2 num">Due 15/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</p></div>
+      <div className="only-mobile stack"><Alert tone="info">Due 15/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</Alert></div>
       {tried && missing && <Alert tone="error">Rate all three goals before you send.</Alert>}
       {REVIEW_GOALS.map((g) => <Scale key={g.k} label={g.title} sub={g.sub} value={r[g.k]} onChange={(n) => setR({ ...r, [g.k]: n })} />)}
       <Field label="What went well, and what you need next year" multiline maxLength={1000} count value={text} onChange={setText}

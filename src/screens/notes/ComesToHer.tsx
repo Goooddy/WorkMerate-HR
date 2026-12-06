@@ -6,11 +6,12 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, DownloadSimpleIcon, FileTextIcon, HourglassMediumIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Btn, Check, Details, Field, Row, Sheet, Upload } from '../../components/ui'
+import { Alert, Badge, Btn, Check, Details, Field, Row, Sheet, Upload } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { DECIDE_AFTER, outcomeFor, type Req } from '../../data/requests'
 import { naira } from '../../data/dates'
 import { ResultHead } from '../common'
+import { useIsMobile } from '../../components/useIsMobile'
 
 const FileRow = ({ name, sub, onClick }: { name: string; sub: string; onClick: () => void }) => (
   <div className="list card flush"><Row lead={<FileTextIcon />} title={name} sub={sub} onClick={onClick} end={<DownloadSimpleIcon />} chevron={false} /></div>
@@ -23,17 +24,42 @@ export function QueryPage() {
   const [reply, setReply] = useState('')
   const [file, setFile] = useState<string>()
   const [tried, setTried] = useState(false)
+  const mobile = useIsMobile()
   if (s.persona !== 'kunle') return <Navigate to="/memos" replace />
   if (pflag('queryReplied')) return <Navigate to="/memos/query/sent" replace />
   const send = () => { setTried(true); if (!reply.trim()) return; setPflag('queryReplied', '04/12/2026, 15:20'); nav('/memos/query/sent', { replace: true }) }
+  const banner = <Alert tone="warning" title="Reply by Fri 04/12/2026, 17:00">1 day left. If you don’t reply, HR can decide without hearing from you.</Alert>
+  const replyField = <Field label={mobile ? 'Your reply' : 'Explain what happened'} required multiline maxLength={2000} count value={reply} onChange={setReply}
+    placeholder="I travelled to Zaria for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going." error={tried && !reply.trim() ? 'Write your reply.' : undefined} />
+  if (!mobile) {
+    return (
+      <Page title="Query" section="Memos" width="full" bare noHeading top>
+        {banner}
+        <div className="cols-even">
+          <section className="card stack gsm">
+            <h2 className="h3">Query: absent without permission on 24/11 and 25/11/2026</h2>
+            <p className="small c2 num">From Funke Adeyemi (HR) · 02/12/2026 · memo MCG/HRM/2026/402 · copied to Ngozi Eze</p>
+            <p className="body">Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.</p>
+            <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => toast('Opening the attendance record (PDF)…')} />
+          </section>
+          <section className="card stack gmd">
+            <h2 className="h3">Your reply</h2>
+            {replyField}
+            <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
+            <p className="small c2">Goes to HR and Ngozi Eze. You can’t change it after sending.</p>
+            <Btn block onClick={send}>Send reply</Btn>
+          </section>
+        </div>
+      </Page>
+    )
+  }
   return (
     <Page title="Query" back="/memos" backLabel="Memos" width="form" heading="Absent without permission on 24/11 and 25/11/2026" bar={<Btn block onClick={send}>Send reply</Btn>}>
-      <Alert tone="warning" title="Reply by Fri 04/12/2026, 17:00">1 day left. If you don’t reply, HR can decide without hearing from you.</Alert>
+      {banner}
       <p className="small c2 num">From Funke Adeyemi (HR) · 02/12/2026 · memo MCG/HRM/2026/402</p>
       <div className="doc"><p className="body">Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.</p></div>
       <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => toast('Opening the attendance record (PDF)…')} />
-      <Field label="Your reply" required multiline maxLength={2000} count value={reply} onChange={setReply}
-        placeholder="I travelled to Zaria for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going." error={tried && !reply.trim() ? 'Write your reply.' : undefined} />
+      {replyField}
       <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
       <Alert tone="info">Your reply goes to HR and Ngozi Eze and is filed with the query. You can’t change it after sending.</Alert>
     </Page>
@@ -86,20 +112,22 @@ export function OutcomePage() {
   const o = OUTCOMES[kind as OutcomeKind]
   const confirmed = pflag<boolean>('outcome-' + kind)
   return (
-    <Page title="Outcome" back="/memos" backLabel="Memos" width="narrow" heading={o.title}>
+    <Page title="Outcome" back="/memos" backLabel="Memos" width="narrow">
       {confirmed && !appeal && <Alert tone="success">Confirmed. You can still appeal to the MD until {o.by.split(',')[0]}.</Alert>}
       {appeal && <Alert tone={appeal.status === 'approved' ? 'success' : appeal.status === 'rejected' ? 'error' : 'info'} icon={appeal.status === 'waiting' ? <HourglassMediumIcon /> : undefined}
 >
         {appeal.status === 'waiting' ? 'Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.' : appeal.status === 'approved' ? 'Your appeal was upheld.' : 'Your appeal was not upheld.'}
       </Alert>}
-      <Details variant="stacked-boxed" rows={[['The panel’s decision', o.text]]} />
+      <div className="stack gxs">
+        <div><Badge tone="warning">{o.title}</Badge></div>
+        <h2 className="h3">The panel’s decision</h2>
+        <p className="body c2">{o.text}</p>
+      </div>
       <FileRow name={o.file} sub={`Signed by Funke Adeyemi · ${o.ref}`} onClick={() => toast(`Opening ${o.file}…`)} />
       <Details variant="stacked-boxed" rows={[...o.rows.map((r) => [r[0], <span className="num">{r[1]}</span>] as [string, React.ReactNode]), ['You can appeal', <span className="num">By {o.by}</span>], ['Appeal goes to', 'Adebayo Okafor (MD)']]} />
       {kind === 'suspension' && <Btn block v="secondary" to="/payslips/kunle-2026-12">See how it shows on your December payslip</Btn>}
       {!confirmed && (
-        <div className="card">
-          <Check checked={read} onChange={setRead} sub="Confirming you’ve received it doesn’t stop you appealing.">I confirm I have received and read this letter.</Check>
-        </div>
+        <Check checked={read} onChange={setRead} sub="Confirming you’ve received it doesn’t stop you appealing.">I confirm I have received and read this letter.</Check>
       )}
       <div className="stack gsm">
         {!confirmed ? <Btn block disabled={!read} onClick={() => { setPflag('outcome-' + kind, true); toast({ text: 'Confirmed.', tone: 'success' }) }}>Confirm</Btn> : <Btn block to="/memos">Back to memos</Btn>}
@@ -195,7 +223,8 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
     toast({ text: 'You’ve declined. Halima has been told.' })
   }
   return (
-    <Page title="Guarantee a loan" back="/notifications" backLabel="Notifications" width="narrow" heading={`Halima Bello asked you to guarantee her ${car ? 'car' : 'cooperative'} loan`}>
+    <Page title="Guarantee a loan" back="/notifications" backLabel="Notifications" width="narrow" heading={`Halima Bello asked you to guarantee her ${car ? 'car' : 'cooperative'} loan`} dTitle="Guarantee a loan">
+      <p className="body c2 only-desktop">Halima Bello asked you to guarantee her {car ? 'car' : 'cooperative'} loan</p>
       {answer && <Alert tone={answer === 'accepted' ? 'success' : 'info'}>{answer === 'accepted' ? `You’ve accepted. Halima and ${car ? 'Bala Usman' : 'the secretary'} have been told.` : 'You’ve declined. Halima has been told.'}</Alert>}
       <Details variant="stacked-boxed" rows={[
         ['Loan', <span className="num">{naira(amount, 0)} over {months} months{car ? ' · staff loan from McGeorge' : ''}</span>],
@@ -236,12 +265,12 @@ export function AppraisalResult() {
         ['Outcome', 'Step increase · Grade 5, Step 3'],
         ['New monthly pay', <span className="num">₦351,000.00 from 01/01/2027 (includes the 2027 pay rise)</span>],
         ['Training', 'CRM admin course · in the 2027 plan'],
-        ['Bala Usman said', 'Reliable and calm with difficult customers. Ready for more responsibility.'],
       ]} />
+      <div className="stack g2xs"><span className="small c2">Bala Usman said</span><p className="body">Reliable and calm with difficult customers. Ready for more responsibility.</p></div>
       <FileRow name="Step increase letter · MCG/HR/2027/0007.pdf" sub="PDF · 245 KB" onClick={() => toast('Opening the step increase letter (PDF)…')} />
       <div className="stack gsm">
         {!read ? <Btn block onClick={() => setPflag('appraisalRead', true)}>I’ve read my appraisal</Btn> : <Btn block to="/appraisals">Back to Appraisals</Btn>}
-        <Btn block v="secondary" to="/me/ask/sent" state={{ q: 'I disagree with my 2026 appraisal and would like a review.', a: '' }}>I disagree · ask HR for a review</Btn>
+        <Btn block v="tertiary" to="/me/ask/sent" state={{ q: 'I disagree with my 2026 appraisal and would like a review.', a: '' }}>I disagree · ask HR for a review</Btn>
       </div>
       <p className="small c2">You can ask for a review within 10 working days.</p>
     </Page>
@@ -262,11 +291,12 @@ export function StaffSurvey() {
   if (pflag('surveyDone')) return <Navigate to="/notifications/survey/done" replace />
   const all = SURVEY.every((_, i) => a[i])
   return (
-    <Page title="Staff survey" back="/memos" backLabel="Memos" width="form" heading="How is work going?" sub="December 2026"
+    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" heading="How is work going?" sub="December 2026" dTitle="Staff survey" dSub=""
       bar={<Btn block disabled={!all} onClick={() => { setPflag('surveyDone', true); nav('/notifications/survey/done', { replace: true }) }}>Send anonymously</Btn>}>
-      <Alert tone="info">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</Alert>
+      <div className="stack g2xs only-desktop"><h2 className="h3">How is work going? · December 2026</h2><p className="small c2">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
+      <div className="only-mobile stack"><Alert tone="info">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</Alert></div>
       {SURVEY.map(([q, sub], i) => (
-        <fieldset key={q} className="card stack gsm" style={{ border: 0 }}>
+        <fieldset key={q} className="plain stack gsm">
           <legend className="sr-only">{q}</legend>
           <div className="stack g2xs"><span className="label">{q}</span><span className="small c2">{sub}</span></div>
           <div className="scale" role="radiogroup" aria-label={q}>
@@ -291,7 +321,8 @@ export function SurveyDone() {
 /* ---------------- Transfer (Halima) ---------------- */
 export function TransferPage() {
   return (
-    <Page title="Transfer" back="/notifications" backLabel="Notifications" width="narrow" heading="From 01/02/2027 you move to Lagos HQ">
+    <Page title="Transfer" back="/notifications" backLabel="Notifications" width="narrow" heading="From 01/02/2027 you move to Lagos HQ" dTitle="Transfer">
+      <p className="body c2 num only-desktop">From 01/02/2027 you move to Lagos HQ</p>
       <Details variant="stacked-boxed" rows={[
         ['From', 'Kano branch · Operations · customer service'],
         ['To', 'Lagos HQ, Victoria Island · customer service'],
