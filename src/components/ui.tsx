@@ -105,6 +105,29 @@ export function Field({ label, value, onChange, placeholder, type = 'text', requ
 
 /* ---------- Select (sheet on phone, menu on computer) ---------- */
 export interface Opt { value: string; label: string; sub?: string; icon?: ReactNode; disabled?: boolean }
+/** Keeps a menu or calendar on screen: lines it up with the trigger's right edge when there's no room on the right,
+ *  and opens it above the trigger when there's no room below. Returns the style for the popover. */
+export function usePopPlace(open: boolean, anchor: React.RefObject<HTMLElement | null>, pop: React.RefObject<HTMLElement | null>) {
+  const [place, setPlace] = useState({ right: false, up: false, shift: 0 })
+  useLayoutEffect(() => {
+    if (!open) { setPlace({ right: false, up: false, shift: 0 }); return }
+    const f = anchor.current?.getBoundingClientRect(), p = pop.current?.getBoundingClientRect()
+    if (!f || !p) return
+    const main = anchor.current?.closest('.d-main')?.getBoundingClientRect()
+    const edgeR = Math.min(window.innerWidth, main?.right ?? Infinity) - 16
+    const edgeL = Math.max(0, main?.left ?? 0) + 16
+    const right = f.left + p.width > edgeR
+    const leftIfRight = f.right - p.width
+    const shift = right && leftIfRight < edgeL ? edgeL - leftIfRight : 0
+    const up = f.bottom + p.height + 8 > window.innerHeight && f.top - p.height - 8 > 64
+    setPlace({ right, up, shift })
+  }, [open, anchor, pop])
+  return {
+    ...(place.up ? { bottom: '100%', marginBottom: 4 } : { top: '100%', marginTop: 4 }),
+    ...(place.right ? { right: -place.shift } : { left: 0 }),
+  } as React.CSSProperties
+}
+
 export function Select({ label, value, onChange, options, placeholder = 'Choose', required, help, error, className, title, display }: {
   display?: string; label: ReactNode; value?: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string; required?: boolean; help?: ReactNode; error?: ReactNode; className?: string; title?: string
 }) {
@@ -113,6 +136,8 @@ export function Select({ label, value, onChange, options, placeholder = 'Choose'
   const box = useRef<HTMLDivElement>(null)
   const fid = useId()
   const cur = options.find((o) => o.value === value)
+  const anchor = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null)
+  const placeStyle = usePopPlace(open && !mobile, anchor, pop)
   useEffect(() => {
     if (!open || mobile) return
     const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
@@ -136,12 +161,15 @@ export function Select({ label, value, onChange, options, placeholder = 'Choose'
   return (
     <div className={cx('field', error && 'error', className)} ref={box} style={{ position: 'relative' }}>
       <span className="field-label" id={fid}>{label}{required && <span className="req" aria-hidden>*</span>}</span>
-      <button type="button" className="field-box field-select" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={fid} onClick={() => setOpen(!open)}>
-        <span className={cx('value ellipsis', !cur && 'placeholder')}>{cur ? (display ?? cur.label) : placeholder}</span>
-        <CaretDownIcon />
-      </button>
+      {/* The menu hangs off the box itself, not the help text under it */}
+      <div className="select-anchor" ref={anchor}>
+        <button type="button" className="field-box field-select" aria-haspopup="listbox" aria-expanded={open} aria-labelledby={fid} onClick={() => setOpen(!open)}>
+          <span className={cx('value ellipsis', !cur && 'placeholder')}>{cur ? (display ?? cur.label) : placeholder}</span>
+          <CaretDownIcon />
+        </button>
+        {open && !mobile && <div ref={pop} className="popover select-pop" style={placeStyle}>{list}</div>}
+      </div>
       {(error || help) && <span className="field-help">{error || help}</span>}
-      {open && !mobile && <div className="popover" style={{ top: '100%', left: 0, right: 0, marginTop: 4 }}>{list}</div>}
       {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Choose')} onClose={() => setOpen(false)}>{list}</Sheet>}
     </div>
   )
@@ -154,6 +182,8 @@ export function FilterChip({ label, value, onChange, options, title }: { label: 
   const box = useRef<HTMLDivElement>(null)
   const cur = options.find((o) => o.value === value)
   const isAll = !cur || cur.value === options[0]?.value
+  const pop = useRef<HTMLDivElement>(null)
+  const placeStyle = usePopPlace(open && !mobile, box, pop)
   useEffect(() => {
     if (!open || mobile) return
     const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
@@ -176,7 +206,7 @@ export function FilterChip({ label, value, onChange, options, title }: { label: 
       <button type="button" className={cx('filter-chip', !isAll && 'on')} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="ellipsis">{isAll ? label : cur!.label}</span><CaretDownIcon />
       </button>
-      {open && !mobile && <div className="popover" style={{ top: '100%', left: 0, minWidth: 200, marginTop: 4 }}>{list}</div>}
+      {open && !mobile && <div ref={pop} className="popover select-pop" style={{ ...placeStyle, minWidth: 200 }}>{list}</div>}
       {open && mobile && <Sheet title={title ?? label} onClose={() => setOpen(false)}>{list}</Sheet>}
     </div>
   )
@@ -532,23 +562,8 @@ export function DateField({ label, value, onChange, required, help, error, min, 
     if (t.length === 10 && d && fmtDate(d) === t) onChange(t)
     else if (!t) onChange('')
   }
-  // Keep the calendar on screen: line it up with the field's right edge when there's no room on the right,
-  // and open it above the field when there's no room below.
   const pop = useRef<HTMLDivElement>(null)
-  const [place, setPlace] = useState<{ right: boolean; up: boolean; shift: number }>({ right: false, up: false, shift: 0 })
-  useLayoutEffect(() => {
-    if (!open || mobile) { setPlace({ right: false, up: false, shift: 0 }); return }
-    const f = box.current?.getBoundingClientRect(), p = pop.current?.getBoundingClientRect()
-    if (!f || !p) return
-    const main = box.current?.closest('.d-main')?.getBoundingClientRect()
-    const edgeR = Math.min(window.innerWidth, main?.right ?? Infinity) - 16
-    const edgeL = Math.max(0, main?.left ?? 0) + 16
-    const right = f.left + p.width > edgeR
-    const leftIfRight = f.right - p.width
-    const shift = right && leftIfRight < edgeL ? edgeL - leftIfRight : 0
-    const up = f.bottom + p.height + 8 > window.innerHeight && f.top - p.height - 8 > 64
-    setPlace({ right, up, shift })
-  }, [open, mobile])
+  const placeStyle = usePopPlace(open && !mobile, box, pop)
   const cal = <Calendar value={parseDate(value)} min={min} max={max} counting={counting} startView={dob && !value ? 'years' : 'days'} onPick={(d) => { onChange(fmtDate(d)); setText(fmtDate(d)); setOpen(false) }} />
   return (
     <div className={cx('field', (error || typedBad) && 'error')} ref={box} style={{ position: 'relative' }}>
@@ -558,7 +573,7 @@ export function DateField({ label, value, onChange, required, help, error, min, 
         <button type="button" className="trail" aria-label="Open calendar" onClick={() => setOpen(!open)}><CalendarBlankIcon /></button>
       </div>
       {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date doesn’t exist. Check the day, month and year.' : error || help}</span>}
-      {open && !mobile && <div ref={pop} className="popover" style={{ ...(place.up ? { bottom: '100%', marginBottom: 4 } : { top: '100%', marginTop: 4 }), ...(place.right ? { right: -place.shift } : { left: 0 }), width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: 'none', padding: 12 }}>{cal}</div>}
+      {open && !mobile && <div ref={pop} className="popover" style={{ ...placeStyle, width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: 'none', padding: 12 }}>{cal}</div>}
       {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Pick a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
     </div>
   )
