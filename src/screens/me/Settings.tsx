@@ -2,34 +2,87 @@
 // Ask a question (E17 · 01 – 03) and Sign out (S1 · 12).
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { BellIcon, LockIcon, UserCircleIcon, SignOutIcon, DeviceMobileIcon, DesktopIcon, CheckCircleIcon, DownloadSimpleIcon, QuestionIcon } from '@phosphor-icons/react'
+import { BellIcon, LockIcon, UserCircleIcon, SignOutIcon, DeviceMobileIcon, DesktopIcon, CheckCircleIcon, DownloadSimpleIcon, QuestionIcon, GlobeIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Toggle } from '../../components/ui'
 import { useApp, type Theme } from '../../store/app'
 import { fmtDate, TODAY } from '../../data/dates'
 import { leaveFor } from '../../data/leave'
 import { PasswordRules } from '../auth/SignIn'
+import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead, useManager } from '../common'
 
 /* ---------------- Your settings ---------------- */
 export function SettingsPage() {
-  const { s, set, pflag, toast } = useApp()
+  const { s, set, pflag, setPflag, toast, person } = useApp()
   const nav = useNavigate()
+  const mobile = useIsMobile()
   const pick = (v: string) => {
     const prev = s.theme
     set({ theme: v as Theme })
     const word = v === 'dark' ? 'Dark theme on' : v === 'light' ? 'Light theme on' : 'Now matching your device'
     toast({ text: `${word}. It’s saved to your account.`, undo: () => set({ theme: prev }) })
   }
+  const themeRadios = (
+    <RadioCards name="theme" value={s.theme} onChange={pick} options={[
+      { value: 'light', label: 'Light' },
+      { value: 'dark', label: 'Dark', sub: 'Easier on the eyes at night and saves battery on many phones' },
+      { value: 'system', label: 'Match my device', sub: 'Follows your phone or computer’s setting' },
+    ]} />
+  )
+  if (!mobile) {
+    const others = !pflag<boolean>('othersSignedOut')
+    const out = () => { setPflag('othersSignedOut', true); toast({ text: 'Signed out of your other devices.', tone: 'success', undo: () => setPflag('othersSignedOut', undefined) }) }
+    return (
+      <Page title="Your settings" section="Settings" width="full" bare dSub="Only you can see and change these. Company settings are for HR admins.">
+        <div className="cols-main-side">
+          <div className="stack gxl">
+            <section className="card stack gmd">
+              <h2 className="h3">Sign-in and security</h2>
+              <Details variant="boxed" className="plain" rows={[
+                ['Email', person.email],
+                ['Password', <span className="num">Changed {pflag<string>('pwChanged') ?? '14/09/2026'}</span>],
+                ['Sign-in code', <span className="num">Texted to {person.phoneMasked} on a new device</span>],
+              ]} />
+              <div><Btn v="secondary" size="sm" to="/me/security/password">Change password</Btn></div>
+            </section>
+            <section className="card stack gmd">
+              <div className="stack g2xs"><h2 className="h3">Where you’re signed in</h2><p className="small c2">Sign out anywhere you don’t recognise, then change your password.</p></div>
+              <div className="list flush">
+                <Row leadPlain lead={<GlobeIcon />} chevron={false} title="Chrome on Windows" sub="Kano · now" end={<Badge tone="success">This device</Badge>} />
+                {others && <Row leadPlain lead={<DeviceMobileIcon />} chevron={false} title="WorkMerate on Android · Tecno Spark 10" sub="Last active today, 08:02" end={<button className="link small" onClick={out}>Sign out</button>} />}
+                {others && <Row leadPlain lead={<DeviceMobileIcon />} chevron={false} title="Safari on iPhone" sub={<span className="num">Lagos · 12/11/2026</span>} end={<button className="link small" onClick={out}>Sign out</button>} />}
+              </div>
+              {others && <div><Btn v="secondary" size="sm" onClick={out}>Sign out of all other devices</Btn></div>}
+            </section>
+          </div>
+          <div className="stack gxl">
+            <section className="card stack gmd">
+              <div className="stack g2xs"><h2 className="h3">Appearance</h2><p className="small c2">Saved to your account, so it’s the same on every device you sign in on.</p></div>
+              {themeRadios}
+            </section>
+            <section className="card stack gmd">
+              <div className="stack g2xs"><h2 className="h3">Notifications</h2><p className="small c2">Choose what reaches you in the app, by email and by SMS.</p></div>
+              <div><Btn v="secondary" size="sm" to="/me/notifications">Open notification settings</Btn></div>
+            </section>
+            <section className="card stack gmd">
+              <div className="stack g2xs"><h2 className="h3">Your name, phone and email</h2><p className="small c2">These come from your HR record. To change them, send a change request from My profile.</p></div>
+              <div><Btn v="secondary" size="sm" to="/me">Open My profile</Btn></div>
+            </section>
+            <section className="card stack gmd">
+              <div className="stack g2xs"><h2 className="h3">Privacy and consent</h2><p className="small c2">What you’ve agreed to, like location when you clock in. Change it any time.</p></div>
+              <div><Btn v="secondary" size="sm" to="/me/privacy">Open privacy and consent</Btn></div>
+            </section>
+          </div>
+        </div>
+      </Page>
+    )
+  }
   return (
     <Page title="Your settings" back="/me" backLabel="Me" section="Settings" width="narrow">
       <div className="stack gsm">
         <div className="stack g2xs"><h2 className="h4">Appearance</h2><p className="small c2">Saved to your account, so it’s the same on every device you sign in on.</p></div>
-        <RadioCards name="theme" value={s.theme} onChange={pick} options={[
-          { value: 'light', label: 'Light' },
-          { value: 'dark', label: 'Dark', sub: 'Easier on the eyes at night and saves battery on many phones' },
-          { value: 'system', label: 'Match my device', sub: 'Follows your phone or computer’s setting' },
-        ]} />
+        {themeRadios}
       </div>
       <div className="list card flush">
         <Row lead={<BellIcon />} title="Notifications" sub="App, email and SMS" to="/me/notifications" />
@@ -56,11 +109,11 @@ export function SecurityPage() {
       <div className="stack gsm">
         <h2 className="h4">Signed in on</h2>
         <div className="list card flush">
-          <Row leadPlain lead={<DeviceMobileIcon />} chevron={false} title="WorkMerate on Android · Tecno Spark 10" sub="This phone · today, 08:02" />
-          <Row leadPlain lead={<DesktopIcon />} chevron={false} title="Chrome on Windows · Kano" sub="Computer · now" />
-          {others && <Row leadPlain lead={<DeviceMobileIcon />} chevron={false} title="Safari on iPhone · Lagos" sub={<span className="num">Last used 12/11/2026</span>} />}
+          <Row chevron={false} title="WorkMerate on Android · Tecno Spark 10" sub="This phone · today, 08:02" />
+          <Row chevron={false} title="Chrome on Windows · Kano" sub="Computer · now" />
+          {others && <Row chevron={false} title="Safari on iPhone · Lagos" sub={<span className="num">Last used 12/11/2026</span>} />}
         </div>
-        {others && <Btn block v="tertiary" onClick={() => { setPflag('othersSignedOut', true); toast({ text: 'Signed out of your other devices.', tone: 'success', undo: () => setPflag('othersSignedOut', undefined) }) }}>Sign out of other devices</Btn>}
+        {others && <Btn block v="secondary" onClick={() => { setPflag('othersSignedOut', true); toast({ text: 'Signed out of your other devices.', tone: 'success', undo: () => setPflag('othersSignedOut', undefined) }) }}>Sign out of other devices</Btn>}
       </div>
     </Page>
   )
@@ -110,10 +163,10 @@ export function PrivacyPage() {
       <div className="stack gsm">
         <h2 className="h4">What you’ve agreed to</h2>
         <div className="list card flush">
-          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => toast('Opening the privacy notice (PDF)…')} end={<Badge tone="success">Agreed</Badge>} />
-          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<Badge tone={loc ? '' : 'success'}>{loc ? 'Withdrawn' : 'Agreed'}</Badge>} />
-          <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<Badge tone={coop ? 'success' : ''}>{coop ? 'Agreed' : 'Not yet'}</Badge>} />
-          <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<Badge tone={partner ? 'success' : ''}>{partner ? 'Agreed' : 'Not yet'}</Badge>} />
+          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => toast('Opening the privacy notice (PDF)…')} end={<span className="label">Agreed</span>} />
+          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<span className="label">{loc ? 'Withdrawn' : 'Agreed'}</span>} />
+          <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<span className="label">{coop ? 'Agreed' : 'Not yet'}</span>} />
+          <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<span className="label">{partner ? 'Agreed' : 'Not yet'}</span>} />
         </div>
       </div>
       <Alert tone="info">Withdrawing stops that use from now on. It doesn’t delete records the law makes us keep.</Alert>
@@ -162,12 +215,12 @@ export function AskQuestion() {
   const ask = (text = q) => { setTried(true); if (!text.trim()) return; nav('/me/ask/answer', { state: { q: text.trim() } }) }
   return (
     <Page title="Ask a question" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={() => ask()}>Ask</Btn>}>
-      <p className="body c2">Ask about your leave, pay or McGeorge’s policies. Answers come from your own records.</p>
+      <p className="small c2">Ask about your leave, pay or McGeorge’s policies. Answers come from your own records.</p>
       <Field label="Your question" required multiline maxLength={300} count value={q} onChange={setQ} placeholder="How many leave days do I have left?" error={tried && !q.trim() ? 'Type your question.' : undefined} />
       <div className="stack gsm">
         <h2 className="h4">Others ask</h2>
         <div className="list card flush">
-          {SUGGEST.map((x) => <Row key={x.q} lead={<QuestionIcon />} title={x.q} sub={x.from} onClick={() => { setQ(x.q); ask(x.q) }} />)}
+          {SUGGEST.map((x) => <Row key={x.q} title={x.q} sub={x.from} onClick={() => { setQ(x.q); ask(x.q) }} />)}
         </div>
       </div>
     </Page>

@@ -210,7 +210,7 @@ export function Check({ checked, onChange, children, sub, type = 'checkbox', nam
 export function Toggle({ checked, onChange, label, sub }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; sub?: ReactNode }) {
   const id = useId()
   return (
-    <div className="row gmd" style={{ minHeight: 48 }}>
+    <div className="row gmd toggle-row">
       <label htmlFor={id} className="stack g2xs grow"><span className="label">{label}</span>{sub && <span className="small c2">{sub}</span>}</label>
       <input id={id} type="checkbox" role="switch" className="toggle" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </div>

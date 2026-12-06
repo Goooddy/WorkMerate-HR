@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useIsMobile } from '../../components/useIsMobile'
 import { useNavigate } from 'react-router-dom'
 import * as I from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -67,12 +68,13 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
   const { flag, setFlag, toast } = useApp()
   const saved = flag<Record<string, boolean[]>>('notifPrefs') ?? Object.fromEntries(GROUPS.map((g) => [g.key, g.def]))
   const [prefs, setPrefs] = useState(saved)
+  const mobile = useIsMobile()
   const save = (next: Record<string, boolean[]>) => { setPrefs(next); setFlag('notifPrefs', next); toast('Notification settings saved.') }
   return (
-    <Page title="Notification settings" section="Notifications" back={back} backLabel={backLabel} width="narrow">
+    <Page title="Notification settings" section="Notifications" back={!mobile && back === '/me' ? '/me/settings' : back} backLabel={!mobile && back === '/me' ? 'Settings' : backLabel} width="narrow">
       <p className="body c2">Sign-in codes and security alerts are always on.</p>
       {GROUPS.map((g) => (
-        <div key={g.key} className="card stack gxs">
+        <div key={g.key} className="card stack gxs tight">
           <h2 className="h4">{g.label}</h2>
           {['In the app', 'Email', 'Text message (SMS)'].map((ch, i) => (
             <Toggle key={ch} label={ch} checked={prefs[g.key][i]} onChange={(v) => { const arr = prefs[g.key].slice(); arr[i] = v; save({ ...prefs, [g.key]: arr }) }} />

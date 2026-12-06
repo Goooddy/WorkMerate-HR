@@ -48,7 +48,10 @@ const TABS: NavItem[] = [
   { to: '/me', label: 'Me', icon: UserCircleIcon },
 ]
 
+const SETTINGS_PATHS = ['/me/settings', '/me/notifications', '/me/security', '/me/privacy']
+const inSettings = (p: string) => SETTINGS_PATHS.some((s) => p === s || p.startsWith(s + '/'))
 function isActive(path: string, it: NavItem) {
+  if (inSettings(path)) return false
   if (it.to === '/') return path === '/'
   return path === it.to || path.startsWith(it.to + '/') || !!it.match?.some((m) => path.startsWith(m))
 }
@@ -77,8 +80,8 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
         ))}
       </div>
       <div className="sidenav-foot">
-        <Link to="/me/settings" className={cx('sidenav-item', pathname.startsWith('/me/settings') && 'on')} title={collapsed ? 'Settings' : undefined}>
-          <GearIcon weight={pathname.startsWith('/me/settings') ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
+        <Link to="/me/settings" className={cx('sidenav-item', inSettings(pathname) && 'on')} title={collapsed ? 'Settings' : undefined}>
+          <GearIcon weight={inSettings(pathname) ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
         </Link>
         <button className="sidenav-item" onClick={onCollapse} title={collapsed ? 'Expand menu' : undefined}>
           <SidebarSimpleIcon />{!collapsed && <span>Collapse menu</span>}
@@ -188,13 +191,15 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
       </div>
     )
   }
-  const dBack = top || TOP_PATHS.has(here) ? undefined : back
+  const toSettings = back === '/me' && inSettings(here) && here !== '/me/settings'
+  const dBack = top || TOP_PATHS.has(here) ? undefined : toSettings ? '/me/settings' : back
   // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
   const h1 = dTitle ?? (noHeading ? (money ? 'Loans & cooperative' : title) : heading ?? title)
   const showH = !noHeading || !!dBack || money
   const subD = dSub ?? (noHeading ? undefined : sub)
   const boxed = !bare && ((dBack && width !== 'full') || money || boxedProp)
+  const subIn = !!boxed && !dSub && !!subD
   return (
     <div className="d-shell">
       <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} at={back && back !== '-1' && back !== '/' ? back : undefined} />
@@ -210,17 +215,17 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         <main className={cx('d-content', money ? 'full' : width)}>
           {(showH || actions) && (
             <div className="stack gsm">
-              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{dBack === '/me' && backLabel === 'Me' ? 'My profile' : backLabel ?? 'Back'}</Link>}
+              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{toSettings ? 'Settings' : dBack === '/me' && backLabel === 'Me' ? 'My profile' : backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
               <div className="row gmd wrap-row">
-                {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && <p className="body c2">{subD}</p>}</div>}
+                {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && !subIn && <p className="body c2">{subD}</p>}</div>}
                 {actions}
               </div>
             </div>
           )}
           {money && <MoneyTabs here={here} />}
           {boxed ? (
-            <div className="card pad-xl page-card">{children}{bar && <div className="d-bar">{bar}</div>}</div>
+            <div className="card pad-xl page-card">{subIn && <p className="body c2">{subD}</p>}{children}{bar && <div className="d-bar">{bar}</div>}</div>
           ) : (<>{children}{bar && <div className="d-bar">{bar}</div>}</>)}
         </main>
       </div>

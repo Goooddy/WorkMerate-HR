@@ -1,7 +1,7 @@
 // Cooperative: change monthly saving (E5 · 09 – 12), borrow (E5 · 13 – 21), leave (E5 · 22 – 25) and join (E5 · 01 – 03, 08).
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, PiggyBankIcon, HandCoinsIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, PiggyBankIcon, HandCoinsIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, Details, Field, Row, Select } from '../../components/ui'
 import { useApp } from '../../store/app'
@@ -10,6 +10,7 @@ import { fmtDate, groupDigits, naira, parseNaira, TODAY } from '../../data/dates
 import { currentBank } from '../../data/bank'
 import { ResultHead, Timeline } from '../common'
 import { useCoop } from './Cooperative'
+import { useIsMobile } from '../../components/useIsMobile'
 
 const n0 = (n: number) => naira(n, 0)
 const SEC = 'Yetunde Bakare'
@@ -51,7 +52,8 @@ export function ChangeSaving() {
   }
   return (
     <Page title="Change monthly saving" back="/cooperative" backLabel="Cooperative" section="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to the cooperative</Btn>}>
-      <Details variant="stacked-boxed" rows={[['Monthly saving now', <span className="num">{n0(c.monthly)} · since {c.since}</span>]]} />
+      <h2 className="h4">Now</h2>
+      <Details variant="stacked-boxed" rows={[['Monthly saving', <span className="num">{n0(c.monthly)} · since {c.since}</span>]]} />
       <Field label="New monthly saving" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => { setV(groupDigits(x)); setTried(false) }}
         error={tried && !a ? 'Enter an amount.' : tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : tried && !underThird ? `That takes your deductions to ${n0(all)}, over one-third of your pay (${n0(p.third)}). The most you can save is ${n0(Math.max(0, p.third - p.other))}.` : tried && a === c.monthly ? 'That’s what you save now.' : undefined} />
       <div className="stack gsm">
@@ -156,17 +158,19 @@ export function Borrow() {
 export function JoinCoop() {
   const { full, toast } = useApp()
   const c = useCoop()
+  const mobile = useIsMobile()
   if (!full || c) return <Navigate to="/cooperative" replace />
   return (
-    <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & cooperative" width="narrow" heading="McGeorge Staff Cooperative" sub="102 members · run by staff, for staff">
-      <div className="list card flush">
-        <Row leadPlain lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Pick an amount from ₦5,000 to ₦100,000 a month." />
-        <Row leadPlain lead={<HandCoinsIcon />} chevron={false} title="Borrow from the society" sub="Up to twice your savings, 5% flat, over up to 24 months." />
-        <Row leadPlain lead={<ArrowCounterClockwiseIcon />} chevron={false} title="Take it with you" sub="Your savings are paid back when you withdraw or leave." />
+    <Page title="Cooperative" back={mobile ? '/me' : '/loans'} backLabel={mobile ? 'Me' : 'Loans & cooperative'} section="Loans & cooperative" width="narrow" heading="McGeorge Staff Cooperative" sub="102 members · run by staff, for staff" dTitle="Loans & cooperative" dSub="">
+      {!mobile && <div className="stack g2xs"><h2 className="h3">McGeorge Staff Cooperative</h2><p className="body c2">102 members · run by staff, for staff</p></div>}
+      <div className={mobile ? 'list card flush' : 'card list flush checks'}>
+        <Row leadPlain={mobile} lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Pick an amount from ₦5,000 to ₦100,000 a month." />
+        <Row leadPlain={mobile} lead={<HandCoinsIcon />} chevron={false} title="Borrow from the society" sub="Up to twice your savings, 5% flat, over up to 24 months." />
+        <Row leadPlain={mobile} lead={<ArrowCounterClockwiseIcon />} chevron={false} title="Take it with you" sub="Your savings are paid back when you withdraw or leave." />
       </div>
       <div className="stack gsm">
         <Btn block to="/cooperative/join/form">Join the cooperative</Btn>
-        <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading the society rules (PDF)…')}>Read the society rules (PDF)</Btn>
+        <Btn block v={mobile ? 'tertiary' : 'secondary'} icon={mobile ? <DownloadSimpleIcon /> : <FileTextIcon />} onClick={() => toast('Downloading the society rules (PDF)…')}>Read the society rules (PDF)</Btn>
       </div>
     </Page>
   )

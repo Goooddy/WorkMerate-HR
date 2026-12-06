@@ -6,7 +6,7 @@ import { LaptopIcon, IdentificationCardIcon, HeadsetIcon, TShirtIcon, CheckCircl
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Skeleton, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
-import { naira, fmtDate, parseDate, TODAY } from '../../data/dates'
+import { naira, fmtDate, parseDate, TODAY, isWorkingDay } from '../../data/dates'
 import { leaveFor } from '../../data/leave'
 import type { Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
@@ -297,8 +297,8 @@ export function ReferPage() {
     nav('/me/referrals', { replace: true })
   }
   return (
-    <Page title="Refer someone" back="/me" backLabel="Me" width="form" bar={<Btn block onClick={send} disabled={!told}>Send referral</Btn>}>
-      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="link" onClick={() => nav('/me/referrals')}>My referrals</button></div>
+    <Page title="Refer someone" back="/me" backLabel="Me" width="narrow" actions={<Btn v="secondary" to="/me/referrals">My referrals</Btn>} bar={<Btn block onClick={send} disabled={!told}>Send referral</Btn>}>
+      <div className="row end only-mobile"><button className="link" onClick={() => nav('/me/referrals')}>My referrals</button></div>
       <div className="form-grid">
         <Select className="full" label="Job" required value={job} onChange={setJob} options={VACANCIES} title="Job" help={VACANCIES.find((v) => v.value === job)?.sub} />
         <Field label="Their full name" required value={name} onChange={setName} placeholder="Ibrahim Danladi" error={tried && !name.trim() ? 'Enter their full name.' : undefined} />
@@ -322,9 +322,9 @@ export function ReferralsPage() {
   const list = [...(pflag<Referral[]>('referrals') ?? []), ...SEEDED]
   return (
     <Page title="My referrals" back="/me/refer" backLabel="Refer someone" width="narrow">
-      <p className="body c2">You see the stage each person is at. Interview notes and reasons stay with HR.</p>
+      <p className="small c2">You see the stage each person is at. Interview notes and reasons stay with HR.</p>
       <div className="list card flush">
-        {list.map((r) => <Row key={r.name + r.date} lead={<UserPlusIcon />} chevron={false} title={r.name} sub={<span className="num">{r.job} · {r.date}</span>} end={<Badge tone={r.tone}>{r.stage}</Badge>} />)}
+        {list.map((r) => <Row key={r.name + r.date} chevron={false} title={r.name} sub={<span className="num">{r.job} · {r.date}</span>} end={<Badge tone={r.tone}>{r.stage}</Badge>} />)}
       </div>
       <Alert tone="success" title="₦50,000 referral reward">For Aisha Lawal, who passed probation on 04/11 · paid with your December pay.</Alert>
       <Btn block v="secondary" to="/me/refer">Refer someone else</Btn>
@@ -339,6 +339,7 @@ function lastDay(from: Date, weeks?: number) {
   const d = new Date(from)
   if (weeks) d.setDate(d.getDate() + weeks * 7 - 1)
   else { d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1) }
+  while (!isWorkingDay(d)) d.setDate(d.getDate() - 1)
   return d
 }
 export function useResignation() {
@@ -368,21 +369,16 @@ export function ResignPage() {
     nav('/me/leaving', { replace: true })
   }
   return (
-    <Page title="Resign" back="/me" backLabel="Me" width="form" bar={<Btn block v="danger" onClick={send}>Send to {m.name}</Btn>}>
-      <Alert tone="warning">Before you send this, it’s worth talking to {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</Alert>
-      <div className="form-grid">
-        <DateField label="Date you’re telling us" required value={date} onChange={setDate} min={TODAY} title="Date you’re telling us" />
-        <div />
-      </div>
-      <Details variant="stacked-boxed" rows={[
+    <Page title="Resign" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
+      <p className="body c2">Before you send this, it’s worth talking to {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</p>
+      <DateField label="Date you’re telling us" required value={date} onChange={setDate} min={TODAY} title="Date you’re telling us" />
+      <Details variant="stacked-boxed" className="brand" rows={[
         ['Notice in your contract', probation ? '2 weeks (on probation)' : '1 month'],
         ['Last working day', <span className="num">{DAY[last.getDay()]} {fmtDate(last)}</span>],
         ['Unused annual leave', `${leave} days · paid in your final settlement`],
       ]} />
-      <div className="form-grid">
-        <Select className="full" label="Main reason (optional)" value={reason} onChange={setReason} options={REASONS} title="Main reason" help="Only HR sees this; it helps us understand why people leave" />
-        <Field className="full" label="Anything else?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="Thank you for the last four years." />
-      </div>
+      <Select label="Main reason (optional)" value={reason} onChange={setReason} options={REASONS} title="Main reason" help="Only HR sees this; it helps us understand why people leave" />
+      <Field label="Anything else?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="Thank you for the last four years." />
     </Page>
   )
 }
@@ -523,10 +519,10 @@ export function FinalSettlement() {
         <Details variant="stacked-boxed" rows={[['Total', <strong className="num">₦212,290.91</strong>], ['Paid by', <span className="num">15/01/2027, after the MD approves</span>]]} />
       </div>
       <p className="small c2">Your December salary is paid as usual. The cooperative pays your ₦145,000 savings separately.</p>
-      <Alert tone="warning" icon={<HourglassMediumIcon />}>Waiting for second approval: the MD checks every final settlement before payroll pays it.</Alert>
+      <Alert tone="info" icon={<HourglassMediumIcon />}>Waiting for second approval: the MD checks every final settlement before payroll pays it.</Alert>
       <div className="stack gsm">
         <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your settlement statement (PDF)…')}>Download statement (PDF)</Btn>
-        <Btn block v="tertiary" to="/me/leaving">Back to Leaving McGeorge</Btn>
+        <Btn block v="secondary" to="/me/leaving">Back to Leaving McGeorge</Btn>
       </div>
     </Page>
   )
@@ -552,7 +548,7 @@ export function PensionAfter() {
       </div>
       <div className="stack gsm">
         <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your pension notice (PDF)…')}>Download pension notice (PDF)</Btn>
-        <Btn block v="tertiary" to="/me/leaving">Back to Leaving McGeorge</Btn>
+        <Btn block v="secondary" to="/me/leaving">Back to Leaving McGeorge</Btn>
       </div>
     </Page>
   )

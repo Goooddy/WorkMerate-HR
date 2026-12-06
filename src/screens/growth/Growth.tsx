@@ -1,7 +1,7 @@
 // My growth: Appraisals (E12 · 13, 01, 05), My goals (E12 · 15 – 17), Improvement plan (E12 · 18 – 21, Kunle),
 // Training (E12 · 14), My skills (E12 · 22) and the online course (E12 · 23 – 25).
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, StarIcon, GraduationCapIcon, DownloadSimpleIcon, CertificateIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Progress, RadioCards, Row, Select, Skeleton, useLoading } from '../../components/ui'
@@ -139,17 +139,20 @@ function useGoals() {
 
 export function GoalsPage() {
   const goals = useGoals()
+  const nav = useNavigate()
   const loading = useLoading()
   return (
-    <Page title="My goals" back="/appraisals" backLabel="Appraisals" section="Appraisals" width="narrow" sub="2026 · linked to Operations’ goal: faster customer service">
+    <Page title="My goals" back="/appraisals" backLabel="Appraisals" section="Appraisals" width="narrow">
       {loading ? <Skeleton lines={5} /> : (
         <>
+          <p className="body c2">2026 · linked to Operations’ goal: faster customer service</p>
           <Details variant="stacked-boxed" rows={[['Cycle', 'January – December 2026 · reviewed in December']]} />
           <div className="stack gsm">
             <h2 className="h4">Your goals</h2>
             <div className="list card flush">
               {goals.map((g) => (
-                <Row key={g.k} title={g.title} chevron={false} sub={<span className="num">{g.text ?? `Target ${g.target}% · now ${g.now}%`}</span>} end={<Badge tone={g.tone}>{g.state}</Badge>} />
+                <Row key={g.k} title={g.title} sub={<span className="num">{g.text ?? `Target ${g.target}% · now ${g.now}%`}</span>} end={<span className="label">{g.state}</span>}
+                  onClick={() => nav(g.target ? '/appraisals/goals/update' : '/training', { state: { k: g.k } })} />
               ))}
             </div>
           </div>
@@ -165,7 +168,8 @@ export function UpdateGoal() {
   const m = useManager()
   const nav = useNavigate()
   const goals = useGoals().filter((g) => g.target)
-  const [k, setK] = useState(goals[0].k)
+  const pick = (useLocation().state as { k?: string } | null)?.k
+  const [k, setK] = useState(goals.some((g) => g.k === pick) ? pick! : goals[0].k)
   const g = goals.find((x) => x.k === k) ?? goals[0]
   const [pct, setPct] = useState(String(g.now ?? ''))
   const [note, setNote] = useState('')
@@ -233,23 +237,24 @@ export function PlanDetail({ loading, commented }: { loading?: boolean; commente
     ['Reach 90% of your sales target', 'Each month'],
   ]
   return (
-    <Page title="Improvement plan" back={done ? '/appraisals/plan' : '/appraisals'} backLabel={done ? 'Improvement plan' : 'Appraisals'} section="Appraisals" width="narrow" sub="3 months · 04/01/2027 – 31/03/2027">
+    <Page title="Improvement plan" back={done ? '/appraisals/plan' : '/appraisals'} backLabel={done ? 'Improvement plan' : 'My appraisals'} section="Appraisals" width="narrow">
       {loading ? <Skeleton lines={6} /> : (
         <>
+          <p className="body c2 num">3 months · 04/01/2027 – 31/03/2027</p>
           <Details variant="stacked-boxed" rows={[['Why', 'Your 2026 appraisal: 2 · Below expectations'], ['Your manager', `${m.name} (${m.title})`], ['Support', 'Weekly 15-minute check-in · sales coaching on McTechy']]} />
           <div className="stack gsm">
             <h2 className="h4">Targets</h2>
             <div className="list card flush">
-              {targets.map(([t, sub], i) => <Row key={t} title={t} sub={sub} chevron={false} end={done ? <Badge tone={i === 0 ? 'success' : 'error'}>{i === 0 ? 'Met' : 'Not met'}</Badge> : <Badge tone="info">In progress</Badge>} />)}
+              {targets.map(([t, sub], i) => <Row key={t} title={t} sub={sub} chevron={false} end={<span className={done ? (i === 0 ? 'label cs' : 'label ce') : 'label'}>{done ? (i === 0 ? 'Met' : 'Not met') : 'In progress'}</span>} />)}
             </div>
           </div>
           <div className="stack gsm">
             <h2 className="h4">Check-ins</h2>
-            <Timeline items={[
-              { title: '31/01/2027', sub: sent ? `With ${m.name} · your comment sent` : `With ${m.name}`, state: sent ? 'done' : 'now' },
-              { title: '28/02/2027', sub: `With ${m.name}`, state: done ? 'done' : 'todo' },
-              { title: '31/03/2027', sub: 'Final review with HR', state: done ? 'done' : 'todo' },
-            ]} />
+            <div className="list card flush">
+              <Row title={<span className="num">31/01/2027</span>} sub={sent ? `With ${m.name} · your comment sent` : `With ${m.name}`} to={sent ? undefined : '/appraisals/plan/comment'} chevron={!sent} end={sent ? <span className="label">Done</span> : undefined} />
+              <Row title={<span className="num">28/02/2027</span>} sub={`With ${m.name}`} chevron={false} end={done ? <span className="label">Done</span> : undefined} />
+              <Row title={<span className="num">31/03/2027</span>} sub="Final review with HR" chevron={false} end={done ? <span className="label">Done</span> : undefined} />
+            </div>
           </div>
           {!sent && <Btn block to="/appraisals/plan/comment">Add my comment for the next check-in</Btn>}
           {sent && !done && <Alert tone="info">Your comment is with {m.name} for the check-in on 31/01/2027.</Alert>}
@@ -336,12 +341,12 @@ export function SkillsPage() {
   ] as const
   const word = (you: number, need: number) => (you > need ? ['Strong', 'success'] : you === need ? ['Met', 'info'] : ['Gap', 'error'])
   return (
-    <Page title="My skills" back="/training" backLabel="Training" section="Training" width="narrow" sub={`${person.title} needs`}>
+    <Page title="My skills" back="/training" backLabel="My training" section="Training" width="narrow" sub={`${person.title} needs`}>
       <Details variant="stacked-boxed" rows={[['Scale', '0 none · 1 learning · 2 can do it · 3 can teach it']]} />
       <div className="stack gsm">
         <h2 className="h4">Your skills</h2>
         <div className="list card flush">
-          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} chevron={false} sub={<span className="num">You {you} · role needs {need}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
+          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<span className="label">{w}</span>} to={t === 'error' && !done ? '/requests/new/training' : undefined} chevron={t === 'error' && !done} /> })}
         </div>
       </div>
       <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Gaps can be closed with training.</Alert>
@@ -362,12 +367,8 @@ export function CoursePage() {
     toast({ text: `Lesson ${lesson} done.`, tone: 'success' })
   }
   return (
-    <Page title="CRM admin basics" back="/training" backLabel="Training" section="Training" width="narrow" sub="McTechy course · 5 lessons">
-      <div className="card stack gsm">
-        <div className="row" style={{ justifyContent: 'space-between' }}><span className="label">Progress</span><span className="small c2 num">Lesson {lesson + 1 > 5 ? 5 : lesson + 1} of 5 · {pct}%</span></div>
-        <Progress value={pct} label="Course progress" />
-      </div>
-      <Details variant="stacked-boxed" rows={[['This lesson', pct >= 80 ? 'All lessons done · quiz next' : 'Creating and closing a customer ticket · 12 minutes']]} />
+    <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" sub="McTechy course · 5 lessons">
+      <Details variant="stacked-boxed" rows={[['Progress', <span className="num">Lesson {Math.max(1, lesson)} of 5 · {pct}%</span>], ['This lesson', pct >= 80 ? 'All lessons done · quiz next' : 'Creating and closing a customer ticket · 12 minutes']]} />
       <Alert tone="info">Your progress saves as you go, so you can carry on later or on another device.</Alert>
       <div className="stack gsm">
         <Btn block onClick={next} disabled={pct >= 80}>Continue lesson</Btn>
@@ -413,7 +414,7 @@ export function CourseDone() {
   const { pflag, toast } = useApp()
   if (!pflag('courseDone')) return <Navigate to="/training/course" replace />
   return (
-    <Page title="CRM admin basics" back="/training" backLabel="Training" section="Training" width="narrow" noHeading>
+    <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Course completed">You passed with {pflag<number>('courseScore') ?? 4} out of 5. Your certificate is in Documents and your training record.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Counts towards', 'The CRM admin skill gap · McGeorge’s Industrial Training Fund (ITF) training evidence']]} />
       <div className="stack gsm">
