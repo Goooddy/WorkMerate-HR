@@ -1,0 +1,394 @@
+// New request flows from the Requests tab: training (E12), expense claim (E13) and raise a concern (E10 · 03 – 18).
+import { useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon } from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Upload } from '../../components/ui'
+import { useApp } from '../../store/app'
+import { outcomeFor, type Req } from '../../data/requests'
+import { groupDigits, naira, parseNaira } from '../../data/dates'
+import { ResultHead, Timeline, useManager } from '../common'
+
+/* ---------------- Training ---------------- */
+const COURSES = [
+  { value: 'crm', label: 'CRM admin', sub: 'Online on McTechy · February 2027', where: 'online on McTechy', short: 'McTechy', plan: true },
+  { value: 'firstaid', label: 'First aid at work', sub: 'Red Cross, Kano · January 2027', where: 'Red Cross, Kano', short: 'Red Cross', plan: true },
+  { value: 'sales', label: 'Sales negotiation', sub: 'In-house · every quarter', where: 'in-house', short: 'In-house', plan: true },
+  { value: 'fire', label: 'Fire safety and evacuation', sub: 'Lagos HQ · March 2027', where: 'Lagos HQ', short: 'Lagos HQ', plan: true },
+  { value: 'other', label: 'A course not in the plan', sub: 'Your manager and HR decide', where: '', short: '', plan: false },
+]
+const MONTHS = ['January 2027', 'February 2027', 'March 2027', 'April 2027']
+const course = (v: unknown) => COURSES.find((c) => c.value === v) ?? COURSES[0]
+
+export function AskTraining() {
+  const { s, addRequest } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const st = (useLocation().state ?? {}) as { course?: string; when?: string }
+  const [c, setC] = useState(st.course ?? 'crm')
+  const [when, setWhen] = useState(st.when ?? 'February 2027')
+  const [other, setOther] = useState('')
+  const [why, setWhy] = useState('')
+  const [tried, setTried] = useState(false)
+  const cc = course(c)
+  const send = () => {
+    setTried(true)
+    if (!why.trim() || (c === 'other' && !other.trim())) return
+    const id = 'TR-' + Date.now().toString().slice(-4)
+    const name = c === 'other' ? other : cc.label
+    addRequest({
+      id, persona: s.persona, type: 'training', title: `Training: ${name}`, sub: `Sent to ${m.name} · ${when}`, status: 'waiting', waitingOn: 'Manager', to: `/requests/${id}`,
+      rejectReason: `Let’s do ${name} in March, after the year-end close.`,
+      data: { course: c, other, when, why, autoDecide: outcomeFor(s.persona) },
+    })
+    nav(`/requests/${id}`, { replace: true })
+  }
+  return (
+    <Page title="Ask for training" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
+      <div className="form-grid">
+        <Select className="full" label="Course" required value={c} onChange={setC} options={COURSES} title="Course"
+          help={cc.plan ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
+        {c === 'other' && <Field className="full" label="Which course?" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Name the course.' : undefined} />}
+        <Select className="full" label="When" value={when} onChange={setWhen} title="When"
+          options={MONTHS.map((x) => ({ value: x, label: x, sub: x === 'February 2027' && c === 'crm' ? '4 weeks, 2 hours a week' : undefined }))}
+          help={c === 'crm' && when === 'February 2027' ? '4 weeks, 2 hours a week' : undefined} />
+        <Field className="full" label="How it helps your work" required multiline maxLength={500} count value={why} onChange={setWhy}
+          placeholder="So I can train the Lagos customer desk on the CRM after their move." error={tried && !why.trim() ? 'Say how it helps your work.' : undefined} />
+      </div>
+      <Alert tone="info">{m.name} approves it, then HR books your place. It shows on your record and counts towards your next appraisal.</Alert>
+    </Page>
+  )
+}
+
+/** E12 · 07 sent, E12 · 12 booked, E12 · 11 not approved yet. */
+export function TrainingStatus({ r }: { r: Req }) {
+  const { toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const d = r.data ?? {}
+  const cc = course(d.course)
+  const name = d.course === 'other' ? String(d.other) : cc.label
+  if (r.status === 'approved') {
+    return (
+      <Page title="Done" back="/requests" backLabel="Requests" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your place is booked">{m.name} approved it and HR booked you on the course.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Course', `${name}${cc.where ? ' · ' + cc.where : ''}`], ['Starts', <span className="num">01/02/2027 · 2 hours a week for 4 weeks</span>], ['Joining link', 'Sent to your work email']]} />
+        <div className="stack gsm">
+          <Btn block onClick={() => toast('Added to your calendar.')}>Add to my calendar</Btn>
+          <Btn block v="secondary" to="/">Back to Home</Btn>
+        </div>
+      </Page>
+    )
+  }
+  if (r.status === 'rejected') {
+    return (
+      <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Training not approved yet">{m.name} would like you to do it later.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Course', `${name}${cc.short ? ' · ' + cc.short : ''}`]]} />
+        <div className="stack gsm">
+          <Btn block onClick={() => nav('/requests/new/training', { state: { course: d.course, when: 'March 2027' } })}>Ask for March instead</Btn>
+          <Btn block v="secondary" to="/">Back to Home</Btn>
+        </div>
+      </Page>
+    )
+  }
+  return (
+    <Page title="Done" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<GraduationCapIcon />} title="Request sent" overline={<Badge tone="warning">Waiting for {m.name}</Badge>}>{m.name} approves it, then HR books your place.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Course', `${name}${cc.short ? ' · ' + cc.short : ''}`], ['When', String(d.when ?? 'February 2027')]]} />
+      <Btn block v="secondary" to="/">Back to Home</Btn>
+    </Page>
+  )
+}
+
+/* ---------------- Expense claim ---------------- */
+const EXP_TYPES = [
+  { value: 'Hotel', label: 'Hotel', sub: 'Up to ₦60,000 a night', limit: 60000, per: 'a night' },
+  { value: 'Transport and fuel', label: 'Transport and fuel', sub: 'Up to ₦30,000 a day', limit: 30000, per: 'a day' },
+  { value: 'Meals with clients', label: 'Meals with clients', sub: 'Up to ₦25,000 a meal', limit: 25000, per: 'a meal' },
+  { value: 'Airtime and data', label: 'Airtime and data', sub: 'Up to ₦10,000 a month', limit: 10000, per: 'a month' },
+  { value: 'Something else', label: 'Something else', sub: 'HR checks it', limit: 0, per: '' },
+]
+const EXP_FOR = [
+  { value: 'Client visit · FCT Water Board pitch', label: 'Client visit · FCT Water Board pitch', sub: 'Abuja · 02/12 – 03/12' },
+  { value: 'Client visit · Lagos State Waterways', label: 'Client visit · Lagos State Waterways', sub: 'Lagos · 26/11' },
+  { value: 'Training · Lagos HQ', label: 'Training · Lagos HQ', sub: '25/11 – 26/11' },
+  { value: 'Something else', label: 'Something else', sub: 'Say what in one line' },
+]
+
+function ReceiptPhoto() {
+  return (
+    <div className="photo-frame">
+      <div className="receipt" aria-label="Photo of a receipt from Sahel Suites">
+        <div style={{ textAlign: 'center', fontWeight: 700 }}>SAHEL SUITES</div>
+        <div style={{ textAlign: 'center' }}>Plot 14, Wuse 2, Abuja</div>
+        <div style={{ textAlign: 'center' }}>Receipt no. SS-0041287</div>
+        <hr />
+        <div className="r"><span>Deluxe room × 2 nights</span><span>₦110,000.00</span></div>
+        <div>30/11 – 02/12/2026</div>
+        <div className="r"><span>VAT 7.5%</span><span>₦8,250.00</span></div>
+        <div className="r"><span>Service</span><span>₦1,750.00</span></div>
+        <hr />
+        <div className="r" style={{ fontWeight: 700 }}><span>TOTAL</span><span>₦120,000.00</span></div>
+        <div>Guest: Kunle Ade · Paid by card</div>
+      </div>
+    </div>
+  )
+}
+
+export function ClaimExpense() {
+  const { s, addRequest, updateRequest, toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const editing = s.requests.find((r) => r.id === (useLocation().state as { edit?: string } | null)?.edit)
+  const d = editing?.data ?? {}
+  const [step, setStep] = useState<'photo' | 'form'>(editing ? 'form' : 'photo')
+  const [type, setType] = useState(String(d.type ?? 'Hotel'))
+  const [amount, setAmount] = useState(d.amount ? groupDigits(String(d.amount)) : '120,000')
+  const [date, setDate] = useState(String(d.date ?? '02/12/2026'))
+  const [purpose, setPurpose] = useState(String(d.purpose ?? ''))
+  const [other, setOther] = useState('')
+  const [tried, setTried] = useState(false)
+  const amt = parseNaira(amount)
+  const t = EXP_TYPES.find((x) => x.value === type) ?? EXP_TYPES[0]
+  const per = type === 'Hotel' ? amt / 2 : amt
+  const over = t.limit > 0 && per > t.limit
+  const big = amt > 100000
+  if (step === 'photo') {
+    return (
+      <Page title="New expense" back="/requests" backLabel="Requests" width="narrow" bar={
+        <div className="row gsm" style={{ width: '100%' }}>
+          <Btn v="secondary" className="grow" icon={<CameraIcon />} onClick={() => toast('On a phone this opens the camera. The prototype uses a sample receipt.')}>Retake</Btn>
+          <Btn className="grow" onClick={() => setStep('form')}>Use this photo</Btn>
+        </div>}>
+        <ReceiptPhoto />
+        <Alert tone="info" title="Read from the receipt"><span className="num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></Alert>
+      </Page>
+    )
+  }
+  const send = () => {
+    setTried(true)
+    if (!amt || !date || !purpose || (purpose === 'Something else' && !other.trim()) || over) return
+    const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
+    const sub = `${naira(amt)} · ${purpose === 'Something else' ? other : purpose}`
+    if (editing) {
+      updateRequest(editing.id, { status: 'waiting', sub, data: { ...data, decideAt: Date.now() + 20000 }, waitingOn: m.name })
+      nav(`/requests/${editing.id}`, { replace: true })
+      return
+    }
+    const id = 'EX-' + Date.now().toString().slice(-4)
+    addRequest({
+      id, persona: s.persona, type: 'expense', title: `${type} · ${naira(amt)}`, sub, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
+      rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', data,
+    })
+    nav(`/requests/${id}`, { replace: true })
+  }
+  return (
+    <Page title="New expense" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send} disabled={over}>Send claim</Btn>}>
+      <div className="form-grid">
+        <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" />
+        <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it’s wrong"
+          error={tried && !amt ? 'Enter the amount.' : undefined} />
+        <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Pick the date.' : undefined} />
+        <Select label="What was it for?" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="What was it for?" error={tried && !purpose ? 'Choose what it was for.' : undefined} />
+        {purpose === 'Something else' && <Field className="full" label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
+      </div>
+      <div className="list card flush">
+        {t.limit > 0 && (
+          <Row leadPlain lead={over ? <XCircleIcon className="ce" /> : <CheckCircleIcon className="cs" />}
+            title={over ? `Over the ${type.toLowerCase()} limit` : `Within the ${type.toLowerCase()} limit`}
+            sub={<span className="num">{naira(t.limit, 0)} {t.per} · you spent {naira(Math.round(per), 0)}{type === 'Hotel' ? ' a night' : ''}</span>} />
+        )}
+        <Row leadPlain lead={<CheckCircleIcon className="cs" />} title="This receipt hasn’t been claimed before" />
+      </div>
+      <Alert tone="info">{big ? `Over ₦100,000, so after ${m.name} it also goes to Chidi Nwosu (Finance). ` : `Goes to ${m.name} to approve. `}Paid with your next salary, or sooner if Finance pays it by transfer.</Alert>
+    </Page>
+  )
+}
+
+/** E13 · 03 track a claim, E13 · 08 approved, E13 · 07 not approved. */
+export function ExpenseStatus({ r }: { r: Req }) {
+  const { updateRequest, toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const d = r.data ?? {}
+  const amt = naira(Number(d.amount))
+  if (r.status === 'approved') {
+    return (
+      <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Expense approved">{m.name} approved your claim. {amt} is paid with your December pay on 24/12.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Approved. Thanks for the receipts.']]} />
+        <Btn block to="/requests">Back to Requests</Btn>
+      </Page>
+    )
+  }
+  if (r.status === 'rejected') {
+    return (
+      <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{m.name} didn’t approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 02/12 – 03/12/2026' : ' · ' + String(d.date)}`]]} />
+        <div className="stack gsm">
+          <Btn block onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })}>Edit claim</Btn>
+          <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+        </div>
+      </Page>
+    )
+  }
+  if (r.status === 'cancelled') {
+    return (
+      <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
+        <ResultHead tone="neutral" icon={<HourglassMediumIcon />} title="Claim withdrawn">Nothing is paid for this receipt.</ResultHead>
+        <Btn block to="/requests">Back to Requests</Btn>
+      </Page>
+    )
+  }
+  const withdraw = () => {
+    updateRequest(r.id, { status: 'cancelled', data: { ...d, autoDecide: undefined, decideAt: undefined } })
+    toast({ text: 'Claim withdrawn.', undo: () => updateRequest(r.id, { status: 'waiting', data: d }) })
+  }
+  return (
+    <Page title={`${String(d.type)} · ${amt}`} back="/requests" backLabel="Requests" width="narrow">
+      <Timeline items={[
+        { title: 'Sent', sub: String(d.sentAt), state: 'done' },
+        { title: `${m.name} approves`, sub: m.title, state: 'now' },
+        ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: 'todo' as const }] : []),
+        { title: 'Paid', sub: 'With December pay on 24/12, or by transfer', state: 'todo' },
+      ]} />
+      <Details variant="stacked-boxed" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', 'SS-0041287 · photo attached']]} />
+      <Btn block v="tertiary" onClick={withdraw}>Withdraw claim</Btn>
+    </Page>
+  )
+}
+
+/* ---------------- Raise a concern ---------------- */
+export const REPORT_CODE = 'WB-7Q4K-2M'
+const ABOUT = ['Fraud or theft', 'Harassment or bullying', 'Safety at work', 'Unfair treatment', 'Something else'].map((x) => ({ value: x, label: x }))
+
+export function RaiseConcern() {
+  const { s, addRequest, setFlag } = useApp()
+  const nav = useNavigate()
+  const [kind, setKind] = useState('wrongdoing')
+  const [anon, setAnon] = useState(true)
+  const [about, setAbout] = useState('')
+  const [what, setWhat] = useState('')
+  const [file, setFile] = useState<string>()
+  const [tried, setTried] = useState(false)
+  const wrong = kind === 'wrongdoing'
+  const send = () => {
+    setTried(true)
+    if (!about || !what.trim()) return
+    if (wrong && anon) {
+      // Not stored with her requests: an anonymous report isn't linked to her account.
+      setFlag('report', { about, what, sent: '03/12/2026' })
+      nav('/requests/new/concern/sent', { replace: true })
+      return
+    }
+    const id = 'CN-' + Date.now().toString().slice(-4)
+    addRequest({ id, persona: s.persona, type: 'concern', title: wrong ? 'Report: ' + about.toLowerCase() : 'Grievance', sub: `${about} · in confidence`, status: 'waiting', waitingOn: wrong ? 'MD' : 'With HR', to: `/requests/${id}`, data: { about, what, wrong } })
+    nav(`/requests/${id}`, { replace: true })
+  }
+  return (
+    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn>}>
+      <div className="stack gsm">
+        <h2 className="h4">What is it?</h2>
+        <RadioCards name="kind" value={kind} onChange={setKind} options={[
+          { value: 'grievance', label: 'A grievance', sub: 'Something that affects you: pay, how you’re treated, workload' },
+          { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it doesn’t affect you' },
+        ]} />
+        {wrong && <Check checked={anon} onChange={setAnon} sub="Nobody sees your name. You’ll get a code to check for replies.">Report anonymously</Check>}
+      </div>
+      <div className="form-grid">
+        <Select className="full" label="What is it about?" required value={about} onChange={setAbout} options={ABOUT} title="What is it about?" error={tried && !about ? 'Choose what it’s about.' : undefined} />
+        <Field className="full" label="What happened?" required multiline maxLength={3000} count value={what} onChange={setWhat}
+          placeholder="Cash from the front desk float is being moved to a personal account at the end of some days. I can share dates." error={tried && !what.trim() ? 'Say what happened.' : undefined} />
+        <div className="full"><Upload label="Evidence (optional)" hint="PDF, JPG or PNG · up to 5 MB" file={file} onFile={setFile} /></div>
+      </div>
+      <Alert tone="info" icon={<LockIcon />}>{wrong
+        ? 'Goes to the people named in McGeorge’s whistleblowing policy (the MD), not to your manager. Photos are cleaned of hidden details like location before they’re sent.'
+        : 'Goes to Funke Adeyemi (HR) in confidence. Your manager isn’t told unless you agree.'}</Alert>
+      <Btn v="tertiary" block to="/requests/check-report">Check a report you already made</Btn>
+    </Page>
+  )
+}
+
+/** E10 · 04 */
+export function ReportSent() {
+  const { toast } = useApp()
+  const copy = async () => { try { await navigator.clipboard.writeText(REPORT_CODE) } catch { /* ignore */ } toast('Code copied.') }
+  return (
+    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Report sent anonymously">Save this code. It’s the only way to see replies — we don’t know who sent it.</ResultHead>
+      <div className="card stack gxs" style={{ alignItems: 'flex-start' }}>
+        <span className="label c2">Your report code</span>
+        <span className="kv-big">{REPORT_CODE}</span>
+      </div>
+      <p className="small c2">It isn’t saved on this phone or in your account. Check replies any time under Requests › Check a report.</p>
+      <div className="stack gsm">
+        <Btn block icon={<CopyIcon />} onClick={copy}>Copy code</Btn>
+        <Btn block v="secondary" to="/">Back to Home</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** E10 · 17 */
+export function CheckReport() {
+  const nav = useNavigate()
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const check = () => {
+    if (code.trim().toUpperCase() !== REPORT_CODE) { setErr('We couldn’t find a report with that code. Check it and try again.'); return }
+    nav(`/requests/report/${REPORT_CODE}`)
+  }
+  return (
+    <Page title="Check a report" back="/requests" backLabel="Requests" width="narrow" bar={<Btn block onClick={check}>Check</Btn>}>
+      <Field label="Your code" value={code} onChange={(v) => { setCode(v.toUpperCase()); setErr('') }} placeholder={REPORT_CODE} error={err} />
+      <p className="small c2">Use the code you got when you sent the report. We don’t keep it on your phone, so nobody can see you made a report.</p>
+    </Page>
+  )
+}
+
+/** E10 · 18 */
+export function ReportReplies() {
+  const { code } = useParams()
+  const { flag, setFlag, toast } = useApp()
+  const report = flag<{ about: string; sent: string }>('report')
+  const replies = flag<string[]>('reportReplies') ?? []
+  const [reply, setReply] = useState('')
+  if (code !== REPORT_CODE) return <Page title="Your report" back="/requests/check-report" backLabel="Check a report"><Alert tone="error">We couldn’t find this report.</Alert></Page>
+  const send = () => {
+    if (!reply.trim()) return
+    setFlag('reportReplies', [...replies, reply])
+    setReply('')
+    toast('Reply sent anonymously.')
+  }
+  return (
+    <Page title="Your report" back="/requests/check-report" backLabel="Check a report" width="narrow">
+      <Details variant="stacked-boxed" rows={[
+        ['About', <span className="num">{report?.about ?? 'Fraud or theft'} · sent {report?.sent ?? '03/12/2026'}</span>],
+        ['Status', 'Being looked into by Adebayo Okafor (MD)'],
+      ]} />
+      <div className="card stack gxs">
+        <span className="label c2 num">Reply · 05/12/2026</span>
+        <p className="body">We’ve started looking into this. Please share the dates if you can.</p>
+      </div>
+      {replies.map((x, i) => (
+        <div key={i} className="card subtle stack gxs"><span className="label c2">You · just now</span><p className="body">{x}</p></div>
+      ))}
+      <Field label="Reply" optional multiline maxLength={200} count value={reply} onChange={setReply} placeholder="The dates were 18/11, 25/11 and 02/12." />
+      <Btn block onClick={send} disabled={!reply.trim()}>Send reply</Btn>
+    </Page>
+  )
+}
+
+/** A named grievance or report waiting with HR or the MD (no Figma outcome yet). */
+export function ConcernStatus({ r }: { r: Req }) {
+  const d = r.data ?? {}
+  return (
+    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? 'Adebayo Okafor (MD) looks into it under the whistleblowing policy.' : 'Funke Adeyemi (HR) will contact you within 3 working days.'}</ResultHead>
+      <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Status', d.wrong ? 'With the MD' : 'With HR']]} />
+      <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+    </Page>
+  )
+}

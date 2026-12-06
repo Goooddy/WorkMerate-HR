@@ -19,3 +19,11 @@
 | 15 | E5 · 05 | No approved or not-approved screens for a cooperative withdrawal. | The request stays waiting in the prototype. (nice to have) |
 | 16 | Outcomes | Without prototype controls, "not approved" screens are shown on Kunle's account; everyone else gets approvals about 20 seconds after sending (or after first opening a seeded request). Bank change not approved (E8 · 07) can't be reached yet. | Confirm this is fine for testing. (nice to have) |
 | 17 | Date picker | Goodness: stepping month by month was hard for other years. Tapping the month heading now opens a year list, then months; dates can also be typed. Weekends and holidays are struck out only on leave dates. | Add the year and month views to Figma. (should fix) |
+| 18 | E2 · 13 / E2 · 14 | The December and January payslips start from the Payslips list, but the list (E2 · 01) only shows November back to July. | Added a "Coming next · preview" group on Halima's list with a preview note on each. (should fix) |
+| 19 | E12 · 03 | Training "When" picker: only the CRM course has a duration line. | Shown only for CRM admin in February. (nice to have) |
+| 20 | E13 · 08 | Expense approved names Bala Usman and ₦45,000.00, but the claim shown is Kunle's ₦120,000.00 hotel (approver Ngozi Eze). | The approved screen uses the claim's own approver and amount. (should fix) |
+| 21 | E13 · 01 | The receipt photo has no first "take a photo" step. | The flow opens on the sample photo; Retake explains the camera. (nice to have) |
+| 22 | E10 · 03 | Only the anonymous report has a sent screen. A grievance, or a named report, has none. | Shows a simple "Sent in confidence" page. (should fix) |
+| 23 | E4 · 25 | Housing loan (2 guarantors) has no screens. | Built like the car loan with two guarantor fields. (nice to have) |
+| 24 | E4 · 26 / people | Figma shows Zainab Ibrahim in Sales; the brief didn't say. | Zainab is now a sales officer in Kano under Ngozi Eze. (nice to have) |
+| 25 | E4 · 27 | "If McGeorge charges interest (later)" is a future setting. | Not built. (nice to have) |

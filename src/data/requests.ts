@@ -4,7 +4,7 @@
 import type { PersonaId } from './people'
 
 export type ReqStatus = 'draft' | 'waiting' | 'approved' | 'rejected' | 'returned' | 'done' | 'cancelled'
-export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'correction' | 'partner' | 'advance-repay' | 'withdrawal' | 'question' | 'other'
+export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'correction' | 'partner' | 'advance-repay' | 'withdrawal' | 'question' | 'rent' | 'other'
 
 export interface Req {
   id: string
@@ -41,8 +41,8 @@ export function initialRequests(): Req[] {
     },
     {
       id: 'TR-0077', persona: 'halima', type: 'training', title: 'Training: CRM admin', sub: 'Sent to Bala Usman 03/12',
-      status: 'waiting', created: '03/12/2026', waitingOn: 'Manager', to: '/requests/TR-0077', data: { decideOnView: true },
-      rejectReason: 'The training budget for this quarter is used up. Ask again in January.',
+      status: 'waiting', created: '03/12/2026', waitingOn: 'Manager', to: '/requests/TR-0077', data: { decideOnView: true, course: 'crm', when: 'February 2027' },
+      rejectReason: 'Let’s do CRM admin in March, after the year-end close.',
       returnReason: 'Please add the course dates.',
     },
     { id: 'LT-0145', persona: 'halima', type: 'letter', title: 'Employment letter', sub: 'Issued 20/11 · MCG/HR/2026/0145', status: 'done', created: '18/11/2026', to: '/requests/LT-0145' },

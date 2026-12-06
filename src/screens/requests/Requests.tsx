@@ -6,7 +6,7 @@ import {
   PiggyBankIcon, PlusIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, BankIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Chips, Details, Empty, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
 import { ResultHead, Timeline } from '../common'
@@ -14,6 +14,8 @@ import { LeaveStatus } from '../leave/Leave'
 import { LetterStatus } from '../letters/Letters'
 import { LoanStatus, PartnerStatus } from '../loans/Loans'
 import { WithdrawalStatus } from '../coop/Cooperative'
+import { RentStatus } from '../pay/Payslips'
+import { TrainingStatus, ExpenseStatus, ConcernStatus } from './NewRequests'
 
 const TYPE_ICON: Record<string, typeof ClipboardTextIcon> = {
   leave: CalendarBlankIcon, loan: HandCoinsIcon, advance: HandCoinsIcon, partner: HandCoinsIcon, letter: CertificateIcon, expense: CurrencyNgnIcon,
@@ -26,15 +28,15 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
   const items = [
     { label: 'Leave', sub: 'Annual, sick, casual and more', icon: <CalendarBlankIcon />, to: '/leave/new' },
     full && { label: 'Loan or salary advance', sub: 'Staff loan, salary advance or a partner lender', icon: <HandCoinsIcon />, to: '/loans' },
+    full && { label: 'Cooperative', sub: 'Save, borrow or withdraw', icon: <PiggyBankIcon />, to: '/cooperative' },
     { label: 'Letter', sub: 'Employment letter, reference and more', icon: <CertificateIcon />, to: '/requests/new/letter' },
     { label: 'Expense claim', sub: 'Get back money you spent for work', icon: <CurrencyNgnIcon />, to: '/requests/new/expense' },
     { label: 'Training', sub: 'A course or certificate', icon: <GraduationCapIcon />, to: '/requests/new/training' },
-    { label: 'Change my details', sub: 'Name, address, bank and more', icon: <UserCircleIcon />, to: '/requests/new/details' },
-    { label: 'Raise a concern', sub: 'In confidence, to HR', icon: <HandPalmIcon />, to: '/requests/new/concern' },
-    full && { label: 'Cooperative', sub: 'Save, borrow or withdraw', icon: <PiggyBankIcon />, to: '/cooperative' },
+    { label: 'Change my details', sub: 'Phone, address and next of kin', icon: <UserCircleIcon />, to: '/me/details' },
+    { label: 'Raise a concern', sub: 'A grievance, or report wrongdoing', icon: <HandPalmIcon />, to: '/requests/new/concern' },
   ].filter(Boolean) as { label: string; sub: string; icon: React.ReactNode; to: string }[]
   return (
-    <Sheet title="New request" onClose={onClose}>
+    <Sheet title="What do you need?" onClose={onClose}>
       <div className="list">
         {items.map((it) => <Row key={it.label} lead={it.icon} title={it.label} sub={it.sub} onClick={() => { onClose(); nav(it.to) }} />)}
       </div>
@@ -42,31 +44,41 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
+const WHO: Partial<Record<string, string>> = { done: 'Issued' }
+function badgeFor(r: Req) {
+  if (r.status === 'waiting') return <Badge tone="warning">{r.waitingOn ?? 'Waiting'}</Badge>
+  if (r.status === 'done') return <Badge tone="success">{r.type === 'letter' ? 'Issued' : 'Done'}</Badge>
+  return <Badge tone={STATUS_TONE[r.status]}>{WHO[r.status] ?? STATUS_LABEL[r.status]}</Badge>
+}
+
 export function RequestsPage() {
   const { s } = useApp()
   const loading = useLoading()
-  const [f, setF] = useState<'all' | 'open' | 'closed'>('all')
   const [sheet, setSheet] = useState(false)
-  const mine = s.requests.filter((r) => r.persona === s.persona)
-  const open = (r: Req) => ['waiting', 'returned', 'draft'].includes(r.status)
-  const list = mine.filter((r) => f === 'all' || (f === 'open' ? open(r) : !open(r)))
+  const mine = s.requests.filter((r) => r.persona === s.persona && r.status !== 'draft')
+  const isOpen = (r: Req) => ['waiting', 'returned'].includes(r.status)
+  const open = mine.filter(isOpen)
+  const done = mine.filter((r) => !isOpen(r))
+  const list = (rs: Req[]) => (
+    <div className="list card flush">
+      {rs.map((r) => {
+        const I = TYPE_ICON[r.type] ?? ClipboardTextIcon
+        return <Row key={r.id} to={r.to ?? `/requests/${r.id}`} lead={<I />} title={r.title} sub={<span className="num">{r.sub}</span>} end={badgeFor(r)} />
+      })}
+    </div>
+  )
   return (
     <Page title="Requests" tab actions={<Btn icon={<PlusIcon />} onClick={() => setSheet(true)} className="only-desktop">New request</Btn>}>
       <Btn block icon={<PlusIcon />} onClick={() => setSheet(true)} className="only-mobile">New request</Btn>
-      <Chips value={f} onChange={setF} items={[{ value: 'all', label: `All · ${mine.length}` }, { value: 'open', label: `Open · ${mine.filter(open).length}` }, { value: 'closed', label: 'Closed' }]} />
-      {loading ? <Skeleton lines={6} /> : list.length === 0 ? (
-        <div className="card"><Empty icon={<ClipboardTextIcon />} title="No requests here">Requests you send show here, with who has them now.</Empty></div>
+      {loading ? <Skeleton lines={6} /> : mine.length === 0 ? (
+        <div className="card"><Empty icon={<ClipboardTextIcon />} title="No requests yet">Requests you send show here, with who has them now.</Empty></div>
       ) : (
-        <div className="list card flush">
-          {list.map((r) => {
-            const I = TYPE_ICON[r.type] ?? ClipboardTextIcon
-            return (
-              <Row key={r.id} to={r.to ?? `/requests/${r.id}`} lead={<I />} title={r.title} sub={<span className="num">{r.sub}</span>}
-                end={<Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>} />
-            )
-          })}
-        </div>
+        <>
+          {open.length > 0 && <div className="stack gsm"><h2 className="h4">Open · {open.length}</h2>{list(open)}</div>}
+          {done.length > 0 && <div className="stack gsm"><h2 className="h4">Done</h2>{list(done)}</div>}
+        </>
       )}
+      <Row className="card" lead={<HandPalmIcon />} title="Check a report" sub="See replies to a report you made anonymously" to="/requests/check-report" />
       {sheet && <NewRequestSheet onClose={() => setSheet(false)} />}
     </Page>
   )
@@ -96,6 +108,11 @@ export function RequestDetail() {
     case 'loan': case 'advance': return <LoanStatus r={r} />
     case 'partner': return <PartnerStatus r={r} />
     case 'withdrawal': return <WithdrawalStatus r={r} />
+    case 'rent': return <RentStatus r={r} />
+    case 'training': return <TrainingStatus r={r} />
+    case 'expense': return <ExpenseStatus r={r} />
+    case 'concern': return <ConcernStatus r={r} />
+    case 'details': return <Navigate to="/me/details" replace />
     default: return <GenericStatus r={r} />
   }
 }

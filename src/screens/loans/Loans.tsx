@@ -96,7 +96,20 @@ export function LoansPage() {
   )
 }
 
-const PURPOSES = ['Rent', 'School fees', 'Medical bills', 'Wedding or family event', 'Vehicle repairs', 'Something else'].map((p) => ({ value: p, label: p }))
+const PURPOSES = ['Rent', 'School fees', 'Medical bills', 'Wedding or family event', 'Vehicle repairs', 'Buying a car', 'Buying or building a home', 'Something else'].map((p) => ({ value: p, label: p }))
+
+type LoanKind = 'personal' | 'car' | 'housing'
+const KINDS: Record<LoanKind, { label: string; title: string; sub: string; cap: number; months: number[]; guarantors: number }> = {
+  personal: { label: 'Personal loan', title: 'Staff loan', sub: 'Up to ₦1,000,000 · up to 12 months · no guarantor', cap: 1000000, months: [3, 6, 9, 12], guarantors: 0 },
+  car: { label: 'Car loan', title: 'Car loan', sub: 'Up to ₦3,000,000 · up to 48 months · 1 guarantor', cap: 3000000, months: [12, 24, 36, 48], guarantors: 1 },
+  housing: { label: 'Housing loan', title: 'Housing loan', sub: 'Up to ₦5,000,000 · up to 60 months · 2 guarantors', cap: 5000000, months: [12, 24, 36, 48, 60], guarantors: 2 },
+}
+const GUARANTORS = [
+  { value: 'Zainab Ibrahim', label: 'Zainab Ibrahim', sub: 'Sales' },
+  { value: 'Aminat Yusuf', label: 'Aminat Yusuf', sub: 'Operations' },
+  { value: 'Grace Adamu', label: 'Grace Adamu', sub: 'Operations' },
+  { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Operations' },
+]
 
 /** E4 · 02 Apply for a staff loan; E4 · 05 more than you can repay; E4 · 06 salary advance. */
 export function ApplyLoan({ advance }: { advance?: boolean }) {
@@ -104,6 +117,9 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const L = useLimits()
   const m = useManager()
   const nav = useNavigate()
+  const [kind, setKind] = useState<LoanKind>('personal')
+  const K = KINDS[kind]
+  const [guar, setGuar] = useState<string[]>([])
   const [amount, setAmount] = useState('')
   const [months, setMonths] = useState(advance ? '3' : '12')
   const [purpose, setPurpose] = useState('')
@@ -112,13 +128,14 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const amt = parseNaira(amount)
   const mo = Number(months)
   const monthly = amt && mo ? amt / mo : 0
-  const cap = advance ? L.pay : 1000000
+  const cap = advance ? L.pay : K.cap
   const maxBorrow = L.max * mo
   const overLimit = monthly > L.max
   const overCap = amt > cap
   const suggest = Math.min(cap, Math.floor(maxBorrow / 10000) * 10000)
-  const ok = amt > 0 && !overLimit && !overCap && (advance || (purpose && (purpose !== 'Something else' || other.trim())))
-  const monthsOpts = (advance ? [3, 4, 5, 6] : [3, 6, 9, 12]).map((x) => {
+  const guarOk = advance || guar.filter(Boolean).length >= K.guarantors
+  const ok = amt > 0 && !overLimit && !overCap && guarOk && (advance || (purpose && (purpose !== 'Something else' || other.trim())))
+  const monthsOpts = (advance ? [3, 4, 5, 6] : K.months).map((x) => {
     const per = amt ? amt / x : 0
     return { value: String(x), label: `${x} months`, sub: amt ? `${naira(per)} a month · ${per > L.max ? 'above your limit' : 'within your limit'}` : undefined }
   })
@@ -126,6 +143,16 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     setTried(true)
     if (!ok) return
     const id = (advance ? 'SA-' : 'LN-') + Date.now().toString().slice(-4)
+    const g = guar.filter(Boolean)
+    if (g.length) {
+      addRequest({
+        id, persona: s.persona, type: 'loan', title: K.title, sub: `${n0(amt)} over ${mo} months · waiting for ${g.join(' and ')}`, status: 'waiting', waitingOn: 'Guarantor', to: `/requests/${id}`,
+        rejectReason: 'I’m already a guarantor for another staff loan this year.',
+        data: { amount: amt, months: mo, monthly, purpose: purpose === 'Something else' ? other : purpose, guarantors: g, stage: 'guarantor', kind, sentAt: '04/12/2026, 09:40', ...(s.persona === 'kunle' ? { autoDecide: 'rejected' } : {}) },
+      })
+      nav(`/requests/${id}`, { replace: true })
+      return
+    }
     addRequest({
       id, persona: s.persona, type: advance ? 'advance' : 'loan', title: advance ? 'Salary advance' : 'Staff loan',
       sub: `${n0(amt)} over ${mo} months · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
@@ -139,18 +166,26 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   return (
     <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans and advances" width="form" bar={<Btn block onClick={send} disabled={overLimit || overCap}>Send request</Btn>}>
       <div className="form-grid">
-        {!advance && <Select className="full" label="Loan type" required value="personal" onChange={() => {}} options={[{ value: 'personal', label: 'Personal loan', sub: 'Up to ₦1,000,000 · up to 12 months · no guarantor' }]} help="Up to ₦1,000,000 · up to 12 months · no guarantor" />}
+        {!advance && <Select className="full" label="Loan type" required value={kind} title="Loan type"
+          onChange={(v) => { const k = v as LoanKind; setKind(k); setMonths(String(KINDS[k].months[KINDS[k].months.length - (k === 'personal' ? 1 : 2)])); setGuar([]) }}
+          options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: KINDS[k].sub }))} help={K.sub} />}
         <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
           error={err} help={advance ? `Up to one month’s pay: ${n0(L.pay)}` : undefined} />
         <Select label="Pay back over" required value={months} onChange={setMonths} options={monthsOpts} title="Pay back over" help={advance && months === '3' ? '3 months is the shortest allowed' : undefined} />
         {!advance && <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />}
         {!advance && purpose === 'Something else' && <Field label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
+        {!advance && Array.from({ length: K.guarantors }, (_, gi) => (
+          <Select key={gi} label={K.guarantors > 1 ? `Guarantor ${gi + 1}` : 'Guarantor'} required value={guar[gi] ?? ''} title="Guarantor"
+            onChange={(v) => { const n = [...guar]; n[gi] = v; setGuar(n) }}
+            options={GUARANTORS.filter((x) => x.value !== `${s.persona === 'zainab' ? 'Zainab Ibrahim' : ''}` && !guar.some((y, yi) => yi !== gi && y === x.value))}
+            help="A permanent staff member. They accept in WorkMerate HR." error={tried && !guar[gi] ? 'Choose a guarantor.' : undefined} />
+        ))}
       </div>
       {amt > 0 && (
         <>
           <div className="card stack gxs">
             <span className="label c2">{overLimit ? 'You’d repay' : 'You’ll repay'}</span>
-            <span className="kv-big">{n0(Math.round(monthly))} a month</span>
+            <span className="kv-big">{Number.isInteger(Math.round(monthly * 100) / 100) ? n0(monthly) : naira(monthly)} a month</span>
             <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : `For ${mo} months from your January 2027 pay.${overLimit ? '' : ' No interest.'}`}</span>
           </div>
           <div className="stack gsm">
@@ -166,7 +201,9 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
           {overLimit && !overCap && <Btn block v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>}
         </>
       )}
-      {!advance && <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it’s approved.</Alert>}
+      {!advance && (K.guarantors
+        ? <Alert tone="info">Goes to {guar.filter(Boolean).join(' and ') || (K.guarantors > 1 ? 'your guarantors' : 'your guarantor')} to accept as guarantor, then {m.name}, HR and the MD.</Alert>
+        : <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it’s approved.</Alert>)}
     </Page>
   )
 }
@@ -179,6 +216,7 @@ export function LoanStatus({ r }: { r: Req }) {
   const L = useLimits()
   const d = r.data ?? {}
   const isTop = !!d.topUp
+  if (d.stage === 'guarantor') return <GuarantorStatus r={r} />
   if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
   if (r.status === 'rejected') {
     return (
@@ -472,6 +510,44 @@ export function PartnerStatus({ r }: { r: Req }) {
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{String(d.sentAt)}</span>], ['Status', `Waiting for ${l.name} · ${l.wait}`]]} />
       <div className="stack gsm">
         <Btn block v="secondary" to="/loans">Back to Loans</Btn>
+        <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** E4 · 28 waiting for the guarantor, E4 · 31 guarantor declined. */
+function GuarantorStatus({ r }: { r: Req }) {
+  const { updateRequest, toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const d = r.data ?? {}
+  const g = (d.guarantors as string[]) ?? []
+  const first = g[0]?.split(' ')[0] ?? 'They'
+  if (r.status === 'rejected') {
+    return (
+      <Page title={r.title} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+        <ResultHead tone="error" icon={<XCircleIcon />} title={`${r.title} not sent`}>{g[0]} declined to guarantee your {r.title.toLowerCase()}, so it didn’t go to {m.name}.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Their note', r.rejectReason], ['What you can do', 'Choose another guarantor. It must be a permanent staff member.']]} />
+        <Btn block onClick={() => { updateRequest(r.id, { status: 'cancelled' }); nav('/loans/staff') }}>Choose another guarantor</Btn>
+      </Page>
+    )
+  }
+  const cancel = () => {
+    updateRequest(r.id, { status: 'cancelled', data: { ...d, autoDecide: undefined, decideAt: undefined } })
+    toast({ text: 'Request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: d }) })
+    nav('/loans')
+  }
+  return (
+    <Page title={r.title} back="/loans" backLabel="Loans and advances" width="narrow" noHeading>
+      <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
+      <Timeline items={[
+        ...g.map((x) => ({ title: x, sub: 'Waiting to accept as guarantor', state: 'now' as const })),
+        { title: 'Then', sub: `${m.name}, HR, then the MD`, state: 'todo' },
+      ]} />
+      <Alert tone="info">We’ve sent {g.length > 1 ? 'them' : first} a message. If {g.length > 1 ? 'one declines' : 'they decline'}, you can choose someone else.</Alert>
+      <div className="stack gsm">
+        <Btn block v="secondary" to="/loans">Back to Loans and advances</Btn>
         <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
       </div>
     </Page>

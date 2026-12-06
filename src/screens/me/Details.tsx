@@ -1,0 +1,92 @@
+// Personal details (E8 · 09) and asking HR to change them (E8 · 10, E8 · 11).
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { HourglassMediumIcon } from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Btn, Details, Field, Select } from '../../components/ui'
+import { useApp } from '../../store/app'
+import type { PersonaId } from '../../data/people'
+
+interface Info { dob: string; address: string; street: string; lga: string; state: string; kin: string; kinPhone: string; kinPhoneFull: string }
+const INFO: Record<PersonaId, Info> = {
+  halima: { dob: '14/06/1996', street: '14 Zoo Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '14 Zoo Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Abdullahi Bello · spouse', kinPhone: '+234 806 ••• 1190', kinPhoneFull: '+234 806 221 1190' },
+  kunle: { dob: '02/09/1991', street: '22 Adeniran Ogunsanya Street, Surulere', lga: 'Surulere', state: 'Lagos', address: '22 Adeniran Ogunsanya Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Bisi Adebisi · spouse', kinPhone: '+234 802 ••• 7731', kinPhoneFull: '+234 802 114 7731' },
+  tunde: { dob: '19/03/1988', street: '5 Bode Thomas Street, Surulere', lga: 'Surulere', state: 'Lagos', address: '5 Bode Thomas Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Kemi Bakare · sister', kinPhone: '+234 805 ••• 2290', kinPhoneFull: '+234 805 330 2290' },
+  aisha: { dob: '11/08/2000', street: '3 Gidan Murtala Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '3 Gidan Murtala Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Musa Lawal · father', kinPhone: '+234 803 ••• 6612', kinPhoneFull: '+234 803 440 6612' },
+  zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
+}
+const STATES = ['Kano', 'Lagos', 'Abuja (FCT)', 'Kaduna', 'Ogun', 'Oyo', 'Rivers'].map((x) => ({ value: x, label: x }))
+
+export function PersonalDetails() {
+  const { s, person, pflag } = useApp()
+  const i = INFO[s.persona]
+  const [show, setShow] = useState(false)
+  const pending = pflag<{ phone?: string; summary: string }>('detailsChange')
+  return (
+    <Page title="Personal details" back="/me" backLabel="Me" width="narrow">
+      <div className="stack gsm">
+        <h2 className="h4">You</h2>
+        <Details variant="stacked-boxed" rows={[
+          ['Full name', `${person.first} ${person.last}`],
+          ['Date of birth', <span className="row gsm"><span className="num">{show ? i.dob : `••/••/${i.dob.slice(6)}`}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
+          ['Phone', <span className="num">{person.phoneMasked}</span>],
+          ['Personal email', person.personalEmail],
+          ['Home address', i.address],
+          ['State you live in', `${i.state} · your income tax (PAYE) goes here`],
+        ]} />
+      </div>
+      <div className="stack gsm">
+        <h2 className="h4">Next of kin</h2>
+        <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{i.kinPhone}</span>]]} />
+      </div>
+      {pending
+        ? <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} is waiting for HR. Your record stays the same until they approve it.</Alert>
+        : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
+      <Btn block v={pending ? 'secondary' : 'primary'} to="/me/details/change">Request a change</Btn>
+    </Page>
+  )
+}
+
+export function ChangeDetails() {
+  const { s, person, setPflag, toast } = useApp()
+  const nav = useNavigate()
+  const i = INFO[s.persona]
+  const [phone, setPhone] = useState(person.phone)
+  const [street, setStreet] = useState(i.street)
+  const [state, setState] = useState(i.state)
+  const [lga, setLga] = useState(i.lga)
+  const [kin, setKin] = useState(i.kin)
+  const [kinPhone, setKinPhone] = useState(i.kinPhoneFull)
+  const [err, setErr] = useState<Record<string, string>>({})
+  const phoneOk = (v: string) => /^\+234\s?\d{3}\s?\d{3}\s?\d{4}$/.test(v.trim())
+  const send = () => {
+    const e: Record<string, string> = {}
+    if (!phoneOk(phone)) e.phone = 'Enter a Nigerian number, like +234 812 334 9020.'
+    if (!lga.trim()) e.lga = 'Enter your Local Government Area.'
+    if (!phoneOk(kinPhone)) e.kinPhone = 'Enter a Nigerian number, like +234 806 221 1190.'
+    setErr(e)
+    if (Object.keys(e).length) return
+    const changed = [
+      phone !== person.phone && `Phone change to ${phone}`,
+      (street !== i.street || lga !== i.lga || state !== i.state) && 'Address change',
+      (kin !== i.kin || kinPhone !== i.kinPhoneFull) && 'Next of kin change',
+    ].filter(Boolean) as string[]
+    if (!changed.length) { toast('Nothing has changed yet.'); return }
+    setPflag('detailsChange', { phone, summary: changed.join(' and ') })
+    toast('Sent to HR. We’ll text you when it’s approved.')
+    nav('/me/details', { replace: true })
+  }
+  return (
+    <Page title="Change details" back="/me/details" backLabel="Personal details" width="form" bar={<Btn block onClick={send}>Send to HR</Btn>}>
+      <div className="form-grid">
+        <Field label="Phone" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
+        <Field label="Street address" value={street} onChange={setStreet} />
+        <Select label="State" required value={state} onChange={setState} options={STATES} title="State" />
+        <Field label="Local Government Area (LGA)" required value={lga} onChange={setLga} error={err.lga} />
+        <Field label="Next of kin" value={kin} onChange={setKin} />
+        <Field label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
+      </div>
+      <Alert tone="info">HR checks the change, then updates your record. We’ll text your old and new numbers.</Alert>
+    </Page>
+  )
+}

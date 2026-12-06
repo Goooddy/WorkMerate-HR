@@ -8,7 +8,9 @@ import { RequestsPage, RequestDetail } from './screens/requests/Requests'
 import { LettersPage, IssuedLetter, RequestLetter } from './screens/letters/Letters'
 import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders, PartnerApply } from './screens/loans/Loans'
 import { CooperativePage } from './screens/coop/Cooperative'
-import { PayslipsPage, PayslipPage } from './screens/pay/Payslips'
+import { PayslipsPage, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
+import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
+import { PersonalDetails, ChangeDetails } from './screens/me/Details'
 
 export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/onboarding', element: <OnboardingStart /> },
@@ -43,4 +45,15 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/cooperative', element: <CooperativePage /> },
   { path: '/payslips', element: <PayslipsPage /> },
   { path: '/payslips/:id', element: <PayslipPage /> },
+  // Batch 3
+  { path: '/tax', element: <TaxSummary /> },
+  { path: '/tax/rent-relief', element: <ClaimRentRelief /> },
+  { path: '/requests/new/training', element: <AskTraining /> },
+  { path: '/requests/new/expense', element: <ClaimExpense /> },
+  { path: '/requests/new/concern', element: <RaiseConcern /> },
+  { path: '/requests/new/concern/sent', element: <ReportSent /> },
+  { path: '/requests/check-report', element: <CheckReport /> },
+  { path: '/requests/report/:code', element: <ReportReplies /> },
+  { path: '/me/details', element: <PersonalDetails /> },
+  { path: '/me/details/change', element: <ChangeDetails /> },
 ]

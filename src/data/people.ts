@@ -68,8 +68,8 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   zainab: {
     id: 'zainab', first: 'Zainab', last: 'Ibrahim', initials: 'ZI', staffId: 'MCG-0158',
-    title: 'Accounts officer', dept: 'Finance', location: 'Kano branch',
-    manager: 'Chidi Nwosu', managerTitle: 'Finance manager',
+    title: 'Sales officer', dept: 'Sales', location: 'Kano branch',
+    manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'zainab.ibrahim@mcgeorgeconsulting.com', personalEmail: 'zainab.ibrahim@gmail.com',
     phone: '+234 809 763 1102', phoneMasked: '+234 809 ••• 1102',
     story: 'Asked to guarantee a colleague’s car loan',
