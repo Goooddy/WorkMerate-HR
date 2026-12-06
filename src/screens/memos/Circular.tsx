@@ -23,14 +23,14 @@ export function CircularPage() {
   const confirmed = pflag<string>('circularConfirmed')
   const [read, setRead] = useState(!!confirmed)
   const [err, setErr] = useState(false)
-  if (id !== CIRCULAR.id) return <Page title="Memo" back="/" backLabel="Home"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/">Back to Home</Btn></Page>
+  if (id !== CIRCULAR.id) return <Page title="Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
   const confirm = () => {
     if (!read) { setErr(true); return }
     setPflag('circularConfirmed', fmtDate(TODAY))
     toast({ text: 'Thanks. HR can see you’ve read it.', tone: 'success' })
   }
   return (
-    <Page title="Circular" back="/" backLabel="Home" width="narrow" noHeading>
+    <Page title="Circular" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm">
         {confirmed ? <Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>Confirmed on {confirmed}</Badge> : <Badge tone="warning">Please confirm by {CIRCULAR.due}</Badge>}
         <h1 className="h2">{CIRCULAR.title}</h1>
@@ -40,7 +40,7 @@ export function CircularPage() {
       {confirmed ? (
         <>
           <Check checked onChange={() => {}}>I confirm I have read and understood this circular</Check>
-          <Btn block to="/">Back to Home</Btn>
+          <Btn block to="/memos">Back to memos</Btn>
         </>
       ) : (
         <>

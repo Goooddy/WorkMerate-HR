@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { LeaveGuard } from './components/LeaveGuard'
 import type { ReqStatus } from './data/requests'
 import { AppProvider, initialState, useApp } from './store/app'
 import { Toasts } from './components/ui'
@@ -62,11 +63,11 @@ function ScrollTop() {
   return null
 }
 
-export default function App() {
+function Root() {
   return (
-    <AppProvider>
-      <BrowserRouter>
+      <>
         <ScrollTop />
+        <LeaveGuard />
         <Connectivity />
         <FakeApprovers />
         <InactivityGuard />
@@ -99,7 +100,16 @@ export default function App() {
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
         </Routes>
         <Toasts />
-      </BrowserRouter>
+      </>
+  )
+}
+
+const router = createBrowserRouter([{ path: '*', element: <Root /> }])
+
+export default function App() {
+  return (
+    <AppProvider>
+      <RouterProvider router={router} />
     </AppProvider>
   )
 }

@@ -482,3 +482,8 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .clock-circle.off { background: var(--color-bg-surface-subtle); color: var(--color-text-primary); cursor: default; }
 .clock-circle.off .small, .clock-circle.done .small, .clock-circle.out .small { color: inherit; }
 .clock-circle.off svg { color: var(--color-icon-secondary); }
+.check.disabled { cursor: not-allowed; }
+.check.disabled .body, .check.disabled .small { color: var(--color-text-disabled); }
+.check input:disabled { background: var(--color-bg-surface-subtle); border-color: var(--color-border-subtle); }
+.check .t { display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0; }
+@media (max-width: 959px) { .radio-list .check { min-height: 0; align-items: flex-start; } .radio-list .check input { margin-top: 2px; } .radio-list { gap: var(--gap-md); } }

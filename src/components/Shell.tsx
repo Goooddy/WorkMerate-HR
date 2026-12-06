@@ -37,6 +37,9 @@ const NAV: { group?: string; items: NavItem[] }[] = [
   ] },
 ]
 
+/** Pages reached straight from the side menu: no "← parent" link on the computer. */
+const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), '/cooperative', '/me/settings'])
+
 const TABS: NavItem[] = [
   { to: '/', label: 'Home', icon: HouseIcon },
   { to: '/leave', label: 'Leave', icon: CalendarBlankIcon },
@@ -146,12 +149,15 @@ interface PageProps {
   width?: 'full' | 'form' | 'narrow'
   /** computer: don't wrap a sub-page's content in the white page card */
   bare?: boolean
+  /** computer: this page is a side-menu item, so no "← parent" link (the phone keeps its back arrow) */
+  top?: boolean
   children: ReactNode
   /** phone action bar fixed at the bottom */
   bar?: ReactNode
 }
 
-export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare }: PageProps) {
+export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top }: PageProps) {
+  const here = useLocation().pathname
   const mobile = useIsMobile()
   const nav = useNavigate()
   const { person } = useApp()
@@ -162,7 +168,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         <header className="topbar">
           {back && <button className="icon-btn" aria-label={`Back${backLabel ? ' to ' + backLabel : ''}`} onClick={() => (back === '-1' ? nav(-1) : nav(back))}><CaretLeftIcon /></button>}
           <span className={cx('h3 grow ellipsis', !back && 'pad-l')}>{title}</span>
-          <SearchButton />
+          {!back && <SearchButton />}
           <Bell />
           <Link to="/me" className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
         </header>
@@ -176,6 +182,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
       </div>
     )
   }
+  const dBack = top || TOP_PATHS.has(here) ? undefined : back
   return (
     <div className="d-shell">
       <SideNav collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} />
@@ -189,19 +196,19 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         </header>
         <OfflineBanner />
         <main className={cx('d-content', width)}>
-          {(back || !noHeading || actions) && (
+          {(dBack || !noHeading || actions) && (
             <div className="stack gsm">
-              {back && back !== '-1' && <Link to={back} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
-              {back === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
-              {(!noHeading || back || actions) && (
+              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</Link>}
+              {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
+              {(!noHeading || dBack || actions) && (
                 <div className="row gmd wrap-row">
-                  {(!noHeading || back) && <div className="stack g2xs grow"><h1 className="h1">{noHeading ? title : heading ?? title}</h1>{sub && !noHeading && <p className="body c2">{sub}</p>}</div>}
+                  {(!noHeading || dBack) && <div className="stack g2xs grow"><h1 className="h1">{noHeading ? title : heading ?? title}</h1>{sub && !noHeading && <p className="body c2">{sub}</p>}</div>}
                   {actions}
                 </div>
               )}
             </div>
           )}
-          {back && width !== 'full' && !bare ? (
+          {dBack && width !== 'full' && !bare ? (
             <div className="card pad-xl page-card">{children}{bar && <div className="d-bar">{bar}</div>}</div>
           ) : (<>{children}{bar && <div className="d-bar">{bar}</div>}</>)}
         </main>

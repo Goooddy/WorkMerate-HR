@@ -184,13 +184,14 @@ export function FilterChip({ label, value, onChange, options, title }: { label: 
 
 /* ---------- Choice (radio cards) ---------- */
 export function RadioCards({ value, onChange, options, name }: { value?: string; onChange: (v: string) => void; options: Opt[]; name: string }) {
+  // Figma "Radio": a plain radio with a label and an optional line under it.
   return (
-    <div className="stack gsm" role="radiogroup">
+    <div className="stack gmd radio-list" role="radiogroup">
       {options.map((o) => (
-        <label key={o.value} className={cx('option-card', value === o.value && 'on')}>
-          <span className="check" style={{ minHeight: 0 }}><input type="radio" name={name} checked={value === o.value} onChange={() => onChange(o.value)} /></span>
+        <label key={o.value} className={cx('check', o.disabled && 'disabled')}>
+          <input type="radio" name={name} checked={value === o.value} disabled={o.disabled} onChange={() => onChange(o.value)} />
           {o.icon && <span className="chip">{o.icon}</span>}
-          <span className="stack g2xs grow"><span className="label">{o.label}</span>{o.sub && <span className="small c2">{o.sub}</span>}</span>
+          <span className="t"><span className="body">{o.label}</span>{o.sub && <span className="small c2">{o.sub}</span>}</span>
         </label>
       ))}
     </div>

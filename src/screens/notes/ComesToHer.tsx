@@ -47,7 +47,7 @@ export function QuerySent() {
     <Page title="Done" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Reply sent">Funke Adeyemi (HR) has your reply. It’s filed with the query and you can’t change it now.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Query', 'Absent without permission, 24/11 and 25/11'], ['Sent', <span className="num">{at} · before the 17:00 deadline</span>]]} />
-      <Btn block to="/memos">Back to Memos</Btn>
+      <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
 }
@@ -102,7 +102,7 @@ export function OutcomePage() {
         </div>
       )}
       <div className="stack gsm">
-        {!confirmed ? <Btn block disabled={!read} onClick={() => { setPflag('outcome-' + kind, true); toast({ text: 'Confirmed.', tone: 'success' }) }}>Confirm</Btn> : <Btn block to="/">Back to Home</Btn>}
+        {!confirmed ? <Btn block disabled={!read} onClick={() => { setPflag('outcome-' + kind, true); toast({ text: 'Confirmed.', tone: 'success' }) }}>Confirm</Btn> : <Btn block to="/memos">Back to memos</Btn>}
         {!appeal && <Btn block v="secondary" to={`/memos/outcome/${kind}/appeal`}>Appeal</Btn>}
         {appeal && appeal.status !== 'waiting' && <Btn block v="secondary" to={`/memos/outcome/${kind}/appeal`}>See the MD’s decision</Btn>}
       </div>
@@ -124,14 +124,14 @@ export function AppealPage() {
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title={kind === 'warning' ? 'Warning removed' : `${o.title} cancelled`}>Adebayo Okafor agreed with your appeal. {o.removed}</ResultHead>
       <Details variant="stacked-boxed" rows={[['His minute', 'The hospital note confirms the emergency and your manager was told that morning.']]} />
-      <Btn block to="/memos">Back to Memos</Btn>
+      <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
   if (appeal?.status === 'rejected') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="error" icon={<XCircleIcon />} title={kind === 'warning' ? 'Warning stays' : `${o.title} stays`}>Adebayo Okafor kept the panel’s decision. {o.stays}</ResultHead>
       <Details variant="stacked-boxed" rows={[['His minute', 'The note covers 24/11 but not 25/11, when you didn’t call in.'], ['What happens next', 'This decision is final inside McGeorge.']]} />
-      <Btn block to="/memos">Back to Memos</Btn>
+      <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
   const send = () => {
@@ -209,7 +209,7 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
           <Btn block v="secondary" onClick={() => setSheet(true)}>Decline</Btn>
         </div>
       )}
-      {answer && <Btn block v="secondary" to="/">Back to Home</Btn>}
+      {answer && <Btn block v="secondary" to="/notifications">Back to notifications</Btn>}
       {sheet && (
         <Sheet title="Decline to guarantee" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block v="danger" onClick={decline}>Decline</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
           <Field label="A note for Halima (optional)" multiline maxLength={200} count value={note} onChange={setNote} placeholder="I’m already a guarantor for another staff loan this year." />
@@ -281,9 +281,9 @@ export function StaffSurvey() {
 }
 export function SurveyDone() {
   return (
-    <Page title="Done" back="/" backLabel="Home" width="narrow" noHeading>
+    <Page title="Done" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Thank you">Your answers are anonymous. HR shares what changes in January.</ResultHead>
-      <Btn block to="/">Back to Home</Btn>
+      <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
 }

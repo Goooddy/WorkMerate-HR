@@ -387,7 +387,7 @@ export function DayTimes() {
   const fixed = corr?.status === 'approved'
   return (
     <Page title={d.day} back="/clock/times" backLabel="My times" width="narrow">
-      <Details variant="card" rows={[
+      <Details variant="stacked-boxed" rows={[
         ['Shift', <span className="num">08:00 – 17:00 · 15 minutes’ grace</span>],
         ['Clocked in', <span className="num">{fixed ? `08:00 · corrected by ${m.name} on 25/11` : `${d.in}${d.lateBy ? ' · ' + d.lateBy : ''}`}</span>],
         ['Clocked out', <span className="num">{d.out}</span>],

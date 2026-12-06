@@ -1,10 +1,11 @@
 // Letters (E6): My letters, request a letter, sent, ready, and sent back for a change.
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CertificateIcon, CheckCircleIcon, ArrowUUpLeftIcon, FileTextIcon, HourglassMediumIcon, DownloadSimpleIcon, ShareNetworkIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Select, Skeleton, Toggle, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
+import { useIsMobile } from '../../components/useIsMobile'
 import type { Req } from '../../data/requests'
 import { ResultHead } from '../common'
 
@@ -25,12 +26,42 @@ const kindName = (k: string) => KINDS.find((x) => x.value === k)?.label ?? 'Lett
 
 export function LettersPage() {
   const { s } = useApp()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
   const loading = useLoading()
   const mine = s.requests.filter((r) => r.persona === s.persona && r.type === 'letter' && r.data?.kind)
+  const sub = 'Every letter McGeorge has issued to you. Each has a QR code anyone can scan to check it.'
+  if (!mobile) {
+    const rows = [
+      ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '03/12/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Sent back' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
+      ...ISSUED.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
+      ...WITHDRAWN.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
+    ].sort((a, b) => (a.key === '0061' && b.key === '0311' ? -1 : 0))
+    const order = ['0098', '0061', '0311', '0172']
+    rows.sort((a, b) => (order.indexOf(a.key) === -1 ? -1 : order.indexOf(b.key) === -1 ? 1 : order.indexOf(a.key) - order.indexOf(b.key)))
+    return (
+      <Page title="My letters" top back="/me" backLabel="Me" sub={sub}>
+        <div className="cols-main-side">
+          {loading ? <Skeleton lines={5} /> : (
+            <div className="table-card">
+              <table className="table">
+                <thead><tr><th>Letter</th><th>Reference</th><th>Issued</th><th>Status</th></tr></thead>
+                <tbody>{rows.map((r) => (
+                  <tr key={r.key} className={r.to ? 'click' : undefined} tabIndex={r.to ? 0 : undefined} onClick={() => r.to && nav(r.to)} onKeyDown={(e) => { if (e.key === 'Enter' && r.to) nav(r.to) }}>
+                    <td>{r.title}</td><td className="num">{r.ref}</td><td className="num">{r.date}</td><td><Badge tone={r.tone}>{r.status}</Badge></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+          <RequestLetterCard />
+        </div>
+      </Page>
+    )
+  }
   return (
-    <Page title="My letters" back="/me" backLabel="Me" actions={<Btn icon={<CertificateIcon />} to="/requests/new/letter" className="only-desktop">Request a letter</Btn>}
-      sub="Every letter McGeorge has issued to you. Each one has a QR code anyone can scan to check it.">
-      <Btn block icon={<CertificateIcon />} to="/requests/new/letter" className="only-mobile">Request a letter</Btn>
+    <Page title="My letters" back="/me" backLabel="Me" sub={sub}>
+      <Btn block icon={<CertificateIcon />} to="/requests/new/letter">Request a letter</Btn>
       {loading ? <Skeleton lines={5} /> : (
         <>
           {mine.length > 0 && (
@@ -89,7 +120,7 @@ function LetterView({ title, file, rows, head }: { title: string; file: string; 
 }
 
 /** E6 · 02 Request a letter. */
-export function RequestLetter() {
+function useLetterForm() {
   const { s, addRequest, updateRequest } = useApp()
   const nav = useNavigate()
   const loc = useLocation()
@@ -121,20 +152,45 @@ export function RequestLetter() {
     })
     nav(`/requests/${id}`, { replace: true })
   }
-  return (
-    <Page title="Request a letter" back="/letters" backLabel="My letters" width="form" bar={<Btn block onClick={send}>{editing ? 'Send again' : 'Send request'}</Btn>}>
+  const fields = (
+    <>
       <div className="stack gsm">
-        <h2 className="h4">Which letter?</h2>
+        <h2 className="label">Which letter?</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={KINDS} />
       </div>
-      <div className="form-grid">
+      <div className="form-grid one">
         <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />
         {purpose === 'Something else' && <Field label="Say what in one line" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'Say what it’s for.' : undefined} />}
-        <Field className="full" label="Addressed to" optional value={to} onChange={setTo} placeholder="The Branch Manager, GTBank, Bompai Road, Kano" help="Leave blank for “To whom it may concern”" />
+        <Field label="Addressed to" value={to} onChange={setTo} placeholder="The Branch Manager, GTBank, Bompai Road, Kano" help="Leave blank for “To whom it may concern”" />
       </div>
       <Toggle checked={salary} onChange={setSalary} label="Include my salary" sub="Shows your monthly gross pay" />
+    </>
+  )
+  return { fields, send, label: editing ? 'Send again' : 'Send request', salary }
+}
+export function RequestLetter() {
+  const mobile = useIsMobile()
+  const loc = useLocation()
+  if (!mobile) return <Navigate to="/letters" replace state={loc.state} />
+  return <RequestLetterPhone />
+}
+function RequestLetterPhone() {
+  const f = useLetterForm()
+  return (
+    <Page title="Request a letter" back="/letters" backLabel="My letters" width="form" bar={<Btn block onClick={f.send}>{f.label}</Btn>}>
+      {f.fields}
       <Alert tone="info">Letters with salary need HR to approve them, usually within the hour. Without salary, your letter is ready in about a minute.</Alert>
     </Page>
+  )
+}
+function RequestLetterCard() {
+  const f = useLetterForm()
+  return (
+    <section className="card pad-xl stack glg leave-form" aria-labelledby="rlt-h">
+      <h2 className="h3" id="rlt-h">Request a letter</h2>
+      {f.fields}
+      <Btn block onClick={f.send}>{f.label}</Btn>
+    </section>
   )
 }
 
