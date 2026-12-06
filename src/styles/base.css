@@ -467,3 +467,17 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .leave-form .form-grid > .full, .leave-form .form-grid.one > * { grid-column: 1 / -1; }
 .form-grid.pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg) var(--gap-md); }
 .table td { font-size: 14px; line-height: 20px; }
+/* Clock in (E7 · 01) */
+.cols-clock { display: grid; grid-template-columns: minmax(0, 456px) minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
+.clock-face { display: flex; flex-direction: column; align-items: center; gap: var(--gap-md); padding: var(--inset-lg); }
+.clock-circle { width: 160px; height: 160px; border-radius: 50%; border: 0; background: var(--color-bg-brand); color: var(--color-text-on-brand); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-xs); cursor: pointer; }
+.clock-circle svg { width: 32px; height: 32px; }
+.clock-circle:hover { background: var(--color-bg-brand-hover); }
+.clock-circle:active { background: var(--color-bg-brand-pressed); transform: scale(.98); }
+.badge.icon svg { width: 14px; height: 14px; }
+.card.pad-md { padding: var(--inset-sm) var(--inset-lg); }
+.clock-circle.done { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); border: 1px solid var(--color-border-brand); cursor: default; }
+.clock-circle.out { background: var(--color-bg-surface); color: var(--color-text-brand); border: 1px solid var(--color-border-brand); cursor: default; }
+.clock-circle.off { background: var(--color-bg-surface-subtle); color: var(--color-text-primary); cursor: default; }
+.clock-circle.off .small, .clock-circle.done .small, .clock-circle.out .small { color: inherit; }
+.clock-circle.off svg { color: var(--color-icon-secondary); }
