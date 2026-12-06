@@ -570,5 +570,5 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .notif-table td { height: 56px; }
 .range-pop { width: 420px; max-height: none; overflow: visible; padding: var(--inset-md); }
 /* Outlined red buttons (Leave without finishing, etc.): light red tint on hover, red text and border kept */
-.btn.danger-outline:hover:not(:disabled), .btn.secondary.danger-outline:hover:not(:disabled), .btn.danger-outline:active:not(:disabled) { background: var(--color-bg-error-subtle); border-color: var(--color-border-error); color: var(--color-text-error); }
+.btn.danger-outline:hover:not(:disabled), .btn.secondary.danger-outline:hover:not(:disabled), .btn.danger-outline:active:not(:disabled) { background: color-mix(in srgb, var(--color-bg-error) 18%, var(--color-bg-surface)); border-color: var(--color-border-error); color: var(--color-text-error); }
 .btn.danger-outline:hover svg { color: var(--color-icon-error); }
