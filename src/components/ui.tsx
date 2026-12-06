@@ -147,6 +147,41 @@ export function Select({ label, value, onChange, options, placeholder = 'Choose'
   )
 }
 
+/* ---------- Filter chip (Figma "Filter chip", used in "Filter bar") ---------- */
+export function FilterChip({ label, value, onChange, options, title }: { label: string; value: string; onChange: (v: string) => void; options: Opt[]; title?: string }) {
+  const mobile = useIsMobile()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const cur = options.find((o) => o.value === value)
+  const isAll = !cur || cur.value === options[0]?.value
+  useEffect(() => {
+    if (!open || mobile) return
+    const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', h); document.addEventListener('keydown', k)
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k) }
+  }, [open, mobile])
+  const list = (
+    <div role="listbox" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="option" aria-selected={o.value === value} className={cx('menu-item', o.value === value && 'on')}
+          onClick={() => { onChange(o.value); setOpen(false) }}>
+          <span className="grow">{o.label}</span>{o.value === value && <CheckIcon className="check-mark" />}
+        </button>
+      ))}
+    </div>
+  )
+  return (
+    <div className="filter-chip-wrap" ref={box}>
+      <button type="button" className={cx('filter-chip', !isAll && 'on')} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="ellipsis">{isAll ? label : cur!.label}</span><CaretDownIcon />
+      </button>
+      {open && !mobile && <div className="popover" style={{ top: '100%', left: 0, minWidth: 200, marginTop: 4 }}>{list}</div>}
+      {open && mobile && <Sheet title={title ?? label} onClose={() => setOpen(false)}>{list}</Sheet>}
+    </div>
+  )
+}
+
 /* ---------- Choice (radio cards) ---------- */
 export function RadioCards({ value, onChange, options, name }: { value?: string; onChange: (v: string) => void; options: Opt[]; name: string }) {
   return (

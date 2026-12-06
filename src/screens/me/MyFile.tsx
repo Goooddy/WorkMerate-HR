@@ -1,9 +1,10 @@
 // Me › Rent relief (E2 · 16), Tax ID and NIN (E8 · 12), Job (E8 · 13), Memos (E1 · 08), Documents (E8 · 14, 30 – 32).
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { MegaphoneIcon, FileTextIcon, CertificateIcon, UsersIcon, IdentificationCardIcon, CheckCircleIcon } from '@phosphor-icons/react'
+import { MegaphoneIcon, FileTextIcon, CertificateIcon, UsersIcon, IdentificationCardIcon, CheckCircleIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Details, Row, Upload, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, Row, Tabs, Upload, Skeleton, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import type { PersonaId } from '../../data/people'
 import { CIRCULAR } from '../memos/Circular'
@@ -80,42 +81,105 @@ export function JobPage() {
 
 /* ---------------- Memos ---------------- */
 const OLD_MEMOS: Record<string, { title: string; meta: string; body: string; state: string }> = {
-  'christmas-closure': { title: 'Christmas closure', meta: 'From Adebayo Okafor (MD) · 20/11/2026 · circular MCG/ADM/2026/196', state: 'Confirmed on 25/11/2026',
-    body: 'All offices close from Thursday 24/12/2026 at 13:00 and open again on Tuesday 29/12/2026. December pay comes early, on 24/12.' },
-  'overtime-policy': { title: 'Overtime policy', meta: 'From Funke Adeyemi (HR) · 19/11/2026 · memo MCG/HR/2026/188', state: 'Read on 19/11/2026',
+  'christmas-closure': { title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'From Adebayo Okafor (MD) · 25/11/2026 · circular MCG/ADM/2026/044', state: 'Confirmed on 25/11/2026',
+    body: 'All offices close from Thursday 24/12/2026 at 13:00 and open again on Monday 04/01/2027. December pay comes early, on 24/12.' },
+  'overtime-policy': { title: 'Overtime policy from 01/12/2026', meta: 'From Funke Adeyemi (HR) · 19/11/2026 · circular MCG/HR/2026/0158', state: 'Read on 19/11/2026',
     body: 'Overtime must be agreed with your manager before the shift. Approved overtime is paid at 1.5× your hourly rate with the next pay.' },
 }
-export function MemosPage() {
+interface MemoItem { title: string; meta: string; mobileSub: string; from: string; role: string; initials: string; date: string; status: string; tone: string; to: string; act: boolean; icon: ReactNode; box: 'inbox' | 'sent' }
+const HR = { from: 'Funke Adeyemi', role: 'HR manager', initials: 'FA' }
+const MD = { from: 'Adebayo Okafor', role: 'Managing Director', initials: 'AO' }
+
+function useMemos(): MemoItem[] {
   const { s, pflag } = useApp()
-  const loading = useLoading()
   const kano = s.persona === 'halima' || s.persona === 'zainab'
   const conf = pflag<string>('circularConfirmed')
   const survey = pflag('surveyDone')
   const k = s.persona === 'kunle'
   const out = (x: string) => !!pflag('outcome-' + x)
-  const act = [
-    k && !pflag('queryReplied') && { title: 'Query: absent 24/11 and 25/11', sub: 'Reply by 04/12, 17:00 · from HR', to: '/memos/query', icon: <FileTextIcon /> },
-    k && !out('warning') && { title: 'Outcome: written warning', sub: 'Confirm · appeal by 17/12 · from HR', to: '/memos/outcome/warning', icon: <FileTextIcon /> },
-    k && !out('suspension') && { title: 'Outcome: suspension without pay', sub: 'Confirm · appeal by 11/12 · from HR', to: '/memos/outcome/suspension', icon: <FileTextIcon /> },
-    k && !out('demotion') && { title: 'Outcome: demotion', sub: 'Confirm · appeal by 17/12 · from HR', to: '/memos/outcome/demotion', icon: <FileTextIcon /> },
-    kano && !conf && { title: 'Kano branch closing time', sub: 'Confirm by 11/12 · from the MD', to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> },
-    !survey && { title: 'Staff survey', sub: 'Answer by 11/12 · from HR · anonymous', to: '/notifications/survey', icon: <FileTextIcon /> },
-  ].filter(Boolean) as { title: string; sub: string; to: string; icon: React.ReactNode }[]
-  const earlier = [
-    k && !!pflag('queryReplied') && { title: 'Query: absent 24/11 and 25/11', sub: 'Replied · from HR', to: '/memos/query/sent', icon: <FileTextIcon /> },
-    ...(['warning', 'suspension', 'demotion'] as const).map((x) => k && out(x) && { title: `Outcome: ${x === 'warning' ? 'written warning' : x === 'suspension' ? 'suspension without pay' : 'demotion'}`, sub: 'Confirmed · from HR', to: `/memos/outcome/${x}`, icon: <FileTextIcon /> }),
-    kano && conf && { title: 'Kano branch closing time', sub: `Confirmed · ${conf.slice(0, 5)} · from the MD`, to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> },
-    survey && { title: 'Staff survey', sub: 'Answered · anonymous', to: '/notifications/survey', icon: <FileTextIcon /> },
-    { title: 'Christmas closure', sub: 'Confirmed · 25/11 · from the MD', to: '/memos/old/christmas-closure', icon: <MegaphoneIcon /> },
-    { title: 'Overtime policy', sub: 'Read · 19/11 · from HR', to: '/memos/old/overtime-policy', icon: <FileTextIcon /> },
-  ].filter(Boolean) as { title: string; sub: string; to: string; icon: React.ReactNode }[]
+  const replied = pflag<string>('queryReplied')
+  const items: (MemoItem | false)[] = [
+    k && { title: 'Query: absent without permission on 24/11 and 25/11', meta: 'MCG/HRM/2026/402 · query', mobileSub: replied ? 'Replied · from HR' : 'Reply by 04/12, 17:00 · from HR', ...HR, date: '02/12/2026', status: replied ? 'Replied' : 'Reply by 04/12', tone: replied ? 'success' : 'warning', to: replied ? '/memos/query/sent' : '/memos/query', act: !replied, icon: <FileTextIcon />, box: 'inbox' },
+    ...(['warning', 'suspension', 'demotion'] as const).map((x) => k && {
+      title: `Outcome: ${x === 'warning' ? 'written warning' : x === 'suspension' ? 'suspension without pay' : 'demotion'}`, meta: `MCG/HR/2026/015${x === 'warning' ? 1 : x === 'suspension' ? 2 : 3} · outcome`,
+      mobileSub: out(x) ? 'Confirmed · from HR' : `Confirm · appeal by ${x === 'suspension' ? '11/12' : '17/12'} · from HR`, ...HR, date: '10/12/2026',
+      status: out(x) ? 'Confirmed' : 'Confirm', tone: out(x) ? 'success' : 'warning', to: `/memos/outcome/${x}`, act: !out(x), icon: <FileTextIcon />, box: 'inbox' as const,
+    }),
+    kano && { title: 'New closing time for the Kano branch from 04/01/2027', meta: 'MCG/ADM/2026/208 · circular', mobileSub: conf ? `Confirmed · ${conf.slice(0, 5)} · from the MD` : 'Confirm by 11/12 · from the MD', ...MD, date: '01/12/2026', status: conf ? 'Confirmed' : 'Confirm by 11/12', tone: conf ? 'success' : 'warning', to: `/memos/${CIRCULAR.id}`, act: !conf, icon: <MegaphoneIcon />, box: 'inbox' },
+    { title: 'Staff survey: How is work going?', meta: 'Anonymous · closes 11/12/2026', mobileSub: survey ? 'Answered · anonymous' : 'Answer by 11/12 · from HR · anonymous', ...HR, date: '01/12/2026', status: survey ? 'Answered' : 'Answer by 11/12', tone: survey ? 'success' : 'warning', to: '/notifications/survey', act: !survey, icon: <FileTextIcon />, box: 'inbox' },
+    { title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'MCG/ADM/2026/044 · circular', mobileSub: 'Confirmed · 25/11 · from the MD', ...MD, date: '25/11/2026', status: 'Confirmed', tone: 'success', to: '/memos/old/christmas-closure', act: false, icon: <MegaphoneIcon />, box: 'inbox' },
+    { title: 'Overtime policy from 01/12/2026', meta: 'MCG/HR/2026/0158 · circular', mobileSub: 'Read · 19/11 · from HR', ...HR, date: '19/11/2026', status: 'Read', tone: '', to: '/memos/old/overtime-policy', act: false, icon: <FileTextIcon />, box: 'inbox' },
+    k && !!replied && { title: 'Your reply: absent 24/11 and 25/11', meta: 'Reply to query MCG/HRM/2026/402', mobileSub: 'Sent to HR', from: 'To Funke Adeyemi', role: 'HR manager', initials: 'FA', date: '04/12/2026', status: 'Sent', tone: 'success', to: '/memos/query/sent', act: false, icon: <FileTextIcon />, box: 'sent' },
+  ]
+  // Questions she sent to HR about a circular or her records
+  s.requests.filter((r) => r.persona === s.persona && r.type === 'question').forEach((r) => items.push({ title: String(r.data?.q ?? r.title), meta: `Question · ${r.id}`, mobileSub: 'Sent to HR', from: 'To Funke Adeyemi', role: 'HR manager', initials: 'FA', date: r.created === 'Today' ? '04/12/2026' : r.created, status: 'Waiting for reply', tone: 'warning', to: `/requests/${r.id}`, act: false, icon: <FileTextIcon />, box: 'sent' }))
+  return items.filter(Boolean) as MemoItem[]
+}
+
+const DATE_OPTS = [{ value: 'any', label: 'Any date' }, { value: 'dec', label: 'December 2026' }, { value: 'nov', label: 'November 2026' }]
+export function MemosPage() {
+  const loading = useLoading()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const all = useMemos()
+  const [tab, setTab] = useState<'inbox' | 'sent' | 'archived'>('inbox')
+  const [q, setQ] = useState('')
+  const [from, setFrom] = useState('any')
+  const [date, setDate] = useState('any')
+  if (mobile) {
+    const inbox = all.filter((m) => m.box === 'inbox')
+    const act = inbox.filter((m) => m.act)
+    const earlier = inbox.filter((m) => !m.act)
+    return (
+      <Page title="Memos" back="/me" backLabel="Me">
+        {loading ? <Skeleton lines={5} /> : (
+          <>
+            {act.length > 0 && <div className="stack gsm"><h2 className="h4">To act on · {act.length}</h2><div className="list card flush">{act.map((m) => <Row key={m.to + m.title} lead={m.icon} title={m.title} sub={m.mobileSub} to={m.to} />)}</div></div>}
+            <div className="stack gsm"><h2 className="h4">Earlier</h2><div className="list card flush">{earlier.map((m) => <Row key={m.to + m.title} lead={m.icon} title={m.title} sub={m.mobileSub} to={m.to} />)}</div></div>
+          </>
+        )}
+      </Page>
+    )
+  }
+  const senders = [...new Set(all.filter((m) => m.box === (tab === 'sent' ? 'sent' : 'inbox')).map((m) => m.from))]
+  const month = (d: string) => d.slice(3, 5)
+  const rows = tab === 'archived' ? [] : all
+    .filter((m) => m.box === tab)
+    .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .filter((m) => from === 'any' || m.from === from)
+    .filter((m) => date === 'any' || (date === 'dec' ? month(m.date) === '12' : month(m.date) === '11'))
+    .sort((a, b) => Number(b.act) - Number(a.act))
+  const actN = all.filter((m) => m.box === 'inbox' && m.act).length
   return (
-    <Page title="Memos" back="/me" backLabel="Me">
-      {loading ? <Skeleton lines={5} /> : (
-        <>
-          {act.length > 0 && <div className="stack gsm"><h2 className="h4">To act on · {act.length}</h2><div className="list card flush">{act.map((m) => <Row key={m.title} lead={m.icon} title={m.title} sub={m.sub} to={m.to} />)}</div></div>}
-          <div className="stack gsm"><h2 className="h4">Earlier</h2><div className="list card flush">{earlier.map((m) => <Row key={m.title} lead={m.icon} title={m.title} sub={m.sub} to={m.to} />)}</div></div>
-        </>
+    <Page title="Memos" sub="Circulars and memos sent to you. Ones that ask you to confirm stay at the top until you do.">
+      <Tabs value={tab} onChange={(v) => { setTab(v); setFrom('any') }} tabs={[
+        { value: 'inbox', label: <span className="row gsm">Inbox{actN > 0 && <span className="count-pill num">{actN}</span>}</span> },
+        { value: 'sent', label: 'Sent' }, { value: 'archived', label: 'Archived' },
+      ]} />
+      <div className="filter-bar">
+        <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <FilterChip label="From" value={from} onChange={setFrom} options={[{ value: 'any', label: 'Anyone' }, ...senders.map((x) => ({ value: x, label: x.replace('To ', '') }))]} />
+        <FilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
+      </div>
+      {loading ? <Skeleton lines={4} /> : rows.length === 0 ? (
+        <div className="card"><Empty icon={<FileTextIcon />} title={tab === 'archived' ? 'Nothing archived' : 'No memos match'}>{tab === 'archived' ? 'Memos you archive appear here.' : tab === 'sent' ? 'Replies and questions you send to HR appear here.' : 'Try another word or clear the filters.'}</Empty></div>
+      ) : (
+        <div className="table-card">
+          <table className="table">
+            <colgroup><col style={{ width: '41%' }} /><col style={{ width: '25%' }} /><col style={{ width: '13.5%' }} /><col /></colgroup>
+            <thead><tr><th>Subject</th><th>{tab === 'sent' ? 'To' : 'From'}</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr key={m.to + m.title} className="click" tabIndex={0} onClick={() => nav(m.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(m.to) }}>
+                  <td><div className="stack"><span className="body">{m.title}</span><span className="small c2">{m.meta}</span></div></td>
+                  <td><div className="row gsm"><Avatar initials={m.initials} size="sm" /><div className="stack"><span className="label">{m.from.replace('To ', '')}</span><span className="small c2">{m.role}</span></div></div></td>
+                  <td className="num">{m.date}</td>
+                  <td><Badge tone={m.tone}>{m.status}</Badge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Page>
   )
