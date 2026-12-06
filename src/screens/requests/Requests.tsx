@@ -176,7 +176,7 @@ export function RequestDetail() {
   switch (r.type) {
     case 'leave': return r.data?.from ? <LeaveStatus r={r} /> : <GenericStatus r={r} />
     case 'bank': return <BankStatus r={r} />
-    case 'letter': return r.data?.kind ? <LetterStatus r={r} /> : <GenericStatus r={r} />
+    case 'letter': return r.data?.kind || r.status === 'done' ? <LetterStatus r={r} /> : <GenericStatus r={r} />
     case 'loan': case 'advance': return <LoanStatus r={r} />
     case 'partner': return <PartnerStatus r={r} />
     case 'withdrawal': return <WithdrawalStatus r={r} />

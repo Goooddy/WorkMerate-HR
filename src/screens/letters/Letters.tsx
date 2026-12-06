@@ -1,7 +1,7 @@
 // Letters (E6): My letters, request a letter, sent, ready, and sent back for a change.
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { CertificateIcon, CheckCircleIcon, ArrowUUpLeftIcon, FileTextIcon, HourglassMediumIcon, DownloadSimpleIcon, ShareNetworkIcon } from '@phosphor-icons/react'
+import { CertificateIcon, CheckCircleIcon, ArrowUUpLeftIcon, FileTextIcon, HourglassMediumIcon, DownloadSimpleIcon, ShareNetworkIcon, QrCodeIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Select, Skeleton, Toggle, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
@@ -94,7 +94,7 @@ export function LettersPage() {
 export function IssuedLetter() {
   const { id } = useParams()
   const l = ISSUED.find((x) => x.id === id)
-  if (!l) return <Page title="Letter" back="/letters" backLabel="My letters"><Alert tone="error">We couldn’t find this letter.</Alert></Page>
+  if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We couldn’t find this letter.</Alert></Page>
   return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
 }
 
@@ -105,11 +105,11 @@ function LetterView({ title, file, rows, head }: { title: string; file: string; 
     toast('Link copied. Anyone with it can check the letter.')
   }
   return (
-    <Page title={title} back="/letters" backLabel="My letters" width="narrow" noHeading>
+    <Page title={title} back="/letters" backLabel="Letters" width="narrow" noHeading>
       {head ?? <div className="stack gsm"><Badge tone="success">Valid</Badge><h1 className="h2">{title}</h1></div>}
-      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span></div>
+      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span><button className="icon-btn" aria-label={`Download ${file}`} onClick={() => toast(`Downloading ${file}…`)}><DownloadSimpleIcon /></button></div>
       <Details variant="stacked-boxed" rows={rows} />
-      <p className="small c2">The bank can scan the QR, or enter code K7Q4PX at verify.workmerate.com.</p>
+      <div className="qr-box"><QrCodeIcon aria-hidden /><p className="small c2">The bank can scan the QR, or enter code K7Q4PX at verify.workmerate.com.</p></div>
       <div className="stack gsm">
         <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast(`Downloading ${file}…`)}>Download PDF</Btn>
         <Btn block v="secondary" icon={<ShareNetworkIcon />} onClick={share}>Share</Btn>
@@ -177,7 +177,7 @@ export function RequestLetter() {
 function RequestLetterPhone() {
   const f = useLetterForm()
   return (
-    <Page title="Request a letter" back="/letters" backLabel="My letters" width="form" bar={<Btn block onClick={f.send}>{f.label}</Btn>}>
+    <Page title="Request a letter" back="/letters" backLabel="Letters" width="form" bar={<Btn block onClick={f.send}>{f.label}</Btn>}>
       {f.fields}
       <Alert tone="info">Letters with salary need HR to approve them, usually within the hour. Without salary, your letter is ready in about a minute.</Alert>
     </Page>
@@ -198,15 +198,15 @@ function RequestLetterCard() {
 export function LetterStatus({ r }: { r: Req }) {
   const nav = useNavigate()
   const d = r.data ?? {}
-  const name = kindName(String(d.kind))
+  const name = d.kind ? kindName(String(d.kind)) : r.title
   if (r.status === 'done') {
     return <LetterView title={name} file="Letter 0145.pdf"
-      head={<ResultHead tone="success" icon={<CheckCircleIcon />} title="Your letter is ready" overline={<Badge tone="success">Valid</Badge>}>Approved by Funke Adeyemi 17 minutes after you asked.</ResultHead>}
+      head={<div className="stack gxs"><Badge tone="success">Valid</Badge><h2 className="h3">Your letter is ready</h2><p className="small c2">Approved by Funke Adeyemi 17 minutes after you asked.</p></div>}
       rows={[['Registry number', <span className="num">MCG/HR/2026/0145</span>], ['Issued', <span className="num">03/12/2026, 09:31</span>], ['Addressed to', String(d.addressedTo || 'To whom it may concern')]]} />
   }
   if (r.status === 'returned') {
     return (
-      <Page title="Request" back="/letters" backLabel="My letters" width="narrow" noHeading>
+      <Page title="Request" back="/letters" backLabel="Letters" width="narrow" noHeading>
         <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing fixed before she can issue your letter.</ResultHead>
         <Details variant="stacked-boxed" rows={[['What to fix', r.returnReason], ['Letter', `${name} · for a ${String(d.purpose).toLowerCase()}`]]} />
         <div className="stack gsm">
@@ -217,7 +217,7 @@ export function LetterStatus({ r }: { r: Req }) {
     )
   }
   return (
-    <Page title="Request a letter" back="/letters" backLabel="My letters" width="narrow" noHeading>
+    <Page title="Request a letter" back="/letters" backLabel="Letters" width="narrow" noHeading>
       <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Request sent">Funke Adeyemi (HR) will check it. We’ll tell you as soon as it’s ready to download.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Letter', `${name}${d.salary ? ', with salary' : ''}`], ['Addressed to', String(d.addressedTo || 'To whom it may concern')], ['Sent', <span className="num">{String(d.sentAt)}</span>]]} />
       <Btn block v="secondary" to="/letters">Back to My letters</Btn>

@@ -530,3 +530,5 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
   .details.auto .drow .k { flex: none; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .details.auto .drow .v { text-align: left; font-size: var(--font-size-body-medium); }
 }
+.qr-box { display: flex; align-items: center; gap: var(--gap-md); background: var(--color-bg-surface-subtle); border-radius: var(--radius-md); padding: var(--inset-md) var(--inset-lg); }
+.qr-box svg { width: 48px; height: 48px; flex: none; color: var(--color-icon-primary); }
