@@ -5,27 +5,34 @@ import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
 import { useApp } from '../../store/app'
+import { skillsFor, devNeeded } from '../../data/skills'
 import { outcomeFor, type Req } from '../../data/requests'
 import { groupDigits, naira, parseNaira } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
 
 /* ---------------- Training ---------------- */
 const COURSES = [
-  { value: 'crm', label: 'CRM admin', sub: 'Online on McTechy · February 2027', where: 'online on McTechy', short: 'McTechy', plan: true },
-  { value: 'firstaid', label: 'First aid at work', sub: 'Red Cross, Kano · January 2027', where: 'Red Cross, Kano', short: 'Red Cross', plan: true },
-  { value: 'sales', label: 'Sales negotiation', sub: 'In-house · every quarter', where: 'in-house', short: 'In-house', plan: true },
-  { value: 'fire', label: 'Fire safety and evacuation', sub: 'Lagos HQ · March 2027', where: 'Lagos HQ', short: 'Lagos HQ', plan: true },
-  { value: 'other', label: 'A course not in the plan', sub: 'Your manager and HR decide', where: '', short: '', plan: false },
+  { value: 'crm', label: 'CRM admin', sub: 'Online on McTechy · February 2027', where: 'online on McTechy', short: 'McTechy', plan: true, skill: 'CRM admin' },
+  { value: 'firstaid', label: 'First aid at work', sub: 'Red Cross, Kano · January 2027', where: 'Red Cross, Kano', short: 'Red Cross', plan: true, skill: '' },
+  { value: 'sales', label: 'Sales negotiation', sub: 'In-house · every quarter', where: 'in-house', short: 'In-house', plan: true, skill: 'Sales negotiation' },
+  { value: 'fire', label: 'Fire safety and evacuation', sub: 'Lagos HQ · March 2027', where: 'Lagos HQ', short: 'Lagos HQ', plan: true, skill: '' },
+  { value: 'other', label: 'A course not in the plan', sub: 'Your manager and HR decide', where: '', short: '', plan: false, skill: '' },
 ]
 const MONTHS = ['January 2027', 'February 2027', 'March 2027', 'April 2027']
 const course = (v: unknown) => COURSES.find((c) => c.value === v) ?? COURSES[0]
 
 export function AskTraining() {
-  const { s, addRequest } = useApp()
+  const { s, addRequest, pflag } = useApp()
   const m = useManager()
   const nav = useNavigate()
-  const st = (useLocation().state ?? {}) as { course?: string; when?: string }
-  const [c, setC] = useState(st.course ?? 'crm')
+  const st = (useLocation().state ?? {}) as { course?: string; when?: string; from?: string }
+  // One course per request. Courses that build a skill she needs to develop come first, marked "For: skill",
+  // and the first of them is chosen when she comes from My skills (RESERVATIONS #85).
+  const need = devNeeded(skillsFor(s.persona, !!pflag<boolean>('courseDone')))
+  const forNeed = (x: (typeof COURSES)[number]) => !!x.skill && need.includes(x.skill)
+  const options = [...COURSES.filter(forNeed), ...COURSES.filter((x) => !forNeed(x))]
+    .map((x) => ({ ...x, sub: forNeed(x) ? `For: ${x.skill} · ${x.sub}` : x.sub }))
+  const [c, setC] = useState(st.course ?? (st.from === 'skills' ? (options.find(forNeed)?.value ?? 'crm') : 'crm'))
   const [when, setWhen] = useState(st.when ?? 'February 2027')
   const [other, setOther] = useState('')
   const [why, setWhy] = useState('')
@@ -44,10 +51,10 @@ export function AskTraining() {
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Ask for training" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
+    <Page title="Ask for training" back={st.from === 'skills' ? '/training/skills' : '/requests'} backLabel={st.from === 'skills' ? 'My skills' : 'Requests'} width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
       <div className="form-grid">
-        <Select className="full" label="Course" required value={c} onChange={setC} options={COURSES} title="Course"
-          help={cc.plan ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
+        <Select className="full" label="Course" required value={c} onChange={setC} options={options} title="Course"
+          help={forNeed(cc) ? `For: ${cc.skill} · in the 2027 training plan` : cc.plan ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
         {c === 'other' && <Field className="full" label="Which course?" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Name the course.' : undefined} />}
         <Select className="full" label="When" value={when} onChange={setWhen} title="When"
           options={MONTHS.map((x) => ({ value: x, label: x, sub: x === 'February 2027' && c === 'crm' ? '4 weeks, 2 hours a week' : undefined }))}

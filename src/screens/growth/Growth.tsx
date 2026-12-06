@@ -7,6 +7,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Progress, RadioCards, Row, Select, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
+import { skillsFor, devNeeded } from '../../data/skills'
 import { outcomeFor } from '../../data/requests'
 import { fmtDate, TODAY } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
@@ -336,22 +337,23 @@ export function TrainingPage() {
 export function SkillsPage() {
   const { s, person, pflag } = useApp()
   const m = useManager()
-  const done = pflag<boolean>('courseDone')
-  const skills = [
-    ['Customer care', 3, 2], ['CRM admin', done ? 2 : 1, 2], ['Complaint handling', 2, 2], ['Report writing', 2, 1],
-  ] as const
-  const word = (you: number, need: number) => (you > need ? ['Exceeds', 'success'] : you === need ? ['Meets', ''] : ['Development needed', 'warning'])
+  const nav = useNavigate()
+  const skills = skillsFor(s.persona, !!pflag<boolean>('courseDone'))
+  const need = devNeeded(skills)
+  const word = (you: number, req: number) => (you > req ? ['Exceeds', 'success'] : you === req ? ['Meets', ''] : ['Development needed', 'warning'])
   return (
     <Page title="My skills" back="/training" backLabel="My training" section="Training" width="narrow" sub={`${person.title} needs`}>
       <Details variant="stacked-boxed" rows={[['Scale', '0 Not yet developed · 1 Developing · 2 Proficient · 3 Expert']]} />
       <div className="stack gsm">
         <h2 className="h4">Your skills</h2>
         <div className="list card flush">
-          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">Your level {you} · required {need}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
+          {skills.map((k) => { const [w, t] = word(k.level, k.required); return <Row key={k.name} title={k.name} sub={<span className="num">Your level {k.level} · required {k.required}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
         </div>
       </div>
-      <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Training can help you reach the required level.</Alert>
-      {!done && s.persona && <Btn block to="/requests/new/training">Request training</Btn>}
+      {need.length === 0
+        ? <Alert tone="success">Your skills meet your role. {m.first} and HR set these ratings at your appraisal.</Alert>
+        : <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Training can help you reach the required level.{need.length > 1 ? ' Each request covers one course, so send one for each skill.' : ''}</Alert>}
+      {need.length > 0 && <Btn block onClick={() => nav('/requests/new/training', { state: { from: 'skills' } })}>Request training</Btn>}
     </Page>
   )
 }
