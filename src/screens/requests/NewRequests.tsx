@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Upload } from '../../components/ui'
+import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor, type Req } from '../../data/requests'
 import { groupDigits, naira, parseNaira } from '../../data/dates'
@@ -300,14 +300,14 @@ export function RaiseConcern() {
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn>}>
+    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" bar={<><Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn><Btn v="tertiary" block className="only-desktop" to="/requests/check-report">Check a report you already made</Btn></>}>
       <div className="stack gsm">
-        <h2 className="h4">What is it?</h2>
+        <h2 className="label">What is it?</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={[
           { value: 'grievance', label: 'A grievance', sub: 'Something that affects you: pay, how you’re treated, workload' },
           { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it doesn’t affect you' },
         ]} />
-        {wrong && <Check checked={anon} onChange={setAnon} sub="Nobody sees your name. You’ll get a code to check for replies.">Report anonymously</Check>}
+        {wrong && <Toggle checked={anon} onChange={setAnon} label="Report anonymously" sub="Nobody sees your name. You’ll get a code to check for replies." />}
       </div>
       <div className="form-grid">
         <Select className="full" label="What is it about?" required value={about} onChange={setAbout} options={ABOUT} title="What is it about?" error={tried && !about ? 'Choose what it’s about.' : undefined} />
@@ -315,10 +315,10 @@ export function RaiseConcern() {
           placeholder="Cash from the front desk float is being moved to a personal account at the end of some days. I can share dates." error={tried && !what.trim() ? 'Say what happened.' : undefined} />
         <div className="full"><Upload label="Evidence (optional)" hint="PDF, JPG or PNG · up to 5 MB" file={file} onFile={setFile} /></div>
       </div>
-      <Alert tone="info" icon={<LockIcon />}>{wrong
+      <Alert tone="info">{wrong
         ? 'Goes to the people named in McGeorge’s whistleblowing policy (the MD), not to your manager. Photos are cleaned of hidden details like location before they’re sent.'
         : 'Goes to Funke Adeyemi (HR) in confidence. Your manager isn’t told unless you agree.'}</Alert>
-      <Btn v="tertiary" block to="/requests/check-report">Check a report you already made</Btn>
+      <Btn v="tertiary" block className="only-mobile" to="/requests/check-report">Check a report you already made</Btn>
     </Page>
   )
 }
