@@ -242,7 +242,7 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
       {sheet && (
         <Sheet title="Decline to guarantee" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block v="danger" onClick={decline}>Decline</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
           <Field label="A note for Halima (optional)" multiline maxLength={200} count value={note} onChange={setNote} placeholder="I’m already a guarantor for another staff loan this year." />
-          <p className="small c2">Halima can choose someone else. {decideTo === 'Bala Usman' ? 'Nothing goes to Bala Usman.' : 'Nothing goes to the secretary.'}</p>
+          <p className="small c2">Halima can choose someone else. {decideTo === 'Bala Usman' ? 'Bala Usman is not notified.' : 'The cooperative secretary is not notified.'}</p>
         </Sheet>
       )}
     </Page>
@@ -291,9 +291,9 @@ export function StaffSurvey() {
   if (pflag('surveyDone')) return <Navigate to="/notifications/survey/done" replace />
   const all = SURVEY.every((_, i) => a[i])
   return (
-    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" heading="How is work going?" sub="December 2026" dTitle="Staff survey" dSub=""
+    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" heading="Staff engagement survey" sub="December 2026" dTitle="Staff survey" dSub=""
       bar={<Btn block disabled={!all} onClick={() => { setPflag('surveyDone', true); nav('/notifications/survey/done', { replace: true }) }}>Send anonymously</Btn>}>
-      <div className="stack g2xs only-desktop"><h2 className="h3">How is work going? · December 2026</h2><p className="small c2">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
+      <div className="stack g2xs only-desktop"><h2 className="h3">Staff engagement survey · December 2026</h2><p className="small c2">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
       <div className="only-mobile stack"><Alert tone="info">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</Alert></div>
       {SURVEY.map(([q, sub], i) => (
         <fieldset key={q} className="plain stack gsm">
@@ -305,7 +305,7 @@ export function StaffSurvey() {
           <div className="row small c2" style={{ justifyContent: 'space-between' }}><span>Disagree</span><span>Agree</span></div>
         </fieldset>
       ))}
-      <Field label="Anything else?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="The Kano generator goes off in the afternoons and the CRM stops." />
+      <Field label="Any other comments?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="The Kano generator goes off in the afternoons and the CRM stops." />
     </Page>
   )
 }

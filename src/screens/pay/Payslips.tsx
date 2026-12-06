@@ -230,7 +230,7 @@ export function TaxSummary() {
         <Btn block v="secondary" to={`/requests/${rent.id}`}>See your rent relief claim</Btn>
       ) : (
         <>
-          <Alert tone="info" title="Pay rent?">20% of your yearly rent, up to ₦500,000, comes off your taxable pay, so you pay less tax.</Alert>
+          <Alert tone="info" title="Do you pay rent?">20% of your yearly rent, up to ₦500,000, comes off your taxable pay, so you pay less tax.</Alert>
           <Btn block to="/tax/rent-relief">Claim rent relief</Btn>
         </>
       )}
@@ -271,8 +271,8 @@ export function ClaimRentRelief() {
         <Field label="Yearly rent" required prefix="₦" inputMode="numeric" value={rent} onChange={(v) => setRent(groupDigits(v))} placeholder="900,000"
           help="What you pay for a year, not the deposit or agent’s fee" error={e(!amt, 'Enter your yearly rent.')} />
         <Field label="Landlord or agent" required value={landlord} onChange={setLandlord} placeholder="Alhaji Musa Danladi" error={e(!landlord.trim(), 'Enter your landlord’s or agent’s name.')} />
-        <DateField label="Rent period starts" required value={from} onChange={setFrom} error={e(!from, 'Pick the start date.')} />
-        <DateField label="Rent period ends" required value={to} onChange={setTo} error={e(!to, 'Pick the end date.')} />
+        <DateField label="Rent period starts" required value={from} onChange={setFrom} error={e(!from, 'Select the start date.')} />
+        <DateField label="Rent period ends" required value={to} onChange={setTo} error={e(!to, 'Select the end date.')} />
         <Field className="full" label="Address you rent" required value={addr} onChange={setAddr} placeholder="14 Zoo Road, Nassarawa, Kano" help="Must be where you live" error={e(!addr.trim(), 'Enter the address.')} />
         <div className="full stack gxs">
           <Upload label="Proof" required file={proof} onFile={setProof} hint="A tenancy agreement or a rent receipt with your name, the address and the dates. PDF, JPG or PNG, up to 5 MB." />

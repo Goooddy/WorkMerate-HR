@@ -102,7 +102,7 @@ export function OnboardingStart() {
   if (o.sent === 'returned') {
     return (
       <CareersLayout>
-        <Head title="One thing to fix">Funke Adeyemi in HR checked your details. Everything else is fine.</Head>
+        <Head title="One item needs correcting">Funke Adeyemi in HR checked your details. Everything else is fine.</Head>
         <Details variant="stacked-boxed" rows={[['What to fix', 'Passport photo'], ['Funke’s note', 'Your face isn’t clear in this photo. Please upload a new one with a plain background.']]} />
         <Attachment name="Passport photo.jpg" meta="Sent back on 27/04/2026" />
         <div className="stack gsm">
@@ -307,7 +307,7 @@ export function OnboardingStep() {
       <div className="stack gmd">
         <h2 className="h4">Health insurance (HMO)</h2>
         <Details variant="stacked-boxed" rows={[['Plan', 'Hygeia HMO · Silver · paid by McGeorge']]} />
-        <Select label="Your hospital" required value={f.hospital} onChange={u('hospital')} options={HOSPITALS} help="Pick one near home. You can change it once a year." />
+        <Select label="Your hospital" required value={f.hospital} onChange={u('hospital')} options={HOSPITALS} help="Select one near your home. You can change it once a year." />
       </div>
       <div className="stack gmd">
         <h2 className="h4">National Housing Fund (NHF)</h2>
@@ -390,7 +390,7 @@ export function OnboardingSent() {
   // stands in for HR: the first time, HR sends the passport photo back after about 20 seconds
   useEffect(() => {
     if (o.sent !== 'sent') return
-    const t = setTimeout(() => { save({ sent: 'returned' }); toast({ text: 'HR sent one thing back: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
+    const t = setTimeout(() => { save({ sent: 'returned' }); toast({ text: 'HR has returned one item for correction: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
     return () => clearTimeout(t)
   })
   if (!o.sent) { nav('/onboarding', { replace: true }); return null }

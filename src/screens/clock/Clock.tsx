@@ -226,7 +226,7 @@ export function ClockPage() {
   } else {
     left = (
       <>
-        <ClockFace look="go" icon={<FingerprintIcon />} time={s.persona === 'tunde' ? '07:55' : IN_AT} label="Tap to clock in" onTap={clockIn}
+        <ClockFace look="go" icon={<FingerprintIcon />} time={s.persona === 'tunde' ? '07:55' : IN_AT} label="Clock in for today" onTap={clockIn}
           badge={s.online ? <Badge tone="success" dot={false} icon={<MapPinIcon />}>At {person.location}</Badge> : <Badge tone="warning">Offline · it sends later</Badge>}
           note="Your location is checked once, when you tap. It isn’t followed during the day." />
         {box(siteRows)}
@@ -281,7 +281,7 @@ function ClockOutForm({ onDone }: { onDone?: () => void }) {
       addRequest({
         persona: s.persona, type: 'overtime', title: 'Overtime · 2 h 10 min', sub: `03/12 · waiting for ${m.name}`, status: 'waiting',
         waitingOn: m.name, data: { autoDecide: outcomeFor(s.persona), why }, id, to: `/clock/overtime/${id}`,
-        rejectReason: 'Extra hours need my OK before the shift.',
+        rejectReason: 'Overtime must be approved by your manager before the shift.',
       })
       ot = id
       toast(`2 extra hours sent to ${m.name} for approval.`)

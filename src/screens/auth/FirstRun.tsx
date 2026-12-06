@@ -95,7 +95,7 @@ export function InactivityGuard() {
 export function ComingSoon({ title }: { title: string }) {
   return (
     <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Coming in the next batch">This part of the employee portal is being built. Check back after the next update.</Alert>
+      <Alert tone="info" title="Not available in this prototype yet">This part of the employee portal hasn’t been built in the prototype.</Alert>
       <Btn to="/">Back to Home</Btn>
     </Page>
   )

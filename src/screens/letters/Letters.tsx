@@ -207,7 +207,7 @@ export function LetterStatus({ r }: { r: Req }) {
   if (r.status === 'returned') {
     return (
       <Page title="Request" back="/letters" backLabel="Letters" width="narrow" noHeading>
-        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing fixed before she can issue your letter.</ResultHead>
+        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one correction before she can issue your letter.</ResultHead>
         <Details variant="stacked-boxed" rows={[['What to fix', r.returnReason], ['Letter', `${name} · for a ${String(d.purpose).toLowerCase()}`]]} />
         <div className="stack gsm">
           <Btn block onClick={() => nav('/requests/new/letter', { state: { edit: r.id } })}>Edit and send again</Btn>

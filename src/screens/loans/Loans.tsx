@@ -163,7 +163,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     addRequest({
       id, persona: s.persona, type: advance ? 'advance' : 'loan', title: advance ? 'Salary advance' : 'Staff loan',
       sub: `${n0(amt)} over ${mo} months · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: 'This year’s loan budget is used up. You can ask again from 05/01/2027.',
+      rejectReason: 'This year’s loan budget has been fully allocated. You can ask again from 05/01/2027.',
       data: { amount: amt, months: mo, monthly, purpose: advance ? 'Salary advance' : purpose === 'Something else' ? other : purpose, sentAt: '04/12/2026, 09:40', autoDecide: outcomeFor(s.persona), ...(interest ? { interest: totalInterest } : {}) },
     })
     nav(`/requests/${id}`, { replace: true })
@@ -231,7 +231,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
           <div className="stack gmd">
             {repay}
             <div className="card pad-lg stack gsm">
-              <h2 className="h4">Can you take it?</h2>
+              <h2 className="h4">Affordability check</h2>
               {checks || <p className="small c2">Enter how much you need to see if it fits your pay.</p>}
             </div>
           </div>
@@ -245,7 +245,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
       {amt > 0 && (
         <>
           {repay}
-          {advance ? checks : <div className="stack gsm"><h2 className="h4">Can you take it?</h2>{checks}</div>}
+          {advance ? checks : <div className="stack gsm"><h2 className="h4">Affordability check</h2>{checks}</div>}
           {instead}
         </>
       )}
@@ -405,7 +405,7 @@ export function TopUp() {
     const id = 'TU-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'loan', title: 'Loan top-up', sub: `${n0(add)} more · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: 'This year’s loan budget is used up. You can ask again from 05/01/2027.',
+      rejectReason: 'This year’s loan budget has been fully allocated. You can ask again from 05/01/2027.',
       data: { topUp: true, more: add, amount: newTotal, months: Number(months), monthly, sentAt: '04/12/2026, 10:15', autoDecide: outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })

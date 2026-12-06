@@ -36,13 +36,13 @@ export function initialRequests(): Req[] {
       id: 'LN-0311', persona: 'halima', type: 'loan', title: 'Staff loan', sub: '₦600,000 over 12 months · sent 01/12',
       status: 'waiting', created: '01/12/2026', waitingOn: 'With HR', to: '/requests/LN-0311',
       data: { decideOnView: true, amount: 600000, months: 12, monthly: 50000, purpose: 'Rent', sentAt: '01/12/2026, 09:40', stage: 'hr' },
-      rejectReason: 'This year’s loan budget is used up. You can ask again from 05/01/2027.',
+      rejectReason: 'This year’s loan budget has been fully allocated. You can ask again from 05/01/2027.',
       returnReason: 'Please tell us what the loan is for.',
     },
     {
       id: 'TR-0077', persona: 'halima', type: 'training', title: 'Training: CRM admin', sub: 'Sent to Bala Usman 03/12',
       status: 'waiting', created: '03/12/2026', waitingOn: 'Manager', to: '/requests/TR-0077', data: { decideOnView: true, course: 'crm', when: 'February 2027' },
-      rejectReason: 'Let’s do CRM admin in March, after the year-end close.',
+      rejectReason: 'CRM admin training will be scheduled for March, after the year-end close.',
       returnReason: 'Please add the course dates.',
     },
     {

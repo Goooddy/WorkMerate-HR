@@ -38,7 +38,7 @@ export function AskTraining() {
     const name = c === 'other' ? other : cc.label
     addRequest({
       id, persona: s.persona, type: 'training', title: `Training: ${name}`, sub: `Sent to ${m.name} · ${when}`, status: 'waiting', waitingOn: 'Manager', to: `/requests/${id}`,
-      rejectReason: `Let’s do ${name} in March, after the year-end close.`,
+      rejectReason: `${name} training will be scheduled for March, after the year-end close.`,
       data: { course: c, other, when, why, autoDecide: outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
@@ -199,7 +199,7 @@ export function ClaimExpense() {
         <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" />
         <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it’s wrong"
           error={tried && !amt ? 'Enter the amount.' : undefined} />
-        <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Pick the date.' : undefined} />
+        <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Select the date.' : undefined} />
         <Select label="What was it for?" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="What was it for?" error={tried && !purpose ? 'Choose what it was for.' : undefined} />
         {purpose === 'Something else' && <Field className="full" label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
       </div>
@@ -304,7 +304,7 @@ export function RaiseConcern() {
       <div className="stack gsm">
         <h2 className="label">What is it?</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={[
-          { value: 'grievance', label: 'A grievance', sub: 'Something that affects you: pay, how you’re treated, workload' },
+          { value: 'grievance', label: 'A grievance', sub: 'A grievance about pay, treatment or workload' },
           { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it doesn’t affect you' },
         ]} />
         {wrong && <Toggle checked={anon} onChange={setAnon} label="Report anonymously" sub="Nobody sees your name. You’ll get a code to check for replies." />}

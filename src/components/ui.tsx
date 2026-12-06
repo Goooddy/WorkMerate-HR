@@ -264,7 +264,7 @@ export function DateFilterChip({ label = 'Date', value, onChange, options }: { l
     <div className="stack gmd range-pick">
       <div className={mobile ? 'stack gmd' : 'form-grid pair'}>
         <DateField label="From" value={from} onChange={setFrom} title="From" />
-        <DateField label="To" value={to} onChange={setTo} title="To" error={bad ? 'Pick a date on or after From.' : undefined} />
+        <DateField label="To" value={to} onChange={setTo} title="To" error={bad ? 'Select a date on or after From.' : undefined} />
       </div>
       <div className="row gsm" style={{ justifyContent: 'flex-end' }}>
         <Btn v="secondary" size="sm" onClick={() => { onChange(options[0]?.value ?? 'any'); setFrom(''); setTo(''); close() }}>Clear</Btn>
@@ -599,7 +599,7 @@ export function Calendar({ value, onPick, range, min, max, booked = [], counting
           {counting && <div className="cal-legend"><span>Struck-out days are weekends or public holidays and aren’t counted.</span></div>}
         </>
       )}
-      {view !== 'days' && <span className="cal-legend">{view === 'years' ? 'Pick a year, then a month.' : 'Pick a month.'}</span>}
+      {view !== 'days' && <span className="cal-legend">{view === 'years' ? 'Select a year, then a month.' : 'Select a month.'}</span>}
     </div>
   )
 }
@@ -645,7 +645,7 @@ export function DateField({ label, value, onChange, required, help, error, min, 
       </div>
       {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date doesn’t exist. Check the day, month and year.' : error || help}</span>}
       {open && !mobile && <div ref={pop} className="popover" style={{ ...placeStyle, width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: 'none', padding: 12 }}>{cal}</div>}
-      {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Pick a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
+      {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Select a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
     </div>
   )
 }

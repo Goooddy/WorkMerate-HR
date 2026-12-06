@@ -128,14 +128,14 @@ export function SelfReviewSent() {
 /* ---------------- Goals ---------------- */
 interface Goal { k: string; title: string; target: number; now?: number; text?: string; state: string; tone: string }
 const GOALS: Goal[] = [
-  { k: 'calls', title: 'Answer calls within 3 rings', target: 90, now: 86, state: 'On track', tone: 'info' },
-  { k: 'complaints', title: 'Close complaints within 48 hours', target: 95, now: 97, state: 'Ahead', tone: 'success' },
-  { k: 'crm', title: 'Learn CRM admin', target: 0, text: 'Course booked for February 2027', state: 'Planned', tone: '' },
+  { k: 'calls', title: 'Answer calls within 3 rings', target: 90, now: 86, state: 'On target', tone: 'info' },
+  { k: 'complaints', title: 'Close complaints within 48 hours', target: 95, now: 97, state: 'Above target', tone: 'success' },
+  { k: 'crm', title: 'Learn CRM admin', target: 0, text: 'Course booked for February 2027', state: 'Scheduled', tone: '' },
 ]
 function useGoals() {
   const { pflag } = useApp()
   const saved = pflag<Record<string, number>>('goals') ?? {}
-  return GOALS.map((g) => (saved[g.k] != null ? { ...g, now: saved[g.k], state: saved[g.k] >= g.target ? 'Ahead' : 'On track', tone: saved[g.k] >= g.target ? 'success' : 'info' } : g))
+  return GOALS.map((g) => (saved[g.k] != null ? { ...g, now: saved[g.k], state: saved[g.k] >= g.target ? 'Above target' : 'On target', tone: saved[g.k] >= g.target ? 'success' : 'info' } : g))
 }
 
 export function GoalsPage() {
@@ -340,18 +340,18 @@ export function SkillsPage() {
   const skills = [
     ['Customer care', 3, 2], ['CRM admin', done ? 2 : 1, 2], ['Complaint handling', 2, 2], ['Report writing', 2, 1],
   ] as const
-  const word = (you: number, need: number) => (you > need ? ['Strong', 'success'] : you === need ? ['Met', ''] : ['Gap', 'warning'])
+  const word = (you: number, need: number) => (you > need ? ['Exceeds', 'success'] : you === need ? ['Meets', ''] : ['Development needed', 'warning'])
   return (
     <Page title="My skills" back="/training" backLabel="My training" section="Training" width="narrow" sub={`${person.title} needs`}>
-      <Details variant="stacked-boxed" rows={[['Scale', '0 none · 1 learning · 2 can do it · 3 can teach it']]} />
+      <Details variant="stacked-boxed" rows={[['Scale', '0 Not yet developed · 1 Developing · 2 Proficient · 3 Expert']]} />
       <div className="stack gsm">
         <h2 className="h4">Your skills</h2>
         <div className="list card flush">
-          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">You {you} · role needs {need}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
+          {skills.map(([n, you, need]) => { const [w, t] = word(you, need); return <Row key={n} title={n} sub={<span className="num">Your level {you} · required {need}</span>} end={<Badge tone={t}>{w}</Badge>} /> })}
         </div>
       </div>
-      <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Gaps can be closed with training.</Alert>
-      {!done && s.persona && <Btn block to="/requests/new/training">Ask for training for a gap</Btn>}
+      <Alert tone="info">{m.first} and HR set these ratings at your appraisal. Training can help you reach the required level.</Alert>
+      {!done && s.persona && <Btn block to="/requests/new/training">Request training</Btn>}
     </Page>
   )
 }
@@ -417,7 +417,7 @@ export function CourseDone() {
   return (
     <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Course completed">You passed with {pflag<number>('courseScore') ?? 4} out of 5. Your certificate is in Documents and your training record.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Counts towards', 'The CRM admin skill gap · McGeorge’s Industrial Training Fund (ITF) training evidence']]} />
+      <Details variant="stacked-boxed" rows={[['Counts towards', 'Development need: CRM admin · McGeorge’s Industrial Training Fund (ITF) training evidence']]} />
       <div className="stack gsm">
         <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your certificate (PDF)…')}>Download certificate</Btn>
         <Btn block v="secondary" to="/training">Back to Training</Btn>

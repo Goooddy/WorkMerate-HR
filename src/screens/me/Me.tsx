@@ -120,9 +120,9 @@ export function MePage() {
                 {kv('My assets', 'Laptop, ID card, headset, uniform', '/me/assets')}
                 {kv('My insurance', 'Leadway group life · Hygeia HMO', '/me/insurance')}
                 {kv('Privacy and consent', 'What you’ve agreed to', '/me/privacy')}
-                {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Tell us you’re leaving', '/me/resign')}
+                {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Submit your resignation', '/me/resign')}
                 {kv('Rent relief', 'Lowers your tax', '/me/rent-relief')}
-                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'You’re in · ₦3,875 a month' : 'Stops from January 2027 · join again any time', '/me/nhf')}
+                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time', '/me/nhf')}
                 {kv('Ask a question', 'Leave, pay and policies', '/me/ask')}
               </>)}
             </div>
@@ -161,17 +161,17 @@ export function MePage() {
             <Row lead={<FoldersIcon />} title="Documents" sub="Certificates, guarantor forms, ID" to="/me/documents" />
             <Row lead={<LaptopIcon />} title="My assets" sub="Laptop, ID card, headset, uniform" to="/me/assets" />
           </>)}
-          {g('Money and more', <>
+          {g('Pay and benefits', <>
             {full && <Row lead={<PiggyBankIcon />} title="Cooperative" sub={coop ? <span className="num">{naira(coop.balance, 0)} saved · {naira(coop.monthly, 0)} a month</span> : 'Not a member yet · join'} to="/cooperative" />}
             <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
             <Row lead={<ListChecksIcon />} title="Contribution passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
             <Row lead={<HouseLineIcon />} title="Rent relief" sub="Send your tenancy agreement · lowers your tax" to="/me/rent-relief" />
-            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'You’re in · ₦3,875 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
+            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
             <Row lead={<ShieldCheckIcon />} title="My insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
             <Row lead={<UserPlusIcon />} title="Refer someone for a job" sub="₦50,000 if they pass probation" to="/me/refer" />
             {s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
               ? <Row lead={<UserMinusIcon />} title="Leaving McGeorge" sub={s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent'} to="/me/leaving" />
-              : <Row lead={<UserMinusIcon />} title="Resign" sub="Tell us you’re leaving" to="/me/resign" />}
+              : <Row lead={<UserMinusIcon />} title="Resign" sub="Submit your resignation" to="/me/resign" />}
           </>)}
           {g('My growth', <>
             <Row lead={<StarIcon />} title="Appraisals" sub="2026 self-review due 12/12" to="/appraisals" />
@@ -465,7 +465,7 @@ export function NhfPage() {
   return (
     <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow">
       <Details variant="stacked-boxed" rows={[
-        ['You’re in', <span className="num">Since 06/03/2023 · you signed your consent</span>],
+        ['Contributing', <span className="num">Since 06/03/2023 · you signed your consent</span>],
         ['Each month', <span className="num">₦3,875.00 · 2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'], ['NHF number', <span className="num">••••2207</span>],
       ]} />
       <Alert tone="info">NHF is your choice. It’s a savings fund that can help you get a home loan later, and it lowers your tax a little.</Alert>

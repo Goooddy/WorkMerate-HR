@@ -149,8 +149,8 @@ function useLeaveForm() {
   const backward = !!(a && b && b < a)
 
   const err = {
-    from: tried && !from ? 'Pick the first day.' : undefined,
-    to: tried && !to ? 'Pick the last day.' : backward ? 'The last day is before the first.' : over ? true : undefined,
+    from: tried && !from ? 'Select the first day.' : undefined,
+    to: tried && !to ? 'Select the last day.' : backward ? 'The last day is before the first.' : over ? true : undefined,
     cover: tried && !cover ? 'Choose who covers your work.' : undefined,
   }
 
@@ -186,7 +186,7 @@ function useLeaveForm() {
       </div>
       {over && free !== undefined && (
         <Alert tone="error" title={`That’s ${days} working days`}>
-          You have {free} days of {kindLabel(kind).toLowerCase()} left. {lastOk ? `Pick an end date on or before ${fmtDate(lastOk)}, or ask` : 'Ask'} HR about unpaid leave for the extra days.
+          You have {free} days of {kindLabel(kind).toLowerCase()} left. {lastOk ? `Select an end date on or before ${fmtDate(lastOk)}, or ask` : 'Ask'} HR about unpaid leave for the extra days.
         </Alert>
       )}
       {days > 0 && !over && (

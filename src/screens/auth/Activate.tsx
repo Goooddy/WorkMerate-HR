@@ -35,7 +35,7 @@ export function InviteEmail() {
             <span>Subject: Activate your WorkMerate HR account</span>
           </div>
           <hr className="divider" />
-          <p className="body">Hi Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.</p>
+          <p className="body">Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.</p>
           <Btn block to="/activate">Activate my account</Btn>
           <p className="small c2">This link works for 7 days. If you weren’t expecting it, ignore this email or tell HR.</p>
         </div>

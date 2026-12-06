@@ -81,7 +81,7 @@ export function CooperativePage() {
     const id = 'CW-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'withdrawal', title: 'Cooperative withdrawal', sub: `${n0(a)} · waiting for Yetunde Bakare`, status: 'waiting', waitingOn: 'Yetunde Bakare', to: `/requests/${id}`,
-      rejectReason: 'The society’s cash for withdrawals this month is used up. Ask again from 05/01/2027.',
+      rejectReason: 'The cooperative’s withdrawal funds for this month have been fully allocated. Ask again from 05/01/2027.',
       data: { amount: a, balance: c.balance },
     })
     setSheet(false)

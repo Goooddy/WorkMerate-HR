@@ -94,7 +94,7 @@ export function SignInPaused() {
         <h1 className="h2">Sign-in paused for 15 minutes</h1>
         <p className="body c2">The password was wrong 5 times for {email}. You can try again at 09:14, or reset your password now.</p>
       </div>
-      <Alert tone="info">Wasn’t you? Reset your password, then tell HR. Your account is safe — nobody got in.</Alert>
+      <Alert tone="info">Not you? Reset your password and tell HR. No one has accessed your account.</Alert>
       <Btn block to="/forgot-password">Reset password</Btn>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in" onClick={() => setFlag('pwTries', 0)}>Back to sign in</TextLink></div>
     </AuthLayout>

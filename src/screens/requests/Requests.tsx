@@ -40,7 +40,7 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
     full && { label: 'Loan or salary advance', sub: 'Staff loan, salary advance or a partner lender', icon: <HandCoinsIcon />, to: '/loans' },
     full && { label: 'Cooperative', sub: 'Save, borrow or withdraw', icon: <PiggyBankIcon />, to: '/cooperative' },
     { label: 'Letter', sub: 'Employment letter, reference and more', icon: <CertificateIcon />, to: '/requests/new/letter' },
-    { label: 'Expense claim', sub: 'Get back money you spent for work', icon: <CurrencyNgnIcon />, to: '/requests/new/expense' },
+    { label: 'Expense claim', sub: 'Claim back expenses you paid for work', icon: <CurrencyNgnIcon />, to: '/requests/new/expense' },
     { label: 'Training', sub: 'A course or certificate', icon: <GraduationCapIcon />, to: '/requests/new/training' },
     { label: 'Change my details', sub: 'Phone, address and next of kin', icon: <PencilSimpleIcon />, to: '/me/details' },
     { label: 'Raise a concern', sub: 'A grievance, or report wrongdoing', icon: <HandPalmIcon />, to: '/requests/new/concern' },

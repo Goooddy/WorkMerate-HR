@@ -164,7 +164,7 @@ export function JoinCoop() {
     <Page title="Cooperative" back={mobile ? '/me' : '/loans'} backLabel={mobile ? 'Me' : 'Loans & cooperative'} section="Loans & cooperative" width="narrow" heading="McGeorge Staff Cooperative" sub="102 members · run by staff, for staff" dTitle="Loans & cooperative" dSub="">
       {!mobile && <div className="stack g2xs"><h2 className="h3">McGeorge Staff Cooperative</h2><p className="body c2">102 members · run by staff, for staff</p></div>}
       <div className={mobile ? 'list card flush' : 'card list flush checks'}>
-        <Row leadPlain={mobile} lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Pick an amount from ₦5,000 to ₦100,000 a month." />
+        <Row leadPlain={mobile} lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Select an amount from ₦5,000 to ₦100,000 a month." />
         <Row leadPlain={mobile} lead={<HandCoinsIcon />} chevron={false} title="Borrow from the society" sub="Up to twice your savings, 5% flat, over up to 24 months." />
         <Row leadPlain={mobile} lead={<ArrowCounterClockwiseIcon />} chevron={false} title="Take it with you" sub="Your savings are paid back when you withdraw or leave." />
       </div>
@@ -229,7 +229,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
     if (r.status === 'rejected') return (
       <Page title="Request" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Saving change not approved">{SEC} kept your saving at {n0(Number(d.from))} a month.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['What you can do', 'Keep your saving as it is for now, or withdraw part of your savings if you need cash.']]} />
+        <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['What you can do', 'Keep your saving as it is for now, or withdraw part of your savings if you need funds.']]} />
         <Btn block to="/cooperative">Back to statement</Btn>
       </Page>
     )

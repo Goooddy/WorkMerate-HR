@@ -39,7 +39,7 @@ export function AssetsPage() {
               ))}
             </div>
           </div>
-          <Alert tone="info">You return these when you leave. If something is lost, broken or stolen, tell HR straight away.</Alert>
+          <Alert tone="info">You return these when you leave. Report any lost, damaged or stolen item to HR immediately.</Alert>
           <Btn block v="secondary" to="/me/assets/report">Report a lost or broken item</Btn>
         </>
       )}
@@ -304,7 +304,7 @@ export function ReferPage() {
         <Field label="Their full name" required value={name} onChange={setName} placeholder="Ibrahim Danladi" error={tried && !name.trim() ? 'Enter their full name.' : undefined} />
         <Field label="Phone" required type="tel" inputMode="tel" value={phone} onChange={setPhone} placeholder="+234 816 000 2240" error={tried && !phoneOk ? 'Enter a Nigerian mobile number, like +234 816 000 2240.' : undefined} />
         <Field label="Email" optional type="email" value={email} onChange={setEmail} placeholder="name@example.com" />
-        <Select label="How do you know them?" required value={how} onChange={setHow} options={HOW} title="How do you know them?" error={tried && !how ? 'Choose how you know them.' : undefined} />
+        <Select label="Your relationship to the candidate" required value={how} onChange={setHow} options={HOW} title="Your relationship to the candidate" error={tried && !how ? 'Choose how you know them.' : undefined} />
         <div className="full"><Upload label="CV" hint="PDF or Word · optional" file={cv} onFile={setCv} /></div>
         <div className="full">
           <Check checked={told} onChange={setTold} sub={`We’ll text ${first} a link to finish the application.`}>
@@ -371,14 +371,14 @@ export function ResignPage() {
   return (
     <Page title="Resign" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
       <p className="body c2">Before you send this, it’s worth talking to {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</p>
-      <DateField label="Date you’re telling us" required value={date} onChange={setDate} min={TODAY} title="Date you’re telling us" />
+      <DateField label="Date of notice" required value={date} onChange={setDate} min={TODAY} title="Date of notice" />
       <Details variant="stacked-boxed" className="brand" rows={[
         ['Notice in your contract', probation ? '2 weeks (on probation)' : '1 month'],
         ['Last working day', <span className="num">{DAY[last.getDay()]} {fmtDate(last)}</span>],
         ['Unused annual leave', `${leave} days · paid in your final settlement`],
       ]} />
       <Select label="Main reason (optional)" value={reason} onChange={setReason} options={REASONS} title="Main reason" help="Only HR sees this; it helps us understand why people leave" />
-      <Field label="Anything else?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="Thank you for the last four years." />
+      <Field label="Any other comments?" optional multiline maxLength={500} count value={more} onChange={setMore} placeholder="Thank you for the last four years." />
     </Page>
   )
 }
