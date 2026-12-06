@@ -9,6 +9,7 @@ import { PrivacyNotice, NoAccess, InactivityGuard, ComingSoon } from './screens/
 import { Home } from './screens/home/Home'
 import { Notifications, NotificationSettings } from './screens/home/Notifications'
 import { employeeRoutes } from './routes'
+import { SearchPage } from './components/Search'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { s } = useApp()
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="/activate/ready" element={<ActivateReady />} />
           <Route path="/activate/not-approved" element={<ActivateNotApproved />} />
           <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+          <Route path="/search" element={<RequireAuth><SearchPage /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />
           <Route path="/no-access" element={<RequireAuth><NoAccess /></RequireAuth>} />

@@ -1,0 +1,170 @@
+// Search. Figma has no design for search results yet (RESERVATIONS #38), so this is a modest stand-in:
+// a list under the bar on a computer, a full-screen page on the phone. Searches pages, memos, payslips and her requests.
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MagnifyingGlassIcon, XIcon, ClockCounterClockwiseIcon, CaretLeftIcon, ArrowRightIcon, FileTextIcon, ReceiptIcon, ClipboardTextIcon, MegaphoneIcon } from '@phosphor-icons/react'
+import { useApp, type AppState } from '../store/app'
+import { SLIPS } from '../screens/pay/Payslips'
+import { CIRCULAR } from '../screens/memos/Circular'
+import { STATUS_LABEL } from '../data/requests'
+
+interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode }
+
+const PAGES: [string, string, string, string?, string?][] = [
+  ['Home', '/', 'Home', 'dashboard start'],
+  ['Request leave', '/leave/new', 'Leave', 'holiday annual sick casual off days'],
+  ['Leave balance', '/leave/balance', 'Leave', 'days left annual'],
+  ['Clock in', '/clock', 'My time', 'attendance clock out overtime'],
+  ['My times', '/clock/times', 'My time', 'attendance hours late'],
+  ['Requests', '/requests', 'Requests', 'track status'],
+  ['Payslips', '/payslips', 'My pay', 'salary pay slip net'],
+  ['Tax summary', '/tax', 'My pay', 'PAYE income tax'],
+  ['Claim rent relief', '/tax/rent-relief', 'My pay', 'tax rent'],
+  ['Loans and advances', '/loans', 'My pay', 'loan borrow salary advance', 'full'],
+  ['Apply for a staff loan', '/loans/staff', 'My pay', 'loan borrow', 'full'],
+  ['Salary advance', '/loans/advance', 'My pay', 'advance borrow', 'full'],
+  ['Cooperative', '/cooperative', 'My pay', 'savings coop', 'full'],
+  ['Expenses', '/expenses', 'My pay', 'claim receipt refund'],
+  ['New expense claim', '/requests/new/expense', 'My pay', 'claim receipt refund'],
+  ['Contribution passport', '/passport', 'My pay', 'pension NHF PAYE contributions'],
+  ['Letters', '/letters', 'My file', 'employment letter certificate'],
+  ['Request a letter', '/requests/new/letter', 'My file', 'employment letter embassy visa bank'],
+  ['Memos', '/memos', 'My file', 'circulars memo'],
+  ['Documents', '/me/documents', 'My file', 'certificates upload id'],
+  ['Me', '/me', 'My profile', 'profile account'],
+  ['Personal details', '/me/details', 'My profile', 'phone address next of kin email'],
+  ['Beneficiaries', '/me/beneficiaries', 'My profile', 'group life'],
+  ['Bank account', '/me/bank', 'My profile', 'change bank account'],
+  ['Pension', '/me/pension', 'My profile', 'RSA PFA retirement'],
+  ['National Housing Fund (NHF)', '/me/nhf', 'My profile', 'nhf housing'],
+  ['Tax ID and NIN', '/me/tax-id', 'My profile', 'TIN NIN BVN'],
+  ['Job', '/me/job', 'My profile', 'grade title manager'],
+  ['My assets', '/me/assets', 'My profile', 'laptop id card'],
+  ['My insurance', '/me/insurance', 'My profile', 'HMO health life'],
+  ['Appraisals', '/appraisals', 'My growth', 'review performance self-review'],
+  ['My goals', '/appraisals/goals', 'My growth', 'targets'],
+  ['Training', '/training', 'My growth', 'course learning'],
+  ['Ask for training', '/requests/new/training', 'My growth', 'course'],
+  ['Raise a concern', '/requests/new/concern', 'Help', 'whistleblow report grievance'],
+  ['Ask a question', '/me/ask', 'Help', 'help faq'],
+  ['Refer someone for a job', '/me/refer', 'More', 'referral vacancy'],
+  ['Resign', '/me/resign', 'More', 'leave the company quit'],
+  ['Your settings', '/me/settings', 'Settings', 'dark light theme'],
+  ['Notification settings', '/me/notifications', 'Settings', 'email sms'],
+  ['Sign-in and security', '/me/security', 'Settings', 'password devices'],
+  ['Privacy and consent', '/me/privacy', 'Settings', 'data location'],
+]
+
+function hitsFor(s: AppState, q: string): Hit[] {
+  const t = q.trim().toLowerCase()
+  if (!t) return []
+  const words = t.split(/\s+/)
+  const has = (hay: string) => { const h = hay.toLowerCase(); return words.every((w) => h.includes(w)) }
+  const full = s.plan === 'full'
+  const out: Hit[] = []
+  PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
+  const memos = [
+    ...(s.persona === 'halima' || s.persona === 'zainab' ? [{ title: CIRCULAR.title, sub: `Circular · ${CIRCULAR.ref}`, to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> }] : []),
+    { title: 'Christmas closure', sub: 'Circular · MCG/ADM/2026/196', to: '/memos/old/christmas-closure', icon: <MegaphoneIcon /> },
+    { title: 'Overtime policy', sub: 'Memo · MCG/HR/2026/188', to: '/memos/old/overtime-policy', icon: <FileTextIcon /> },
+  ]
+  memos.forEach((m) => { if (has(`${m.title} ${m.sub} memo circular`)) out.push({ group: 'Memos', ...m }) })
+  if (s.persona !== 'aisha') SLIPS.forEach((p) => { if (has(`${p.name} ${p.year} payslip pay ${p.net}`)) out.push({ group: 'Payslips', title: `${p.name} ${p.year}`, sub: `${p.preview ? 'Preview · ' : ''}Net pay ${p.net}`, to: `/payslips/${p.id}`, icon: <ReceiptIcon /> }) })
+  s.requests.filter((r) => r.persona === s.persona && r.status !== 'cancelled').forEach((r) => {
+    if (has(`${r.title} ${r.sub} ${r.id} ${r.type} request ${STATUS_LABEL[r.status]}`)) out.push({ group: 'Requests', title: r.title, sub: `${STATUS_LABEL[r.status]} · ${r.id}`, to: r.to ?? `/requests/${r.id}`, icon: <ClipboardTextIcon /> })
+  })
+  return out
+}
+
+function Results({ q, onPick, recent, onRecent, onClear }: { q: string; onPick: (h: Hit) => void; recent: string[]; onRecent: (r: string) => void; onClear: () => void }) {
+  const { s } = useApp()
+  const hits = hitsFor(s, q)
+  if (!q.trim()) {
+    if (!recent.length) return <p className="small c2 search-note">Search pages, memos, payslips and your requests.</p>
+    return (
+      <div className="stack gxs">
+        <div className="row search-head"><span className="label c2 grow">Recent searches</span><button className="link small" onClick={onClear}>Clear</button></div>
+        {recent.map((r) => <button key={r} className="menu-item" onClick={() => onRecent(r)}><ClockCounterClockwiseIcon /><span className="ellipsis">{r}</span></button>)}
+      </div>
+    )
+  }
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.</span></div>
+  const groups = [...new Set(hits.map((h) => h.group))]
+  return (
+    <div className="stack gsm" role="listbox" aria-label="Search results">
+      {groups.map((g) => (
+        <div key={g} className="stack g2xs">
+          <span className="label c2 search-head">{g}</span>
+          {hits.filter((h) => h.group === g).slice(0, 6).map((h) => (
+            <button key={h.group + h.to + h.title} role="option" aria-selected={false} className="menu-item search-hit" onClick={() => onPick(h)}>
+              {h.icon}<span className="stack g2xs grow" style={{ minWidth: 0 }}><span className="ellipsis">{h.title}</span><span className="small c2 ellipsis">{h.sub}</span></span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function useRecent() {
+  const { flag, setFlag } = useApp()
+  const recent = flag<string[]>('recentSearches') ?? []
+  return {
+    recent,
+    remember: (q: string) => { const t = q.trim(); if (t) setFlag('recentSearches', [t, ...recent.filter((r) => r !== t)].slice(0, 5)) },
+    clear: () => setFlag('recentSearches', []),
+  }
+}
+
+/** Computer: the search bar in the top bar, with results in a list under it. */
+export function TopbarSearch() {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const { recent, remember, clear } = useRecent()
+  useEffect(() => {
+    const off = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', off)
+    return () => document.removeEventListener('mousedown', off)
+  }, [])
+  const pick = (h: Hit) => { remember(q); setOpen(false); setQ(''); nav(h.to) }
+  return (
+    <div className="search-wrap" ref={box}>
+      <label className="topbar-search"><MagnifyingGlassIcon size={16} />
+        <input placeholder="Search pages, memos, payslips" aria-label="Search" value={q} onFocus={() => setOpen(true)}
+          onChange={(e) => { setQ(e.target.value); setOpen(true) }}
+          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter') { const first = box.current?.querySelector<HTMLButtonElement>('.search-hit'); first?.click() } }} />
+        {q && <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button>}
+      </label>
+      {open && <div className="popover search-pop"><Results q={q} onPick={pick} recent={recent} onRecent={setQ} onClear={clear} /></div>}
+    </div>
+  )
+}
+
+/** Phone: the search icon in the top bar. */
+export function SearchButton() {
+  const nav = useNavigate()
+  return <button className="icon-btn" aria-label="Search" onClick={() => nav('/search')}><MagnifyingGlassIcon /></button>
+}
+
+/** Phone: full-screen search. */
+export function SearchPage() {
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const { recent, remember, clear } = useRecent()
+  return (
+    <div className="m-shell search-screen">
+      <header className="topbar">
+        <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}><CaretLeftIcon /></button>
+        <label className="topbar-search grow"><MagnifyingGlassIcon size={16} />
+          <input autoFocus placeholder="Search pages, memos, payslips" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+          {q && <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button>}
+        </label>
+      </header>
+      <main className="m-content">
+        <Results q={q} onPick={(h) => { remember(q); nav(h.to, { replace: true }) }} recent={recent} onRecent={setQ} onClear={clear} />
+      </main>
+    </div>
+  )
+}

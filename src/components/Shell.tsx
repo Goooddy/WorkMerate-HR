@@ -3,10 +3,11 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   HouseIcon, FileTextIcon, CalendarBlankIcon, FingerprintIcon, ClipboardTextIcon, ReceiptIcon, HandCoinsIcon,
   CurrencyNgnIcon, ListChecksIcon, StarIcon, GraduationCapIcon, CertificateIcon, UserCircleIcon, GearIcon,
-  SidebarSimpleIcon, BellIcon, MagnifyingGlassIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
+  SidebarSimpleIcon, BellIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
   WifiSlashIcon, type Icon,
 } from '@phosphor-icons/react'
 import { Logo } from './Logo'
+import { TopbarSearch, SearchButton } from './Search'
 import { Avatar, cx } from './ui'
 import { useApp } from '../store/app'
 import { useIsMobile } from './useIsMobile'
@@ -159,6 +160,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         <header className="topbar">
           {back && <button className="icon-btn" aria-label={`Back${backLabel ? ' to ' + backLabel : ''}`} onClick={() => (back === '-1' ? nav(-1) : nav(back))}><CaretLeftIcon /></button>}
           <span className={cx('h3 grow ellipsis', !back && 'pad-l')}>{title}</span>
+          <SearchButton />
           <Bell />
           <Link to="/me" className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
         </header>
@@ -178,7 +180,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
       <div className="d-main">
         <header className="topbar">
           <span className="h2 grow ellipsis">{section ?? title}</span>
-          <label className="topbar-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search staff, memos, payslips" aria-label="Search" /></label>
+          <TopbarSearch />
           <Bell />
           <span className="vdiv" />
           <AccountMenu />

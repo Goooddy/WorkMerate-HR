@@ -11,7 +11,7 @@ import { groupDigits, naira, parseNaira } from '../../data/dates'
 import { ResultHead } from '../common'
 
 interface Line { k: ReactNode; v: string; note?: string }
-interface Slip { id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean }
+export interface Slip { id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean }
 
 const BASE_EARN: Line[] = [
   { k: 'Basic', v: '₦155,000.00' }, { k: 'Housing', v: '₦46,500.00' }, { k: 'Transport', v: '₦31,000.00' }, { k: 'Other allowances', v: '₦77,500.00' },

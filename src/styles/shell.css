@@ -91,3 +91,13 @@
 /* Phone top bar is fixed, so the offline banner sits just under it */
 .m-shell > .banner { margin-top: calc(56px + env(safe-area-inset-top)); }
 .m-shell > .banner + .m-content { padding-top: var(--inset-xl); }
+/* Search (stand-in until Figma designs it) */
+.search-wrap { position: relative; }
+.search-pop { top: calc(100% + 4px); right: 0; width: 400px; max-height: 440px; padding: var(--inset-sm); }
+.search-head { padding: var(--inset-xs) var(--inset-sm) 0; }
+.search-note { padding: var(--inset-sm); }
+.search-hit svg { flex: none; color: var(--color-icon-secondary); }
+.topbar-search .icon-btn.sm, .m-shell > .topbar .topbar-search .icon-btn.sm { width: 24px; height: 24px; }
+.search-screen > .topbar .topbar-search { width: auto; height: 40px; margin-right: var(--inset-sm); }
+.search-screen > .topbar .topbar-search input { font-size: 16px; }
+.search-screen .menu-item { min-height: 56px; }
