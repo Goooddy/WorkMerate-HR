@@ -553,7 +553,7 @@ export function Calendar({ value, onPick, range, min, max, booked = [], counting
   const [month, setMonth] = useState(new Date(start.getFullYear(), start.getMonth(), 1))
   const [view, setView] = useState<'days' | 'months' | 'years'>(startView ?? 'days')
   const [yearPage, setYearPage] = useState(start.getFullYear() - (start.getFullYear() % 12))
-  const first = (month.getDay() + 6) % 7
+  const first = month.getDay()
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const today = new Date(2026, 11, 4)
   const cells: (Date | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))]
@@ -594,7 +594,7 @@ export function Calendar({ value, onPick, range, min, max, booked = [], counting
       {view === 'days' && (
         <>
           <div className="cal-grid">
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="dow" aria-hidden>{d}</span>)}
+            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <span key={i} className="dow" aria-hidden>{d}</span>)}
             {cells.map((d, i) => {
               if (!d) return <span key={i} />
               const wk = counting && (d.getDay() === 0 || d.getDay() === 6)
