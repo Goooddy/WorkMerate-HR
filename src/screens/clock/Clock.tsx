@@ -1,0 +1,402 @@
+// Clock in and out (Figma E7, E14 · 02, S8 · 06). The clock screens are dated Thursday 03/12/2026, as in Figma.
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  FingerprintIcon, CheckCircleIcon, MapPinIcon, SignOutIcon, CloudSlashIcon, XCircleIcon, HourglassMediumIcon, InfoIcon,
+} from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Skeleton, TextLink, Toggle, Upload, useLoading } from '../../components/ui'
+import { useApp } from '../../store/app'
+import { outcomeFor } from '../../data/requests'
+import { homeFor } from '../../data/story'
+import { ResultHead, useManager } from '../common'
+
+export interface ClockState { in?: string; out?: string; ot?: string; locAsked?: boolean; tries?: number; queued?: boolean }
+
+const IN_AT = '07:52'
+const OUT_AT = '19:10'
+const CLOCK_DATE = 'Thursday, 03/12/2026'
+
+/** Clock state for the signed-in person. Halima and Tunde start the day not clocked in; others are already in. */
+export function useClock() {
+  const { s, pflag, setPflag } = useApp()
+  const saved = pflag<ClockState>('clock')
+  const startIn = s.persona === 'halima' || s.persona === 'tunde' || s.persona === 'aisha' ? undefined : homeFor(s.persona, s).clockIn
+  const c: ClockState = saved ?? { in: startIn }
+  return { c, save: (p: Partial<ClockState>) => setPflag('clock', { ...c, ...p }) }
+}
+
+interface DayRow { key: string; day: string; in: string; out: string; worked: string; late?: boolean; lateBy?: string }
+const THIS_WEEK: DayRow[] = [
+  { key: '30-11', day: 'Mon 30/11', in: '07:58', out: '17:05', worked: '8 h 07 min' },
+  { key: '01-12', day: 'Tue 01/12', in: '08:03', out: '17:01', worked: '7 h 58 min' },
+  { key: '02-12', day: 'Wed 02/12', in: '08:02', out: '17:04', worked: '8 h 02 min' },
+]
+const LAST_WEEK: DayRow[] = [
+  { key: '23-11', day: 'Mon 23/11', in: '07:55', out: '17:02', worked: '8 h 07 min' },
+  { key: '24-11', day: 'Tue 24/11', in: '08:21', out: '17:30', worked: '8 h 09 min', late: true, lateBy: '21 minutes after the start' },
+  { key: '25-11', day: 'Wed 25/11', in: '07:58', out: '17:04', worked: '8 h 06 min' },
+  { key: '26-11', day: 'Thu 26/11', in: '08:00', out: '17:10', worked: '8 h 10 min' },
+  { key: '27-11', day: 'Fri 27/11', in: '07:57', out: '17:00', worked: '8 h 03 min' },
+]
+const ALL_DAYS = [...THIS_WEEK, ...LAST_WEEK]
+
+function siteFor(location: string) {
+  return location === 'Kano branch' ? 'Kano branch, Bompai Road' : location
+}
+
+function useCorrection(key: string) {
+  const { s } = useApp()
+  return s.requests.find((r) => r.persona === s.persona && r.type === 'correction' && r.data?.day === key)
+}
+
+function WeekRows({ rows, today }: { rows: DayRow[]; today?: { label: string; sub: string; badge: React.ReactNode } }) {
+  const { s } = useApp()
+  return (
+    <div className="list card flush">
+      {rows.map((r) => {
+        const corr = s.requests.find((x) => x.persona === s.persona && x.type === 'correction' && x.data?.day === r.key)
+        const fixed = corr?.status === 'approved'
+        const late = r.late && !fixed
+        return (
+          <Row key={r.key} to={`/clock/times/${r.key}`} title={<span className="num">{r.day}</span>}
+            sub={<span className="num">{fixed ? '08:00' : r.in} – {r.out} · {fixed ? '8 h 30 min' : r.worked}</span>}
+            end={corr?.status === 'waiting' ? <Badge tone="warning">Correction asked</Badge> : late ? <Badge tone="error">Late</Badge> : <Badge tone="success">On time</Badge>} />
+        )
+      })}
+      {today && <Row title={<span className="num">{today.label}</span>} sub={<span className="num">{today.sub}</span>} end={today.badge} />}
+    </div>
+  )
+}
+
+function TodayRow() {
+  const { c } = useClock()
+  const { s } = useApp()
+  const ot = s.requests.find((r) => r.id === c.ot)
+  if (c.out) return { label: 'Thu 03/12', sub: `${c.in} – ${c.out} · 10 h 18 min`, badge: ot ? <Badge tone={ot.status === 'approved' ? 'success' : ot.status === 'rejected' ? 'error' : 'warning'}>{ot.status === 'approved' ? 'Overtime approved' : ot.status === 'rejected' ? 'Overtime not approved' : 'Overtime asked'}</Badge> : <Badge>Clocked out</Badge> }
+  if (c.in) return { label: 'Thu 03/12', sub: `${c.in} – still in`, badge: c.queued ? <Badge tone="warning">Waiting to send</Badge> : <Badge tone="info">Clocked in</Badge> }
+  return { label: 'Thu 03/12', sub: 'Shift 08:00 – 17:00', badge: <Badge>Not in yet</Badge> }
+}
+
+export function ClockPage() {
+  const app = useApp()
+  const { s, person, toast } = app
+  const nav = useNavigate()
+  const m = useManager()
+  const { c, save } = useClock()
+  const loading = useLoading()
+  const today = TodayRow()
+  const site = siteFor(person.location)
+  const ot = s.requests.find((r) => r.id === c.ot)
+
+  // A clock-in saved offline sends itself when the connection comes back.
+  useEffect(() => {
+    if (s.online && c.queued) { save({ queued: false }); toast({ text: `Your clock-in at ${c.in} was sent.`, tone: 'success' }) }
+  }, [s.online, c.queued]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const tooFar = s.persona === 'tunde' && !c.in && (c.tries ?? 0) === 1
+
+  const clockIn = () => {
+    if (!c.locAsked) { nav('/clock/location'); return }
+    // Tunde is out on the road: his first try is too far from the office.
+    if (s.persona === 'tunde' && !c.tries) { save({ tries: 1 }); return }
+    save({ in: IN_AT, queued: !s.online, tries: 2 })
+  }
+
+  let hero
+  if (tooFar) {
+    hero = (
+      <>
+        <ResultHead tone="error" icon={<MapPinIcon />} title={<span className="num">07:55 · Can’t clock in here</span>}>
+          <div className="stack gsm" style={{ alignItems: 'inherit' }}>
+            <Badge tone="error">2.4 km from {person.location}</Badge>
+            <p>You need to be within 150 m of {site}. Working somewhere else today? Ask {m.first} {m.name.split(' ')[1]} to record your time.</p>
+          </div>
+        </ResultHead>
+        <div className="stack gsm">
+          <Btn v="secondary" block onClick={() => toast(`Asked ${m.name} to record your time for 03/12.`)}>Ask {m.first} to record it</Btn>
+          <Btn v="tertiary" block onClick={clockIn}>Try again</Btn>
+        </div>
+      </>
+    )
+  } else if (c.out) {
+    hero = (
+      <>
+        <ResultHead tone="neutral" icon={<SignOutIcon />} title={<span className="num">{c.out} · Clocked out</span>}>
+          {ot ? <Badge tone={ot.status === 'approved' ? 'success' : ot.status === 'rejected' ? 'error' : 'warning'}>{ot.status === 'approved' ? 'Overtime approved' : ot.status === 'rejected' ? 'Overtime not approved' : `Overtime sent to ${m.first}`}</Badge> : 'Have a good evening.'}
+        </ResultHead>
+        <Details variant="stacked-boxed" rows={[['In', <span className="num">{c.in}</span>], ['Out', <span className="num">{c.out}</span>], ['Worked', <span className="num">10 h 18 min</span>]]} />
+        {ot && ot.status !== 'waiting' && <Btn v="secondary" block to={`/clock/overtime/${ot.id}`}>See {m.first}’s decision</Btn>}
+        <Btn block v={ot && ot.status !== 'waiting' ? 'tertiary' : 'secondary'} to="/">Back to Home</Btn>
+      </>
+    )
+  } else if (c.in) {
+    hero = (
+      <>
+        <ResultHead tone={c.queued ? 'warning' : 'success'} icon={c.queued ? <CloudSlashIcon /> : <CheckCircleIcon />} title={<span className="num">{c.in} · Clocked in</span>}>
+          <div className="stack gsm" style={{ alignItems: 'inherit' }}>
+            {c.queued ? <Badge tone="warning">Waiting to send</Badge> : <Badge tone="success">Sent</Badge>}
+            <p>{c.queued
+              ? 'Saved on this phone with your location. It sends when you’re back online. On Android that happens by itself; on iPhone, open the app again once you have internet.'
+              : 'You’re 8 minutes early. Clock out when you leave — your manager sees your hours at the end of the week.'}</p>
+          </div>
+        </ResultHead>
+        <Details variant="stacked-boxed" rows={[['Site', site], ['Shift', <span className="num">08:00 – 17:00</span>], ['This week', <span className="num">4 days on time · 0 late</span>]]} />
+        <Btn v="secondary" block to="/clock/out">Clock out</Btn>
+      </>
+    )
+  } else {
+    hero = (
+      <>
+        <button className="clock-btn" onClick={clockIn} aria-label="Tap to clock in">
+          <FingerprintIcon />
+          <span className="h1 num">{s.persona === 'tunde' ? '07:55' : IN_AT}</span>
+          <span className="body c2">Tap to clock in</span>
+        </button>
+        <div className="stack gsm" style={{ alignItems: 'center' }}>
+          {s.online ? <Badge tone="success">At {person.location}</Badge> : <Badge tone="warning">Offline · it sends later</Badge>}
+          <p className="small c2 center">Your location is checked once, when you tap. It isn’t followed during the day.</p>
+        </div>
+        <Details variant="stacked-boxed" rows={[['Site', site], ['Shift', <span className="num">08:00 – 17:00</span>]]} />
+      </>
+    )
+  }
+
+  return (
+    <Page title="Clock in" back="/" backLabel="Home" width="narrow" sub={<span className="num">{CLOCK_DATE}</span>}>
+      {loading ? <Skeleton lines={4} /> : (
+        <>
+          <div className="card stack glg">{hero}</div>
+          <div className="stack gsm">
+            <h2 className="h4">This week</h2>
+            <WeekRows rows={THIS_WEEK} today={today} />
+            <TextLink to="/clock/times" caret>See all my times</TextLink>
+          </div>
+        </>
+      )}
+    </Page>
+  )
+}
+
+/** E14 · 02: first time only, before the first clock-in. */
+export function ClockLocation() {
+  const { save } = useClock()
+  const { s, toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const allow = () => {
+    save({ locAsked: true, ...(s.persona === 'tunde' ? { tries: 1 } : { in: IN_AT, queued: !s.online, tries: 2 }) })
+    try { navigator.geolocation?.getCurrentPosition(() => {}, () => {}) } catch { /* the prototype doesn't use the result */ }
+    nav('/clock', { replace: true })
+  }
+  return (
+    <Page title="Clock in" back="/clock" backLabel="Clock in" width="narrow" noHeading>
+      <ResultHead tone="info" icon={<MapPinIcon />} title="Allow location when you clock in?" />
+      <Details variant="stacked-boxed" rows={[
+        ['When', 'Only at the moment you tap Clock in or Clock out'],
+        ['What we check', 'That you’re within 150 m of your branch'],
+        ['What we don’t do', 'Follow you during the day or keep a map of where you go'],
+      ]} />
+      <Alert tone="info">If you say no, you can still clock in: ask {m.first} to record your time.</Alert>
+      <div className="stack gsm">
+        <Btn block onClick={allow}>Allow when I clock in</Btn>
+        <Btn block v="secondary" onClick={() => { toast(`Location is off. Ask ${m.first} to record your time today.`); nav('/clock') }}>Not now</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** E7 · 04 Clock out, with the option to ask for overtime. */
+export function ClockOut() {
+  const { s, toast, addRequest } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const { c, save } = useClock()
+  const [ask, setAsk] = useState(true)
+  const [why, setWhy] = useState('')
+  const [err, setErr] = useState('')
+  useEffect(() => { if (!c.in) nav('/clock', { replace: true }) }, [c.in, nav])
+  const send = () => {
+    if (ask && !why.trim()) { setErr('Say what the extra time was for.'); return }
+    let ot: string | undefined
+    if (ask) {
+      const id = 'OT-' + Date.now().toString().slice(-4)
+      addRequest({
+        persona: s.persona, type: 'overtime', title: 'Overtime · 2 h 10 min', sub: `03/12 · waiting for ${m.name}`, status: 'waiting',
+        waitingOn: m.name, data: { autoDecide: outcomeFor(s.persona), why }, id, to: `/clock/overtime/${id}`,
+        rejectReason: 'Extra hours need my OK before the shift.',
+      })
+      ot = id
+      toast(`2 extra hours sent to ${m.name} for approval.`)
+    } else toast(`Clocked out at ${OUT_AT}.`)
+    save({ out: OUT_AT, ot })
+    nav('/clock')
+  }
+  return (
+    <Page title="Clock out" back="/clock" backLabel="Clock in" width="narrow" sub={<span className="num">{CLOCK_DATE}</span>}
+      bar={<Btn block onClick={send}>{ask ? 'Send' : 'Done'}</Btn>}>
+      <div className="card stack glg">
+        <ResultHead tone="neutral" icon={<SignOutIcon />} title={<span className="num">{OUT_AT} · Clocked out</span>}>
+          <div className="stack gsm" style={{ alignItems: 'inherit' }}>
+            <Badge tone="info">2 h 10 min past your shift</Badge>
+            <p>Your shift ended at 17:00. Extra time only counts as overtime if your manager approves it.</p>
+          </div>
+        </ResultHead>
+        <Details variant="stacked-boxed" rows={[['In', <span className="num">{c.in}</span>], ['Out', <span className="num">{OUT_AT}</span>], ['Worked', <span className="num">10 h 18 min</span>]]} />
+        <Toggle checked={ask} onChange={setAsk} label={`Ask ${m.first} to approve 2 h 10 min as overtime`} sub="Paid at 1.5× in your next pay if approved" />
+        {ask && <Field label="What was it for?" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr('') }} placeholder="Month-end customer calls backlog." error={err} />}
+      </div>
+    </Page>
+  )
+}
+
+/** E7 · 08 / E7 · 07 Overtime decided. */
+export function OvertimeOutcome() {
+  const { id } = useParams()
+  const { s } = useApp()
+  const m = useManager()
+  const r = s.requests.find((x) => x.id === id)
+  if (!r) return <Page title="Request" back="/clock" backLabel="Clock in"><Alert tone="error">We couldn’t find this request.</Alert><Btn to="/clock">Back to Clock in</Btn></Page>
+  return (
+    <Page title="Request" back="/clock" backLabel="Clock in" width="narrow" noHeading>
+      {r.status === 'waiting' ? (
+        <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`Waiting for ${m.name}`}>You asked for 2 h 10 min of overtime on 03/12. We’ll tell you when {m.first} decides.</ResultHead>
+      ) : r.status === 'approved' ? (
+        <>
+          <ResultHead tone="success" icon={<CheckCircleIcon />} title="Overtime approved">{m.name} approved 2 h 10 min of overtime for 03/12. It’s paid at 1.5× with your December pay.</ResultHead>
+          <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Thanks for clearing the month-end backlog.']]} />
+        </>
+      ) : (
+        <>
+          <ResultHead tone="error" icon={<XCircleIcon />} title="Overtime not approved">{m.name} didn’t approve 2 extra hours on 03/12. They’re still on your timesheet but aren’t paid.</ResultHead>
+          <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason]]} />
+        </>
+      )}
+      <Btn block to="/clock">Back to Clock in</Btn>
+    </Page>
+  )
+}
+
+/** E7 · 10 My times */
+export function MyTimes() {
+  const m = useManager()
+  const { toast } = useApp()
+  const loading = useLoading()
+  const today = TodayRow()
+  const corr = useCorrection('24-11')
+  const lateDays = corr?.status === 'approved' ? 0 : 1
+  return (
+    <Page title="My times" back="/clock" backLabel="Clock in" width="narrow">
+      {loading ? <Skeleton lines={6} /> : (
+        <>
+          <Details variant="card" rows={[
+            ['November', <span className="num">{lateDays} late day{lateDays === 1 ? '' : 's'} · 0 absent</span>],
+            ['Rules', `15 minutes’ grace · 3 late days in a month alerts ${m.first} · lateness doesn’t come off your pay`],
+          ]} />
+          <div className="stack gsm">
+            <h2 className="h4 num">This week · 30/11 – 04/12</h2>
+            <WeekRows rows={THIS_WEEK} today={today} />
+          </div>
+          <div className="stack gsm">
+            <h2 className="h4 num">Last week · 23/11 – 27/11</h2>
+            <WeekRows rows={LAST_WEEK} />
+          </div>
+          <Row title="Earlier weeks" onClick={() => toast('Earlier weeks aren’t in this prototype.')} className="card" />
+        </>
+      )}
+    </Page>
+  )
+}
+
+/** E7 · 11 a day; E7 · 12 / 13 / 14 after asking for a correction. */
+export function DayTimes() {
+  const { day = '' } = useParams()
+  const { person } = useApp()
+  const m = useManager()
+  const d = ALL_DAYS.find((x) => x.key === day)
+  const corr = useCorrection(day)
+  if (!d) return <Page title="My times" back="/clock/times" backLabel="My times"><Alert tone="error">No record for this day.</Alert></Page>
+  const fixed = corr?.status === 'approved'
+  return (
+    <Page title={d.day} back="/clock/times" backLabel="My times" width="narrow">
+      <Details variant="card" rows={[
+        ['Shift', <span className="num">08:00 – 17:00 · 15 minutes’ grace</span>],
+        ['Clocked in', <span className="num">{fixed ? `08:00 · corrected by ${m.name} on 25/11` : `${d.in}${d.lateBy ? ' · ' + d.lateBy : ''}`}</span>],
+        ['Clocked out', <span className="num">{d.out}</span>],
+        ['Worked', <span className="num">{fixed ? '8 h 30 min' : d.worked}</span>],
+        ['Recorded', `From the app at ${siteFor(person.location)}`],
+      ]} />
+      {!corr && (
+        <>
+          <Alert tone="info">Something wrong with this time? Ask {m.first} to correct it. {m.first} sees your note next to the app’s record.</Alert>
+          <Btn block v="secondary" to={`/clock/times/${day}/correct`}>Ask {m.first} to correct it</Btn>
+        </>
+      )}
+      {corr?.status === 'waiting' && (
+        <Alert tone="info" icon={<HourglassMediumIcon />}>
+          You asked {m.first} to change your clock-in from {d.in} to {String(corr.data?.to)}: “{String(corr.data?.why)}”{corr.data?.photo ? ' Photo of the register attached.' : ''} Waiting for {m.first}.
+        </Alert>
+      )}
+      {corr?.status === 'approved' && <Alert tone="success">{m.first} approved your correction: “Reader was down that morning, register confirms 07:58.” This day now counts as on time.</Alert>}
+      {corr?.status === 'rejected' && (
+        <>
+          <Alert tone="error">{m.first} kept {d.in}: “The reader was working that morning and the register shows 08:19.” The day stays late. It doesn’t come off your pay.</Alert>
+          <Btn block v="secondary" to="/clock/times">Back to My times</Btn>
+        </>
+      )}
+    </Page>
+  )
+}
+
+/** E7 · 15 Ask the manager to correct a time. */
+export function CorrectTime() {
+  const { day = '' } = useParams()
+  const { s, addRequest, toast } = useApp()
+  const m = useManager()
+  const nav = useNavigate()
+  const d = ALL_DAYS.find((x) => x.key === day) ?? LAST_WEEK[1]
+  const [what, setWhat] = useState('in')
+  const [time, setTime] = useState('')
+  const [why, setWhy] = useState('')
+  const [photo, setPhoto] = useState<string>()
+  const [err, setErr] = useState<{ time?: string; why?: string }>({})
+  const send = () => {
+    const e: typeof err = {}
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) e.time = 'Enter a time like 08:00.'
+    if (!why.trim()) e.why = 'Say what happened.'
+    setErr(e)
+    if (Object.keys(e).length) return
+    addRequest({
+      persona: s.persona, type: 'correction', title: `Time correction · ${d.day}`, sub: `${d.in} → ${time} · waiting for ${m.name}`, status: 'waiting',
+      waitingOn: m.name, to: `/clock/times/${day}`, id: 'TC-' + Date.now().toString().slice(-4),
+      data: { day, to: time, why, photo, what, autoDecide: outcomeFor(s.persona) },
+      rejectReason: 'The reader was working that morning and the register shows 08:19.',
+    })
+    toast(`Sent to ${m.name}. We’ll tell you when ${m.first} decides.`)
+    nav(`/clock/times/${day}`, { replace: true })
+  }
+  return (
+    <Page title={`Correct ${d.day}`} back={`/clock/times/${day}`} backLabel={d.day} width="form" bar={<Btn block onClick={send}>Send to {m.first}</Btn>}>
+      <div className="stack gsm">
+        <h2 className="h4">What the app recorded</h2>
+        <Details variant="stacked-boxed" rows={[['Clocked in', <span className="num">{d.in}{d.late ? ' · late' : ''}</span>], ['Clocked out', <span className="num">{d.out}</span>]]} />
+      </div>
+      <div className="stack gsm">
+        <h2 className="h4">What’s wrong?</h2>
+        <RadioCards name="what" value={what} onChange={setWhat} options={[
+          { value: 'in', label: 'My clock-in time', sub: `I got in earlier than ${d.in}` },
+          { value: 'out', label: 'My clock-out time', sub: 'I left at a different time' },
+        ]} />
+      </div>
+      <div className="form-grid">
+        <Field label={what === 'in' ? 'Correct clock-in time' : 'Correct clock-out time'} required inputMode="numeric" placeholder={what === 'in' ? '08:00' : '17:00'} value={time} onChange={(v) => { setTime(v); setErr({ ...err, time: undefined }) }} error={err.time} maxLength={5} />
+        <Field className="full" label="What happened?" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr({ ...err, why: undefined }) }} error={err.why}
+          placeholder="The gate reader was down. I signed the paper register at 07:58 — Zainab was at the desk." />
+        <div className="full"><Upload label="Add a photo of the register (optional)" file={photo} onFile={setPhoto} /></div>
+      </div>
+      <Alert tone="info" icon={<InfoIcon />}>
+        {m.first} sees your note and photo next to the app’s record: {what === 'in' ? `in ${d.in}` : `out ${d.out}`}, asked for {time || '…'}. If {m.first} approves, the day counts as on time. If not, it stays as it is — lateness doesn’t come off your pay.
+      </Alert>
+    </Page>
+  )
+}

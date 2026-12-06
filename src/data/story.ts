@@ -1,6 +1,7 @@
 // The story: sample data for each demo person. Where a Figma screen shows a figure, the screen wins.
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
+import { leaveFor } from './leave'
 
 export interface TodoItem { title: string; sub: string; to: string; titleDesktop?: string; subDesktop?: string; badge?: string; action?: string; key?: string }
 export interface HomeData {
@@ -18,12 +19,23 @@ export interface HomeData {
 
 const DATE = 'Friday, 04/12/2026'
 
+/** Halima's leave card follows what she has booked in the demo (Figma shows 8 days once 22/12 – 31/12 is booked). */
+function halimaLeave(s: AppState) {
+  const L = leaveFor(s)
+  const next = L.booked.filter((r) => r.data?.kind === 'annual')[0]
+  const range = next ? `${String(next.data?.from).slice(0, 5)} – ${String(next.data?.to).slice(0, 5)}` : ''
+  return {
+    leaveLeft: `${L.annualFree} days`,
+    leaveMeta: next ? `Annual · ${range} ${next.status === 'approved' ? 'booked' : 'waiting'}` : 'Annual · nothing booked yet',
+  }
+}
+
 export function homeFor(p: PersonaId, s: AppState): HomeData {
   const f = s.flags
   const bank = s.requests.find((r) => r.id === 'BNK-0412')
   const todo: TodoItem[] = []
-  if (p === 'halima' || p === 'zainab' || p === 'kunle' || p === 'tunde') {
-    if (!f.circularConfirmed) todo.push({ key: 'circular', title: 'Read and confirm a circular', sub: 'MCG/ADM/2026/208 · confirm by tomorrow', titleDesktop: 'Read and confirm circular MCG/ADM/2026/208', subDesktop: 'New overtime rules · confirm by 05/12', to: '/memos/MCG-ADM-2026-208', action: 'Read' })
+  if (p === 'halima' || p === 'zainab') {
+    if (!f[p + ':circularConfirmed']) todo.push({ key: 'circular', title: 'Read and confirm a circular', sub: 'MCG/ADM/2026/208 · confirm by tomorrow', titleDesktop: 'Read and confirm circular MCG/ADM/2026/208', subDesktop: 'New closing time for the Kano branch · confirm by 11/12', to: '/memos/MCG-ADM-2026-208', action: 'Read' })
   }
   if (p === 'halima' && bank && bank.status === 'waiting') {
     todo.push({ key: 'bank', title: 'Bank change to Access Bank', sub: 'With HR, then the MD', to: '/requests/BNK-0412', badge: 'In progress' })
@@ -41,7 +53,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
       return { date: DATE, clockIn: '07:59', leaveLeft: '15 days', leaveMeta: 'Annual · nothing booked', lastPay: '₦251,880.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', coop: '₦180,000.00', coopMeta: '₦15,000 a month', todo }
     default:
       return {
-        date: DATE, clockIn: '07:56', leaveLeft: '8 days', leaveMeta: 'Annual · 22/12 – 31/12 booked',
+        date: DATE, ...halimaLeave(s),
         lastPay: '₦233,270.50', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips/2026-11',
         coop: '₦260,000.00', coopMeta: '₦20,000 a month', todo,
       }

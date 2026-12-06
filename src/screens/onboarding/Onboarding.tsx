@@ -184,7 +184,7 @@ export function OnboardingStep() {
       <Head title="About you">We’ve filled in what you gave us when you applied. Check it and add anything missing.</Head>
       <div className="form-grid">
         <Field label="Full name" required value={f.name} onChange={u('name')} error={errs.name} />
-        <DateField label="Date of birth" required value={f.dob} onChange={u('dob')} error={errs.dob} />
+        <DateField dob max={new Date(2026, 11, 4)} label="Date of birth" required value={f.dob} onChange={u('dob')} error={errs.dob} />
         <Field label="Phone" required type="tel" value={f.phone} onChange={u('phone')} error={errs.phone} />
         <Field label="Personal email" required type="email" value={f.email} onChange={u('email')} error={errs.email} />
         <p className="full body c2">Home address</p>

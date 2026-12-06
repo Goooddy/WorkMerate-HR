@@ -105,7 +105,7 @@ export function ActivateDob() {
       <Step n={2} label="Match your record" />
       <div className="stack gsm"><h1 className="h1">What’s your date of birth?</h1><p className="body c2">We check it against your HR record so only you can activate this account.</p></div>
       {wrong && <Alert tone="error" title="That doesn’t match your HR record">You have {Math.max(0, tries - 1)} more tries. If you’re sure it’s right, your record may be wrong — contact HR to fix it.</Alert>}
-      <DateField label="Date of birth" required value={dob} onChange={(v) => { setDob(v); setEmpty(false) }}
+      <DateField dob max={new Date(2026, 11, 4)} label="Date of birth" required value={dob} onChange={(v) => { setDob(v); setEmpty(false) }}
         error={wrong ? 'Check the day, month and year.' : empty ? 'Enter your date of birth.' : undefined} help="Format: DD/MM/YYYY" />
       <div className="stack gsm">
         <Btn block onClick={check}>{wrong ? 'Try again' : 'Continue'}</Btn>

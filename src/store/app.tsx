@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
-import { initialRequests, type Req, type ReqStatus } from '../data/requests'
+import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
 
 export type Theme = 'light' | 'dark' | 'system'
 export type Plan = 'full' | 'essentials'
@@ -59,10 +59,13 @@ interface Ctx {
   toast: (t: Omit<Toast, 'id'> | string) => void
   toasts: Toast[]
   dismissToast: (id: number) => void
-  addRequest: (r: Omit<Req, 'id' | 'created'> & { id?: string }) => Req
+  addRequest: (r: Omit<Req, 'id' | 'created'> & { id?: string; created?: string }) => Req
   updateRequest: (id: string, p: Partial<Req>) => void
   decide: (id: string, status: ReqStatus) => void
   full: boolean
+  /** story flags kept per demo person */
+  pflag: <T = unknown>(k: string) => T | undefined
+  setPflag: (k: string, v: unknown) => void
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -104,16 +107,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       person: PEOPLE[s.persona],
       account,
       full: s.plan === 'full',
+      pflag: (k) => s.flags[s.persona + ':' + k] as never,
+      setPflag: (k, v) => setFlag(s.persona + ':' + k, v),
       signIn: (a) => set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full' }),
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },
       addRequest: (r) => {
-        const req: Req = { ...r, id: r.id ?? `R${Date.now().toString().slice(-6)}`, created: 'Today' } as Req
+        const data = r.data?.autoDecide && !r.data?.decideAt ? { ...r.data, decideAt: Date.now() + DECIDE_AFTER } : r.data
+        const req: Req = { ...r, data, id: r.id ?? `R${Date.now().toString().slice(-6)}`, created: r.created ?? 'Today' } as Req
         setS((prev) => ({ ...prev, requests: [req, ...prev.requests.filter((x) => x.id !== req.id)] }))
         return req
       },
       updateRequest: (id, p) => setS((prev) => ({ ...prev, requests: prev.requests.map((r) => (r.id === id ? { ...r, ...p } : r)) })),
-      decide: (id, status) => setS((prev) => ({ ...prev, requests: prev.requests.map((r) => (r.id === id ? { ...r, status, decidedAt: 'Just now' } : r)) })),
+      decide: (id, status) => setS((prev) => ({ ...prev, requests: prev.requests.map((r) => (r.id === id ? { ...r, status, decidedAt: 'Just now', data: { ...r.data, autoDecide: undefined, decideAt: undefined } } : r)) })),
     }
   }, [s, set, setFlag, toast, toasts, dismissToast])
 

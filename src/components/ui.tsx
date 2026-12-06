@@ -392,68 +392,121 @@ export function Upload({ label, hint, file, onFile, required }: { label: ReactNo
 
 /* ---------- Date field + calendar ---------- */
 import { HOLIDAYS, fmtDate, parseDate, sameDay } from '../data/dates'
-export function Calendar({ value, onPick, range, min, booked = [] }: { value?: Date; onPick: (d: Date) => void; range?: [Date | undefined, Date | undefined]; min?: Date; booked?: Date[] }) {
-  const start = value ?? range?.[0] ?? new Date(2026, 11, 4)
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** Calendar with quick jumps: tap the heading to pick a year, then a month. `counting` strikes out weekends and holidays (leave dates). */
+export function Calendar({ value, onPick, range, min, max, booked = [], counting, startView }: { value?: Date; onPick: (d: Date) => void; range?: [Date | undefined, Date | undefined]; min?: Date; max?: Date; booked?: Date[]; counting?: boolean; startView?: 'days' | 'years' }) {
+  const start = value ?? range?.[0] ?? (max && max < new Date(2026, 11, 4) ? max : new Date(2026, 11, 4))
   const [month, setMonth] = useState(new Date(start.getFullYear(), start.getMonth(), 1))
+  const [view, setView] = useState<'days' | 'months' | 'years'>(startView ?? 'days')
+  const [yearPage, setYearPage] = useState(start.getFullYear() - (start.getFullYear() % 12))
   const first = (month.getDay() + 6) % 7
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const today = new Date(2026, 11, 4)
   const cells: (Date | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))]
   const [a, b] = range ?? []
+  const y = month.getFullYear()
+  const yearOk = (yr: number) => (!min || yr >= min.getFullYear()) && (!max || yr <= max.getFullYear())
+  const monthOk = (mi: number) => (!min || new Date(y, mi + 1, 0) >= min) && (!max || new Date(y, mi, 1) <= max)
+  const prev = () => view === 'days' ? setMonth(new Date(y, month.getMonth() - 1, 1)) : view === 'months' ? setMonth(new Date(y - 1, month.getMonth(), 1)) : setYearPage(yearPage - 12)
+  const next = () => view === 'days' ? setMonth(new Date(y, month.getMonth() + 1, 1)) : view === 'months' ? setMonth(new Date(y + 1, month.getMonth(), 1)) : setYearPage(yearPage + 12)
+  const unit = view === 'days' ? 'month' : view === 'months' ? 'year' : '12 years'
+  const heading = view === 'days' ? month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : view === 'months' ? String(y) : `${yearPage} – ${yearPage + 11}`
   return (
     <div className="cal">
       <div className="cal-head">
-        <button className="icon-btn" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><CaretLeftIcon /></button>
-        <span className="h4">{month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>
-        <button className="icon-btn" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><CaretRightIcon /></button>
+        <button type="button" className="icon-btn" aria-label={`Previous ${unit}`} onClick={prev}><CaretLeftIcon /></button>
+        <button type="button" className="cal-title h4" aria-label={view === 'years' ? 'Back to days' : `Choose ${view === 'days' ? 'month and year' : 'year'}, ${heading}`}
+          onClick={() => { if (view === 'days') { setYearPage(y - (y % 12)); setView('years') } else if (view === 'months') { setYearPage(y - (y % 12)); setView('years') } else setView('days') }}>
+          {heading}<CaretDownIcon size={14} />
+        </button>
+        <button type="button" className="icon-btn" aria-label={`Next ${unit}`} onClick={next}><CaretRightIcon /></button>
       </div>
-      <div className="cal-grid">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="dow" aria-hidden>{d}</span>)}
-        {cells.map((d, i) => {
-          if (!d) return <span key={i} />
-          const wk = d.getDay() === 0 || d.getDay() === 6
-          const hol = HOLIDAYS.find((h) => sameDay(h.date, d))
-          const sel = (value && sameDay(value, d)) || (a && sameDay(a, d)) || (b && sameDay(b, d))
-          const inr = a && b && d > a && d < b
-          return (
-            <button key={i} type="button" disabled={(min && d < min) || undefined}
-              className={cx(sel && 'sel', inr && 'inrange', (wk || hol) && 'hol', sameDay(d, today) && 'today', booked.some((x) => sameDay(x, d)) && 'booked')}
-              title={hol ? hol.name : wk ? 'Weekend — not counted' : undefined}
-              aria-label={fmtDate(d) + (hol ? `, ${hol.name}` : wk ? ', weekend' : '')}
-              onClick={() => onPick(d)}>{d.getDate()}</button>
-          )
-        })}
-      </div>
-      <div className="cal-legend"><span>Struck-out days are weekends or public holidays and aren’t counted.</span></div>
+      {view === 'years' && (
+        <div className="cal-pick">
+          {Array.from({ length: 12 }, (_, i) => yearPage + i).map((yr) => (
+            <button key={yr} type="button" disabled={!yearOk(yr) || undefined} className={cx(yr === y && 'sel', yr === today.getFullYear() && 'today')}
+              onClick={() => { setMonth(new Date(yr, month.getMonth(), 1)); setView('months') }}>{yr}</button>
+          ))}
+        </div>
+      )}
+      {view === 'months' && (
+        <div className="cal-pick">
+          {MONTHS_SHORT.map((mn, mi) => (
+            <button key={mn} type="button" disabled={!monthOk(mi) || undefined} className={cx(mi === month.getMonth() && 'sel')}
+              onClick={() => { setMonth(new Date(y, mi, 1)); setView('days') }}>{mn}</button>
+          ))}
+        </div>
+      )}
+      {view === 'days' && (
+        <>
+          <div className="cal-grid">
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="dow" aria-hidden>{d}</span>)}
+            {cells.map((d, i) => {
+              if (!d) return <span key={i} />
+              const wk = counting && (d.getDay() === 0 || d.getDay() === 6)
+              const hol = counting ? HOLIDAYS.find((h) => sameDay(h.date, d)) : undefined
+              const sel = (value && sameDay(value, d)) || (a && sameDay(a, d)) || (b && sameDay(b, d))
+              const inr = a && b && d > a && d < b
+              return (
+                <button key={i} type="button" disabled={(min && d < min) || (max && d > max) || undefined}
+                  className={cx(sel && 'sel', inr && 'inrange', (wk || hol) && 'hol', sameDay(d, today) && 'today', booked.some((x) => sameDay(x, d)) && 'booked')}
+                  title={hol ? hol.name : wk ? 'Weekend — not counted' : undefined}
+                  aria-label={fmtDate(d) + (hol ? `, ${hol.name}` : wk ? ', weekend' : '')}
+                  onClick={() => onPick(d)}>{d.getDate()}</button>
+              )
+            })}
+          </div>
+          {counting && <div className="cal-legend"><span>Struck-out days are weekends or public holidays and aren’t counted.</span></div>}
+        </>
+      )}
+      {view !== 'days' && <span className="cal-legend">{view === 'years' ? 'Pick a year, then a month.' : 'Pick a month.'}</span>}
     </div>
   )
 }
 
-export function DateField({ label, value, onChange, required, help, error, min, title }: { label: ReactNode; value?: string; onChange: (v: string) => void; required?: boolean; help?: ReactNode; error?: ReactNode; min?: Date; title?: string }) {
+/** Masks typing into DD/MM/YYYY. */
+function maskDate(v: string) {
+  const d = v.replace(/[^\d]/g, '').slice(0, 8)
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/')
+}
+
+/** Date field: type the date (DD/MM/YYYY) or open the calendar. `dob` starts the calendar on the year list, for dates years back. */
+export function DateField({ label, value, onChange, required, help, error, min, max, title, counting, dob }: { label: ReactNode; value?: string; onChange: (v: string) => void; required?: boolean; help?: ReactNode; error?: ReactNode; min?: Date; max?: Date; title?: string; counting?: boolean; dob?: boolean }) {
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
+  const [text, setText] = useState(value ?? '')
   const box = useRef<HTMLDivElement>(null)
   const fid = useId()
+  useEffect(() => { setText(value ?? '') }, [value])
   useEffect(() => {
     if (!open || mobile) return
     const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', h)
     return () => document.removeEventListener('mousedown', h)
   }, [open, mobile])
-  const cal = <Calendar value={parseDate(value)} min={min} onPick={(d) => { onChange(fmtDate(d)); setOpen(false) }} />
+  const parsed = parseDate(text)
+  const typedBad = text.length === 10 && (!parsed || fmtDate(parsed) !== text)
+  const onType = (v: string) => {
+    const t = maskDate(v)
+    setText(t)
+    const d = parseDate(t)
+    if (t.length === 10 && d && fmtDate(d) === t) onChange(t)
+    else if (!t) onChange('')
+  }
+  const cal = <Calendar value={parseDate(value)} min={min} max={max} counting={counting} startView={dob && !value ? 'years' : 'days'} onPick={(d) => { onChange(fmtDate(d)); setText(fmtDate(d)); setOpen(false) }} />
   return (
-    <div className={cx('field', error && 'error')} ref={box} style={{ position: 'relative' }}>
-      <span className="field-label" id={fid}>{label}{required && <span className="req" aria-hidden>*</span>}</span>
-      <button type="button" className="field-box field-select" aria-labelledby={fid} onClick={() => setOpen(!open)}>
-        <span className={cx('value num', !value && 'placeholder')}>{value || 'DD/MM/YYYY'}</span>
-        <CalendarBlankIcon />
-      </button>
-      {(error || help) && <span className="field-help">{error || help}</span>}
+    <div className={cx('field', (error || typedBad) && 'error')} ref={box} style={{ position: 'relative' }}>
+      <label className="field-label" htmlFor={fid}>{label}{required && <span className="req" aria-hidden>*</span>}</label>
+      <div className="field-box">
+        <input id={fid} className="num" inputMode="numeric" placeholder="DD/MM/YYYY" value={text} onChange={(e) => onType(e.target.value)} aria-invalid={!!error || typedBad || undefined} />
+        <button type="button" className="trail" aria-label="Open calendar" onClick={() => setOpen(!open)}><CalendarBlankIcon /></button>
+      </div>
+      {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date doesn’t exist. Check the day, month and year.' : error || help}</span>}
       {open && !mobile && <div className="popover" style={{ top: '100%', left: 0, marginTop: 4, width: 320, maxHeight: 'none', padding: 12 }}>{cal}</div>}
       {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Pick a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
     </div>
   )
 }
 
-/* scroll to top on mount */
 export function useScrollTop() { useLayoutEffect(() => { window.scrollTo(0, 0) }, []) }

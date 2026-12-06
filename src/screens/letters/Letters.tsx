@@ -1,0 +1,170 @@
+// Letters (E6): My letters, request a letter, sent, ready, and sent back for a change.
+import { useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { CertificateIcon, CheckCircleIcon, ArrowUUpLeftIcon, FileTextIcon, HourglassMediumIcon, DownloadSimpleIcon, ShareNetworkIcon } from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Select, Skeleton, Toggle, useLoading } from '../../components/ui'
+import { useApp } from '../../store/app'
+import type { Req } from '../../data/requests'
+import { ResultHead } from '../common'
+
+const ISSUED = [
+  { id: '0098', title: 'Employment letter', ref: 'MCG/HR/2026/0098', date: '12/06/2026', status: 'Valid' },
+  { id: '0311', title: 'Confirmation of appointment', ref: 'MCG/HR/2023/0311', date: '04/09/2023', status: 'Valid' },
+  { id: '0172', title: 'Offer letter', ref: 'MCG/HR/2023/0172', date: '20/02/2023', status: 'Valid' },
+]
+const WITHDRAWN = [{ id: '0061', title: 'Employment letter', ref: 'MCG/HR/2026/0061', note: 'replaced by 0098', status: 'Withdrawn' }]
+
+const KINDS = [
+  { value: 'employment', label: 'Employment letter', sub: 'Confirms you work here, your role and start date' },
+  { value: 'reference', label: 'Reference letter', sub: 'For a new employer or school. HR writes it.' },
+  { value: 'service', label: 'Certificate of service', sub: 'Available when you leave', disabled: true },
+]
+const PURPOSES = ['Bank loan', 'Visa application', 'Rent or tenancy', 'Further studies', 'Something else'].map((p) => ({ value: p, label: p }))
+const kindName = (k: string) => KINDS.find((x) => x.value === k)?.label ?? 'Letter'
+
+export function LettersPage() {
+  const { s } = useApp()
+  const loading = useLoading()
+  const mine = s.requests.filter((r) => r.persona === s.persona && r.type === 'letter' && r.data?.kind)
+  return (
+    <Page title="My letters" back="/me" backLabel="Me" actions={<Btn icon={<CertificateIcon />} to="/requests/new/letter" className="only-desktop">Request a letter</Btn>}
+      sub="Every letter McGeorge has issued to you. Each one has a QR code anyone can scan to check it.">
+      <Btn block icon={<CertificateIcon />} to="/requests/new/letter" className="only-mobile">Request a letter</Btn>
+      {loading ? <Skeleton lines={5} /> : (
+        <>
+          {mine.length > 0 && (
+            <div className="stack gsm">
+              <h2 className="h4">Requested</h2>
+              <div className="list card flush">
+                {mine.map((r) => <Row key={r.id} to={`/requests/${r.id}`} lead={<CertificateIcon />} title={kindName(String(r.data?.kind))} sub={<span className="num">{r.status === 'done' ? 'MCG/HR/2026/0145 · 03/12/2026' : r.sub}</span>}
+                  end={r.status === 'done' ? <Badge tone="success">Valid</Badge> : r.status === 'returned' ? <Badge tone="warning">Sent back</Badge> : <Badge tone="warning">With HR</Badge>} />)}
+              </div>
+            </div>
+          )}
+          <div className="stack gsm">
+            <h2 className="h4">Issued</h2>
+            <div className="list card flush">
+              {ISSUED.map((l) => <Row key={l.id} to={`/letters/${l.id}`} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.date}</span>} end={<Badge tone="success">{l.status}</Badge>} />)}
+            </div>
+          </div>
+          <div className="stack gsm">
+            <h2 className="h4">Withdrawn</h2>
+            <div className="list card flush">
+              {WITHDRAWN.map((l) => <Row key={l.id} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.note}</span>} end={<Badge>{l.status}</Badge>} />)}
+            </div>
+          </div>
+        </>
+      )}
+    </Page>
+  )
+}
+
+export function IssuedLetter() {
+  const { id } = useParams()
+  const l = ISSUED.find((x) => x.id === id)
+  if (!l) return <Page title="Letter" back="/letters" backLabel="My letters"><Alert tone="error">We couldn’t find this letter.</Alert></Page>
+  return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
+}
+
+function LetterView({ title, file, rows, head }: { title: string; file: string; rows: [React.ReactNode, React.ReactNode][]; head?: React.ReactNode }) {
+  const { toast } = useApp()
+  const share = async () => {
+    try { if (navigator.share) { await navigator.share({ title, text: `${title} · check it at verify.workmerate.com with code K7Q4PX` }); return } } catch { return }
+    toast('Link copied. Anyone with it can check the letter.')
+  }
+  return (
+    <Page title={title} back="/letters" backLabel="My letters" width="narrow" noHeading>
+      {head ?? <div className="stack gsm"><Badge tone="success">Valid</Badge><h1 className="h2">{title}</h1></div>}
+      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span></div>
+      <Details variant="stacked-boxed" rows={rows} />
+      <p className="small c2">The bank can scan the QR, or enter code K7Q4PX at verify.workmerate.com.</p>
+      <div className="stack gsm">
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast(`Downloading ${file}…`)}>Download PDF</Btn>
+        <Btn block v="secondary" icon={<ShareNetworkIcon />} onClick={share}>Share</Btn>
+        <Btn block v="tertiary" to="/letters">Back to My letters</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** E6 · 02 Request a letter. */
+export function RequestLetter() {
+  const { s, addRequest, updateRequest } = useApp()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const editing = s.requests.find((r) => r.id === (loc.state as { edit?: string } | null)?.edit)
+  const d = editing?.data ?? {}
+  const [kind, setKind] = useState(String(d.kind ?? 'employment'))
+  const [purpose, setPurpose] = useState(String(d.purpose ?? ''))
+  const [other, setOther] = useState(String(d.other ?? ''))
+  const [to, setTo] = useState(String(d.addressedTo ?? ''))
+  const [salary, setSalary] = useState(d.salary !== undefined ? !!d.salary : true)
+  const [tried, setTried] = useState(false)
+  const send = () => {
+    setTried(true)
+    if (!purpose || (purpose === 'Something else' && !other.trim())) return
+    // HR sends a bank-loan letter back once if it has no address; letters without salary are ready almost at once.
+    const returned = !editing && purpose === 'Bank loan' && !to.trim()
+    const decideAt = Date.now() + (salary ? 20000 : 6000)
+    const data = { kind, purpose, other, addressedTo: to, salary, sentAt: '03/12/2026, 09:14', autoDecide: returned ? 'returned' : 'done', decideAt }
+    const sub = `${kindName(kind)}${salary ? ', with salary' : ''} · ${purpose === 'Something else' ? other : purpose.toLowerCase()}`
+    if (editing) {
+      updateRequest(editing.id, { status: 'waiting', sub, data, waitingOn: 'With HR' })
+      nav(`/requests/${editing.id}`, { replace: true })
+      return
+    }
+    const id = 'LT-' + Date.now().toString().slice(-4)
+    addRequest({
+      id, persona: s.persona, type: 'letter', title: kindName(kind), sub, status: 'waiting', waitingOn: 'With HR', to: `/requests/${id}`, data,
+      returnReason: 'Add the bank’s branch address so the letter is addressed properly.',
+    })
+    nav(`/requests/${id}`, { replace: true })
+  }
+  return (
+    <Page title="Request a letter" back="/letters" backLabel="My letters" width="form" bar={<Btn block onClick={send}>{editing ? 'Send again' : 'Send request'}</Btn>}>
+      <div className="stack gsm">
+        <h2 className="h4">Which letter?</h2>
+        <RadioCards name="kind" value={kind} onChange={setKind} options={KINDS} />
+      </div>
+      <div className="form-grid">
+        <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />
+        {purpose === 'Something else' && <Field label="Say what in one line" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'Say what it’s for.' : undefined} />}
+        <Field className="full" label="Addressed to" optional value={to} onChange={setTo} placeholder="The Branch Manager, GTBank, Bompai Road, Kano" help="Leave blank for “To whom it may concern”" />
+      </div>
+      <Toggle checked={salary} onChange={setSalary} label="Include my salary" sub="Shows your monthly gross pay" />
+      <Alert tone="info">Letters with salary need HR to approve them, usually within the hour. Without salary, your letter is ready in about a minute.</Alert>
+    </Page>
+  )
+}
+
+/** E6 · 03 sent, E6 · 04 ready, E6 · 10 sent back. */
+export function LetterStatus({ r }: { r: Req }) {
+  const nav = useNavigate()
+  const d = r.data ?? {}
+  const name = kindName(String(d.kind))
+  if (r.status === 'done') {
+    return <LetterView title={name} file="Letter 0145.pdf"
+      head={<ResultHead tone="success" icon={<CheckCircleIcon />} title="Your letter is ready" overline={<Badge tone="success">Valid</Badge>}>Approved by Funke Adeyemi 17 minutes after you asked.</ResultHead>}
+      rows={[['Registry number', <span className="num">MCG/HR/2026/0145</span>], ['Issued', <span className="num">03/12/2026, 09:31</span>], ['Addressed to', String(d.addressedTo || 'To whom it may concern')]]} />
+  }
+  if (r.status === 'returned') {
+    return (
+      <Page title="Request" back="/letters" backLabel="My letters" width="narrow" noHeading>
+        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing fixed before she can issue your letter.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['What to fix', r.returnReason], ['Letter', `${name} · for a ${String(d.purpose).toLowerCase()}`]]} />
+        <div className="stack gsm">
+          <Btn block onClick={() => nav('/requests/new/letter', { state: { edit: r.id } })}>Edit and send again</Btn>
+          <Btn block v="secondary" to="/letters">Back to My letters</Btn>
+        </div>
+      </Page>
+    )
+  }
+  return (
+    <Page title="Request a letter" back="/letters" backLabel="My letters" width="narrow" noHeading>
+      <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Request sent">Funke Adeyemi (HR) will check it. We’ll tell you as soon as it’s ready to download.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Letter', `${name}${d.salary ? ', with salary' : ''}`], ['Addressed to', String(d.addressedTo || 'To whom it may concern')], ['Sent', <span className="num">{String(d.sentAt)}</span>]]} />
+      <Btn block v="secondary" to="/letters">Back to My letters</Btn>
+    </Page>
+  )
+}

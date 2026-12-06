@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AppProvider, useApp } from './store/app'
+import { useEffect, useState, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import type { ReqStatus } from './data/requests'
+import { AppProvider, initialState, useApp } from './store/app'
 import { Toasts } from './components/ui'
 import { SignIn, SignInPaused, TwoFactor, ForgotPassword, ResetSent, NewPassword, PasswordChanged } from './screens/auth/SignIn'
 import { InviteEmail, Welcome, ActivateCode, ActivateDob, ActivatePassword, ActivateWaiting, ActivateReady, ActivateNotApproved } from './screens/auth/Activate'
@@ -29,18 +30,29 @@ function Connectivity() {
   return null
 }
 
-/** Stands in for the approvers: a request she sends is approved about 20 seconds later. */
+/** Stands in for the approvers: a request she sends is decided about 20 seconds later (data.decideAt). */
 function FakeApprovers() {
   const { s, decide, toast } = useApp()
+  const nav = useNavigate()
   useEffect(() => {
     const pending = s.requests.filter((r) => r.status === 'waiting' && r.data?.autoDecide)
     const timers = pending.map((r) => setTimeout(() => {
-      decide(r.id, (r.data?.autoDecide as 'approved') ?? 'approved')
-      toast({ text: `${r.title}: ${r.data?.autoDecide === 'rejected' ? 'not approved' : r.data?.autoDecide === 'returned' ? 'sent back to you' : 'approved'}.` })
-    }, 20000))
+      const st = r.data?.autoDecide as ReqStatus
+      decide(r.id, st)
+      const word = st === 'rejected' ? 'not approved' : st === 'returned' ? 'sent back to you' : st === 'done' ? 'ready' : 'approved'
+      toast({ text: `${r.title}: ${word}.`, action: { label: 'View', onClick: () => nav(r.to ?? '/requests/' + r.id) } })
+    }, Math.max(0, ((r.data?.decideAt as number) ?? Date.now()) - Date.now())))
     return () => timers.forEach(clearTimeout)
-  }, [s.requests, decide, toast])
+  }, [s.requests, decide, toast, nav])
   return null
+}
+
+/** /reset: clears every saved demo change and returns to sign-in. Not linked from the UI. */
+function ResetDemo() {
+  const { set } = useApp()
+  const [done, setDone] = useState(false)
+  useEffect(() => { set((p) => ({ ...initialState(), theme: p.theme })); setDone(true) }, [set])
+  return done ? <Navigate to="/sign-in" replace /> : null
 }
 
 function ScrollTop() {
@@ -58,6 +70,7 @@ export default function App() {
         <FakeApprovers />
         <InactivityGuard />
         <Routes>
+          <Route path="/reset" element={<ResetDemo />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/sign-in/paused" element={<SignInPaused />} />
           <Route path="/sign-in/code" element={<TwoFactor />} />

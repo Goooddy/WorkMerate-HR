@@ -8,6 +8,7 @@ import { Badge, Btn, Details, Kpi, Sheet, Skeleton, useLoading } from '../../com
 import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
 import { homeFor } from '../../data/story'
+import { useClock } from '../clock/Clock'
 
 /** E19 add-to-home-screen and notification prompts, shown once after the first sign-in. */
 function InstallPrompts() {
@@ -68,12 +69,13 @@ function greeting() {
 
 export function Home() {
   const app = useApp()
-  const { person, full, s, flag } = app
+  const { person, full, s } = app
   const nav = useNavigate()
   const loading = useLoading()
   const h = homeFor(s.persona, s)
-  const clockedOut = !!flag('clockedOut')
-  const clockedIn = flag<string>('clockedInAt') ?? h.clockIn
+  const { c } = useClock()
+  const clockedOut = !!c.out
+  const clockedIn = c.in
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
   const [, force] = useState(0)
@@ -91,7 +93,7 @@ export function Home() {
     { label: 'Payslips and tax summary', icon: <ReceiptIcon />, to: '/payslips' },
   ]
 
-  const clockLine = clockedOut ? `Clocked out at ${flag<string>('clockedOutAt')}` : clockedIn ? `Clocked in at ${clockedIn}` : 'Not clocked in yet'
+  const clockLine = clockedOut ? `Clocked out at ${c.out}` : clockedIn ? `Clocked in at ${clockedIn}` : 'Not clocked in yet'
 
   return (
     <Page title="Home" tab noHeading>
@@ -110,9 +112,9 @@ export function Home() {
               <FingerprintIcon size={28} className="cb" style={{ flex: 'none', color: 'var(--color-icon-brand)' }} />
               <div className="stack g2xs grow">
                 <span className="label num">{clockLine}</span>
-                <span className="small c2">Day shift ends 17:00 · {person.location}</span>
+                <span className="small c2">{clockedIn ? 'Day shift ends 17:00' : 'Day shift starts 08:00'} · {person.location}</span>
               </div>
-              <Btn v="secondary" onClick={() => nav(clockedIn && !clockedOut ? '/clock/out' : '/clock')}>{clockedIn && !clockedOut ? 'Clock out' : 'Clock in'}</Btn>
+              {clockedOut ? <Btn v="secondary" onClick={() => nav('/clock')}>See times</Btn> : <Btn v={clockedIn ? 'secondary' : 'primary'} onClick={() => nav(clockedIn ? '/clock/out' : '/clock')}>{clockedIn ? 'Clock out' : 'Clock in'}</Btn>}
             </div>
             {h.todo.length > 0 && (
               <div className="stack gsm">

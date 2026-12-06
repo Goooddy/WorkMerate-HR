@@ -1,0 +1,87 @@
+// Leave balances and history for each demo person (Figma E3). New bookings come from the requests store.
+import type { AppState } from '../store/app'
+import type { PersonaId } from './people'
+import type { Req } from './requests'
+
+export interface Taken { kind: string; dates: string; days: string }
+export interface LeaveBase {
+  annualTotal: number
+  annualLeft: number
+  sick: [number, number]
+  casual: [number, number]
+  taken: Taken[]
+  note?: string
+}
+
+const BASE: Record<PersonaId, LeaveBase> = {
+  halima: {
+    annualTotal: 20, annualLeft: 14, sick: [12, 12], casual: [3, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '06/10 – 10/10/2026', days: '5 days' },
+      { kind: 'Sick leave', dates: '14/07/2026', days: '1 day' },
+      { kind: 'Annual leave', dates: '20/04/2026', days: '1 day' },
+    ],
+  },
+  aisha: { annualTotal: 13, annualLeft: 13, sick: [12, 12], casual: [5, 5], taken: [], note: 'Annual leave is counted from your start date, 04/05/2026.' },
+  kunle: {
+    annualTotal: 20, annualLeft: 11, sick: [12, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '10/08 – 14/08/2026', days: '5 days' },
+      { kind: 'Annual leave', dates: '02/03 – 05/03/2026', days: '4 days' },
+    ],
+  },
+  tunde: {
+    annualTotal: 20, annualLeft: 6, sick: [11, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '14 days' },
+      { kind: 'Sick leave', dates: '02/02/2026', days: '1 day' },
+    ],
+  },
+  zainab: {
+    annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '08/06 – 12/06/2026', days: '5 days' },
+      { kind: 'Casual leave', dates: '17/03/2026', days: '1 day' },
+    ],
+  },
+}
+
+export const LEAVE_KINDS = [
+  { value: 'annual', label: 'Annual leave' },
+  { value: 'sick', label: 'Sick leave' },
+  { value: 'casual', label: 'Casual leave' },
+  { value: 'maternity', label: 'Maternity leave' },
+  { value: 'exam', label: 'Exam leave' },
+  { value: 'compassionate', label: 'Compassionate leave' },
+]
+export const kindLabel = (k: string) => LEAVE_KINDS.find((x) => x.value === k)?.label ?? 'Leave'
+
+export const COVER_PEOPLE = [
+  { value: 'Aminat Yusuf', label: 'Aminat Yusuf', sub: 'Customer service officer · in that week' },
+  { value: 'Fatima Bako', label: 'Fatima Bako', sub: 'Customer service officer · in that week' },
+  { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Customer service officer · off 21/12 – 23/12' },
+  { value: 'Grace Adamu', label: 'Grace Adamu', sub: 'Supervisor · in that week' },
+]
+
+/** Leave requests sent in this demo that still hold days (waiting or approved). */
+export function bookings(s: AppState): Req[] {
+  return s.requests.filter((r) => r.persona === s.persona && r.type === 'leave' && r.data?.from && ['waiting', 'approved'].includes(r.status))
+}
+
+export function leaveFor(s: AppState) {
+  const b = BASE[s.persona]
+  const held = (kind: string) => bookings(s).filter((r) => r.data?.kind === kind)
+  const used = (kind: string, approvedOnly = false) => held(kind).filter((r) => !approvedOnly || r.status === 'approved').reduce((n, r) => n + Number(r.data?.days ?? 0), 0)
+  return {
+    ...b,
+    /** what the cards show: approved leave comes off, waiting leave doesn't yet */
+    annualShown: b.annualLeft - used('annual', true),
+    /** what is free to book: anything waiting or approved is held */
+    annualFree: b.annualLeft - used('annual'),
+    sickFree: b.sick[0] - used('sick'),
+    casualFree: b.casual[0] - used('casual'),
+    sickShown: b.sick[0] - used('sick', true),
+    casualShown: b.casual[0] - used('casual', true),
+    booked: bookings(s),
+  }
+}
