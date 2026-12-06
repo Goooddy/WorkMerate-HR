@@ -38,7 +38,7 @@ const NAV: { group?: string; items: NavItem[] }[] = [
 ]
 
 /** Pages reached straight from the side menu: no "← parent" link on the computer. */
-const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), '/cooperative', '/me/settings'])
+const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), '/cooperative', '/me/settings', '/notifications', '/search'])
 
 const TABS: NavItem[] = [
   { to: '/', label: 'Home', icon: HouseIcon },
