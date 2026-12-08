@@ -4,6 +4,7 @@ import '@fontsource-variable/inter'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/shell.css'
+import './styles/hod.css'
 import App from './App'
 import { registerSW } from 'virtual:pwa-register'
 

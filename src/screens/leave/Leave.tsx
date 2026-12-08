@@ -6,7 +6,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Skeleton, TextLink, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
-import { COVER_PEOPLE, LEAVE_KINDS, kindLabel, leaveFor } from '../../data/leave'
+import { COVER_PEOPLE, HOD_COVER, LEAVE_KINDS, kindLabel, leaveFor } from '../../data/leave'
 import { outcomeFor, type Req } from '../../data/requests'
 import { fmtDate, holidaysBetween, isWorkingDay, parseDate, TODAY, workingDays } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
@@ -121,8 +121,10 @@ export function LeavePage() {
 
 /** E3 · 02 / E3 · 06 Request leave form, with live working days and the balance check (E3 · 05). */
 function useLeaveForm() {
-  const { s, person, addRequest } = useApp()
+  const { s, person, addRequest, account } = useApp()
   const m = useManager()
+  const hod = account?.role === 'hod'
+  const coverOpts = hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
   const nav = useNavigate()
   const loc = useLocation()
   const L = leaveFor(s)
@@ -200,13 +202,24 @@ function useLeaveForm() {
         </div>
       )}
       <div className="form-grid one">
-        <Select label="Who covers your work?" required value={cover} onChange={setCover} options={COVER_PEOPLE} title="Who covers your work?" error={err.cover}
+        <Select label="Who covers your work?" required value={cover} onChange={setCover} options={coverOpts} title="Who covers your work?" error={err.cover}
           help={cover ? 'They’ll be told if your leave is approved' : undefined} />
         <Field label="Phone while you’re away" value={phone} onChange={setPhone} inputMode="tel" />
       </div>
     </>
   )
-  return { fields, send, blocked: over || backward, m }
+  // D8 · 02: a head of department's own leave goes to the MD, and their team's approvals need an acting officer.
+  const hodNote = hod && (
+    <>
+      <p className="small c2">You head {person.dept}, so this goes to {m.name} ({m.title}), not to you. HR is told once he approves.</p>
+      {s.plan === 'full' && (
+        <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/hod/delegate')}>Choose an acting officer</Btn>}>
+          Approvals for your team will wait while you’re away. Hand them over to an acting officer{from && to ? ` for ${short(from)} – ${short(to)}` : ''}.
+        </Alert>
+      )}
+    </>
+  )
+  return { fields, send, blocked: over || backward, m, hodNote }
 }
 
 /** Phone: its own screen (E3 · 02). Computer: the form sits on the Leave page (E3 · 06). */
@@ -221,7 +234,7 @@ function RequestLeavePhone() {
   return (
     <Page title="Request leave" back="/leave" backLabel="Leave" width="form" bar={<Btn block onClick={f.send} disabled={f.blocked}>Send request</Btn>}>
       {f.fields}
-      <Alert tone="info" icon={<InfoIcon />}>Goes to {f.m.name} ({f.m.title}) to approve. HR is told once {f.m.first} does.</Alert>
+      {f.hodNote || <Alert tone="info" icon={<InfoIcon />}>Goes to {f.m.name} ({f.m.title}) to approve. HR is told once {f.m.first} does.</Alert>}
     </Page>
   )
 }
@@ -231,7 +244,7 @@ function RequestLeaveCard() {
     <section className="card pad-xl stack glg leave-form" aria-labelledby="rl-h">
       <h2 className="h3" id="rl-h">Request leave</h2>
       {f.fields}
-      <p className="small c2">Goes to {f.m.name} ({f.m.title}). HR is told once {f.m.first} approves.</p>
+      {f.hodNote || <p className="small c2">Goes to {f.m.name} ({f.m.title}). HR is told once {f.m.first} approves.</p>}
       <Btn block onClick={f.send} disabled={f.blocked}>Send request</Btn>
     </section>
   )

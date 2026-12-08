@@ -12,11 +12,13 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
     <div className="card subtle stack gsm" style={{ textAlign: 'left' }}>
       <div className="row gsm"><KeyIcon size={18} /><span className="label grow">Demo accounts (prototype only)</span></div>
       <p className="small c2">Every account uses the password <b className="num">{DEMO_PASSWORD}</b>. Tap one to fill the form.</p>
-      <div className="stack">
-        {ACCOUNTS.map((a) => (
+      {([['employee', 'Employees'], ['hod', 'Heads of department']] as const).map(([role, heading]) => (
+      <div key={role} className="stack">
+        <span className="overline c2" style={{ padding: '8px 0 4px' }}>{heading}</span>
+        {ACCOUNTS.filter((a) => a.role === role).map((a) => (
           <button key={a.email} type="button" className="lrow dense" style={{ borderBottom: '1px solid var(--color-border-subtle)', background: 'none' }} onClick={() => onPick(a.email)}>
             <span className="t">
-              <span className="n">{PEOPLE[a.persona].first} {PEOPLE[a.persona].last}{a.plan === 'essentials' ? ' · Essentials plan' : ''}</span>
+              <span className="n">{PEOPLE[a.persona].first} {PEOPLE[a.persona].last}{a.plan === 'essentials' ? ' · Essentials plan' : a.plan === 'growth' ? ' · Growth plan' : ''}</span>
               <span className="s">{a.label}</span>
               <span className="s ellipsis" style={{ display: 'block' }}>{a.email}</span>
             </span>
@@ -24,6 +26,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
           </button>
         ))}
       </div>
+      ))}
       <TextLink to="/invite">Open the invite email to try account activation</TextLink>
     </div>
   )

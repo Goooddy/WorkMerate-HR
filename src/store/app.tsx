@@ -3,7 +3,7 @@ import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
 
 export type Theme = 'light' | 'dark' | 'system'
-export type Plan = 'full' | 'essentials'
+export type Plan = 'full' | 'essentials' | 'growth'
 
 export interface Toast { id: number; text: string; tone?: 'success' | 'error'; undo?: () => void; action?: { label: string; onClick: () => void } }
 
@@ -111,7 +111,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPflag: (k, v) => setFlag(s.persona + ':' + k, v),
       signIn: (a) => {
         const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags)))
-        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', ...(Object.keys(seed).length ? { flags: { ...s.flags, ...seed } } : {}) })
+        // Heads of department start in their Head of department workspace; My space holds their own requests.
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...s.flags, ...seed, space: a.role === 'hod' ? 'hod' : 'me' } })
       },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },

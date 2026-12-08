@@ -37,6 +37,8 @@ const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: st
   tunde: { tin: '1180032290', nin: '58812345509', bvn: '22100988321', office: 'Lagos State Internal Revenue Service' },
   zainab: { tin: '2290031177', nin: '74419023361', bvn: '22233109845', office: 'Kano State Internal Revenue Service' },
   aisha: { tin: '2290077120', nin: '80120994431', bvn: '22198743561', office: 'Kano State Internal Revenue Service' },
+  ngozi: { tin: '1180011274', nin: '51120334981', bvn: '22100432215', office: 'Lagos State Internal Revenue Service' },
+  bala: { tin: '2290010455', nin: '49981221034', bvn: '22100512876', office: 'Kano State Internal Revenue Service' },
 }
 function Secret({ v, label }: { v: string; label: string }) {
   const [show, setShow] = useState(false)
@@ -64,6 +66,8 @@ export const JOB: Record<PersonaId, { branch: string; state: string; grade: stri
   tunde: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 5 · Step 3', started: '02/05/2021', contract: 'Permanent · leaving on 31/12/2026' },
   zainab: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 1', started: '11/09/2022', contract: 'Permanent · 1 month’s notice' },
   aisha: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 1', started: '04/05/2026', contract: 'Probation until 04/11/2026 · 2 weeks’ notice' },
+  ngozi: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '11/02/2016', contract: 'Permanent · 3 months’ notice' },
+  bala: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 10 · Step 1', started: '03/06/2017', contract: 'Permanent · 3 months’ notice' },
 }
 export function JobPage() {
   const { s, person } = useApp()

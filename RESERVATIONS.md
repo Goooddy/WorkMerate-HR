@@ -90,3 +90,33 @@
 | 86 | S8 · 02 Loading (shared design 91:3409) | The build used plain grey bars. | Loading now matches the shared design: KPI tile placeholders where a page has tiles, then rows with a round avatar, two lines and a pill; a header bar for tables on the computer. Shown for about 600 ms when a page first opens. |
 | 87 | Calendar / date picker (all date fields, incl. Custom range) | Weeks ran Monday to Sunday. | Weeks run Sunday to Saturday (S M T W T F S). Weekends and public holidays still struck out on leave dates. Clock-in "This week" lists stay Monday–Friday, as they show working days. |
 | 88 | Contact HR (activation, new starter, first sign-in) | Demo HR number and email weren't reachable. | For testing, Contact HR (layout unchanged: Call, WhatsApp, Email) uses a test number and email set in the Vercel environment variables VITE_HR_PHONE and VITE_HR_EMAIL (not stored in the repo). Swap back to the real HR line before staff use it. |
+
+## Head of department (built 08/12)
+
+| # | Section / screen | Issue | What the prototype does |
+| --- | --- | --- | --- |
+| 89 | HOD · all pages | Several desktop frames carry an employee line under the title ("Thursday, 03/12/2026 · Day shift 08:00 – 17:00 · Kano branch, Bompai Road"), even for Ngozi in Lagos. | Left out. Remove it from the HOD frames. |
+| 90 | HOD · people | The HOD pages and the employee pages disagree: Kunle is a sales officer (HOD) vs sales executive (employee); Tunde is in Kano (HOD) vs Lagos (employee); Zainab is a customer service supervisor (HOD) vs sales officer (employee). | Each portal follows its own Figma pages. Pick one version per person. |
+| 91 | D1 · 79 Team member | Kunle's work email is @mcgeorge.ng and his phone is 0803 412 7781. | Uses kunle.adebisi@mcgeorgeconsulting.com and +234 803 412 7781 (brand formats). Other team members follow the same pattern. |
+| 92 | D1 · 03 Home, D7 · 03 Clearance | Home says "Clearance 4 of 6 done" before the handover is signed; the clearance page says 3 of 6 and 4 of 6 after. | Home shows 3 of 6, then 4 of 6 after sign-off. |
+| 93 | D1 · 03 Home | Tunde's resignation waits on Ngozi from 01/12 but isn't in "Waiting on you" (3 items). | Shown while it waits (4 items), so the count matches Approvals. Drops to 3 once accepted. |
+| 94 | D1 · 04 / D1 · 11 Memos | Tabs are Inbox / Sent / Archived with an unlabelled button; the employee correction (#72) uses "To act on" + "All". Heads of department don't write memos here: their requests create them. | "To act on" + "All", same as employees. No new-memo button. Memos her requests created stay under All ("you sent this"). |
+| 95 | D1 · 80 Read and confirm | Checkbox says "I’ve read and understood it" (#40 asks for explicit consent). | "I confirm that I have read and understood this memo from Funke Adeyemi (HR)." Confirm stays disabled until ticked. After confirming, back to Memos with a toast (#57). |
+| 96 | D2 · 21 Memo approve and sign | Checkbox "I've read the memo…"; the signature has a "Change" link with no design. | Explicit consent wording, button disabled until ticked. "Change" left out. |
+| 97 | D2 · 21 Memo (computer) | Forward and Download sit only in the phone's More menu. | Added a More actions (•••) button to the computer action bar for the same items. |
+| 98 | Approvals email (D1 · 70) | "Hi Bala". | "Dear Bala," (copy audit #30). |
+| 99 | D5 · 18 Improvement plan | Targets marked "On track". | "On target" (copy audit). |
+| 100 | D5 · 06 Probation review sent | "Back to approvals", though the review opens from Home. | "Back to Home" (back to where it was opened). |
+| 101 | D3 · 11 Requisition approved | Memo number MCG/SAL/2026/029; the sent toast says MCG/SAL/2026/032. | Uses MCG/SAL/2026/032 on both. |
+| 102 | R2 · 01 Scorecard | Opened from "Interviews for 2 Kano sales officers · panel on 09/12" but the scorecard is for Aisha Lawal, interviewed 16/04/2026 (she joined in May). | Built as Figma shows. Needs a candidate for the December panel. |
+| 103 | D1 · 06 Team leave | "This month" button has no menu design. | A filter chip: All upcoming / This month. Calendar view's "December 2026" is a chip for December / January. |
+| 104 | D1 · 07 Attendance | No design for acting on "Not in yet". | Tapping one offers "Record clock-in for today" (manager-recorded, as on Emeka's row). |
+| 105 | S9 · 01 Search (HOD) | Results copy Halima's (MCG-0187 shown for Kunle). | Search uses the shared stand-in (#38). |
+| 106 | Bottom nav, Team tab | Phone uses Users, computer UsersThree. | UsersThree on both (one icon, one meaning). |
+| 107 | Calendars | HOD frames start weeks on Monday. | Sunday first, like the employee portal (#87). |
+| 108 | My space for heads of department | Only Home (D8 · 01) and Leave (D8 · 02/03) are designed. | Home, Leave, Requests and the Me file pages work; other My space pages say "Not available in this prototype yet". Requests open counts what she has sent (0 at the start; Figma shows a loan with HR). |
+| 109 | Switch workspace › Cooperative officer | No design. | Opens a "Not available in this prototype yet" page with a way back. |
+| 110 | D1 · 51 Delegate approvals | Uses one date-range picker. | Two date fields (From, To), like the rest of the app. |
+| 111 | Approvals › Didn't load (S8) | No way to reach the error state in a demo. | Open /hod/approvals?failed=1. |
+| 112 | D1 · 01 Approvals list for Ngozi | Only Bala's approvals are designed. | Ngozi's Chiamaka leave, Kunle expense, Yusuf overtime and Tunde resignation follow Bala's patterns. |
+| 113 | D5 · 02 Transfer | Acting appointment and Secondment have no designs of their own. | Same form for all three. |

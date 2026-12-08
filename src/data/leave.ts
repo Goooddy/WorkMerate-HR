@@ -37,6 +37,21 @@ const BASE: Record<PersonaId, LeaveBase> = {
       { kind: 'Sick leave', dates: '02/02/2026', days: '1 day' },
     ],
   },
+  // D8 · 02: Ngozi has 12 of 20 annual, 12 of 12 sick, 3 of 5 casual
+  ngozi: {
+    annualTotal: 20, annualLeft: 12, sick: [12, 12], casual: [3, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '06/10 – 10/10/2026', days: '5 days' },
+      { kind: 'Sick leave', dates: '14/07/2026', days: '1 day' },
+      { kind: 'Annual leave', dates: '13/04 – 15/04/2026', days: '3 days' },
+    ],
+  },
+  bala: {
+    annualTotal: 20, annualLeft: 10, sick: [12, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '03/08 – 14/08/2026', days: '10 days' },
+    ],
+  },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [
@@ -62,6 +77,18 @@ export const COVER_PEOPLE = [
   { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Customer service officer · off 21/12 – 23/12' },
   { value: 'Grace Adamu', label: 'Grace Adamu', sub: 'Supervisor · in that week' },
 ]
+
+/** Heads of department pick from their own team (D8 · 02). */
+export const HOD_COVER = {
+  ngozi: [
+    { value: 'Bisi Alade', label: 'Bisi Alade', sub: 'Sales supervisor · in that week' },
+    { value: 'Chiamaka Okeke', label: 'Chiamaka Okeke', sub: 'Sales officer · in that week' },
+  ],
+  bala: [
+    { value: 'Zainab Ibrahim', label: 'Zainab Ibrahim', sub: 'Customer service supervisor · in that week' },
+    { value: 'Grace Adamu', label: 'Grace Adamu', sub: 'Supervisor · in that week' },
+  ],
+}
 
 /** Leave requests sent in this demo that still hold days (waiting or approved). */
 export function bookings(s: AppState): Req[] {

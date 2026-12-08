@@ -1,0 +1,73 @@
+/* Head of department workspace (Figma "Role · Head of department" pages 1 – 4). */
+
+/* Side menu count (Approvals 3) */
+.nav-count { margin-left: auto; min-width: 24px; height: 20px; padding: 0 var(--inset-sm); border-radius: 999px; background: var(--color-bg-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 20px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+.sidenav-item.on .nav-count { background: var(--color-bg-surface); color: var(--color-text-brand); }
+
+/* KPI rows: four across on the computer, two on the phone */
+.kpi-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); }
+@media (max-width: 1279px) and (min-width: 960px) { .kpi-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi-grid.two .kpi { padding: var(--inset-md) var(--inset-lg); gap: var(--gap-sm); }
+
+/* Home (D1 · 03): Waiting on you + Coming up */
+.hod-home-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
+@media (max-width: 1279px) { .hod-home-grid { grid-template-columns: minmax(0, 1fr); } }
+.up-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.up-item { display: flex; align-items: flex-start; gap: var(--gap-sm); width: 100%; padding: var(--inset-sm) var(--inset-xs); background: none; border: 0; border-radius: var(--radius-md); text-align: left; color: inherit; cursor: pointer; }
+.up-item:hover { background: var(--color-bg-surface-hover); }
+.up-ic { display: flex; color: var(--color-icon-brand); padding-top: 2px; }
+.up-ic svg, .up-item .chev { width: 20px; height: 20px; flex: none; }
+.up-item .chev { color: var(--color-icon-secondary); align-self: center; }
+
+/* Person at the top of a request */
+.person-head { align-items: center; min-width: 0; }
+.lrow .lead.plain:has(.avatar) { width: auto; height: auto; }
+
+/* Check results (green tick / amber warning, with words) */
+.check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap-md); }
+.check-result { display: flex; gap: var(--gap-sm); align-items: flex-start; min-width: 0; }
+.check-result > svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.check-result.ok > svg { color: var(--color-icon-success); }
+.check-result.warn > svg { color: var(--color-icon-warning); }
+
+/* Balance tiles inside a leave request */
+.two-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: var(--inset-sm) var(--inset-md); border-radius: var(--radius-md); background: var(--color-bg-surface-subtle); min-width: 0; }
+.card.subtle { background: var(--color-bg-surface-subtle); border-color: transparent; }
+
+/* Approvals: list on the left, the request on the right (D1 · 01) */
+.ap-grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
+@media (max-width: 1279px) { .ap-grid { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+.ap-side { position: sticky; top: calc(64px + var(--gap-lg)); min-width: 0; }
+.ap-list .ap-row { cursor: pointer; }
+.ap-row.sel { background: var(--color-bg-brand-subtle); box-shadow: inset 3px 0 0 var(--color-bg-brand); }
+.ap-row.muted { opacity: .6; cursor: default; }
+.ap-row .box { width: 20px; height: 20px; flex: none; accent-color: var(--color-bg-brand); }
+.ap-empty { display: flex; align-items: center; justify-content: center; min-height: 240px; text-align: center; }
+.ap-bar { width: 100%; }
+.ap-bar > .btn { flex: 1; }
+.ap-bar > .icon-btn { flex: none; }
+.ap-detail { min-width: 0; }
+
+/* Memo with a minute trail (D2 · 21) */
+.memo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--gap-xl); align-items: start; }
+@media (max-width: 1279px) { .memo-grid { grid-template-columns: minmax(0, 1fr); } }
+.memo-view { min-width: 0; }
+.memo-bar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: var(--gap-sm); justify-content: flex-end; flex-wrap: wrap; padding: var(--inset-md) 0; background: var(--color-bg-canvas); border-top: 1px solid var(--color-border-subtle); }
+.trail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trail-item { display: flex; gap: var(--gap-md); position: relative; padding-bottom: var(--gap-lg); min-width: 0; }
+.trail-item:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--color-border-subtle); }
+.trail-dot { width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--color-bg-brand-subtle); color: var(--color-icon-brand); }
+.trail-dot svg { width: 16px; height: 16px; }
+.trail-note { margin: var(--gap-2xs) 0 0; padding: var(--inset-sm) var(--inset-md); border-radius: var(--radius-md); background: var(--color-bg-surface-subtle); overflow-wrap: anywhere; }
+.icon-btn.bordered { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-bg-surface); }
+
+/* Requisition side card: approved / filled / vacant */
+.stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.stat3 > div { display: flex; flex-direction: column; gap: 2px; }
+
+/* Compact 1 – 5 picker inside a table row */
+.scale.sm { display: inline-grid; grid-template-columns: repeat(5, 32px); gap: 4px; }
+.scale.sm button { min-height: 32px; }
+@media (max-width: 959px) { .kpi-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

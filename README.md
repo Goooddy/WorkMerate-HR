@@ -1,4 +1,4 @@
-# WorkMerate HR · Employee portal prototype
+# WorkMerate HR · Employee and head of department prototype
 
 A clickable prototype of the WorkMerate HR employee portal, built from the five **Role · Employee** pages in Figma, with sample data and no backend. It is for the team to test and give feedback; it is not the production build. See `CLAUDE.md` for the full brief.
 
@@ -18,6 +18,22 @@ Every account uses the password **`Demo@2026`**. They are also listed on the sig
 | Halima on Essentials | essentials.demo@mcgeorgeconsulting.com | Essentials plan: no loans or cooperative anywhere |
 | Halima, loans with interest | interest.demo@mcgeorgeconsulting.com | Staff loans at 5% a year, reducing (E4 · 27). Opens on the loan form |
 | New staff, sent back | sentback.demo@mcgeorgeconsulting.com | New-starter form already sent; HR sent back the passport photo to fix |
+
+### Heads of department
+
+Built from the four **Role · Head of department** pages in Figma. A head of department has two workspaces: **Head of department** (Home, Approvals, Memos, Team, Team leave, Attendance, Hiring, Performance) and **My space** (their own Home, Leave and Requests). Switch from your name at the top (computer) or Me › Switch to My space (phone).
+
+| Person | Email | Case |
+| --- | --- | --- |
+| Ngozi Eze, Head of Sales | ngozi.eze@mcgeorgeconsulting.com | Home, team, team leave, attendance, hiring, interview scorecard, Peace's probation review, Tunde's clearance, HR memo. HR and the MD approve what she sends |
+| Ngozi, sent back | hod.sentback@mcgeorgeconsulting.com | HR sends back her probation review and her job requisition |
+| Ngozi, not approved | hod.notapproved@mcgeorgeconsulting.com | The MD doesn't approve her job requisition |
+| Bala Usman, Head of Operations | bala.usman@mcgeorgeconsulting.com | Halima's manager: 9 approvals (leave, time, overtime, loans, training, memo sign-off), delegation, Halima's appraisal, Fatima's transfer |
+| Bala, not approved | ops.notapproved@mcgeorgeconsulting.com | The MD doesn't approve the transfer; HR changes one rating |
+| Bala on Growth plan | hod.growth@mcgeorgeconsulting.com | No acting officer (delegation hidden) |
+
+- What a head of department sends (probation review, requisition, appraisal, transfer) is decided by "HR" or "the MD" about 20 seconds later, with a notification and a toast.
+- Decisions on Halima's loan and training requests show up in Halima's own account too (same browser).
 
 - The **first sign-in** of each account asks for a 6-digit text code (any 6 digits work) and the privacy notice. Later sign-ins go straight to Home.
 - **Account activation** starts from "Open the invite email" on the sign-in screen. Halima's date of birth on file is 14/06/1994.

@@ -11,6 +11,7 @@ import { Home } from './screens/home/Home'
 import { Notifications, NotificationSettings } from './screens/home/Notifications'
 import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
+import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { s } = useApp()
@@ -70,6 +71,8 @@ function Root() {
         <LeaveGuard />
         <Connectivity />
         <FakeApprovers />
+        <HodFakeApprovers />
+        <HodRouting />
         <InactivityGuard />
         <Routes>
           <Route path="/reset" element={<ResetDemo />} />
@@ -89,12 +92,13 @@ function Root() {
           <Route path="/activate/waiting" element={<ActivateWaiting />} />
           <Route path="/activate/ready" element={<ActivateReady />} />
           <Route path="/activate/not-approved" element={<ActivateNotApproved />} />
-          <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+          <Route path="/" element={<RequireAuth><MySpaceGate path="/"><Home /></MySpaceGate></RequireAuth>} />
+          {hodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />
           <Route path="/no-access" element={<RequireAuth><NoAccess /></RequireAuth>} />
-          {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth><MySpaceGate path={r.path}>{r.element}</MySpaceGate></RequireAuth>} />)}
           <Route path="/hr/*" element={<RequireAuth><NoAccess /></RequireAuth>} />
           <Route path="/payroll/*" element={<RequireAuth><NoAccess /></RequireAuth>} />
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />

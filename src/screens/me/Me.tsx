@@ -28,6 +28,8 @@ export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: strin
   tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '02/05/2021', grade: 'Grade 5 · Step 3' },
   zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
   aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 1' },
+  ngozi: { pfa: 'Stanbic IBTC', pin: 'PEN100220184471', since: '11/02/2016', grade: 'Grade 10 · Step 2' },
+  bala: { pfa: 'ARM Pension', pin: 'PEN100330917735', since: '03/06/2017', grade: 'Grade 10 · Step 1' },
 }
 const maskPin = (p: string) => `PEN••••••${p.slice(-4)}`
 
@@ -200,6 +202,8 @@ const BENS: Record<PersonaId, Ben[]> = {
   tunde: [{ name: 'Kemi Bakare', rel: 'Sister', phone: '+234 805 330 2290', share: '100' }],
   zainab: [{ name: 'Ibrahim Sani', rel: 'Brother', phone: '+234 809 772 5521', share: '100' }],
   aisha: [{ name: 'Musa Lawal', rel: 'Father', phone: '+234 803 440 6612', share: '100' }],
+  ngozi: [{ name: 'Chinedu Eze', rel: 'Spouse', phone: '+234 803 118 9054', share: '100' }],
+  bala: [{ name: 'Amina Usman', rel: 'Spouse', phone: '+234 806 551 4410', share: '100' }],
 }
 const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 const maskPhone = (p: string) => (p ? p.replace(/(\+234 \d{3}) \d{3} (\d{4})/, '$1 ••• $2') : '')

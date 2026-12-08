@@ -5,7 +5,9 @@
 
 export type Role = 'employee' | 'hod' | 'hr' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala'
+/** Heads of department (HOD portal). They also have My space for their own leave and requests. */
+export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
 export interface Persona {
   id: PersonaId
@@ -75,6 +77,26 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     story: 'Asked to guarantee a colleague’s car loan',
     coopMember: true, newStarter: false, leaving: false,
   },
+  // Heads of department (Figma: Role · Head of department). Ngozi carries Home, Team, Hiring and Memos;
+  // Bala (Halima's manager) carries Approvals and Performance.
+  ngozi: {
+    id: 'ngozi', first: 'Ngozi', last: 'Eze', initials: 'NE', staffId: 'MCG-0021',
+    title: 'Head of Sales', dept: 'Sales', location: 'Lagos HQ',
+    manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
+    email: 'ngozi.eze@mcgeorgeconsulting.com', personalEmail: 'ngozi.eze@gmail.com',
+    phone: '+234 803 412 4521', phoneMasked: '+234 803 ••• 4521',
+    story: 'Head of Sales · 90 staff in Lagos and Kano',
+    coopMember: true, newStarter: false, leaving: false,
+  },
+  bala: {
+    id: 'bala', first: 'Bala', last: 'Usman', initials: 'BU', staffId: 'MCG-0034',
+    title: 'Head of Operations', dept: 'Operations', location: 'Kano branch',
+    manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
+    email: 'bala.usman@mcgeorgeconsulting.com', personalEmail: 'bala.usman@gmail.com',
+    phone: '+234 806 230 1187', phoneMasked: '+234 806 ••• 1187',
+    story: 'Head of Operations · Halima’s manager',
+    coopMember: false, newStarter: false, leaving: false,
+  },
 }
 
 export interface Account {
@@ -83,7 +105,9 @@ export interface Account {
   role: Role
   persona: PersonaId
   label: string
-  plan?: 'full' | 'essentials'
+  plan?: 'full' | 'essentials' | 'growth'
+  /** HOD logins: how HR and the MD decide what this head of department sends (probation, requisition, appraisal, transfer) */
+  outcome?: 'approved' | 'rejected' | 'returned'
   /** E4 · 27: McGeorge charges 5% a year, reducing, on staff loans */
   interest?: boolean
   /** flag key for the new-starter form, so a demo login can have its own copy */
@@ -105,6 +129,13 @@ export const ACCOUNTS: Account[] = [
   { email: 'essentials.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', plan: 'essentials', label: 'Halima on the Essentials plan (no loans or cooperative)' },
   { email: 'interest.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', interest: true, label: 'Halima when McGeorge charges 5% interest on staff loans', start: '/loans/staff' },
   { email: 'sentback.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'aisha', onbKey: 'onb-sentback', seed: { 'onb-sentback': { done: 8, sent: 'returned' } }, label: 'New staff whose form HR sent back for one fix', start: '/onboarding' },
+  // Heads of department (Figma: Role · Head of department). Their own leave and requests live in My space.
+  { email: PEOPLE.ngozi.email, password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', label: 'Head of Sales: home, team, hiring, memos. HR and the MD approve what she sends', start: '/hod' },
+  { email: 'hod.sentback@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', outcome: 'returned', label: 'Head of Sales whose probation review and requisition HR sends back', start: '/hod' },
+  { email: 'hod.notapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', outcome: 'rejected', label: 'Head of Sales whose requisition the MD doesn’t approve', start: '/hod' },
+  { email: PEOPLE.bala.email, password: DEMO_PASSWORD, role: 'hod', persona: 'bala', label: 'Head of Operations (Halima’s manager): approvals, performance, transfers', start: '/hod/approvals' },
+  { email: 'ops.notapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'bala', outcome: 'rejected', label: 'Head of Operations whose transfer isn’t approved and whose rating HR changes', start: '/hod/performance' },
+  { email: 'hod.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'bala', plan: 'growth', label: 'Head of Operations on the Growth plan (no acting officer)', start: '/hod/approvals' },
 ]
 
 export const COMPANY = {

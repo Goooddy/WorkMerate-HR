@@ -1,0 +1,107 @@
+// Head of department state: what this login has decided and sent. Kept per sign-in account, so two demo
+// logins for the same person (e.g. ngozi.eze@ and hod.sentback@) don't share their story.
+import { useCallback, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useApp, type AppState } from '../../store/app'
+import { ACCOUNTS } from '../../data/people'
+import { APPROVALS, HOD_NOTES, type ApItem, type HodId } from '../../data/hod'
+import { notesFor, type Note } from '../../data/notifications'
+
+export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
+/** Something the head of department sent on to HR or the MD; it's decided about 20 seconds later. */
+export interface Sent { at: number; decideAt: number; data?: Record<string, unknown> }
+
+export const HOD_DECIDE_AFTER = 20000
+
+const k = (email: string | null, key: string) => `hod:${email ?? ''}:${key}`
+
+export function hodGet<T>(s: AppState, key: string): T | undefined {
+  return s.flags[k(s.accountEmail, key)] as T | undefined
+}
+
+export function useHod() {
+  const app = useApp()
+  const { s, setFlag, account } = app
+  const me = (s.persona === 'bala' ? 'bala' : 'ngozi') as HodId
+  const get = useCallback(<T,>(key: string) => s.flags[k(s.accountEmail, key)] as T | undefined, [s.flags, s.accountEmail])
+  const put = useCallback((key: string, v: unknown) => setFlag(k(s.accountEmail, key), v), [setFlag, s.accountEmail])
+  const decided = get<Record<string, Decision>>('decided') ?? {}
+  const items = useMemo(() => APPROVALS.filter((a) => a.owner === me), [me])
+  const waiting = items.filter((a) => !decided[a.id])
+  const outcome = account?.outcome ?? 'approved'
+  return {
+    ...app, me, get, put, decided, items, waiting, outcome,
+    plan: s.plan,
+    /** Record a decision on an approval; a linked employee request (Halima's loan, training) follows it. */
+    decide: (it: ApItem, status: Decision['status'], text?: string) => {
+      put('decided', { ...decided, [it.id]: { status, text, at: 'Just now' } })
+      if (it.reqId) {
+        const r = s.requests.find((x) => x.id === it.reqId)
+        if (r && r.status === 'waiting') {
+          if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
+          else if (status === 'approved' && it.id.startsWith('tr-')) app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
+          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true } })
+        }
+      }
+    },
+    /** Send something on to HR or the MD (probation review, requisition, appraisal, transfer). */
+    send: (key: string, data?: Record<string, unknown>) => put('sent:' + key, { at: Date.now(), decideAt: Date.now() + HOD_DECIDE_AFTER, data } satisfies Sent),
+    sent: (key: string) => get<Sent>('sent:' + key),
+    /** 'waiting' until HR or the MD has decided, then this login's outcome */
+    stateOf: (key: string): 'none' | 'waiting' | 'approved' | 'rejected' | 'returned' => {
+      const x = get<Sent>('sent:' + key)
+      if (!x) return 'none'
+      return Date.now() >= x.decideAt ? outcome : 'waiting'
+    },
+  }
+}
+
+/** Head of department notifications (D1 · 55), plus outcomes of what they sent. */
+export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
+  const acc = ACCOUNTS.find((a) => a.email === s.accountEmail)
+  const me = (s.persona === 'bala' ? 'bala' : 'ngozi') as HodId
+  const decided = hodGet<Record<string, Decision>>(s, 'decided') ?? {}
+  const outcome = acc?.outcome ?? 'approved'
+  const out: (Note & { unread: boolean })[] = []
+  const done = (key: string) => { const x = hodGet<Sent>(s, 'sent:' + key); return x && Date.now() >= x.decideAt ? x : undefined }
+  const push = (id: string, n: Omit<Note, 'id'>) => out.push({ ...n, id, unread: !s.readNotes.includes(id) })
+  if (done('probation')) push('hod-prob-' + outcome, outcome === 'approved'
+    ? { icon: 'CheckCircle', title: 'Peace Uche is confirmed', sub: 'Funke Adeyemi (HR) agreed with your review', time: 'Just now', to: '/hod/probation/outcome' }
+    : { icon: 'ArrowUUpLeft', title: 'Probation review sent back to you', sub: 'Funke Adeyemi (HR) needs one change', time: 'Just now', to: '/hod/probation/outcome' })
+  if (done('requisition')) push('hod-req-' + outcome, {
+    icon: outcome === 'approved' ? 'CheckCircle' : outcome === 'rejected' ? 'XCircle' : 'ArrowUUpLeft',
+    title: outcome === 'approved' ? 'Job requisition approved' : outcome === 'rejected' ? 'Requisition not approved' : 'Requisition sent back to you',
+    sub: outcome === 'approved' ? 'HR can now post the job' : outcome === 'rejected' ? 'Adebayo Okafor (MD) gave a reason' : 'Funke Adeyemi (HR) needs one change',
+    time: 'Just now', to: '/hod/hiring/outcome' })
+  if (done('appraisal')) push('hod-appr-' + outcome, outcome === 'rejected'
+    ? { icon: 'ArrowUUpLeft', title: 'HR changed one rating', sub: 'Musa Danjuma · overall 4 → 3', time: 'Just now', to: '/hod/performance/outcome' }
+    : { icon: 'CheckCircle', title: 'Appraisals are final', sub: 'Adebayo Okafor (MD) signed the 2026 outcomes', time: 'Just now', to: '/hod/performance/outcome' })
+  if (done('transfer')) push('hod-tr-' + outcome, outcome === 'rejected'
+    ? { icon: 'XCircle', title: 'Transfer not approved', sub: 'Fatima Bako · Adebayo Okafor (MD) gave a reason', time: 'Just now', to: '/hod/performance/transfer/outcome' }
+    : { icon: 'CheckCircle', title: 'Transfer approved', sub: 'Fatima Bako moves to Lagos HQ on 01/02/2027', time: 'Just now', to: '/hod/performance/transfer/outcome' })
+  const base = HOD_NOTES[me]
+    .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])
+    .map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  return [...out, ...base]
+}
+
+/** Paths both workspaces use (settings, notifications, search). Everything else belongs to one workspace. */
+const SHARED = ['/notifications', '/search', '/me/settings', '/me/notifications', '/me/security', '/me/privacy', '/me/sign-out', '/no-access']
+export const isShared = (p: string) => SHARED.some((x) => p === x || p.startsWith(x + '/'))
+
+/** Which workspace the page belongs to: Head of department or My space (S6 · 01). */
+export function useSpace(): 'hod' | 'me' {
+  const { account, s } = useApp()
+  const here = useLocation().pathname
+  if (account?.role !== 'hod') return 'me'
+  if (here.startsWith('/hod')) return 'hod'
+  if (isShared(here)) return s.flags.space === 'me' ? 'me' : 'hod'
+  return 'me'
+}
+
+/** Notifications for the current workspace. */
+export function useNotes() {
+  const { s } = useApp()
+  const space = useSpace()
+  return space === 'hod' ? hodNotes(s) : notesFor(s)
+}

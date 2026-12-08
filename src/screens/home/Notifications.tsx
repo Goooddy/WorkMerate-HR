@@ -4,13 +4,16 @@ import { useNavigate } from 'react-router-dom'
 import * as I from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Btn, Skeleton, Toggle, useLoading, Empty, Tabs, Alert } from '../../components/ui'
-import { notesFor } from '../../data/notifications'
+import { useNotes, useSpace } from '../hod/state'
+import { useSwitchSpace } from '../../components/Shell'
 import { useApp } from '../../store/app'
 import { NoteRow } from '../../components/NoteRow'
 
-type Cat = 'requests' | 'pay' | 'memos' | 'other'
+type Cat = 'requests' | 'pay' | 'memos' | 'approvals' | 'other'
 function catOf(n: { id: string; icon: string; to?: string }): Cat {
   const to = n.to ?? ''
+  if (to.startsWith('/hod/approvals') || n.icon === 'Stamp') return 'approvals'
+  if (to.startsWith('/hod/memos')) return 'memos'
   if (n.icon === 'Receipt' || to.startsWith('/payslips') || to.startsWith('/tax')) return 'pay'
   if (to.startsWith('/memos') || to.startsWith('/notifications/survey') || to.startsWith('/transfer') || n.icon === 'Megaphone') return 'memos'
   if (n.id.startsWith('req-') || /^\/(requests|loans|clock|leave|guarantee|cooperative|expenses)/.test(to)) return 'requests'
@@ -29,14 +32,17 @@ export function Notifications() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const loading = useLoading()
-  const notes = notesFor(s)
+  const notes = useNotes()
+  const hod = useSpace() === 'hod'
+  const home = hod ? '/hod' : '/'
+  const switchTo = useSwitchSpace()
   const unread = notes.filter((n) => n.unread)
   const [tab, setTab] = useState<'all' | 'unread' | Cat>('all')
   const markRead = (ids: string[]) => set({ readNotes: Array.from(new Set([...s.readNotes, ...ids])) })
-  const open = (n: (typeof notes)[number]) => { markRead([n.id]); if (n.to) nav(n.to) }
+  const open = (n: (typeof notes)[number]) => { markRead([n.id]); if (n.to === '@myspace') switchTo('me'); else if (n.to) nav(n.to) }
   if (mobile) {
     return (
-      <Page title="Notifications" back="/" backLabel="Home">
+      <Page title="Notifications" back={home} backLabel="Home">
         {loading ? <Skeleton lines={5} /> : (
           <div className="stack gsm">
             <div className="row gsm">
@@ -58,12 +64,12 @@ export function Notifications() {
   const shown = notes.filter((n) => tab === 'all' || (tab === 'unread' ? n.unread : catOf(n) === tab))
   const groups = (['Today', 'Earlier this week', 'Earlier'] as const).map((g) => [g, shown.filter((n) => whenOf(n.time) === g)] as const).filter(([, l]) => l.length)
   return (
-    <Page title="Notifications" back="/" backLabel="Home">
+    <Page title="Notifications" back={home} backLabel="Home">
       <div className="row gmd tabs-row">
         <div className="grow"><Tabs value={tab} onChange={setTab} tabs={[
           { value: 'all', label: 'All' },
           { value: 'unread', label: tabLabel('Unread', unread.length) },
-          { value: 'requests', label: tabLabel('Requests', count('requests')) },
+          hod ? { value: 'approvals', label: tabLabel('Approvals', count('approvals')) } : { value: 'requests', label: tabLabel('Requests', count('requests')) },
           { value: 'pay', label: tabLabel('Pay', count('pay')) },
           { value: 'memos', label: tabLabel('Memos', count('memos')) },
         ]} /></div>
@@ -82,7 +88,7 @@ export function Notifications() {
   )
 }
 
-const GROUPS = [
+const BASE_GROUPS = [
   { key: 'memos', label: 'Memos and replies', sub: 'Circulars, queries, outcomes and HR’s replies', def: [true, true, true] },
   { key: 'leave', label: 'Leave and requests', sub: 'Updates on things you asked for', def: [true, true, false] },
   { key: 'pay', label: 'Payslips', sub: 'When a new payslip is ready', def: [true, true, true] },
@@ -90,8 +96,11 @@ const GROUPS = [
 ]
 const CHANNELS = ['In-app', 'Email', 'SMS']
 
+const HOD_GROUP = { key: 'approvals', label: 'Approvals waiting on you', sub: 'Leave, overtime, loans, memos and resignations from your team', def: [true, true, false] }
+
 export function NotificationSettings({ back = '/notifications', backLabel = 'Notifications' }: { back?: string; backLabel?: string }) {
   const { flag, setFlag, toast, person } = useApp()
+  const GROUPS = useSpace() === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
   const nav = useNavigate()
   const stored = flag<Record<string, boolean[]>>('notifPrefs') ?? {}
   const saved = Object.fromEntries(GROUPS.map((g) => [g.key, stored[g.key] ?? g.def]))

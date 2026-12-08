@@ -20,6 +20,8 @@ const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; 
   tunde: { pay: 290000, other: 0, bank: 'First Bank ••••3318', since: '02/05/2021' },
   zainab: { pay: 300000, other: 15000, otherLabel: 'cooperative savings', bank: 'UBA ••••6620', since: '11/09/2022' },
   aisha: { pay: 220000, other: 0, bank: 'Access Bank ••••9034', since: '04/05/2026' },
+  ngozi: { pay: 620000, other: 20000, otherLabel: 'cooperative savings', bank: 'Zenith Bank ••••5120', since: '11/02/2016' },
+  bala: { pay: 580000, other: 0, bank: 'Access Bank ••••3307', since: '03/06/2017' },
 }
 
 export function useLimits() {
