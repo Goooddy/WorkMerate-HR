@@ -55,3 +55,39 @@ button.org-node:hover { border-color: var(--color-border-brand, var(--color-bord
 .lrow.click { cursor: pointer; }
 .sig { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 22px; color: var(--color-text-brand); }
 .letter-btns > .btn { width: 100%; }
+
+/* Leave calendar (H4 · 01) */
+.cal-legend .lg { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lg.appr { background: var(--color-bg-brand); } .lg.wait { background: var(--color-bg-warning-subtle); border: 1px dashed var(--color-border-warning, var(--color-icon-warning)); }
+.lg.hol { background: var(--color-bg-warning-subtle); } .lg.wk { background: var(--color-bg-surface-hover); }
+.lcal-wrap { overflow-x: auto; }
+.lcal { display: grid; min-width: 900px; }
+.lcal-h { padding: var(--inset-sm) var(--inset-xs); background: var(--color-bg-surface-hover); border-bottom: 1px solid var(--color-border-subtle); }
+.lcal-h:first-child { padding-left: var(--inset-md); }
+.lcal-d { text-align: center; }
+.lcal-d.holtxt { color: var(--color-text-warning, var(--color-text-secondary)); font-weight: 600; }
+.lcal-row { display: grid; position: relative; border-bottom: 1px solid var(--color-border-subtle); min-height: 48px; }
+.lcal-row:last-child { border-bottom: 0; }
+.lcal-row.hl { background: var(--color-bg-brand-subtle); }
+.lcal-name { grid-row: 1; grid-column: 1; display: flex; align-items: center; padding: 0 var(--inset-md); min-width: 0; }
+.lcal-c { grid-row: 1; }
+.lcal-c.wk { background: var(--color-bg-surface-hover); }
+.lcal-c.hol { background: var(--color-bg-warning-subtle); }
+.lcal-bar { grid-row: 1; align-self: center; margin: 0 2px; height: 24px; border-radius: var(--radius-md); font-size: var(--font-size-body-small); display: flex; align-items: center; padding: 0 var(--inset-xs); overflow: hidden; white-space: nowrap; z-index: 1; }
+.lcal-bar.annual { background: var(--color-bg-brand); color: var(--color-text-on-brand); }
+.lcal-bar.taken { background: var(--color-bg-surface-hover); color: var(--color-text-secondary); border: 1px solid var(--color-border-subtle); }
+.lcal-bar.waiting { background: var(--color-bg-warning-subtle); color: var(--color-text-primary); border: 1px dashed var(--color-icon-warning); }
+.chip-select select { height: 40px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-bg-surface); padding: 0 var(--inset-md); font: inherit; font-size: var(--font-size-body-medium); color: inherit; max-width: 100%; }
+.chip-static { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--inset-md); border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-bg-surface); }
+/* Rosters (H5 · 02) */
+.hr-roster-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
+@media (max-width: 1279px) { .hr-roster-grid { grid-template-columns: minmax(0, 1fr); } }
+.shift { display: inline-flex; padding: 2px var(--inset-xs); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-body-small); background: var(--color-bg-surface-hover); white-space: nowrap; }
+.shift.day { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); }
+.shift.early { background: var(--color-bg-info-subtle, var(--color-bg-surface-hover)); }
+.shift.late { background: var(--color-bg-warning-subtle); }
+.shift.leave { background: var(--color-bg-error-subtle); color: var(--color-text-error); }
+.shift.off { color: var(--color-text-secondary); background: none; }
+.table tr.total td { background: var(--color-bg-surface-hover); }
+.bal-row { align-items: center; gap: var(--gap-md); }
+.warn-txt { color: var(--color-text-error); font-weight: 600; }

@@ -9,6 +9,8 @@ import { HR_MD_ITEMS } from '../../data/hr'
 import { HrHome, HrTasks, HrMe } from './Home'
 import { HrApprovalsPage, HrApprovalPage, HrApprovalDone, HrApprovalEmail } from './Approvals'
 import { AishaDocuments, AishaOnboarding, AssetDone, MakeOffer, OnboardingPage, PostJob, RecordAsset, RecruitmentPage } from './People'
+import { AttImportPage, HrAttendancePage, HrLeavePage } from './Work'
+import { AddCourse, AppraisalPage, BalancePage, KunlePlan, KunlePlanDone, OutcomesMemo, OutcomesSent, PerformanceHub, ProbationPage, RatingChanged, SkillsPage, SurveyPage, TrainingPlan } from './Growth'
 import { LetterPage, LetterReturned, LettersPage, TransferLetter } from './Letters'
 import { AccountRequests, AddStaff, ChangeDone, ChangeRequestPage, ImportCheck, ImportDone, ImportStaff, OrgChart, StaffPage, StaffProfile } from './Staff'
 import { hrDecision } from './state'
@@ -52,6 +54,24 @@ export const hrRoutes = [
   R('/hr/letters/transfer-fatima', <TransferLetter />),
   R('/hr/letters/:id', <LetterPage />),
   R('/hr/letters/:id/returned', <LetterReturned />),
+  R('/hr/leave', <HrLeavePage />),
+  R('/hr/attendance', <HrAttendancePage />),
+  R('/hr/attendance/import', <AttImportPage />),
+  R('/hr/performance', <PerformanceHub />),
+  R('/hr/performance/probation', <ProbationPage />),
+  R('/hr/performance/appraisal', <AppraisalPage />),
+  R('/hr/performance/appraisal/balance', <BalancePage />),
+  R('/hr/performance/appraisal/balance/musa', <RatingChanged id="musa" />),
+  R('/hr/performance/appraisal/balance/halima', <RatingChanged id="halima" />),
+  R('/hr/performance/appraisal/balance/grace', <RatingChanged id="grace" />),
+  R('/hr/performance/appraisal/memo', <OutcomesMemo />),
+  R('/hr/performance/appraisal/memo/sent', <OutcomesSent />),
+  R('/hr/performance/plan/kunle', <KunlePlan />),
+  R('/hr/performance/plan/kunle/done', <KunlePlanDone />),
+  R('/hr/performance/skills', <SkillsPage />),
+  R('/hr/performance/training', <TrainingPlan />),
+  R('/hr/performance/training/add', <AddCourse />),
+  R('/hr/performance/survey', <SurveyPage />),
   R('/hr/*', <HrComingSoon />),
 ]
 
