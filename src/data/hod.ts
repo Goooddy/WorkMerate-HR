@@ -139,7 +139,7 @@ export const APPROVALS: ApItem[] = [
     ],
     minute: { label: 'Minute', value: 'Thanks for clearing the month-end backlog.' },
     // Copy audit #16: formal policy wording
-    reject: { title: 'Reject Halima’s overtime', text: 'Halima will see your reason. The 2 h 10 min stay on her timesheet but aren’t paid.', label: 'Reason', value: 'Overtime must be approved before the shift.', required: true, button: 'Reject overtime' },
+    reject: { title: 'Reject Halima’s overtime', text: 'Halima will see your reason. The 2 h 10 min stay on her timesheet but aren’t paid.', label: 'Reason', value: 'Overtime must be approved by your manager before the shift.', required: true, button: 'Reject overtime' },
     approvedToast: 'Overtime approved. It goes into the December pay run.',
     rejectedToast: 'Overtime rejected. Halima Bello can see your reason.',
   },
@@ -225,7 +225,7 @@ export const APPROVALS: ApItem[] = [
     after: '/hod',
   },
   {
-    id: 'ex-kunle', owner: 'ngozi', group: 'Expenses', who: 'Kunle Adebisi', initials: 'KA', role: 'Sales officer, Lagos',
+    id: 'ex-kunle', owner: 'ngozi', reqId: 'EX-0303', group: 'Expenses', who: 'Kunle Adebisi', initials: 'KA', role: 'Sales officer, Lagos',
     line: 'Hotel · ₦120,000.00 · Abuja', date: '03/12', topTitle: 'Expense',
     home: { req: 'Expense · ₦120,000.00', reqSub: 'Hotel in Abuja · 2 nights', mobileTitle: 'Expense · Kunle Adebisi', mobileSub: '₦120,000.00 · hotel in Abuja', waiting: '1 day', waitingShort: '1 day' },
     blocks: [
@@ -236,6 +236,7 @@ export const APPROVALS: ApItem[] = [
         { ok: true, title: 'He was away on those days', sub: 'Recorded at a customer site, Abuja, 01–02/12' },
       ] },
     ],
+    minute: { label: 'Minute', value: 'Approved. Thanks for the receipts.' },
     reject: { title: 'Reject Kunle’s claim', text: 'Kunle will see your reason. Nothing is paid.', label: 'Reason', value: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', required: true, button: 'Reject claim' },
     approvedToast: 'Expense approved. It goes to Finance next, as it’s over ₦100,000.00.',
     rejectedToast: 'Expense rejected. Kunle Adebisi can see your reason.',
@@ -430,10 +431,37 @@ export const APPRAISALS = [
   { id: 'musa', who: 'Musa Danjuma', initials: 'MD', role: 'Customer service officer', self: 'Sent 28/11', yours: 'Sent 02/12', due: 'Done', status: 'With HR', tone: 'info' },
   { id: 'zainab', who: 'Zainab Ibrahim', initials: 'ZI', role: 'Customer service supervisor', self: 'Sent 27/11', yours: 'Sent 01/12', due: 'Done', status: 'With HR', tone: 'info' },
 ]
+/** D5 · 21 Ngozi's own Performance page (added to Figma 09/12) */
+export const NGOZI_APPRAISALS = [
+  { id: 'chiamaka', who: 'Chiamaka Okeke', initials: 'CO', role: 'Sales officer · Lagos HQ', self: 'Sent 01/12', yours: 'Not started', due: '18/12', status: 'Your review', tone: 'warning', mobileSub: 'Sales officer · self-review sent 01/12 · due 18/12' },
+  { id: 'kunle', who: 'Kunle Adebisi', initials: 'KA', role: 'Sales officer · Lagos HQ', self: 'Sent 30/11', yours: 'Not started', due: '18/12', status: 'Your review', tone: 'warning', mobileSub: 'Sales officer · self-review sent 30/11 · due 18/12' },
+  { id: 'aisha', who: 'Aisha Lawal', initials: 'AL', role: 'Sales officer · Kano', self: 'Sent 02/12', yours: 'Not started', due: '18/12', status: 'Your review', tone: 'warning', mobileSub: 'Sales officer · self-review sent 02/12 · due 18/12' },
+  { id: 'yusuf', who: 'Yusuf Garba', initials: 'YG', role: 'Sales officer · Kano', self: 'Not sent yet', yours: '—', due: '18/12', status: 'Waiting for Yusuf', mobileStatus: 'Waiting', tone: '', mobileSub: 'Sales officer · on leave until 09/12 · self-review not sent yet' },
+  { id: 'bisi', who: 'Bisi Alade', initials: 'BA', role: 'Sales supervisor · Lagos HQ', self: 'Sent 27/11', yours: 'Sent 03/12', due: 'Done', status: 'With HR', tone: 'info', mobileSub: 'Sales supervisor · self-review sent 27/11 · you: sent 03/12' },
+  { id: 'peace', who: 'Peace Uche', initials: 'PU', role: 'Sales officer · Lagos HQ', self: '—', yours: '—', due: '—', status: 'Probation instead', mobileStatus: 'Probation', tone: 'neutral', mobileSub: 'Sales officer · on probation · reviewed through her probation review', to: '/hod/probation' },
+]
+/** Transfer form for Ngozi's team (no Figma of its own; follows Bala's D5 · 02). */
+export const TRANSFER_STAFF_SALES = [
+  { value: 'chiamaka', label: 'Chiamaka Okeke', sub: 'MCG-0211 · Sales officer · Lagos HQ' },
+  { value: 'kunle', label: 'Kunle Adebisi', sub: 'MCG-0142 · Sales officer · Lagos HQ' },
+  { value: 'aisha', label: 'Aisha Lawal', sub: 'MCG-0263 · Sales officer · Kano' },
+  { value: 'yusuf', label: 'Yusuf Garba', sub: 'MCG-0119 · Sales officer · Kano' },
+]
+export const MOVE_TO_SALES = [
+  { value: 'saleskano', label: 'Sales · Kano', sub: '2 vacant places at Grade 5' },
+  { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 5', disabled: true },
+  { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 55 of 57 filled' },
+]
+export const NEW_MANAGER_SALES = [
+  { value: 'Bisi Alade', label: 'Bisi Alade', sub: 'Sales supervisor · Lagos HQ' },
+  { value: 'Kemi Adebayo', label: 'Kemi Adebayo', sub: 'Customer service supervisor · Lagos HQ' },
+  { value: 'Ngozi Eze', label: 'Ngozi Eze (you)', sub: 'Head of Sales · stays their manager' },
+]
+
 export const HALIMA_GOALS = [
   { goal: 'First-call resolution', result: '88% from June (target 85%)', self: 4 },
   { goal: 'Fewer escalations', result: '7 a month on average (target under 10)', self: 4 },
-  { goal: 'Train two new staff', result: 'Fatima Bako and Zainab Ibrahim', self: 5 },
+  { goal: 'Train two new staff', result: 'Fatima Bako and Aminat Yusuf', self: 5 },
 ]
 export const RATING_WORDS = ['', 'Unsatisfactory', 'Below expectations', 'Meets expectations', 'Exceeds expectations', 'Outstanding']
 

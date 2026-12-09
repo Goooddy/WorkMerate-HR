@@ -236,7 +236,7 @@ export function ExpenseStatus({ r }: { r: Req }) {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{m.name} approved your claim. {d.paid ? `${amt} was paid on ${String(d.paid)}.` : `${amt} is paid with your December pay on 24/12.`}</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Approved. Thanks for the receipts.']]} />
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? 'Approved. Thanks for the receipts.')]]} />
         <Btn block to="/requests">Back to Requests</Btn>
       </Page>
     )
@@ -269,8 +269,8 @@ export function ExpenseStatus({ r }: { r: Req }) {
     <Page title={`${String(d.type)} · ${amt}`} back="/requests" backLabel="Requests" width="narrow">
       <Timeline items={[
         { title: 'Sent', sub: String(d.sentAt), state: 'done' },
-        { title: `${m.name} approves`, sub: m.title, state: 'now' },
-        ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: 'todo' as const }] : []),
+        { title: d.managerApproved ? `${m.name} approved` : `${m.name} approves`, sub: d.managerApproved && d.minute ? `“${String(d.minute)}”` : m.title, state: d.managerApproved ? 'done' : 'now' },
+        ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: d.managerApproved ? 'now' as const : 'todo' as const }] : []),
         { title: 'Paid', sub: 'With December pay on 24/12, or by transfer', state: 'todo' },
       ]} />
       <Details variant="auto" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />

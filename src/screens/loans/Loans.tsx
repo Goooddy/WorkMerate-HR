@@ -105,7 +105,7 @@ const KINDS: Record<LoanKind, { label: string; title: string; sub: string; cap: 
   housing: { label: 'Housing loan', title: 'Housing loan', sub: 'Up to ₦5,000,000 · up to 60 months · 2 guarantors', cap: 5000000, months: [12, 24, 36, 48, 60], guarantors: 2 },
 }
 const GUARANTORS = [
-  { value: 'Zainab Ibrahim', label: 'Zainab Ibrahim', sub: 'Sales' },
+  { value: 'Zainab Ibrahim', label: 'Zainab Ibrahim', sub: 'Operations' },
   { value: 'Aminat Yusuf', label: 'Aminat Yusuf', sub: 'Operations' },
   { value: 'Grace Adamu', label: 'Grace Adamu', sub: 'Operations' },
   { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Operations' },

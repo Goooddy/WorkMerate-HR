@@ -6,7 +6,7 @@ import { CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, Ar
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Field, RadioCards, Row, Select, Skeleton, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { APPRAISALS, HALIMA_GOALS, MOVE_TO, NEW_MANAGER, RATING_WORDS, TRANSFER_STAFF } from '../../data/hod'
+import { APPRAISALS, HALIMA_GOALS, MOVE_TO, MOVE_TO_SALES, NEW_MANAGER, NEW_MANAGER_SALES, NGOZI_APPRAISALS, RATING_WORDS, TRANSFER_STAFF, TRANSFER_STAFF_SALES } from '../../data/hod'
 import { ResultHead } from '../common'
 import { Checks, Scale } from './parts'
 import { useHod } from './state'
@@ -17,15 +17,20 @@ export function PerformancePage() {
   const mobile = useIsMobile()
   const loading = useLoading()
   const ap = h.stateOf('appraisal')
-  const rows = APPRAISALS.map((a) => (a.id === 'halima' && ap !== 'none' ? { ...a, yours: 'Sent 04/12', due: 'Done', status: ap === 'waiting' ? 'With HR' : 'Final', tone: ap === 'waiting' ? 'info' : 'success', to: ap === 'waiting' ? a.to : '/hod/performance/outcome' } : a))
+  const ngozi = h.me === 'ngozi'
+  const prob = h.stateOf('probation')
+  type ARow = { id: string; who: string; initials: string; role: string; self: string; yours: string; due: string; status: string; tone: string; to?: string; mobileStatus?: string; mobileSub?: string }
+  const rows: ARow[] = ngozi ? NGOZI_APPRAISALS.map((a): ARow => (a.id === 'peace' && prob !== 'none' ? { ...a, to: '/hod/probation/outcome' } : a)) : APPRAISALS.map((a): ARow => a).map((a) => (a.id === 'halima' && ap !== 'none' ? { ...a, yours: 'Sent 04/12', due: 'Done', status: ap === 'waiting' ? 'With HR' : 'Final', tone: ap === 'waiting' ? 'info' : 'success', to: ap === 'waiting' ? a.to : '/hod/performance/outcome' } : a))
   const tr = h.stateOf('transfer')
+  const trData = h.sent('transfer')?.data as { staff?: string; from?: string } | undefined
+  const trWho = [...TRANSFER_STAFF, ...TRANSFER_STAFF_SALES].find((x) => x.value === trData?.staff)?.label ?? 'Fatima Bako'
   const action = <Btn v="secondary" icon={<ArrowsLeftRightIcon />} onClick={() => nav('/hod/performance/transfer')}>Request a transfer or acting role</Btn>
   return (
-    <Page title="Performance" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="2026 appraisals and moves for Operations, Kano. HR balances ratings across departments before anything is final." actions={mobile ? undefined : action}>
+    <Page title="Performance" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub={`2026 appraisals and moves for ${ngozi ? 'Sales, Lagos HQ and Kano' : 'Operations, Kano'}. HR balances ratings across departments before anything is final.`} actions={mobile ? undefined : action}>
       {mobile && action}
       {tr !== 'none' && (
         <div className="list">
-          <Row lead={<ArrowsLeftRightIcon />} title="Transfer · Fatima Bako" sub={tr === 'waiting' ? 'With Funke Adeyemi (HR)' : tr === 'rejected' ? 'Not approved by the MD' : 'Approved · moves 01/02/2027'}
+          <Row lead={<ArrowsLeftRightIcon />} title={`Transfer · ${trWho}`} sub={tr === 'waiting' ? 'With Funke Adeyemi (HR)' : tr === 'rejected' ? 'Not approved by the MD' : `Approved · moves ${trData?.from ?? ''}`}
             end={<Badge tone={tr === 'waiting' ? 'info' : tr === 'rejected' ? 'error' : 'success'}>{tr === 'waiting' ? 'With HR' : tr === 'rejected' ? 'Not approved' : 'Approved'}</Badge>} to="/hod/performance/transfer/outcome" />
         </div>
       )}
@@ -33,7 +38,7 @@ export function PerformancePage() {
       {loading ? <Skeleton lines={4} kind={mobile ? 'list' : 'table'} /> : mobile ? (
         <div className="list">
           {rows.map((a) => {
-            const sub = a.self.startsWith('Sent') ? `${a.role} · self-review ${a.self.toLowerCase()} · ${a.yours.startsWith('Sent') ? 'you: ' + a.yours.toLowerCase() : 'due ' + a.due}` : `${a.role} · self-review not sent yet · due ${a.due}`
+            const sub = a.mobileSub ?? (a.self.startsWith('Sent') ? `${a.role} · self-review ${a.self.toLowerCase()} · ${a.yours.startsWith('Sent') ? 'you: ' + a.yours.toLowerCase() : 'due ' + a.due}` : `${a.role} · self-review not sent yet · due ${a.due}`)
             return <Row key={a.id} title={a.who} sub={<span className="num">{sub}</span>} end={<Badge tone={a.tone}>{'mobileStatus' in a && a.mobileStatus ? a.mobileStatus : a.status}</Badge>} onClick={a.to ? () => nav(a.to!) : undefined} />
           })}
         </div>
@@ -79,7 +84,7 @@ export function Appraisal() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [mine, setMine] = useState<number[]>(HALIMA_GOALS.map((g) => g.self))
-  const [text, setText] = useState('Reliable and calm with difficult customers. Ready for more responsibility; I’d support the CRM admin course.')
+  const [text, setText] = useState('Reliable and calm with difficult customers. Ready for more responsibility.')
   const [rec, setRec] = useState('step')
   const [tried, setTried] = useState(false)
   const [st] = useState(h.stateOf('appraisal'))
@@ -188,7 +193,11 @@ export function Transfer() {
   const [manager, setManager] = useState(prev?.manager ?? '')
   const [from, setFrom] = useState(prev?.from ?? '')
   const [allowance, setAllowance] = useState(prev?.allowance ?? '150,000.00')
-  const [why, setWhy] = useState(prev?.why ?? 'Lagos customer desk is two people short; Fatima asked to move to be nearer family.')
+  const sales = h.me === 'ngozi'
+  const STAFF = sales ? TRANSFER_STAFF_SALES : TRANSFER_STAFF
+  const MOVES = sales ? MOVE_TO_SALES : MOVE_TO
+  const MANAGERS = sales ? NEW_MANAGER_SALES : NEW_MANAGER
+  const [why, setWhy] = useState(prev?.why ?? (sales ? '' : 'Lagos customer desk is two people short; Fatima asked to move to be nearer family.'))
   const [tried, setTried] = useState(false)
   const [trSt] = useState(h.stateOf('transfer'))
   if (trSt === 'waiting') return <Navigate to="/hod/performance/transfer/outcome" replace />
@@ -201,14 +210,17 @@ export function Transfer() {
     h.toast('Transfer request sent to Funke Adeyemi (HR).')
     nav('/hod/performance', { replace: true })
   }
-  const person = TRANSFER_STAFF.find((s) => s.value === staff)
+  const person = STAFF.find((s) => s.value === staff)
+  const dest = MOVES.find((m) => m.value === to)
   const fatimaLeave = staff === 'fatima' && !h.decided['lv-fatima']
   const checks = (
     <div className="card pad-xl stack gmd">
       <h2 className="h3">Checks</h2>
       {staff && to ? (
         <Checks items={[
-          { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '55 of 57 filled' },
+          sales
+            ? { ok: true, title: `${dest?.label ?? ''} has an approved vacant place`, sub: dest?.sub ?? '' }
+            : { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '55 of 57 filled' },
           { ok: true, title: 'Same grade and pay', sub: staff === 'halima' ? 'Grade 5 · Step 2' : 'Grade 5 · Step 1' },
           ...(fatimaLeave ? [{ ok: false, title: 'Her leave on 14/12 – 18/12 is still waiting', sub: 'You can approve it separately' }] : []),
         ]} />
@@ -223,10 +235,10 @@ export function Transfer() {
         <RadioCards name="kind" value={kind} onChange={setKind} options={[{ value: 'transfer', label: 'Transfer' }, { value: 'acting', label: 'Acting appointment' }, { value: 'secondment', label: 'Secondment' }]} />
       </fieldset>
       <div className="form-grid">
-        <Select className="full" label="Staff" required value={staff} onChange={setStaff} options={TRANSFER_STAFF} placeholder="Select a person" title="Staff" error={tried && !staff ? 'Select a person.' : undefined}
+        <Select className="full" label="Staff" required value={staff} onChange={setStaff} options={STAFF} placeholder="Select a person" title="Staff" error={tried && !staff ? 'Select a person.' : undefined}
           display={person ? `${person.label} · ${person.sub.replace(' · Customer service officer · ', ' · Customer service officer, ')}` : undefined} />
-        <Select label="Move to" required value={to} onChange={setTo} options={MOVE_TO} placeholder="Select a team" title="Move to" error={tried && !to ? 'Select where they move to.' : undefined} />
-        <Select label="New line manager" required value={manager} onChange={setManager} options={NEW_MANAGER} placeholder="Select a manager" title="New line manager" error={tried && !manager ? 'Select a manager.' : undefined} />
+        <Select label="Move to" required value={to} onChange={setTo} options={MOVES} placeholder="Select a team" title="Move to" error={tried && !to ? 'Select where they move to.' : undefined} />
+        <Select label="New line manager" required value={manager} onChange={setManager} options={MANAGERS} placeholder="Select a manager" title="New line manager" error={tried && !manager ? 'Select a manager.' : undefined} />
         <DateField label="From" required value={from} onChange={setFrom} min={new Date(2026, 11, 7)} title="From" error={tried && !from ? 'Enter a date.' : undefined} />
         <Field label="Relocation allowance (one-off)" optional prefix="₦" inputMode="decimal" value={allowance} onChange={setAllowance} help="Paid with January pay" />
         <Field className="full" label="Why" multiline required value={why} onChange={setWhy} maxLength={500} count error={tried && !why.trim() ? 'Say why.' : undefined} />
@@ -260,9 +272,13 @@ export function TransferOutcome() {
   const st = h.stateOf('transfer')
   const d = h.sent('transfer')?.data as TrData | undefined
   if (st === 'none' || !d) return <Navigate to="/hod/performance/transfer" replace />
-  const who = TRANSFER_STAFF.find((s) => s.value === d.staff)?.label ?? 'Fatima Bako'
+  const who = [...TRANSFER_STAFF, ...TRANSFER_STAFF_SALES].find((s) => s.value === d.staff)?.label ?? 'Fatima Bako'
   const first = who.split(' ')[0]
-  const dest = MOVE_TO.find((m) => m.value === d.to)?.label ?? 'Operations · Lagos HQ'
+  const dest = [...MOVE_TO, ...MOVE_TO_SALES].find((m) => m.value === d.to)?.label ?? 'Operations · Lagos HQ'
+  const sales = h.me === 'ngozi'
+  const her = ['Fatima', 'Chiamaka', 'Aisha', 'Halima', 'Aminat'].includes(first) ? 'her' : 'him'
+  const she = her === 'her' ? 'She' : 'He'
+  const home = [...TRANSFER_STAFF, ...TRANSFER_STAFF_SALES].find((s) => s.value === d.staff)?.sub.split(' · ').pop() ?? 'Kano'
   if (st === 'waiting') {
     return (
       <Page title="Transfer request" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
@@ -275,8 +291,8 @@ export function TransferOutcome() {
   if (st === 'rejected') {
     return (
       <Page title="Transfer not approved" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Transfer not approved">Adebayo Okafor (MD) didn’t approve {who}’s move to {dest.split(' · ')[1]}. Nothing changes for her.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', 'Kano needs her through the January peak. Ask again for a move from 01/04/2027.'], ['What stays the same', `${first} stays in your team in Kano, on the same grade and pay.`]]} />
+        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Transfer not approved">Adebayo Okafor (MD) didn’t approve {who}’s move to {dest.split(' · ')[1]}. Nothing changes for {her}.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', sales ? `${home === 'Lagos HQ' ? 'Lagos' : 'Kano'} needs ${her} through the January peak. Ask again for a move from 01/04/2027.` : 'Kano needs her through the January peak. Ask again for a move from 01/04/2027.'], ['What stays the same', `${first} stays in your team in ${home}, on the same grade and pay.`]]} />
         <div className="stack gsm">
           <Btn block onClick={() => { h.put('trDraft', { ...d, from: '01/04/2027' }); h.put('sent:transfer', undefined); nav('/hod/performance/transfer') }}>Ask again</Btn>
           <Btn block v="secondary" to="/hod/team">Back to Team</Btn>
@@ -286,11 +302,11 @@ export function TransferOutcome() {
   }
   return (
     <Page title="Transfer approved" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Transfer approved">{who} moves to {dest} on {d.from}. Her transfer letter has been issued.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Transfer approved">{who} moves to {dest} on {d.from}. {her === 'her' ? 'Her' : 'His'} transfer letter has been issued.</ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Approved by', <span className="num">Funke Adeyemi (HR) on 09/12/2026 and Adebayo Okafor (MD) on 10/12/2026</span>],
         ['Transfer letter', <span className="num">MCG/HR/2026/0176 · with a QR code</span>],
-        [`On ${d.from}`, `She leaves your team. ${d.manager} becomes her manager and approves her leave.`],
+        [`On ${d.from}`, d.manager === h.person.first + ' ' + h.person.last ? `${she} stays in your team and you approve ${her} leave.` : `${she} leaves your team. ${d.manager} becomes ${her} manager and approves ${her} leave.`],
       ]} />
       <Btn block to="/hod/team">Back to Team</Btn>
     </Page>

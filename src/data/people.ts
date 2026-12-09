@@ -52,7 +52,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   tunde: {
     id: 'tunde', first: 'Tunde', last: 'Bakare', initials: 'TB', staffId: 'MCG-0096',
-    title: 'Sales officer', dept: 'Sales', location: 'Head office, Lagos',
+    title: 'Sales officer', dept: 'Sales', location: 'Kano branch',
     manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'tunde.bakare@mcgeorgeconsulting.com', personalEmail: 'tunde.bakare@gmail.com',
     phone: '+234 805 221 0918', phoneMasked: '+234 805 ••• 0918',
@@ -70,8 +70,8 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   zainab: {
     id: 'zainab', first: 'Zainab', last: 'Ibrahim', initials: 'ZI', staffId: 'MCG-0158',
-    title: 'Sales officer', dept: 'Sales', location: 'Kano branch',
-    manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
+    title: 'Customer service supervisor', dept: 'Operations', location: 'Kano branch',
+    manager: 'Bala Usman', managerTitle: 'Head of Operations',
     email: 'zainab.ibrahim@mcgeorgeconsulting.com', personalEmail: 'zainab.ibrahim@gmail.com',
     phone: '+234 809 763 1102', phoneMasked: '+234 809 ••• 1102',
     story: 'Asked to guarantee a colleague’s car loan',

@@ -25,7 +25,7 @@ import { useCoop } from '../coop/Cooperative'
 export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
   halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
   kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '14/01/2022', grade: 'Grade 5 · Step 1' },
-  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '02/05/2021', grade: 'Grade 5 · Step 3' },
+  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '08/01/2022', grade: 'Grade 5 · Step 3' },
   zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
   aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 1' },
   ngozi: { pfa: 'Stanbic IBTC', pin: 'PEN100220184471', since: '11/02/2016', grade: 'Grade 10 · Step 2' },

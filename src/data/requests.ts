@@ -34,8 +34,8 @@ export function initialRequests(): Req[] {
     },
     {
       id: 'LN-0311', persona: 'halima', type: 'loan', title: 'Staff loan', sub: '₦600,000 over 12 months · sent 01/12',
-      status: 'waiting', created: '01/12/2026', waitingOn: 'With HR', to: '/requests/LN-0311',
-      data: { decideOnView: true, amount: 600000, months: 12, monthly: 50000, purpose: 'Rent', sentAt: '01/12/2026, 09:40', stage: 'hr' },
+      status: 'waiting', created: '01/12/2026', waitingOn: 'Manager', to: '/requests/LN-0311',
+      data: { decideOnView: true, amount: 600000, months: 12, monthly: 50000, purpose: 'Rent', sentAt: '01/12/2026, 09:40', stage: 'manager' },
       rejectReason: 'This year’s loan budget has been fully allocated. You can ask again from 05/01/2027.',
       returnReason: 'Please tell us what the loan is for.',
     },
@@ -48,6 +48,12 @@ export function initialRequests(): Req[] {
     {
       id: 'EX-0202', persona: 'halima', type: 'expense', title: 'Hotel · Abuja client visit', sub: '₦45,000.00 · sent 02/12', status: 'waiting', created: '02/12/2026', waitingOn: 'Bala Usman', to: '/requests/EX-0202',
       data: { decideOnView: true, type: 'Hotel', amount: 45000, date: '01/12/2026', purpose: 'Client visit · FCT Water Board pitch', sentAt: '02/12/2026, 17:05', big: false, receipt: 'SS-0040911' },
+      rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.',
+    },
+    // Kunle's hotel claim waits on Ngozi Eze (Head of department · Approvals, ex-kunle): her decision lands here.
+    {
+      id: 'EX-0303', persona: 'kunle', type: 'expense', title: 'Hotel · Abuja client visit', sub: '₦120,000.00 · sent 03/12', status: 'waiting', created: '03/12/2026', waitingOn: 'Ngozi Eze', to: '/requests/EX-0303',
+      data: { type: 'Hotel', amount: 120000, date: '02/12/2026', purpose: 'Client visit · FCT Water Board pitch', sentAt: '03/12/2026, 18:20', big: true, receipt: 'SS-0041287' },
       rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.',
     },
     { id: 'EX-0125', persona: 'halima', type: 'expense', title: 'Transport · Kaduna branch', sub: '₦12,500.00 · paid 25/11', status: 'approved', created: '20/11/2026', to: '/requests/EX-0125', data: { type: 'Transport and fuel', amount: 12500, date: '19/11/2026', purpose: 'Kaduna branch visit', paid: '25/11/2026' } },

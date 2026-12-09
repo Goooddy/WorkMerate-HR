@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
-import { APPROVALS, HOD_NOTES, type ApItem, type HodId } from '../../data/hod'
+import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
 import { notesFor, type Note } from '../../data/notifications'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
@@ -40,7 +40,8 @@ export function useHod() {
         if (r && r.status === 'waiting') {
           if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
           else if (status === 'approved' && it.id.startsWith('tr-')) app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
-          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true } })
+          else if (status === 'approved' && it.id.startsWith('ex-')) app.updateRequest(r.id, { waitingOn: 'Chidi Nwosu (Finance)', sub: `${String(r.sub).split(' · ')[0]} · with Finance`, data: { ...r.data, managerApproved: true, minute: text } })
+          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text } })
         }
       }
     },
@@ -76,9 +77,14 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
   if (done('appraisal')) push('hod-appr-' + outcome, outcome === 'rejected'
     ? { icon: 'ArrowUUpLeft', title: 'HR changed one rating', sub: 'Musa Danjuma · overall 4 → 3', time: 'Just now', to: '/hod/performance/outcome' }
     : { icon: 'CheckCircle', title: 'Appraisals are final', sub: 'Adebayo Okafor (MD) signed the 2026 outcomes', time: 'Just now', to: '/hod/performance/outcome' })
-  if (done('transfer')) push('hod-tr-' + outcome, outcome === 'rejected'
-    ? { icon: 'XCircle', title: 'Transfer not approved', sub: 'Fatima Bako · Adebayo Okafor (MD) gave a reason', time: 'Just now', to: '/hod/performance/transfer/outcome' }
-    : { icon: 'CheckCircle', title: 'Transfer approved', sub: 'Fatima Bako moves to Lagos HQ on 01/02/2027', time: 'Just now', to: '/hod/performance/transfer/outcome' })
+  const tr = done('transfer')
+  if (tr) {
+    const d = (tr.data ?? {}) as { staff?: string; from?: string }
+    const who = [...TRANSFER_STAFF, ...TRANSFER_STAFF_SALES].find((x) => x.value === d.staff)?.label ?? 'Fatima Bako'
+    push('hod-tr-' + outcome, outcome === 'rejected'
+      ? { icon: 'XCircle', title: 'Transfer not approved', sub: `${who} · Adebayo Okafor (MD) gave a reason`, time: 'Just now', to: '/hod/performance/transfer/outcome' }
+      : { icon: 'CheckCircle', title: 'Transfer approved', sub: `${who} moves on ${d.from ?? ''}`, time: 'Just now', to: '/hod/performance/transfer/outcome' })
+  }
   const base = HOD_NOTES[me]
     .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])
     .map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
