@@ -88,6 +88,13 @@ export async function handleSync(body: SyncBody) {
 
 export default {
   async fetch(request: Request) {
+    if (request.method === 'GET') {
+      // Health check: /api/sync?room=probe-x&since=0, and &put=value writes a test item (probe rooms only).
+      const q = new URL(request.url).searchParams
+      const room = q.get('room') ?? 'main'
+      const put = q.get('put')
+      return handleSync({ room, since: Number(q.get('since')) || 0, items: put && room.startsWith('probe-') ? { probe: put } : undefined })
+    }
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405)
     let body: SyncBody
     try { body = await request.json() } catch { return json({ error: 'bad json' }, 400) }
