@@ -47,8 +47,7 @@ export function useHr() {
       const d: HrDecision = { status, text, at: it.at, data }
       if (status === 'approved' && it.toMd) { d.mdAt = Date.now() + MD_DECIDE_AFTER; d.md = md }
       setFlag('hr:dec:' + it.id, d)
-      if (!it.reqId) return
-      const r = s.requests.find((x) => x.id === it.reqId)
+      const r = it.reqId ? s.requests.find((x) => x.id === it.reqId) : FIND[it.id] && s.requests.find(FIND[it.id])
       if (!r || !['waiting', 'returned'].includes(r.status)) return
       const base = { ...r.data, decideOnView: false, autoDecide: undefined, decideAt: undefined, managerApproved: true, hr: { status, text, at: it.at } }
       if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: it.at.slice(0, 10), data: base })
@@ -58,6 +57,12 @@ export function useHr() {
       else app.updateRequest(r.id, { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...base, hrMinute: text, ...data } })
     },
   }
+}
+
+/** Requests Halima makes in this demo that match a seeded HR approval (no fixed request id). */
+const FIND: Record<string, (r: AppState['requests'][number]) => boolean> = {
+  'car-halima': (r) => r.persona === 'halima' && r.type === 'loan' && r.data?.kind === 'car' && r.data?.stage !== 'guarantor' && r.status === 'waiting',
+  'hmo-halima': (r) => r.persona === 'halima' && r.data?.kind === 'hmo' && r.status === 'waiting',
 }
 
 /** HR notifications (S3 · 20), plus the MD's decisions on what HR sent on. */

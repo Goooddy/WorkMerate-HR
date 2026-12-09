@@ -6,7 +6,7 @@ import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
 import { notesFor, type Note } from '../../data/notifications'
-import { hrNotes } from '../hr/state'
+import { hrDecision, hrNotes, mdState, type HrDecision } from '../hr/state'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
 /** Something the head of department sent on to HR or the MD; it's decided about 20 seconds later. */
@@ -20,6 +20,19 @@ export function hodGet<T>(s: AppState, key: string): T | undefined {
   return s.flags[k(s.accountEmail, key)] as T | undefined
 }
 
+/** HR's decision on an item a head of department sent on (same story item on both sides). */
+const HR_ID: Record<string, string> = { 'tr-halima': 'trn-halima' }
+export const hrOn = (s: Pick<AppState, 'flags'>, id: string) => hrDecision(s, HR_ID[id] ?? id)
+/** Words for the Done tab once HR (and the MD) have acted. */
+export function hrWord(d: HrDecision): [string, string] {
+  if (d.status === 'rejected') return ['Not approved by HR', 'error']
+  if (d.status === 'returned') return ['Returned by HR', 'warning']
+  const m = mdState(d)
+  if (m === 'waiting') return ['With the MD', 'info']
+  if (m === 'rejected') return ['MD didn’t approve', 'error']
+  return ['Approved', 'success']
+}
+
 export function useHod() {
   const app = useApp()
   const { s, setFlag, account } = app
@@ -28,7 +41,8 @@ export function useHod() {
   const put = useCallback((key: string, v: unknown) => setFlag(k(s.accountEmail, key), v), [setFlag, s.accountEmail])
   const decided = get<Record<string, Decision>>('decided') ?? {}
   const items = useMemo(() => APPROVALS.filter((a) => a.owner === me), [me])
-  const waiting = items.filter((a) => !decided[a.id])
+  // Once Funke (HR) has decided something that passed through this head of department, it no longer waits here.
+  const waiting = items.filter((a) => !decided[a.id] && !hrOn(s, a.id))
   const outcome = account?.outcome ?? 'approved'
   return {
     ...app, me, get, put, decided, items, waiting, outcome,
@@ -53,6 +67,14 @@ export function useHod() {
     stateOf: (key: string): 'none' | 'waiting' | 'approved' | 'rejected' | 'returned' => {
       const x = get<Sent>('sent:' + key)
       if (!x) return 'none'
+      // Funke's decision (HR approvals req-029, prob-peace, tf-fatima), and the MD's after her, win over the stand-in.
+      const hrId = ({ requisition: 'req-029', probation: 'prob-peace', transfer: 'tf-fatima' } as Record<string, string>)[key]
+      const hr = hrId ? hrOn(s, hrId) : undefined
+      if (hr) {
+        if (hr.status !== 'approved') return hr.status
+        const m = mdState(hr)
+        return m === 'waiting' || m === 'none' ? 'waiting' : m
+      }
       return Date.now() >= x.decideAt ? outcome : 'waiting'
     },
   }

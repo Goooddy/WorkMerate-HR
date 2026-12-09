@@ -164,8 +164,11 @@ export function LetterPage() {
   const issued = st?.status === 'issued' || st?.status === 'withdrawn'
   const withdrawn = st?.status === 'withdrawn'
   const offline = !h.s.online
+  // Halima's own letter request (E6 · 03, 04, 10) follows Funke's decision word for word.
+  const halimaReq = id === 'halima' ? h.s.requests.find((x) => x.persona === 'halima' && x.type === 'letter' && x.status === 'waiting') : undefined
   const issue = () => {
     h.put(`ltr:${id}`, { status: 'issued' })
+    if (halimaReq) h.updateRequest(halimaReq.id, { status: 'done', decidedAt: '03/12/2026', data: { ...halimaReq.data, autoDecide: undefined, decideAt: undefined } })
     h.toast(`Letter issued as ${id === 'halima' ? 'MCG/HR/2026/0145' : 'MCG/HR/2026/0146'} and sent to ${first}.`)
   }
   const buttons = issued ? (
@@ -215,7 +218,7 @@ export function LetterPage() {
       </div>
       {dlg === 'return' && (
         <ReasonSheet title={`Return ${first}’s letter request`} text={`${first} sees your reason and can ask again.`} button="Return request" value={id === 'halima' ? HALIMA_LETTER.returnReason : ''}
-          onClose={() => setDlg(null)} onDone={(t) => { h.put(`ltr:${id}`, { status: 'returned', text: t }); nav(`/hr/letters/${id}/returned`, { replace: true }) }} />
+          onClose={() => setDlg(null)} onDone={(t) => { h.put(`ltr:${id}`, { status: 'returned', text: t }); if (halimaReq) h.updateRequest(halimaReq.id, { status: 'returned', returnReason: t, data: { ...halimaReq.data, autoDecide: undefined, decideAt: undefined } }); nav(`/hr/letters/${id}/returned`, { replace: true }) }} />
       )}
       {dlg === 'withdraw' && <WithdrawSheet first={first} onClose={() => setDlg(null)} onDone={(why, text) => {
         h.put(`ltr:${id}`, { status: 'withdrawn', why, text }); setDlg(null)

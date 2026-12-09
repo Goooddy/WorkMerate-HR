@@ -26,12 +26,12 @@ const PRESETS: Record<string, (d: Date) => boolean> = {
 function useHodMemos() {
   const h = useHod()
   const confirmed = h.get<string>('memoConfirmed')
-  // HR turns a requisition she sends into a memo (D3 · 04: "sent … as MCG/SAL/2026/032"); it shows under All.
+  // HR turns a requisition she sends into a memo (D3 · 04: "sent … as MCG/SAL/2026/029"); it shows under All.
   const st = h.stateOf('requisition')
   const req = h.sent('requisition')?.data as { position?: string } | undefined
   const p = POSITIONS.find((x) => x.value === req?.position)
   const mine = st !== 'none' && p ? [{
-    id: 'req-new', title: `Requisition: 1 ${p.label.split(' · ')[0].toLowerCase()}, ${p.branch}`, meta: 'MCG/SAL/2026/032 · you sent this',
+    id: 'req-new', title: `Requisition: 1 ${p.label.split(' · ')[0].toLowerCase()}, ${p.branch}`, meta: 'MCG/SAL/2026/029 · you sent this',
     from: st === 'waiting' ? 'Funke Adeyemi' : 'Adebayo Okafor', role: st === 'waiting' ? 'HR manager' : 'Managing Director', initials: st === 'waiting' ? 'FA' : 'AO', date: '04/12/2026',
     status: st === 'waiting' ? 'With HR' : st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Sent back', tone: st === 'waiting' ? 'info' : st === 'approved' ? 'success' : st === 'rejected' ? 'error' : 'warning', kind: 'yours', act: false,
   }] : []

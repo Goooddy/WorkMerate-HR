@@ -191,16 +191,21 @@ function Event({ initials, who, at, children, file }: { initials: string; who: s
     </li>
   )
 }
-const History = () => (
+function History() {
+  const { s } = useHr()
+  // Kunle's own reply, when he sent it in this demo room (E10 · 06).
+  const reply = (s.flags['kunle:queryReplyText'] as string | undefined) ?? KUNLE_REPLY
+  return (
   <section className="card pad-xl stack gmd">
     <h2 className="h3">What has happened</h2>
     <ul className="stack glg" role="list">
       <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by Fri 04/12/2026, 17:00.</Event>
-      <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{KUNLE_REPLY}</Event>
+      <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{reply}</Event>
       <Event initials="NE" who="Ngozi Eze added a minute" at="04/12/2026, 16:05">{NGOZI_MINUTE}</Event>
     </ul>
   </section>
-)
+  )
+}
 
 export function KunleCase() {
   const c = useCase()
@@ -406,7 +411,7 @@ export function KunleAppeal() {
     <Page title="Kunle Adebisi · appeal" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="form">
       {m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) has the case file. The warning stays on Kunle’s file until he decides.</Alert>}
       <InfoCard title="Why it should change (Kunle’s words)">
-        <p className="body num">{APPEAL.words}</p>
+        <p className="body num">{String(h.s.requests.find((r) => r.persona === 'kunle' && r.data?.kind === 'appeal' && r.data?.outcome === 'warning')?.data?.why ?? APPEAL.words)}</p>
         <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="body ellipsis grow">Hospital note, Ibadan.pdf</span></div>
         <p className="small c2 num">Signed by Funke Adeyemi · MCG/HR/2026/0151</p>
       </InfoCard>

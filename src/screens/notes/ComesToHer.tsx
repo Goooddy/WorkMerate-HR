@@ -11,6 +11,7 @@ import { useApp } from '../../store/app'
 import { DECIDE_AFTER, outcomeFor, type Req } from '../../data/requests'
 import { naira } from '../../data/dates'
 import { ResultHead } from '../common'
+import { hrDecision, mdState } from '../hr/state'
 import { useIsMobile } from '../../components/useIsMobile'
 
 const FileRow = ({ name, sub, onClick }: { name: string; sub: string; onClick: () => void }) => (
@@ -27,10 +28,11 @@ export function QueryPage() {
   const mobile = useIsMobile()
   if (s.persona !== 'kunle') return <Navigate to="/memos" replace />
   if (pflag('queryReplied')) return <Navigate to="/memos/query/sent" replace />
-  const send = () => { setTried(true); if (!reply.trim()) return; setPflag('queryReplied', '04/12/2026, 15:20'); nav('/memos/query/sent', { replace: true }) }
+  // HR's case file (H6 · 03) shows his words and the date.
+  const send = () => { setTried(true); if (!reply.trim()) return; setPflag('queryReplied', '04/12/2026, 15:20'); setPflag('queryReplyText', reply.trim()); nav('/memos/query/sent', { replace: true }) }
   const banner = <Alert tone="warning" title="Reply by Fri 04/12/2026, 17:00">1 day left. If you don’t reply, HR can decide without hearing from you.</Alert>
   const replyField = <Field label={mobile ? 'Your reply' : 'Explain what happened'} required multiline maxLength={2000} count value={reply} onChange={setReply}
-    placeholder="I travelled to Zaria for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going." error={tried && !reply.trim() ? 'Write your reply.' : undefined} />
+    placeholder="I travelled to Ibadan for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going." error={tried && !reply.trim() ? 'Write your reply.' : undefined} />
   if (!mobile) {
     return (
       <Page title="Query" section="Memos" width="full" bare noHeading top>
@@ -46,7 +48,7 @@ export function QueryPage() {
             <h2 className="h3">Your reply</h2>
             {replyField}
             <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
-            <p className="small c2">Goes to HR and Ngozi Eze. You can’t change it after sending.</p>
+            <p className="small c2">Goes to HR and Ngozi Eze. You can’t change it after sending. Saved as a draft as you type.</p>
             <Btn block onClick={send}>Send reply</Btn>
           </section>
         </div>
@@ -100,7 +102,11 @@ type OutcomeKind = keyof typeof OUTCOMES
 
 function useAppeal(kind: string) {
   const { s } = useApp()
-  return s.requests.find((r) => r.persona === s.persona && r.data?.kind === 'appeal' && r.data?.outcome === kind && r.status !== 'cancelled')
+  const r = s.requests.find((x) => x.persona === s.persona && x.data?.kind === 'appeal' && x.data?.outcome === kind && x.status !== 'cancelled')
+  // Once HR has sent the case file and the MD has decided (H6 · 18 – 20), his decision is the one Kunle sees.
+  const m = kind === 'warning' ? mdState(hrDecision(s, 'appeal-kunle')) : 'none'
+  if (r && (m === 'approved' || m === 'rejected')) return { ...r, status: m } as Req
+  return r
 }
 
 export function OutcomePage() {
@@ -151,7 +157,7 @@ export function AppealPage() {
   if (appeal?.status === 'approved') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title={kind === 'warning' ? 'Warning removed' : `${o.title} cancelled`}>Adebayo Okafor agreed with your appeal. {o.removed}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['His minute', 'The hospital note confirms the emergency and your manager was told that morning.']]} />
+      <Details variant="stacked-boxed" rows={[['His minute', 'The hospital note confirms the emergency and Ngozi was told that morning.']]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
@@ -168,7 +174,8 @@ export function AppealPage() {
     const id = 'AP-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'other', title: `Appeal: ${o.title.toLowerCase()}`, sub: 'With Adebayo Okafor (MD)', status: 'waiting', waitingOn: 'Adebayo Okafor', to: `/memos/outcome/${kind}/appeal`,
-      data: { kind: 'appeal', outcome: kind, why, autoDecide: outcomeFor(s.persona) },
+      // On his own, the MD's answer comes ~20 s later; when Funke (HR) sends the case file, the MD's decision there wins.
+      data: { kind: 'appeal', outcome: kind, why, sentAt: '11/12/2026, 14:10', autoDecide: outcomeFor(s.persona) },
     })
     toast({ text: 'Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.', tone: 'success' })
     nav(`/memos/outcome/${kind}`, { replace: true })
@@ -182,7 +189,7 @@ export function AppealPage() {
       {appeal ? <Alert tone="info" icon={<HourglassMediumIcon />}>Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.</Alert> : (
         <>
           <Field label="Why should it change?" required multiline maxLength={200} count value={why} onChange={setWhy}
-            placeholder="I was absent because my mother was admitted to hospital. I called my manager that morning and have the hospital note." error={tried && !why.trim() ? 'Say why it should change.' : undefined} />
+            placeholder="I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note." error={tried && !why.trim() ? 'Say why it should change.' : undefined} />
           <Upload label="Attach the hospital note" hint="PDF or photo · optional" file={file} onFile={setFile} />
           <Alert tone="info">The MD reads your appeal, the panel’s minutes and your evidence. The {o.title.toLowerCase()} stays in place until the MD decides.</Alert>
         </>
@@ -326,10 +333,10 @@ export function TransferPage() {
       <Details variant="stacked-boxed" rows={[
         ['From', 'Kano branch · Operations · customer service'],
         ['To', 'Lagos HQ, Victoria Island · customer service'],
-        ['New manager', 'Chidi Okeke, customer service lead'],
+        ['New manager', 'Kemi Adebayo, Customer service supervisor'],
         ['Clock in at', 'Lagos HQ'],
         ['Tax (PAYE)', 'Goes to the state you live in. It stays with Kano State Internal Revenue Service until you update your home address to Lagos.'],
-        ['Leave', 'Leave you’ve booked moves to Chidi to approve'],
+        ['Leave', 'Leave you’ve booked moves to Kemi to approve'],
         ['Pay', 'No change · Grade 5 · Step 2'],
       ]} />
       <Alert tone="info">Approved by the MD on 15/01/2027 (MCG/HR/2027/0012). Questions? Ask Funke Adeyemi in HR.</Alert>

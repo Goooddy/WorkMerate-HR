@@ -266,6 +266,7 @@ export function LoanStatus({ r }: { r: Req }) {
   const d = r.data ?? {}
   const isTop = !!d.topUp
   if (d.stage === 'guarantor') return <GuarantorStatus r={r} />
+  if (d.kind === 'car' && (r.status === 'approved' || r.status === 'rejected')) return <CarLoanOutcome r={r} />
   if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
   if (r.status === 'rejected') {
     return (
@@ -303,6 +304,39 @@ export function LoanStatus({ r }: { r: Req }) {
         <Btn block to="/loans">Back to Loans</Btn>
         <Btn block v="secondary" onClick={cancel}>Cancel request</Btn>
       </div>
+    </Page>
+  )
+}
+
+/** E4 · 32 car loan approved (after Bala, Funke and the MD), E4 · 33 not approved by HR. */
+function CarLoanOutcome({ r }: { r: Req }) {
+  const d = r.data ?? {}
+  const g = ((d.guarantors as string[]) ?? ['Zainab Ibrahim'])[0]
+  const amount = n0(Number(d.amount))
+  const hr = d.hr as { at?: string } | undefined
+  if (r.status === 'approved') {
+    return (
+      <Page title="Car loan" back="/loans" backLabel="Loans" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Car loan approved">Bala Usman, Funke Adeyemi (HR) and Adebayo Okafor (MD) approved it. Payroll pays it into your salary account. {g} has been told.</ResultHead>
+        <Details variant="stacked-boxed" rows={[
+          ['Loan', <span className="num">Car loan · {amount}</span>],
+          ['Repayment', <span className="num">{naira(Number(d.monthly), 2)} a month for {String(d.months)} months</span>],
+          ['Guarantor', g],
+          ['Approved by', <span className="num">Bala Usman (04/12/2026), Funke Adeyemi ({hr?.at?.slice(0, 10) ?? '07/12/2026'}), Adebayo Okafor (MD)</span>],
+        ]} />
+        <Btn block to="/loans/statement">See statement</Btn>
+      </Page>
+    )
+  }
+  const md = (d.stage === 'md')
+  return (
+    <Page title="Car loan" back="/loans" backLabel="Loans" width="narrow" noHeading>
+      <ResultHead tone="error" icon={<XCircleIcon />} title="Car loan not approved">{md ? `Adebayo Okafor (MD) didn’t give the second approval for your ${amount} car loan.` : `Funke Adeyemi (HR) didn’t approve your ${amount} car loan.`} {g} has been told her guarantee isn’t needed.</ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        [md ? 'What happens next' : 'Funke’s reason', r.rejectReason],
+        ['Your staff loan', <span className="num">₦600,000 · approved, with the MD</span>],
+      ]} />
+      <Btn block to="/loans">Back to Loans</Btn>
     </Page>
   )
 }

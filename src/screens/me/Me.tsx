@@ -42,7 +42,7 @@ export function useNhf() {
 /** The bank change in progress, beside My profile on the computer (E8 · 05). */
 function BankProgressCard({ r }: { r: Req }) {
   const { updateRequest, toast } = useApp()
-  const d = { to: 'Access Bank ••••7781', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026', ...(r.data ?? {}) }
+  const d = { to: 'Access Bank ••••7781', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026, 10:15', ...(r.data ?? {}) }
   const hr = !!d.hrChecked
   return (
     <section className="card pad-lg stack gmd">
@@ -51,7 +51,7 @@ function BankProgressCard({ r }: { r: Req }) {
         { title: 'You sent it', sub: `${String(d.sentAt)} · confirmed by code`, state: 'done' },
         { title: hr ? 'HR checked it' : 'HR checks it', sub: hr ? String(d.hrChecked) : 'Funke Adeyemi', state: hr ? 'done' : 'now' },
         { title: 'Second approval', sub: 'Waiting for Adebayo Okafor (MD)', state: hr ? 'now' : 'todo' },
-        { title: 'Used from your next pay', sub: 'January 2027, if approved by 15/01', state: 'todo' },
+        { title: 'Used from your next pay', sub: 'December 2026 pay, if approved by 15/12/2026', state: 'todo' },
       ]} />
       <Btn block v="secondary" size="sm" onClick={() => { updateRequest(r.id, { status: 'cancelled', data: { ...r.data, autoDecide: undefined, decideAt: undefined } }); toast({ text: 'Bank change cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: r.data }) }) }}>Cancel this request</Btn>
     </section>

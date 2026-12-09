@@ -14,7 +14,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { ACTING, ACTING_HR, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, FORWARD_TO, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
 import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
-import { useHod } from './state'
+import { hrOn, hrWord, useHod } from './state'
 import { ResultHead } from '../common'
 
 const groupsOf = (list: ApItem[]) => GROUP_ORDER.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
@@ -90,9 +90,16 @@ function ApList({ list, selected, bulk, picked, onPick, onBulk, onOpen }: {
 function DoneList() {
   const { me } = useHod()
   const list = me === 'bala' ? DONE_BALA : DONE_NGOZI
-  const { decided, items } = useHod()
-  const mine = items.filter((x) => decided[x.id]).map((x) => {
+  const { decided, items, s } = useHod()
+  const mine = items.filter((x) => decided[x.id] || hrOn(s, x.id)).map((x) => {
     const d = decided[x.id]
+    const hr = hrOn(s, x.id)
+    // After HR (and the MD) act, Done shows their outcome, with HR's reason when there is one.
+    if (hr && (!d || d.status === 'approved')) {
+      const [word, tone] = hrWord(hr)
+      const by = d ? 'You approved' : 'Approved by you'
+      return { group: x.group, who: x.who, initials: x.initials, line: `${x.line} · ${by} · ${hr.status === 'approved' ? 'Funke Adeyemi (HR) approved' : `Funke Adeyemi (HR): ${hr.text ?? word}`}`, date: 'Today', tone, status: word }
+    }
     const word = d.status === 'approved' ? 'Approved' : d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Returned' : 'Forwarded'
     return { group: x.group, who: x.who, initials: x.initials, line: `${x.line} · ${word} today`, date: 'Today', tone: d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'info', status: word }
   })

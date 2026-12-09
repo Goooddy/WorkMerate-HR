@@ -9,10 +9,10 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { POSITIONS, REASONS, REQUISITIONS, SCORE_CRITERIA } from '../../data/hod'
 import { ResultHead } from '../common'
 import { Scale } from './parts'
-import { useHod } from './state'
+import { hrOn, useHod } from './state'
 
 interface ReqData { position: string; reason: string; from: string; notes: string }
-const REF = 'MCG/SAL/2026/032'
+const REF = 'MCG/SAL/2026/029'
 const pos = (v?: string) => POSITIONS.find((p) => p.value === v)
 const reason = (v?: string) => REASONS.find((r) => r.value === v)
 const place = (p: (typeof POSITIONS)[number]) => p.branch === 'Kano' ? 'Kano' : 'Lagos HQ'
@@ -91,9 +91,10 @@ export function Requisition() {
     setTried(true)
     if (missing) return
     h.send('requisition', { position, reason: why, from, notes: notes.trim() })
+    // Sending it again after HR sent it back puts it back in Funke's Approvals.
+    if (hrOn(h.s, 'req-029')) h.setFlag('hr:dec:req-029', undefined)
     h.put('reqDraft', undefined)
-    h.toast(`Requisition sent to Funke Adeyemi (HR) as ${REF}.`)
-    nav('/hod/hiring', { replace: true })
+    nav('/hod/hiring/outcome', { replace: true })
   }
   const draft = () => { h.put('reqDraft', { position, reason: why, from, notes }); h.toast('Draft saved. Carry on from Hiring any time.'); nav('/hod/hiring') }
   const side = p && (
@@ -112,7 +113,7 @@ export function Requisition() {
   )
   const form = (
     <>
-      {st === 'returned' && <Alert tone="warning" title="Funke Adeyemi (HR) sent this back">Add the main duties so I can write the job advert.</Alert>}
+      {st === 'returned' && <Alert tone="warning" title="Funke Adeyemi (HR) sent this back">{hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'}</Alert>}
       <div className="form-grid">
         <Select label="Position" required value={position} onChange={setPosition} options={POSITIONS.map((x) => ({ value: x.value, label: x.label, sub: x.sub }))} placeholder="Select a position" help="From your department’s approved roles" error={tried && !position ? 'Select a position.' : undefined} title="Position" />
         <Select label="Reason" required value={why} onChange={setWhy} options={REASONS} placeholder="Select a reason" error={tried && !why ? 'Select a reason.' : undefined} title="Reason" />
@@ -156,9 +157,12 @@ export function RequisitionOutcome() {
   if (st === 'waiting') {
     return (
       <Page title="Requisition sent" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
-        <ResultHead tone="info" icon={<HourglassMediumIcon />} title="With HR">Funke Adeyemi (HR) checks it, then it goes to Adebayo Okafor (MD).</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Memo number', <span className="num">{REF}</span>], ['Requisition', <span className="num">{p.label} · {place(p)} · from {d.from}</span>]]} />
-        <Btn block to="/hod/hiring">Back to Hiring</Btn>
+        <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Requisition sent">We’ll tell you when it’s approved and when the job goes live.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Memo', <span className="num">{REF}</span>], ['Approval route', 'You → Funke Adeyemi (HR) → Adebayo Okafor (MD)'], ['Sent', <span className="num">04/12/2026, 11:20</span>]]} />
+        <div className="stack gsm">
+          <Btn block to="/hod/memos">View memo</Btn>
+          <Btn block v="secondary" to="/hod/hiring">Back to Hiring</Btn>
+        </div>
       </Page>
     )
   }
@@ -186,7 +190,7 @@ export function RequisitionOutcome() {
   return (
     <Page title="Sent back for a change" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
       <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing changed before it goes to the MD.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['What to fix', 'Add the main duties so I can write the job advert.'], ['Requisition', <span className="num">{p.label} · {place(p)} · from {d.from}</span>]]} />
+      <Details variant="stacked-boxed" rows={[['What to fix', hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'], ['Requisition', <span className="num">{p.label} · {place(p)} · from {d.from}</span>]]} />
       <div className="stack gsm">
         <Btn block onClick={() => nav('/hod/hiring/new')}>Edit and send again</Btn>
         <Btn block v="secondary" to="/hod">Back to Home</Btn>

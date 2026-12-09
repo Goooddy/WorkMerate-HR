@@ -45,7 +45,11 @@ function FakeApprovers() {
     // A request whose head of department is signed in on another device waits for their real decision.
     const approverHere = (r: (typeof s.requests)[number]) => {
       const owner = APPROVALS.find((a) => a.reqId === r.id)?.owner
-      return !!owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)
+      if (owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)) return true
+      // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
+      if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true
+      // Once the manager has approved, a request HR decides waits for Funke when she is signed in elsewhere.
+      return (r.data?.stage === 'hr' || !!r.data?.managerApproved) && !r.data?.hr && present.some((p) => p.persona === 'funke')
     }
     // Only the device where the requester is signed in plays the approver, so a decision happens once.
     if (!s.signedIn) return

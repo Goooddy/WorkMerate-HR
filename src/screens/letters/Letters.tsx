@@ -121,7 +121,7 @@ function LetterView({ title, file, rows, head }: { title: string; file: string; 
 
 /** E6 · 02 Request a letter. */
 function useLetterForm() {
-  const { s, addRequest, updateRequest } = useApp()
+  const { s, addRequest, updateRequest, setFlag } = useApp()
   const nav = useNavigate()
   const loc = useLocation()
   const editing = s.requests.find((r) => r.id === (loc.state as { edit?: string } | null)?.edit)
@@ -140,6 +140,8 @@ function useLetterForm() {
     const decideAt = Date.now() + (salary ? 20000 : 6000)
     const data = { kind, purpose, other, addressedTo: to, salary, sentAt: '03/12/2026, 09:14', autoDecide: returned ? 'returned' : 'done', decideAt }
     const sub = `${kindName(kind)}${salary ? ', with salary' : ''} · ${purpose === 'Something else' ? other : purpose.toLowerCase()}`
+    // Sending it again puts it back in Funke's letter requests (HR Letters, H3 · 01).
+    if (s.persona === 'halima' && (s.flags['hr:ltr:halima'] as { status?: string } | undefined)?.status === 'returned') setFlag('hr:ltr:halima', undefined)
     if (editing) {
       updateRequest(editing.id, { status: 'waiting', sub, data, waitingOn: 'With HR' })
       nav(`/requests/${editing.id}`, { replace: true })

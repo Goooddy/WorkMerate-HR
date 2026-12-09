@@ -268,7 +268,7 @@ function BankStatus({ r }: { r: Req }) {
         { title: 'You sent it', sub: 'Confirmed with the code on your phone', state: 'done' },
         { title: hr ? 'HR checked it' : 'HR checks it', sub: hr ? String(d.hrChecked) : 'Funke Adeyemi', state: hr ? 'done' : 'now' },
         { title: 'Second approval', sub: hr ? 'Waiting for Adebayo Okafor (MD)' : 'Adebayo Okafor (MD)', state: hr ? 'now' : 'todo' },
-        { title: 'Used from your next pay', sub: 'January 2027 pay, if approved by 15/01/2027', state: 'todo' },
+        { title: 'Used from your next pay', sub: 'December 2026 pay, if approved by 15/12/2026', state: 'todo' },
       ]} />
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['From', <span className="num">{from}</span>], ['To', <span className="num">{to}</span>], ['Name on account', String(d.name)]]} />
       <Btn block v="secondary" onClick={cancel}>Cancel this request</Btn>

@@ -10,9 +10,9 @@ import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders
 import { CooperativePage } from './screens/coop/Cooperative'
 import { PayslipsPage, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
 import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
-import { PersonalDetails, ChangeDetails } from './screens/me/Details'
+import { PersonalDetails, ChangeDetails, PhoneOutcome } from './screens/me/Details'
 import { MeRentRelief, TaxIds, JobPage, MemosPage, OldMemo, Documents, UploadMedical } from './screens/me/MyFile'
-import { AssetsPage, ReportAsset, InsurancePage, AddFamily, FamilySent, ExpensesPage, PassportPage, PassportMonth, ReferPage, ReferralsPage, ResignPage, LeavingPage, ExitSurvey, ExitSurveyDone, FinalSettlement, PensionAfter } from './screens/me/MoreMe'
+import { AssetsPage, ReportAsset, InsurancePage, AddFamily, FamilySent, FamilyOutcome, ExpensesPage, PassportPage, PassportMonth, ReferPage, ReferralsPage, ResignPage, LeavingPage, ExitSurvey, ExitSurveyDone, FinalSettlement, PensionAfter } from './screens/me/MoreMe'
 import { SettingsPage, SecurityPage, ChangePassword, PrivacyPage, LocationConsent, AskQuestion, AskAnswer, AskSent, SignOutNow } from './screens/me/Settings'
 import { AppraisalsPage, SelfReview, SelfReviewSent, GoalsPage, UpdateGoal, ImprovementPlan, PlanTargets, PlanComment, TrainingPage, SkillsPage, CoursePage, CourseQuiz, CourseDone } from './screens/growth/Growth'
 import { ChangeSaving, Borrow, JoinCoop, JoinForm } from './screens/coop/CoopMore'
@@ -66,6 +66,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/requests/report/:code', element: <ReportReplies /> },
   { path: '/me/details', element: <PersonalDetails /> },
   { path: '/me/details/change', element: <ChangeDetails /> },
+  { path: '/me/details/phone', element: <PhoneOutcome /> },
   // Batch 4
   { path: '/me', element: <MePage /> },
   { path: '/me/beneficiaries', element: <Beneficiaries /> },
@@ -86,6 +87,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/me/insurance', element: <InsurancePage /> },
   { path: '/me/insurance/family', element: <AddFamily /> },
   { path: '/me/insurance/family/sent', element: <FamilySent /> },
+  { path: '/me/insurance/family/outcome', element: <FamilyOutcome /> },
   { path: '/expenses', element: <ExpensesPage /> },
   { path: '/passport', element: <PassportPage /> },
   { path: '/passport/:month', element: <PassportMonthRoute /> },

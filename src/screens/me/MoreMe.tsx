@@ -2,7 +2,7 @@
 // Refer someone (R3 · 01 – 03), Resign and leaving (E11 · 01 – 08).
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { LaptopIcon, IdentificationCardIcon, HeadsetIcon, TShirtIcon, CheckCircleIcon, DownloadSimpleIcon, CurrencyNgnIcon, HourglassMediumIcon, ListChecksIcon, UserPlusIcon, UserMinusIcon, BankIcon, CertificateIcon } from '@phosphor-icons/react'
+import { LaptopIcon, IdentificationCardIcon, HeadsetIcon, TShirtIcon, CheckCircleIcon, DownloadSimpleIcon, CurrencyNgnIcon, HourglassMediumIcon, ListChecksIcon, UserPlusIcon, UserMinusIcon, BankIcon, CertificateIcon, XCircleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Skeleton, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
@@ -12,6 +12,7 @@ import type { Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { PENSION } from './Me'
 import { useIsMobile } from '../../components/useIsMobile'
+import { hrDecision } from '../hr/state'
 
 /* ---------------- My assets ---------------- */
 const ASSETS = [
@@ -81,9 +82,17 @@ export function ReportAsset() {
 }
 
 /* ---------------- My insurance ---------------- */
+/** Funke's decision on adding Abdullahi (HR approvals hmo-halima), seen on Halima's side as E8 · 37 / 38. */
+function useHmoDecision() {
+  const { s } = useApp()
+  const d = s.persona === 'halima' ? hrDecision(s, 'hmo-halima') : undefined
+  return d && (d.status === 'approved' || d.status === 'rejected') ? d : undefined
+}
+
 export function InsurancePage() {
   const { s } = useApp()
-  const fam = s.requests.find((r) => r.persona === s.persona && r.data?.kind === 'hmo' && r.status !== 'cancelled')
+  const dec = useHmoDecision()
+  const fam = s.requests.find((r) => r.persona === s.persona && r.data?.kind === 'hmo' && r.status !== 'cancelled') ?? (dec ? { status: dec.status, data: { name: 'Abdullahi Bello' } } : undefined)
   return (
     <Page title="My insurance" back="/me" backLabel="Me" width="narrow">
       <div className="stack gsm">
@@ -94,9 +103,12 @@ export function InsurancePage() {
         <h2 className="h4">Health (HMO)</h2>
         <Details variant="stacked-boxed" rows={[
           ['Plan', 'Hygeia HMO · Silver'], ['Member ID', <span className="num">HYG-••••-2281</span>], ['Your hospital', 'Kano Clinic, Zoo Road'], ['Valid until', <span className="num">31/03/2027</span>],
-          fam ? ['Family', <span className="row gsm">{String(fam.data?.name)} <Badge tone={fam.status === 'approved' ? 'success' : 'warning'}>{fam.status === 'approved' ? 'Added' : 'With HR'}</Badge></span>] : false,
+          fam ? ['Family', <span className="row gsm">{String(fam.data?.name)} <Badge tone={fam.status === 'approved' ? 'success' : fam.status === 'rejected' ? 'error' : 'warning'}>{fam.status === 'approved' ? 'Added' : fam.status === 'rejected' ? 'Not added yet' : 'With HR'}</Badge></span>] : false,
         ]} />
       </div>
+      {dec && (dec.status === 'approved'
+        ? <Alert tone="success" title="Abdullahi is added" action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">See details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title="Abdullahi not added yet" action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">See why</Btn>}>Funke Adeyemi (HR) needs one thing.</Alert>)}
       <Alert tone="info">To change your hospital, ask HR. Beneficiaries for group life are under Me › Beneficiaries.</Alert>
       <div className="stack gsm">
         <Btn block to="/me/insurance/family">Add family to your HMO</Btn>
@@ -113,7 +125,7 @@ const CLINICS = [
   { value: 'Rasheed Shekoni Hospital', label: 'Rasheed Shekoni Hospital', sub: 'Dutse, Jigawa' },
 ]
 export function AddFamily() {
-  const { s, addRequest } = useApp()
+  const { s, addRequest, setFlag } = useApp()
   const nav = useNavigate()
   const [who, setWho] = useState('Spouse')
   const [name, setName] = useState('')
@@ -127,6 +139,8 @@ export function AddFamily() {
     setTried(true)
     if (!name.trim() || !d || !clinic || !proof || tooOld) return
     const id = 'HMO-' + Date.now().toString().slice(-4)
+    // Sending again after HR said no puts it back in Funke's Approvals.
+    if (s.persona === 'halima' && hrDecision(s, 'hmo-halima')?.status === 'rejected') setFlag('hr:dec:hmo-halima', undefined)
     addRequest({ id, persona: s.persona, type: 'details', title: 'Add family to HMO', sub: `${name} · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/insurance/family/sent', data: { kind: 'hmo', who, name, dob, clinic } })
     nav('/me/insurance/family/sent', { replace: true })
   }
@@ -141,6 +155,31 @@ export function AddFamily() {
         <Select label="Their hospital" required value={clinic} onChange={setClinic} options={CLINICS} title="Their hospital" />
         <div className="full"><Upload label="Proof" required hint={who === 'Spouse' ? 'Marriage certificate · PDF or photo' : 'Birth certificate · PDF or photo'} file={proof} onFile={setProof} /></div>
         {tried && !proof && <span className="field-help ce full">Upload the proof.</span>}
+      </div>
+    </Page>
+  )
+}
+
+/** E8 · 37 Abdullahi is added, E8 · 38 Abdullahi not added yet. */
+export function FamilyOutcome() {
+  const d = useHmoDecision()
+  if (!d) return <Navigate to="/me/insurance" replace />
+  if (d.status === 'approved') {
+    return (
+      <Page title="HMO family" back="/me/insurance" backLabel="My insurance" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Abdullahi is added">Hygeia texts his member ID within 5 working days.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Plan', 'Hygeia HMO · Silver · Kano Clinic, Zoo Road'], ['Approved by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:45</span>]]} />
+        <Btn block to="/me/insurance">Back to My insurance</Btn>
+      </Page>
+    )
+  }
+  return (
+    <Page title="HMO family" back="/me/insurance" backLabel="My insurance" width="narrow" noHeading>
+      <ResultHead tone="error" icon={<XCircleIcon />} title="Abdullahi not added yet">Funke Adeyemi (HR) needs one thing. Enrolment stays open until 31/01/2027.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Funke’s reason', d.text]]} />
+      <div className="stack gsm">
+        <Btn block to="/me/insurance/family">Upload a clearer copy</Btn>
+        <Btn block v="secondary" to="/me/insurance">Back to My insurance</Btn>
       </div>
     </Page>
   )
