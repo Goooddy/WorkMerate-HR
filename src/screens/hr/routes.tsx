@@ -13,6 +13,8 @@ import { AttImportPage, HrAttendancePage, HrLeavePage } from './Work'
 import { AddCourse, AppraisalPage, BalancePage, KunlePlan, KunlePlanDone, OutcomesMemo, OutcomesSent, PerformanceHub, ProbationPage, RatingChanged, SkillsPage, SurveyPage, TrainingPlan } from './Growth'
 import { LetterPage, LetterReturned, LettersPage, TransferLetter } from './Letters'
 import { AccountRequests, AddStaff, ChangeDone, ChangeRequestPage, ImportCheck, ImportDone, ImportStaff, OrgChart, StaffPage, StaffProfile } from './Staff'
+import { CircularReads, HearingBooked, IssueQuery, KunleAppeal, KunleCase, OutcomeIssued, QuerySent, RelationsPage, SendCircular } from './Relations'
+import { Certificate, ExitPage, PensionNotice, PensionSent, SaniRetirement, StartExit, TundeExit } from './Exit'
 import { hrDecision } from './state'
 
 function HrOnly({ children }: { children: ReactNode }) {
@@ -72,6 +74,22 @@ export const hrRoutes = [
   R('/hr/performance/training', <TrainingPlan />),
   R('/hr/performance/training/add', <AddCourse />),
   R('/hr/performance/survey', <SurveyPage />),
+  R('/hr/relations', <RelationsPage />),
+  R('/hr/relations/query', <IssueQuery />),
+  R('/hr/relations/query/sent', <QuerySent />),
+  R('/hr/relations/kunle', <KunleCase />),
+  R('/hr/relations/kunle/booked', <HearingBooked />),
+  R('/hr/relations/kunle/outcome', <OutcomeIssued />),
+  R('/hr/relations/kunle/appeal', <KunleAppeal />),
+  R('/hr/relations/circular/new', <SendCircular />),
+  R('/hr/relations/circular/kano', <CircularReads />),
+  R('/hr/exit', <ExitPage />),
+  R('/hr/exit/start', <StartExit />),
+  R('/hr/exit/tunde', <TundeExit />),
+  R('/hr/exit/tunde/pension', <PensionNotice />),
+  R('/hr/exit/tunde/pension/sent', <PensionSent />),
+  R('/hr/exit/tunde/certificate', <Certificate />),
+  R('/hr/exit/sani', <SaniRetirement />),
   R('/hr/*', <HrComingSoon />),
 ]
 

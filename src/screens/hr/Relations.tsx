@@ -1,0 +1,500 @@
+// HR manager · Employee relations (Figma "Role · HR manager · 6"): cases, grievances and circulars (H6 · 01, 06, 09),
+// issue a query (H6 · 02, 12), Kunle's case from his reply to the outcome (H6 · 03 – 05, 13 – 17),
+// his appeal to the MD (H6 · 18 – 20) and sending a circular (H6 · 07, 08, 10, 11).
+import { useState, type ReactNode } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  ChatTextIcon, CheckCircleIcon, DownloadSimpleIcon, FileTextIcon, HourglassMediumIcon, MegaphoneIcon, PaperclipIcon,
+  SignatureIcon, CalendarCheckIcon, BellIcon, XCircleIcon, QrCodeIcon, UsersThreeIcon,
+} from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Avatar, Badge, Btn, DateField, Details, Field, Kpi, RadioCards, Select, Skeleton, useLoading, Check } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
+import { ResultHead } from '../common'
+import { HR_APPEAL_ITEM } from '../../data/hr'
+import {
+  APPEAL, CASES, CIRCULARS, GRIEVANCES, HEARING, KUNLE_REPLY, NEW_CIRCULAR, NGOZI_MINUTE, NOT_CONFIRMED, PANEL_DECISIONS, QUERY, WARNING_LETTER,
+} from '../../data/hrCases'
+import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
+import { mdState, useHr } from './state'
+
+const P = '/hr/relations'
+type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
+/** Kunle's case: replied (H6 · 03) → hearing booked (H6 · 16) → closed with an outcome (H6 · 05, 14, 17). */
+interface CaseState { stage: 'replied' | 'hearing' | 'closed'; outcome?: Outcome | 'accepted' | 'nohearing' }
+const useCase = () => useHr().get<CaseState>('case:kunle') ?? { stage: 'replied' as const }
+interface Circ { reminded?: boolean }
+
+/* ---------------- The list (H6 · 01, 06, 09) ---------------- */
+type Tab = 'cases' | 'grievances' | 'circulars'
+export function RelationsPage() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const loading = useLoading()
+  const [q] = useSearchParams()
+  const tab = (q.get('tab') as Tab) || 'cases'
+  const c = useCase()
+  const circ = h.get<Circ>('circ:kano')
+  const kunle = c.stage === 'replied' ? { next: 'Decide by 07/12', status: 'Replied', tone: 'warning' }
+    : c.stage === 'hearing' ? { next: 'Hearing 09/12, 10:00', status: 'Hearing booked', tone: 'info' }
+    : { next: '—', status: 'Closed', tone: 'neutral' }
+  const cases = CASES.map((x) => x.id === 'kunle' ? { ...x, ...kunle } : x)
+  const open = cases.filter((x) => x.status !== 'Closed').length
+  const actions = (
+    <div className="row gsm wrap-row">
+      <Btn v="secondary" icon={<MegaphoneIcon />} onClick={() => nav(`${P}/circular/new`)}>Send a circular</Btn>
+      <Btn icon={<ChatTextIcon />} onClick={() => nav(`${P}/query`)}>Issue a query</Btn>
+    </div>
+  )
+  const openCase = (id: string) => {
+    if (id === 'kunle') nav(`${P}/kunle`)
+    else h.toast(`${CASES.find((x) => x.id === id)!.who}’s case file isn’t drawn in this prototype. Kunle Adebisi’s case shows every step.`)
+  }
+  const circulars = [...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', 'kano']] : []), ...CIRCULARS.map((r) => [...r, ''])]
+  let body: ReactNode
+  if (loading) body = <Skeleton lines={3} kind={mobile ? 'list' : 'table'} />
+  else if (tab === 'cases') {
+    body = mobile ? (
+      <div className="list">{cases.map((r) => <button key={r.id} className="lrow" onClick={() => openCase(r.id)}><span className="t"><span className="n">{r.who} · {r.kind}</span><span className="s">{r.about}</span><span className="s num">{r.next}</span></span><Badge tone={r.tone}>{r.status}</Badge></button>)}</div>
+    ) : (
+      <div className="table-card">
+        <table className="table">
+          <colgroup><col style={{ width: '26%' }} /><col style={{ width: '32%' }} /><col style={{ width: '22%' }} /><col /></colgroup>
+          <thead><tr><th>Staff</th><th>About</th><th>Next step</th><th>Status</th></tr></thead>
+          <tbody>{cases.map((r) => (
+            <tr key={r.id} className="click" tabIndex={0} onClick={() => openCase(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') openCase(r.id) }}>
+              <td><Who initials={r.initials} name={r.who} sub={r.where} /></td>
+              <td><div className="stack"><span>{r.kind}</span><span className="small c2">{r.about}</span></div></td>
+              <td className="num">{r.next}</td><td><Badge tone={r.tone}>{r.status}</Badge></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <TableFoot left={`${open} open case${open === 1 ? '' : 's'}`} />
+      </div>
+    )
+  } else if (tab === 'grievances') {
+    body = (
+      <>
+        {mobile ? (
+          <div className="list">{GRIEVANCES.map((r) => <div key={r.what} className="lrow"><span className="t"><span className="n">{r.from} · {r.what}</span><span className="s">{r.whatSub}</span><span className="s num">{r.sent} · {r.by[1]}</span></span><Badge tone={r.tone}>{r.status}</Badge></div>)}</div>
+        ) : (
+          <div className="table-card">
+            <table className="table">
+              <colgroup><col style={{ width: '22%' }} /><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '22%' }} /><col /></colgroup>
+              <thead><tr><th>From</th><th>What</th><th>Sent</th><th>Handled by</th><th>Status</th></tr></thead>
+              <tbody>{GRIEVANCES.map((r) => (
+                <tr key={r.what}>
+                  <td>{r.from === 'Anonymous' ? <div className="stack"><span>{r.from}</span><span className="small c2 num">{r.fromSub}</span></div> : <Who initials="AY" name={r.from} sub={r.fromSub} />}</td>
+                  <td><div className="stack"><span>{r.what}</span><span className="small c2">{r.whatSub}</span></div></td>
+                  <td className="num">{r.sent}</td><td><Who initials={r.by[0]} name={r.by[1]} sub={r.by[2]} /></td><td><Badge tone={r.tone}>{r.status}</Badge></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+        <Alert tone="info" title="Anonymous reports stay anonymous">HR sees that a report exists and who is handling it, but not what it says or who sent it. Only the people named in the whistleblowing policy can open it and reply through the report code.</Alert>
+      </>
+    )
+  } else {
+    const go = (r: string[]) => r[7] && nav(`${P}/circular/kano`)
+    body = mobile ? (
+      <div className="list">{circulars.map((r) => r[7]
+        ? <button key={r[0]} className="lrow" onClick={() => go(r)}><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></button>
+        : <div key={r[0]} className="lrow"><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></div>)}</div>
+    ) : (
+      <div className="table-card">
+        <table className="table">
+          <colgroup><col style={{ width: '34%' }} /><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col style={{ width: '16%' }} /><col /></colgroup>
+          <thead><tr><th>Circular</th><th>Sent to</th><th>Sent</th><th>Confirmed</th><th>Status</th></tr></thead>
+          <tbody>{circulars.map((r) => (
+            <tr key={r[0]} className={r[7] ? 'click' : undefined} tabIndex={r[7] ? 0 : undefined} onClick={() => go(r)} onKeyDown={(e) => { if (e.key === 'Enter') go(r) }}>
+              <td><div className="stack"><span>{r[0]}</span><span className="small c2 num">{r[1]}</span></div></td>
+              <td className="num">{r[2]}</td><td className="num">{r[3]}</td><td className="num">{r[4]}</td><td><Badge tone={r[6]}>{r[5]}</Badge></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    )
+  }
+  return (
+    <Page title="Employee relations" sub="Queries, disciplinary cases, grievances and circulars. Every step is a memo in the staff file." actions={!mobile ? actions : undefined}>
+      <RouteTabs value={tab} base={P} tabs={[{ value: 'cases', label: 'Cases', count: open }, { value: 'grievances', label: 'Grievances and reports', count: 2 }, { value: 'circulars', label: 'Circulars', count: 12 + (circ ? 1 : 0) }]} />
+      {body}
+      {mobile && actions}
+    </Page>
+  )
+}
+
+/* ---------------- Issue a query (H6 · 02, 12) ---------------- */
+export function IssueQuery() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const [subject, setSubject] = useState(QUERY.subject)
+  const [what, setWhat] = useState(QUERY.body)
+  const [by, setBy] = useState('04/12/2026')
+  const [tried, setTried] = useState(false)
+  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) nav(`${P}/query/sent`, { replace: true }) }
+  const btns = (
+    <div className={mobile ? 'stack gsm' : 'row gsm'}>
+      <Btn v="secondary" block={mobile} onClick={() => h.toast('Draft saved. Only you can see it.')}>Save draft</Btn>
+      <Btn block={mobile} icon={<ChatTextIcon />} disabled={!h.s.online} onClick={send}>Issue query</Btn>
+    </div>
+  )
+  return (
+    <Page title="Issue a query" back={P} backLabel="Employee relations" width="form" sub="The staff member replies in the app. The query and the reply are filed in their staff file.">
+      <div className="hr-profile-grid">
+        <section className="card pad-xl stack gmd">
+          <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales executive · Lagos HQ' }]} />
+          <Field label="Subject" required value={subject} onChange={setSubject} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
+          <Field label="What happened" required multiline value={what} onChange={setWhat} maxLength={2000} count error={tried && !what.trim() ? 'Say what happened.' : undefined} />
+          <div className="stack g2xs">
+            <span className="label">Evidence</span>
+            <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="stack" style={{ minWidth: 0 }}><span className="body ellipsis">Attendance 24–25 Nov 2026.pdf</span><span className="small c2">From Attendance · no clock-in either day</span></span></div>
+          </div>
+          <div className="form-grid">
+            <DateField label="Reply by" required value={by} onChange={setBy} help="At least 48 hours, as your policy sets" />
+            <Select label="Copy to" required value="ngozi" onChange={() => undefined} options={[{ value: 'ngozi', label: 'Ngozi Eze · Head of Sales' }]} />
+          </div>
+          {btns}
+        </section>
+        <div className="stack glg">
+          <InfoCard title="What Kunle gets" rows={[['Sent as', 'Memo MCG/HRM/2026/402 (on sending)'], ['Told by', 'App, email and SMS'], ['He replies', 'In the app, with attachments'], ['If he doesn’t reply', 'You can decide without his reply after the deadline']]} />
+          <Alert tone="info">Keep it to facts. Don’t decide the outcome in the query — that comes after his reply.</Alert>
+        </div>
+      </div>
+    </Page>
+  )
+}
+
+export function QuerySent() {
+  return (
+    <Page title="Query" back={P} backLabel="Employee relations" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He’s told by app, email and SMS (text message), and replies in the app. Ngozi Eze gets a copy.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', QUERY.subject], ['Reply by', <span className="num">Fri 04/12/2026, 17:00</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
+      <Btn block to={P}>Back to employee relations</Btn>
+    </Page>
+  )
+}
+
+/* ---------------- Kunle's case file (H6 · 03, 04, 05) ---------------- */
+function Event({ initials, who, at, children, file }: { initials: string; who: string; at: string; children: ReactNode; file?: [string, string] }) {
+  return (
+    <li className="row gsm case-event" style={{ alignItems: 'flex-start' }}>
+      <Avatar initials={initials} size="sm" />
+      <div className="stack g2xs grow" style={{ minWidth: 0 }}>
+        <div className="row gsm wrap-row"><span className="label">{who}</span><span className="small c2 num">{at}</span></div>
+        <p className="body num">{children}</p>
+        {file && <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="stack" style={{ minWidth: 0 }}><span className="body ellipsis">{file[0]}</span><span className="small c2">{file[1]}</span></span></div>}
+      </div>
+    </li>
+  )
+}
+const History = () => (
+  <section className="card pad-xl stack gmd">
+    <h2 className="h3">What has happened</h2>
+    <ul className="stack glg" role="list">
+      <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by Fri 04/12/2026, 17:00.</Event>
+      <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{KUNLE_REPLY}</Event>
+      <Event initials="NE" who="Ngozi Eze added a minute" at="04/12/2026, 16:05">{NGOZI_MINUTE}</Event>
+    </ul>
+  </section>
+)
+
+export function KunleCase() {
+  const c = useCase()
+  if (c.stage === 'hearing') return <HearingMinutes />
+  if (c.stage === 'closed') {
+    if (c.outcome === 'suspension' || c.outcome === 'demotion') return <Navigate to={`${P}/kunle/outcome`} replace />
+    return <CaseClosed />
+  }
+  return <CaseReplied />
+}
+
+function CaseReplied() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const [choice, setChoice] = useState('panel')
+  const [when, setWhen] = useState('Wed 09/12/2026, 10:00 · Board room, Lagos HQ')
+  const label = choice === 'panel' ? 'Book the hearing and tell Kunle' : choice === 'warn' ? 'Give the warning' : 'Close the case'
+  const go = () => {
+    if (choice === 'panel') { h.put('case:kunle', { stage: 'hearing' }); nav(`${P}/kunle/booked`); return }
+    h.put('case:kunle', { stage: 'closed', outcome: choice === 'warn' ? 'nohearing' : 'accepted' })
+    h.toast(choice === 'warn' ? 'Warning issued to Kunle and filed. Case closed.' : 'Case closed. Nothing goes on Kunle’s record.')
+    nav(P)
+  }
+  return (
+    <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" sub="Query issued 02/12/2026 · memo MCG/HRM/2026/402" actions={!mobile ? <Badge tone="warning">Replied</Badge> : undefined}>
+      <div className="hr-profile-grid">
+        <History />
+        <section className="card pad-xl stack gmd">
+          <h2 className="h3">Decide what happens next</h2>
+          <RadioCards name="case" value={choice} onChange={setChoice} options={[
+            { value: 'close', label: 'Accept the reply and close', sub: 'Nothing goes on his record' },
+            { value: 'warn', label: 'Give a warning without a hearing', sub: 'For a first, minor case' },
+            { value: 'panel', label: 'Refer to a disciplinary panel', sub: 'He can attend, bring a colleague and speak' },
+          ]} />
+          {choice === 'panel' && (
+            <>
+              <Select label="Panel" required value="p1" onChange={() => undefined} help="3 people; the line manager can’t chair" options={[{ value: 'p1', label: 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi' }]} />
+              <Select label="Hearing" required value={when} onChange={setWhen} options={['Wed 09/12/2026, 10:00 · Board room, Lagos HQ', 'Thu 10/12/2026, 14:00 · Board room, Lagos HQ'].map((x) => ({ value: x, label: x }))} />
+            </>
+          )}
+          <Btn block disabled={!h.s.online} icon={choice === 'panel' ? <CalendarCheckIcon /> : undefined} onClick={go}>{label}</Btn>
+        </section>
+      </div>
+    </Page>
+  )
+}
+
+export function HearingBooked() {
+  return (
+    <Page title="Kunle Adebisi · absent without permission" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CalendarCheckIcon />} title="Hearing booked">Kunle has been told by app, email and SMS (text message). He can bring a colleague and speak at the hearing.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['When', <span className="num">Wed 09/12/2026, 10:00</span>], ['Where', 'Board room, Lagos HQ'], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)'], ['Memo', <span className="num">MCG/HRM/2026/411</span>]]} />
+      <Btn block to={`${P}/kunle`}>Back to the case</Btn>
+    </Page>
+  )
+}
+
+const OUT: Outcome[] = ['none', 'warning', 'final', 'suspension', 'demotion', 'dismissal']
+function HearingMinutes() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const [said, setSaid] = useState(HEARING.said)
+  const [found, setFound] = useState(HEARING.found)
+  const [dec, setDec] = useState<Outcome>('warning')
+  const [tried, setTried] = useState(false)
+  const extra: Record<Outcome, [string, string] | null> = {
+    none: null,
+    warning: ['Stays on his file for', '12 months'],
+    final: ['Stays on his file for', '12 months'],
+    suspension: ['Suspension days', '5 working days · Mon 14/12 – Fri 18/12/2026'],
+    demotion: ['New grade from 01/01/2027', 'Grade 6 · ₦245,000 a month'],
+    dismissal: ['Last working day', '11/12/2026'],
+  }
+  const sign = () => {
+    setTried(true)
+    if (!said.trim() || !found.trim()) return
+    h.put('case:kunle', { stage: 'closed', outcome: dec })
+    if (dec === 'suspension' || dec === 'demotion') nav(`${P}/kunle/outcome`, { replace: true })
+    else h.toast(dec === 'warning' ? 'Outcome letter issued and filed. Case closed.' : 'Outcome letter issued and filed. Case closed.')
+  }
+  const x = extra[dec]
+  return (
+    <Page title="Disciplinary hearing" back={P} backLabel="Kunle Adebisi · absent without permission" sub="Wed 09/12/2026, 10:00 · Board room, Lagos HQ · memo MCG/HRM/2026/411" actions={!mobile ? <Badge tone="info">Hearing held</Badge> : undefined}>
+      <div className="hr-profile-grid">
+        <section className="card pad-xl stack gmd">
+          <h2 className="h3">Minutes</h2>
+          <Details className="hr-kv" rows={[['Present', 'Chidi Nwosu (chair) · Ngozi Eze · Funke Adeyemi (secretary) · Kunle Adebisi, with Peace Uche as his colleague']]} />
+          <Field label="What Kunle said" required multiline value={said} onChange={setSaid} maxLength={3000} count error={tried && !said.trim() ? 'Write what Kunle said.' : undefined} />
+          <Field label="What the panel found" required multiline value={found} onChange={setFound} maxLength={3000} count error={tried && !found.trim() ? 'Write what the panel found.' : undefined} />
+          <div className="stack gsm">
+            <span className="label">Panel decision</span>
+            <RadioCards name="panel" value={dec} onChange={(v) => setDec(v as Outcome)} options={PANEL_DECISIONS.map((l, i) => ({ value: OUT[i], label: l }))} />
+          </div>
+          {x && <Select label={x[0]} required value={x[1]} onChange={() => undefined} options={[{ value: x[1], label: x[1] }]} />}
+        </section>
+        <section className="card pad-xl stack gmd">
+          <h2 className="h3">Panel sign-off</h2>
+          <ul className="stack gmd" role="list">
+            {[['CN', 'Chidi Nwosu', 'Chair · signed 09/12, 11:20', true], ['NE', 'Ngozi Eze', 'Member · signed 09/12, 11:22', true], ['FA', 'Funke Adeyemi', 'Secretary · you', false]].map(([i, n, s, ok]) => (
+              <li key={n as string} className="row gsm"><Who initials={i as string} name={n as string} sub={s as string} /><span className="grow" /><Badge tone={ok ? 'success' : 'warning'}>{ok ? 'Signed' : 'Your turn'}</Badge></li>
+            ))}
+          </ul>
+          <Btn block icon={<SignatureIcon />} disabled={!h.s.online} onClick={sign}>Sign and issue the outcome letter</Btn>
+        </section>
+      </div>
+    </Page>
+  )
+}
+
+function CaseClosed() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const c = useCase()
+  const appeal = mdState(h.dec(HR_APPEAL_ITEM.id))
+  if (c.outcome !== 'warning') {
+    const word = c.outcome === 'accepted' ? 'reply accepted' : c.outcome === 'nohearing' ? 'warning without a hearing' : c.outcome === 'none' ? 'no action' : c.outcome === 'final' ? 'final written warning' : 'dismissal'
+    return (
+      <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" sub={`Closed 10/12/2026, 09:05 · ${word}`} actions={!mobile ? <Badge>Closed</Badge> : undefined}>
+        <Alert tone="info" title="Only the written warning letter is drawn">This outcome is filed in Kunle’s file › Discipline. The letter for it follows the same layout as the written warning.</Alert>
+        <History />
+        <Btn to={P}>Back to employee relations</Btn>
+      </Page>
+    )
+  }
+  const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Downloading the case file (PDF)…')}>Download case file (PDF)</Btn>
+  return (
+    <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" sub="Closed 10/12/2026, 09:05 · written warning" actions={!mobile ? <div className="row gsm"><Badge>Closed</Badge>{dl}</div> : undefined}>
+      {appeal === 'none' && !h.dec(HR_APPEAL_ITEM.id) && (
+        <Alert tone="warning" title="Kunle has appealed">He sent his appeal to the MD on 11/12/2026, with a hospital note. Send the case file so the MD can decide.</Alert>
+      )}
+      {h.dec(HR_APPEAL_ITEM.id) && <Alert tone={appeal === 'approved' ? 'success' : appeal === 'rejected' ? 'error' : 'info'} title={appeal === 'approved' ? 'Appeal upheld · warning removed' : appeal === 'rejected' ? 'Appeal not upheld · warning stays' : 'Appeal with the MD'}>{appeal === 'waiting' ? 'Adebayo Okafor (MD) is reading the case file. The warning stays on Kunle’s file until he decides.' : 'Adebayo Okafor decided on 14/12/2026, 11:30.'}</Alert>}
+      <div className="row gsm"><Btn block={mobile} to={`${P}/kunle/appeal`} v={h.dec(HR_APPEAL_ITEM.id) ? 'secondary' : 'primary'}>Open the appeal</Btn></div>
+      <div className="hr-profile-grid">
+        <div className="doc letter">
+          <div className="row gsm"><span className="letter-logo">M</span><div className="stack"><span className="label">McGeorge Consulting Ltd</span><span className="small c2">Victoria Island, Lagos · RC 1184207</span></div></div>
+          <div className="row gsm small c2 num"><span className="grow">Ref: MCG/HR/2026/0151</span><span>10/12/2026</span></div>
+          <h3 className="h3">Written warning</h3>
+          <p className="body">Dear Kunle,</p>
+          {WARNING_LETTER.split('. This letter').map((p, i) => <p key={i} className="body num">{i ? 'This letter' + p.split(' You can')[0] : p + '.'}</p>)}
+          <p className="body num">You can{WARNING_LETTER.split(' You can')[1]}</p>
+          <div className="row gsm" style={{ alignItems: 'flex-end' }}>
+            <div className="stack grow"><span className="sig">F. Adeyemi</span><span className="label">Funke Adeyemi</span><span className="small c2">HR manager, for the panel</span></div>
+            <div className="stack g2xs" style={{ alignItems: 'center' }}><QrCodeIcon className="qr" aria-hidden /><span className="small c2">Scan, or enter R2M8TQ at verify.workmerate.com</span></div>
+          </div>
+        </div>
+        <div className="stack glg">
+          <InfoCard title="Filed and sent" rows={[['Filed in', 'Kunle Adebisi’s file › Discipline'], ['Kunle told', 'App and email, 10/12/2026, 09:05'], ['Kunle read it', '10/12/2026, 09:40'], ['Appeal by', 'Thu 17/12/2026, to Adebayo Okafor'], ['Comes off his record', '10/12/2027, automatically']]} />
+          <Alert tone="info">The query, his reply, the minutes and this letter are kept together as one case file. Only HR and the panel can open it.</Alert>
+        </div>
+      </div>
+      {mobile && dl}
+      {mobile && <Btn v="tertiary" onClick={() => nav(P)}>Back to employee relations</Btn>}
+    </Page>
+  )
+}
+
+/** H6 · 14 and 17 */
+export function OutcomeIssued() {
+  const c = useCase()
+  if (c.stage !== 'closed' || (c.outcome !== 'suspension' && c.outcome !== 'demotion')) return <Navigate to={`${P}/kunle`} replace />
+  const sus = c.outcome === 'suspension'
+  return (
+    <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={sus ? 'Suspension letter issued' : 'Demotion letter issued'}>
+        {sus ? 'Kunle has the letter in the app. Payroll has been told about the pay effect.' : 'Kunle has the letter in the app. His job stays the same. Payroll has the new pay for January.'}
+      </ResultHead>
+      <Details variant="stacked-boxed" rows={sus
+        ? [['Letter', <span className="num">MCG/HR/2026/0152</span>], ['Suspension days', <span className="num">Mon 14/12 – Fri 18/12/2026</span>], ['Pay effect', <span className="num">₦63,636.36 less in his December pay (5 of 22 working days) · sent to payroll</span>], ['Appeal by', <span className="num">Fri 11/12/2026, to Adebayo Okafor (MD)</span>]]
+        : [['Letter', <span className="num">MCG/HR/2026/0153</span>], ['From', <span className="num">01/01/2027</span>], ['Pay effect', <span className="num">₦280,000 → ₦245,000 a month, from his January 2027 pay · sent to payroll</span>], ['Appeal by', <span className="num">Thu 17/12/2026, to Adebayo Okafor (MD)</span>]]} />
+      <Btn block to={P}>Back to employee relations</Btn>
+    </Page>
+  )
+}
+
+/* ---------------- The appeal (H6 · 18 – 20) ---------------- */
+export function KunleAppeal() {
+  const h = useHr()
+  const mobile = useIsMobile()
+  const c = useCase()
+  const d = h.dec(HR_APPEAL_ITEM.id)
+  const m = mdState(d)
+  if (c.stage !== 'closed' || c.outcome !== 'warning') return <Navigate to={`${P}/kunle`} replace />
+  if (m === 'approved' || m === 'rejected') {
+    const up = m === 'approved'
+    return (
+      <Page title="Kunle Adebisi · appeal" back={P} backLabel="Employee relations" width="narrow" noHeading>
+        <ResultHead tone={up ? 'success' : 'error'} icon={up ? <CheckCircleIcon weight="fill" /> : <XCircleIcon weight="fill" />} title={up ? 'Warning removed' : 'Warning stays'}>
+          {up ? 'Adebayo Okafor agreed with the appeal. The written warning has been removed from Kunle’s file. Kunle and Ngozi have been told.' : 'Adebayo Okafor kept the panel’s decision. The written warning stays on Kunle’s file until 10/12/2027.'}
+        </ResultHead>
+        <Details variant="stacked-boxed" rows={[['His minute', up ? APPEAL.upheld : APPEAL.notUpheld], ['Decided', <span className="num">14/12/2026, 11:30</span>], up ? ['Case', 'Closed'] : ['What happens next', 'This decision is final inside McGeorge.']]} />
+        <Btn block to={P}>Back to employee relations</Btn>
+      </Page>
+    )
+  }
+  const send = () => { h.decide(HR_APPEAL_ITEM, 'approved'); h.toast('Case file sent to Adebayo Okafor (MD). You’ll be told when he decides.') }
+  const btn = m === 'waiting'
+    ? <Btn block={mobile} v="secondary" disabled icon={<HourglassMediumIcon />}>Waiting for the MD</Btn>
+    : <Btn block={mobile} icon={<FileTextIcon />} disabled={!h.s.online} onClick={send}>Send the case file to the MD</Btn>
+  return (
+    <Page title="Kunle Adebisi · appeal" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="form">
+      {m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) has the case file. The warning stays on Kunle’s file until he decides.</Alert>}
+      <InfoCard title="Why it should change (Kunle’s words)">
+        <p className="body num">{APPEAL.words}</p>
+        <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="body ellipsis grow">Hospital note, Ibadan.pdf</span></div>
+        <p className="small c2 num">Signed by Funke Adeyemi · MCG/HR/2026/0151</p>
+      </InfoCard>
+      <InfoCard title="What happens next" rows={[['Decided by', 'Adebayo Okafor (MD)'], ['He reads', 'The appeal, the panel’s minutes, the hearing letter and Kunle’s evidence'], ['Until he decides', 'The warning stays on Kunle’s file'], ['You', 'Send the case file; you don’t decide the appeal']]} />
+      <div className="row gsm">{btn}</div>
+    </Page>
+  )
+}
+
+/* ---------------- Circulars (H6 · 07, 08, 10, 11) ---------------- */
+export function SendCircular() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const [title, setTitle] = useState(NEW_CIRCULAR.title)
+  const [body, setBody] = useState(NEW_CIRCULAR.body)
+  const [who, setWho] = useState('some')
+  const [by, setBy] = useState('11/12/2026')
+  const [confirm, setConfirm] = useState(true)
+  const [tried, setTried] = useState(false)
+  const n = who === 'all' ? 205 : 64
+  const send = () => {
+    setTried(true)
+    if (!title.trim() || !body.trim()) return
+    h.put('circ:kano', { reminded: false })
+    h.toast(`Circular sent to ${n} staff. ${who === 'all' ? 23 : 9} without the app get an SMS link.`)
+    nav(`${P}/circular/kano`, { replace: true })
+  }
+  const btns = (
+    <div className={mobile ? 'stack gsm' : 'row gsm'}>
+      <Btn v="secondary" block={mobile} onClick={() => h.toast('Draft saved. Only you can see it.')}>Save draft</Btn>
+      <Btn block={mobile} icon={<MegaphoneIcon />} disabled={!h.s.online} onClick={send}>{`Send to ${n} staff`}</Btn>
+    </div>
+  )
+  return (
+    <Page title="Send a circular" back={`${P}?tab=circulars`} backLabel="Employee relations" width="form" sub="Staff get it in the app and by email. You can ask them to confirm they’ve read it.">
+      <div className="hr-profile-grid">
+        <section className="card pad-xl stack gmd">
+          <Field label="Title" required value={title} onChange={setTitle} error={tried && !title.trim() ? 'Enter a title.' : undefined} />
+          <Field label="Message" required multiline value={body} onChange={setBody} maxLength={5000} count error={tried && !body.trim() ? 'Write the message.' : undefined} />
+          <div className="stack gsm">
+            <span className="label">Who gets it</span>
+            <RadioCards name="who" value={who} onChange={setWho} options={[{ value: 'all', label: 'All staff · 205' }, { value: 'some', label: 'Some groups' }]} />
+          </div>
+          {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 64 staff' }]} />}
+          <div className="form-grid">
+            <Select label="From" required value="md" onChange={() => undefined} help="He approved it on 01/12/2026" options={[{ value: 'md', label: 'Adebayo Okafor · Managing Director' }]} />
+            <DateField label="Confirm by" required value={by} onChange={setBy} />
+          </div>
+          <Check checked={confirm} onChange={setConfirm} sub="They tick “I’ve read and understood it”. You can see who hasn’t.">Ask staff to confirm they’ve read it</Check>
+          {btns}
+        </section>
+        <InfoCard title="When you send" rows={[['Number', 'MCG/ADM/2026/208'], ['Staff without the app', 'Get an SMS with a short link'], ['Filed in', 'Each person’s file › Circulars']]} />
+      </div>
+    </Page>
+  )
+}
+
+export function CircularReads() {
+  const h = useHr()
+  const mobile = useIsMobile()
+  const c = h.get<Circ>('circ:kano')
+  if (!c) return <Navigate to={`${P}?tab=circulars`} replace />
+  const remind = () => { h.put('circ:kano', { reminded: true }); h.toast('Reminder sent to the 13 who haven’t confirmed.') }
+  const btn = <Btn v="secondary" icon={<BellIcon />} disabled={!h.s.online} onClick={remind}>Remind the 13</Btn>
+  return (
+    <Page title="New closing time for the Kano branch" back={`${P}?tab=circulars`} backLabel="Circulars" sub="Sent 01/12/2026 to 64 staff · confirm by 11/12/2026" actions={!mobile ? btn : undefined}>
+      <div className={mobile ? 'kpi-grid two' : 'kpi-grid'}>
+        <Kpi label="Sent to" value={<span className="num">64</span>} icon={<UsersThreeIcon />} />
+        <Kpi label="Confirmed" value={<span className="num">51 · 80%</span>} icon={<CheckCircleIcon />} />
+        <Kpi label="Not yet" value={<span className="num">13</span>} icon={<HourglassMediumIcon />} />
+      </div>
+      {mobile ? (
+        <>
+          <h2 className="label c2">Not confirmed yet</h2>
+          <div className="list">{NOT_CONFIRMED.map(([i, n, b, d, o]) => <div key={n} className="lrow"><Avatar initials={i} size="sm" /><span className="t"><span className="n">{n}</span><span className="s">{b} · {d}</span><span className="s num">{o}</span></span></div>)}</div>
+        </>
+      ) : (
+        <div className="table-card">
+          <table className="table">
+            <colgroup><col style={{ width: '34%' }} /><col style={{ width: '24%' }} /><col /></colgroup>
+            <thead><tr><th>Not confirmed yet</th><th>Department</th><th>Opened</th></tr></thead>
+            <tbody>{NOT_CONFIRMED.map(([i, n, b, d, o]) => <tr key={n}><td><Who initials={i} name={n} sub={b} /></td><td>{d}</td><td className="num">{o}</td></tr>)}</tbody>
+          </table>
+          <TableFoot left="Showing 4 of 13" page="Page 1 of 4" onPage={() => h.toast('The other 9 are on the next pages.')} />
+        </div>
+      )}
+      {mobile && btn}
+    </Page>
+  )
+}

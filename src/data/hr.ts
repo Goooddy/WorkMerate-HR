@@ -498,4 +498,9 @@ export const HR_PAGES: [string, string, string, string][] = [
 export const HR_BANK_ITEM = { id: 'bank-halima', who: 'Halima Bello', line: 'Bank account change', reqId: 'BNK-0412', toMd: true, at: '03/12/2026, 10:20', path: '/hr/staff/changes/bank-halima' } as unknown as HrItem & { path: string }
 /** Everything HR can send to the MD: the approvals plus the bank change. */
 export const HR_MEMO_ITEM = { id: 'apr-memo', who: 'Appraisal outcomes', line: '2026 appraisal outcomes · memo MCG/HRM/2026/431', toMd: true, at: '03/12/2026, 11:00', path: '/hr/performance/appraisal' } as unknown as HrItem & { path: string }
-export const HR_MD_ITEMS: (HrItem & { path?: string })[] = [...HR_APPROVALS, HR_BANK_ITEM, HR_MEMO_ITEM]
+/** Page 6: Kunle's appeal and the two exit settlements also go to the MD. */
+const mdOnly = (id: string, who: string, line: string, at: string, path: string) => ({ id, who, line, toMd: true, at, path }) as unknown as HrItem & { path: string }
+export const HR_APPEAL_ITEM = mdOnly('appeal-kunle', 'Kunle Adebisi', 'Appeal · written warning', '11/12/2026, 10:00', '/hr/relations/kunle/appeal')
+export const HR_SETTLE_TUNDE = mdOnly('settle-tunde', 'Tunde Bakare', 'Final settlement · ₦212,290.91', '07/12/2026, 10:00', '/hr/exit/tunde')
+export const HR_SETTLE_SANI = mdOnly('settle-sani', 'Sani Abdullahi', 'Retirement settlement', '07/12/2026, 10:00', '/hr/exit/sani')
+export const HR_MD_ITEMS: (HrItem & { path?: string })[] = [...HR_APPROVALS, HR_BANK_ITEM, HR_MEMO_ITEM, HR_APPEAL_ITEM, HR_SETTLE_TUNDE, HR_SETTLE_SANI]

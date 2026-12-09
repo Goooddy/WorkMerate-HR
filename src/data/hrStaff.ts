@@ -28,9 +28,9 @@ export const STAFF_NEW: StaffRow[] = [
 
 /** H2 · 07 */
 export const STAFF_LEAVING = [
-  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0118', dept: 'Sales · Kano', how: 'Resignation', last: '31/12/2026', status: 'Clearance 4 of 6', tone: 'warning' as Tone, to: '/hr/exit' },
+  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0118', dept: 'Sales · Kano', how: 'Resignation', last: '31/12/2026', status: 'Clearance 4 of 6', tone: 'warning' as Tone, to: '/hr/exit/tunde' },
   { id: 'peter', initials: 'PO', name: 'Peter Okon', title: 'Sales officer', staffId: 'MCG-0172', dept: 'Sales · Lagos', how: 'Dismissal (panel 15/12)', last: 'To be decided', status: 'Suspended', tone: 'error' as Tone, to: '/hr/relations' },
-  { id: 'sani', initials: 'SA', name: 'Sani Abdullahi', title: 'Driver', staffId: 'MCG-0009', dept: 'Operations · Kano', how: 'Retirement at 60', last: '28/02/2027', status: 'Starts 01/01/2027', tone: 'info' as Tone, to: '/hr/exit' },
+  { id: 'sani', initials: 'SA', name: 'Sani Abdullahi', title: 'Driver', staffId: 'MCG-0009', dept: 'Operations · Kano', how: 'Retirement at 60', last: '28/02/2027', status: 'Starts 01/01/2027', tone: 'info' as Tone, to: '/hr/exit/sani' },
 ]
 
 /** H2 · 03: change requests. Halima's bank change is the full story; the other two are short. */
