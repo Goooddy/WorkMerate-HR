@@ -1,8 +1,9 @@
 // Head of department · Memos (D1 · 04 computer, D1 · 11 phone, filters D1 · 15 – 17) and
-// Read and confirm an HR memo (D1 · 80, D1 · 81). Tabs Inbox, Sent, Archived (Goodness, 08/12): HR memos only, no New memo or Drafts.
+// Read and confirm an HR memo (D1 · 80, D1 · 81). Heads of department don't write memos (HR drafts them; Goodness, 09/12),
+// so the tabs match My space: To act on + All. No Sent, Archived, New memo or Drafts.
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ArchiveIcon, CheckCircleIcon, FileTextIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, FileTextIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Avatar, Badge, Btn, Check, DateFilterChip, Empty, Field, FilterChip, Row, Sheet, Skeleton, Tabs, inDateFilter, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -25,8 +26,7 @@ const PRESETS: Record<string, (d: Date) => boolean> = {
 function useHodMemos() {
   const h = useHod()
   const confirmed = h.get<string>('memoConfirmed')
-  const archived = h.get<string[]>('memoArchived') ?? []
-  // A requisition she sends becomes a memo under Sent (D3 · 04: "sent … as MCG/SAL/2026/032").
+  // HR turns a requisition she sends into a memo (D3 · 04: "sent … as MCG/SAL/2026/032"); it shows under All.
   const st = h.stateOf('requisition')
   const req = h.sent('requisition')?.data as { position?: string } | undefined
   const p = POSITIONS.find((x) => x.value === req?.position)
@@ -35,7 +35,7 @@ function useHodMemos() {
     from: st === 'waiting' ? 'Funke Adeyemi' : 'Adebayo Okafor', role: st === 'waiting' ? 'HR manager' : 'Managing Director', initials: st === 'waiting' ? 'FA' : 'AO', date: '04/12/2026',
     status: st === 'waiting' ? 'With HR' : st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Sent back', tone: st === 'waiting' ? 'info' : st === 'approved' ? 'success' : st === 'rejected' ? 'error' : 'warning', kind: 'yours', act: false,
   }] : []
-  return [...mine, ...HOD_MEMOS].map((m) => ({ ...(m.act && confirmed ? { ...m, act: false, status: 'Confirmed', tone: 'success' } : m), archived: archived.includes(m.id) }))
+  return [...mine, ...HOD_MEMOS].map((m) => ({ ...(m.act && confirmed ? { ...m, act: false, status: 'Confirmed', tone: 'success' } : m) }))
 }
 
 export function HodMemos() {
@@ -44,13 +44,13 @@ export function HodMemos() {
   const loading = useLoading()
   const all = useHodMemos()
   const actN = all.filter((m) => m.act).length
-  const [tab, setTab] = useState<'inbox' | 'sent' | 'archived'>('inbox')
+  const [tab, setTab] = useState<'act' | 'all'>(actN > 0 ? 'act' : 'all')
   const [q, setQ] = useState('')
   const [from, setFrom] = useState('any')
   const [date, setDate] = useState('any')
   const [status, setStatus] = useState('all')
   const rows = all
-    .filter((m) => (tab === 'archived' ? m.archived : !m.archived && (tab === 'sent' ? m.kind === 'yours' : m.kind !== 'yours')))
+    .filter((m) => tab === 'all' || m.act)
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || (from === 'yours' ? m.kind === 'yours' : m.from === from && m.kind !== 'yours'))
     .filter((m) => inDateFilter(m.date, date, PRESETS))
@@ -58,9 +58,8 @@ export function HodMemos() {
   const n = (k: (m: (typeof all)[number]) => boolean) => { const c = all.filter(k).length; return c === 0 ? 'None' : `${c} memo${c === 1 ? '' : 's'}` }
   const tabs = (
     <Tabs value={tab} onChange={setTab} tabs={[
-      { value: 'inbox', label: <span className="row gsm">Inbox{actN > 0 && <span className="count-pill num">{actN}</span>}</span> },
-      { value: 'sent', label: 'Sent' },
-      { value: 'archived', label: 'Archived' },
+      { value: 'act', label: <span className="row gsm">To act on{actN > 0 && <span className="count-pill num">{actN}</span>}</span> },
+      { value: 'all', label: 'All' },
     ]} />
   )
   const filters = (
@@ -78,12 +77,10 @@ export function HodMemos() {
     </div>
   )
   const clear = !q.trim() && from === 'any' && date === 'any' && status === 'all'
-  const empty = clear && tab === 'archived'
-    ? <Empty icon={<ArchiveIcon />} title="Nothing archived">Archive a memo you’ve dealt with to move it out of your Inbox. You can still find it here.</Empty>
-    : clear && tab === 'sent'
-    ? <Empty icon={<FileTextIcon />} title="No memos from your requests">Requisitions and transfers you send create a memo. They show here.</Empty>
+  const empty = clear && tab === 'act'
+    ? <Empty icon={<CheckCircleIcon />} title="You’re all caught up">Nothing to confirm or reply to. Everything you’ve received is under All.</Empty>
     : clear
-    ? <Empty icon={<CheckCircleIcon />} title="Your Inbox is empty">New HR memos show here.</Empty>
+    ? <Empty icon={<FileTextIcon />} title="No memos yet">HR memos sent to you show here.</Empty>
     : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
   const to = (id: string) => `/hod/memos/${id}`
   if (mobile) {
@@ -170,9 +167,6 @@ export function HodMemo() {
       {(!isHr || confirmed) && (
         <div className="stack gsm">
           <Btn block v="secondary" to="/hod/memos">Back to Memos</Btn>
-          {!m.archived
-            ? <Btn block v="tertiary" icon={<ArchiveIcon />} onClick={() => { const a = h.get<string[]>('memoArchived') ?? []; h.put('memoArchived', [...a, id]); h.toast({ text: 'Memo archived. Find it under Archived.', undo: () => h.put('memoArchived', a) }); nav('/hod/memos') }}>Archive</Btn>
-            : <Btn block v="tertiary" icon={<ArchiveIcon />} onClick={() => { h.put('memoArchived', (h.get<string[]>('memoArchived') ?? []).filter((x) => x !== id)); h.toast('Memo moved back to your Inbox.'); nav('/hod/memos') }}>Move to Inbox</Btn>}
         </div>
       )}
       {ask && (
