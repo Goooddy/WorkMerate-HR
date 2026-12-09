@@ -139,7 +139,7 @@ function DoneList() {
                 </>
               )
               return x.id
-                ? <button key={i} type="button" className="lrow ap-row" onClick={() => nav(`/hr/approvals/${x.id}/done`)}>{inner}</button>
+                ? <button key={i} type="button" className="lrow ap-row" onClick={() => nav(HR_APPROVALS.find((a) => a.id === x.id)?.opens ?? `/hr/approvals/${x.id}/done`)}>{inner}</button>
                 : <div key={i} className="lrow ap-row">{inner}</div>
             })}
           </div>
@@ -271,7 +271,8 @@ export function HrApprovalDone() {
       {m === 'approved' && <Alert tone="success" title="The MD approved it">Adebayo Okafor gave the second approval.</Alert>}
       {m === 'rejected' && <Alert tone="error" title="The MD didn’t approve it">Adebayo Okafor turned down the second approval. {it.who.split(' ')[0]} has been told.</Alert>}
       <div className="stack gsm">
-        <Btn block to="/hr/approvals">Back to approvals</Btn>
+        {it.id === 'tf-fatima' && m === 'approved' && <Btn block to="/hr/letters/transfer-fatima">Issue the transfer letter</Btn>}
+        <Btn block v={it.id === 'tf-fatima' && m === 'approved' ? 'secondary' : 'primary'} to="/hr/approvals">Back to approvals</Btn>
         {r.more && (r.more.to ? <Btn block v="secondary" to={r.more.to}>{r.more.label}</Btn> : <Btn block v="tertiary" onClick={() => h.toast(r.more!.toast ?? '')}>{r.more.label}</Btn>)}
       </div>
     </Page>

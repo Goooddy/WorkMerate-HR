@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
-import { HR_APPROVALS, HR_NOTES, type HrItem } from '../../data/hr'
+import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import type { Note } from '../../data/notifications'
 
 export interface HrDecision {
@@ -63,12 +63,12 @@ export function useHr() {
 /** HR notifications (S3 · 20), plus the MD's decisions on what HR sent on. */
 export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
   const out: (Note & { unread: boolean })[] = []
-  for (const it of HR_APPROVALS) {
+  for (const it of HR_MD_ITEMS) {
     const d = hrDecision(s, it.id)
     const m = mdState(d)
     if (m === 'approved' || m === 'rejected') {
       const id = `hr-md-${it.id}-${m}`
-      out.push({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: `/hr/approvals?tab=done`,
+      out.push({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: it.path ?? `/hr/approvals?tab=done`,
         title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor didn’t approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }

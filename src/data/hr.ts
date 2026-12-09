@@ -359,7 +359,7 @@ export const HR_APPROVALS: HrItem[] = [
     id: 'acc-hauwa', group: 'Accounts', who: 'Hauwa Sani', initials: 'HS', role: 'HR officer · Kano', opens: '/hr/staff/accounts',
     line: 'Account request · checks passed', date: '02/12', topTitle: 'Account request', status: 'Waiting for you', blocks: [],
     approveLabel: 'Approve', approve: { title: '', text: '', label: '', button: '' },
-    approved: { title: '', text: '', rows: [] }, approvedToast: '', at: '', done: { approved: 'Account request · approved' },
+    approved: { title: '', text: '', rows: [] }, approvedToast: '', at: '', done: { approved: 'Account request · approved', rejected: 'Account request · declined' },
   },
 ]
 
@@ -492,3 +492,9 @@ export const HR_PAGES: [string, string, string, string][] = [
   ['Letters', '/hr/letters', 'Company', 'employment letter certificate'],
   ['Reports', '/hr/reports', 'Company', 'report'],
 ]
+
+/** Halima's bank change (Staff › Change requests, H2 · 03): decided like an approval so the MD's second
+ *  approval and her own request (BNK-0412) follow. Not one of the 15 in Approvals. */
+export const HR_BANK_ITEM = { id: 'bank-halima', who: 'Halima Bello', line: 'Bank account change', reqId: 'BNK-0412', toMd: true, at: '03/12/2026, 10:20', path: '/hr/staff/changes/bank-halima' } as unknown as HrItem & { path: string }
+/** Everything HR can send to the MD: the approvals plus the bank change. */
+export const HR_MD_ITEMS: (HrItem & { path?: string })[] = [...HR_APPROVALS, HR_BANK_ITEM]

@@ -99,7 +99,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   // HR manager (Figma: Role · HR manager). Her own leave and payslips live in My space; the MD approves her requests.
   funke: {
-    id: 'funke', first: 'Funke', last: 'Adeyemi', initials: 'FA', staffId: 'MCG-0011',
+    id: 'funke', first: 'Funke', last: 'Adeyemi', initials: 'FA', staffId: 'MCG-0071',
     title: 'HR manager', dept: 'Human resources', location: 'Lagos HQ',
     manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
     email: 'funke.adeyemi@mcgeorgeconsulting.com', personalEmail: 'funke.adeyemi@gmail.com',

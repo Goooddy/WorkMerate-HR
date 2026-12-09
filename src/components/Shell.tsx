@@ -343,6 +343,8 @@ export function OfflineBanner() {
 
 interface PageProps {
   title: string
+  /** computer: keep the back link but leave out the big title (the page draws its own head, e.g. a staff profile) */
+  noH1?: boolean
   /** desktop top-bar title (the section). Defaults to title */
   section?: string
   /** path for the back arrow (phone) and the "← parent" link (computer) */
@@ -370,7 +372,7 @@ interface PageProps {
   bar?: ReactNode
 }
 
-export function Page({ title, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub, boxed: boxedProp }: PageProps) {
+export function Page({ title, noH1, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub, boxed: boxedProp }: PageProps) {
   const here = useLocation().pathname
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -408,7 +410,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
   // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
   const h1 = dTitle ?? (noHeading ? (money ? 'Loans & cooperative' : title) : heading ?? title)
-  const showH = !noHeading || !!dBack || money
+  const showH = !noH1 && (!noHeading || !!dBack || money)
   const subD = dSub ?? (noHeading ? undefined : sub)
   const boxed = !bare && ((dBack && width !== 'full') || money || boxedProp)
   const subIn = !!boxed && !dSub && !!subD
@@ -425,7 +427,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
         </header>
         <OfflineBanner />
         <main className={cx('d-content', money ? 'full' : width)}>
-          {(showH || actions) && (
+          {(showH || actions || (noH1 && dBack)) && (
             <div className="stack gsm">
               {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{toSettings ? 'Settings' : dBack === '/me' && backLabel === 'Me' ? 'My profile' : backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}

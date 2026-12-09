@@ -106,6 +106,14 @@ export const MORE_HR = [
   { icon: <ChartBarIcon />, title: 'Reports', to: '/hr/reports' },
 ]
 
+const SUBS: Record<string, string> = {
+  '/hr/recruitment': 'Jobs, requisitions, offers', '/hr/onboarding': 'New starters and their checks', '/hr/leave': 'Calendar, requests, balances',
+  '/hr/attendance': 'Today, timesheets, rosters', '/hr/performance': 'Probation, appraisals, training', '/hr/relations': 'Queries, cases, circulars',
+  '/hr/exit': 'People leaving and settlements', '/hr/letters': 'Requests and issued letters', '/hr/reports': 'Headcount, turnover, leave',
+}
+/** Phone Staff tab (H2 · 01 phone): "More HR work" with a line under each. */
+export const MORE_HR_SUBS = MORE_HR.map((m) => ({ ...m, sub: SUBS[m.to] }))
+
 export function MoreHrCard() {
   const nav = useNavigate()
   return (
