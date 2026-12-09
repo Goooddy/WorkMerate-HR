@@ -12,7 +12,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
     <div className="card subtle stack gsm" style={{ textAlign: 'left' }}>
       <div className="row gsm"><KeyIcon size={18} /><span className="label grow">Demo accounts (prototype only)</span></div>
       <p className="small c2">Every account uses the password <b className="num">{DEMO_PASSWORD}</b>. Tap one to fill the form.</p>
-      {([['employee', 'Employees'], ['hod', 'Heads of department']] as const).map(([role, heading]) => (
+      {([['employee', 'Employees'], ['hod', 'Heads of department'], ['hr', 'HR manager']] as const).map(([role, heading]) => (
       <div key={role} className="stack">
         <span className="overline c2" style={{ padding: '8px 0 4px' }}>{heading}</span>
         {ACCOUNTS.filter((a) => a.role === role).map((a) => (
@@ -28,6 +28,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
       </div>
       ))}
       <TextLink to="/invite">Open the invite email to try account activation</TextLink>
+      <TextLink to="/invite/hr">Open Funke’s invite email (HR manager: the MD approves her account)</TextLink>
     </div>
   )
 }
@@ -61,6 +62,8 @@ export function SignIn() {
     setFlag('justSignedOut', undefined)
     const firstKey = 'firstDone:' + acc.email
     if (s.flags.justActivated === acc.email && !s.flags[firstKey]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
+    // HR confirms a texted code on every new device (ACC-07), unless she trusted this one.
+    if (acc.role === 'hr' && !s.flags['trusted:' + acc.email]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
     signIn(acc)
     nav(acc.start ?? '/')
   }
@@ -106,7 +109,7 @@ export function SignInPaused() {
 
 /** S1 · 03 Two-factor code (first sign-in) */
 export function TwoFactor() {
-  const { flag } = useApp()
+  const { flag, setFlag, signIn } = useApp()
   const nav = useNavigate()
   const acc = ACCOUNTS.find((a) => a.email === flag<string>('pendingAccount'))
   const p = PEOPLE[acc?.persona ?? 'halima']
@@ -124,7 +127,13 @@ export function TwoFactor() {
         <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : <ResendCode sentTo={p.phoneMasked} />}</span>
       </div>
       <Check checked={trust} onChange={setTrust}>Trust this phone for 30 days</Check>
-      <Btn block onClick={() => { if (code.length < 6) { setErr(true); return } nav('/sign-in/privacy') }}>Verify and sign in</Btn>
+      <Btn block onClick={() => {
+        if (code.length < 6) { setErr(true); return }
+        if (acc && trust) setFlag('trusted:' + acc.email, true)
+        // First sign-in after activation shows the privacy notice; an HR manager's new-device code goes straight in.
+        if (acc && acc.role === 'hr' && (flag('justActivated') !== acc.email || flag('firstDone:' + acc.email))) { signIn(acc); nav(acc.start ?? '/hr'); return }
+        nav('/sign-in/privacy')
+      }}>Verify and sign in</Btn>
       <div className="stack gsm" style={{ alignItems: 'center' }}>
         <TextLink onClick={() => setSent(`We sent a code to ${p.email}.`)}>Send the code to my email instead</TextLink>
         <TextLink to="/sign-in">Use a different account</TextLink>

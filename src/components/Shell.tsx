@@ -5,6 +5,7 @@ import {
   CurrencyNgnIcon, ListChecksIcon, StarIcon, GraduationCapIcon, CertificateIcon, UserCircleIcon, GearIcon,
   SidebarSimpleIcon, BellIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
   WifiSlashIcon, CheckIcon, StampIcon, UsersThreeIcon, ClockIcon, BriefcaseIcon, HandCoinsIcon as CoopIcon, type Icon,
+  SquaresFourIcon, UsersIcon, UserPlusIcon, GavelIcon, UserMinusIcon, ChartBarIcon,
 } from '@phosphor-icons/react'
 import { Logo } from './Logo'
 import { TopbarSearch, SearchButton } from './Search'
@@ -12,9 +13,11 @@ import { Avatar, Btn, Sheet, Tabs, cx } from './ui'
 import { useApp } from '../store/app'
 import { useIsMobile } from './useIsMobile'
 import { useHod, useNotes, useSpace } from '../screens/hod/state'
+import { useHr } from '../screens/hr/state'
+import { HR_SPACE_SUB } from '../data/hr'
 import { NoteRow } from './NoteRow'
 
-interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean }
+interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean | 'memos' | 'leave' }
 const NAV: { group?: string; items: NavItem[] }[] = [
   { items: [{ to: '/', label: 'Home', icon: HouseIcon }, { to: '/memos', label: 'Memos', icon: FileTextIcon }] },
   { group: 'My time', items: [
@@ -54,8 +57,31 @@ const HOD_NAV: { group?: string; items: NavItem[] }[] = [
   ] },
 ]
 
+/** HR manager side menu (Figma Side nav, Workspace=HR manager). Payroll and Compliance stay hidden. */
+const HR_NAV: { group?: string; items: NavItem[] }[] = [
+  { items: [
+    { to: '/hr', label: 'Dashboard', icon: SquaresFourIcon, match: ['/hr/tasks'] },
+    { to: '/hr/approvals', label: 'Approvals', icon: StampIcon, count: true },
+    { to: '/hr/memos', label: 'Memos', icon: FileTextIcon, count: 'memos' },
+  ] },
+  { group: 'People', items: [
+    { to: '/hr/staff', label: 'Staff', icon: UsersIcon },
+    { to: '/hr/recruitment', label: 'Recruitment', icon: BriefcaseIcon },
+    { to: '/hr/onboarding', label: 'Onboarding', icon: UserPlusIcon },
+    { to: '/hr/leave', label: 'Leave', icon: CalendarBlankIcon, count: 'leave' },
+    { to: '/hr/attendance', label: 'Attendance', icon: ClockIcon },
+    { to: '/hr/performance', label: 'Performance and learning', icon: StarIcon, match: ['/hr/probation', '/hr/learning'] },
+    { to: '/hr/relations', label: 'Employee relations', icon: GavelIcon },
+    { to: '/hr/exit', label: 'Exit', icon: UserMinusIcon },
+  ] },
+  { group: 'Company', items: [
+    { to: '/hr/letters', label: 'Letters', icon: CertificateIcon },
+    { to: '/hr/reports', label: 'Reports', icon: ChartBarIcon },
+  ] },
+]
+
 /** Pages reached straight from the side menu: no "← parent" link on the computer. */
-const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), ...HOD_NAV.flatMap((g) => g.items.map((i) => i.to)), '/hod/me', '/cooperative', '/me/settings', '/notifications', '/search'])
+const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), ...HOD_NAV.flatMap((g) => g.items.map((i) => i.to)), ...HR_NAV.flatMap((g) => g.items.map((i) => i.to)), '/hod/me', '/hr/me', '/cooperative', '/me/settings', '/notifications', '/search'])
 
 const TABS: NavItem[] = [
   { to: '/', label: 'Home', icon: HouseIcon },
@@ -73,11 +99,19 @@ const HOD_TABS: NavItem[] = [
   { to: '/hod/me', label: 'Me', icon: UserCircleIcon },
 ]
 
+const HR_TABS: NavItem[] = [
+  { to: '/hr', label: 'Home', icon: HouseIcon },
+  { to: '/hr/approvals', label: 'Approvals', icon: StampIcon },
+  { to: '/hr/staff', label: 'Staff', icon: UsersIcon },
+  { to: '/hr/memos', label: 'Memos', icon: FileTextIcon },
+  { to: '/hr/me', label: 'Me', icon: UserCircleIcon },
+]
+
 const SETTINGS_PATHS = ['/me/settings', '/me/notifications', '/me/security', '/me/privacy']
 const inSettings = (p: string) => SETTINGS_PATHS.some((s) => p === s || p.startsWith(s + '/'))
 function isActive(path: string, it: NavItem) {
   if (inSettings(path)) return false
-  if (it.to === '/' || it.to === '/hod') return path === it.to || !!it.match?.some((m) => path.startsWith(m))
+  if (it.to === '/' || it.to === '/hod' || it.to === '/hr') return path === it.to || !!it.match?.some((m) => path.startsWith(m))
   return path === it.to || path.startsWith(it.to + '/') || !!it.match?.some((m) => path.startsWith(m))
 }
 
@@ -86,11 +120,15 @@ let navScroll = 0
 
 function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse: () => void; at?: string }) {
   const { full } = useApp()
-  const hod = useSpace() === 'hod'
-  const { waiting } = useHod()
+  const space = useSpace()
+  const hod = space === 'hod'
+  const { waiting: hodWaiting } = useHod()
+  const hr = useHr()
+  const waiting = space === 'hr' ? hr.waiting : hodWaiting
+  const counts = { memos: hr.memoCount, leave: hr.leaveCount }
   const here = useLocation().pathname
   const pathname = here.startsWith('/requests/') && at ? at : here
-  const nav = hod ? HOD_NAV : NAV
+  const nav = hod ? HOD_NAV : space === 'hr' ? HR_NAV : NAV
   const body = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = body.current
@@ -106,7 +144,7 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
     navScroll = el.scrollTop
   }, [pathname])
   return (
-    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={hod ? 'Head of department' : 'My space'}>
+    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={hod ? 'Head of department' : space === 'hr' ? 'HR manager' : 'My space'}>
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
       <div className="sidenav-body" ref={body} onScroll={(e) => { navScroll = e.currentTarget.scrollTop }}>
         {nav.map((g, i) => (
@@ -118,7 +156,8 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
               return (
                 <Link key={it.to} to={it.to} className={cx('sidenav-item', on && 'on')} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
                   <I weight={on ? 'fill' : 'regular'} />{!collapsed && <span className="grow">{it.label}</span>}
-                  {it.count && waiting.length > 0 && !collapsed && <span className="nav-count num" aria-label={`${waiting.length} waiting`}>{waiting.length}</span>}
+                  {it.count === true && waiting.length > 0 && !collapsed && <span className="nav-count num" aria-label={`${waiting.length} waiting`}>{waiting.length}</span>}
+                  {typeof it.count === 'string' && counts[it.count] > 0 && !collapsed && <span className="nav-count num" aria-label={`${counts[it.count]} to act on`}>{counts[it.count]}</span>}
                 </Link>
               )
             })}
@@ -142,6 +181,12 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
 export interface Workspace { id: string; label: string; sub: string; icon: ReactNode; to: string }
 function useWorkspaces(): Workspace[] {
   const { account, person } = useApp()
+  if (account?.role === 'hr') {
+    return [
+      { id: 'hr', label: 'HR manager', sub: HR_SPACE_SUB, icon: <UsersIcon />, to: '/hr' },
+      { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+    ]
+  }
   if (account?.role !== 'hod') return []
   const staff = person.id === 'ngozi' ? '90 staff' : '41 staff'
   return [
@@ -153,7 +198,7 @@ function useWorkspaces(): Workspace[] {
 
 /** Switch workspace (S6 · 01 / D8 · 01 / D8 · 05): lands on that workspace's Home with a toast. */
 export function useSwitchSpace() {
-  const { setFlag, toast } = useApp()
+  const { setFlag, toast, account } = useApp()
   const nav = useNavigate()
   const mobile = useIsMobile()
   const go = (id: string, to?: string) => {
@@ -161,7 +206,10 @@ export function useSwitchSpace() {
     setFlag('space', id)
     if (id === 'me') {
       nav(to ?? '/')
-      toast({ text: `You’re now in My space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go('hod') } })
+      toast({ text: `You’re now in My space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' ? 'hr' : 'hod') } })
+    } else if (id === 'hr') {
+      nav('/hr')
+      toast({ text: 'You’re back in HR manager.' })
     } else {
       nav('/hod')
       toast({ text: 'You’re back in Head of department.' })
@@ -232,7 +280,7 @@ function AccountMenu() {
               </div>
             )}
             <div className="account-group">
-              <button className="menu-item" role="menuitem" onClick={() => (space === 'hod' ? (setOpen(false), switchTo('me', '/me')) : go('/me'))}><UserCircleIcon />My profile</button>
+              <button className="menu-item" role="menuitem" onClick={() => (space !== 'me' ? (setOpen(false), switchTo('me', '/me')) : go('/me'))}><UserCircleIcon />My profile</button>
               <button className="menu-item" role="menuitem" onClick={() => go('/notifications/settings')}><BellIcon />Notification settings</button>
             </div>
             <div className="account-group">
@@ -332,9 +380,9 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
   const [switching, setSwitching] = useState(false)
   if (mobile) {
     // Phone avatar: Me tab in Head of department; in a head of department's My space it opens Switch workspace (D8 · 04).
-    const avatar = account?.role === 'hod' && space === 'me'
+    const avatar = (account?.role === 'hod' || account?.role === 'hr') && space === 'me'
       ? <button className="icon-btn" aria-label="Switch workspace" aria-haspopup="dialog" onClick={() => setSwitching(true)}><Avatar initials={person.initials} /></button>
-      : <Link to={space === 'hod' ? '/hod/me' : '/me'} className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
+      : <Link to={space === 'hod' ? '/hod/me' : space === 'hr' ? '/hr/me' : '/me'} className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
     return (
       <div className={cx('m-shell', tab && 'with-tabs', bar && 'with-bar')}>
         <header className="topbar">
@@ -355,7 +403,7 @@ export function Page({ title, section, back, backLabel, tab, noHeading, heading,
       </div>
     )
   }
-  const toSettings = (back === '/me' || back === '/hod/me') && inSettings(here) && here !== '/me/settings'
+  const toSettings = (back === '/me' || back === '/hod/me' || back === '/hr/me') && inSettings(here) && here !== '/me/settings'
   const dBack = top || TOP_PATHS.has(here) ? undefined : toSettings ? '/me/settings' : back
   // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
@@ -405,11 +453,11 @@ function MoneyTabs({ here }: { here: string }) {
 
 export function BottomNav() {
   const { pathname } = useLocation()
-  const hod = useSpace() === 'hod'
+  const space = useSpace()
   return (
     <nav className="bottomnav" aria-label="Main">
-      {(hod ? HOD_TABS : TABS).map((t) => {
-        const on = t.to === '/' || t.to === '/hod' ? pathname === t.to : pathname.startsWith(t.to)
+      {(space === 'hod' ? HOD_TABS : space === 'hr' ? HR_TABS : TABS).map((t) => {
+        const on = t.to === '/' || t.to === '/hod' || t.to === '/hr' ? pathname === t.to || (t.to === '/hr' && pathname.startsWith('/hr/tasks')) : pathname.startsWith(t.to)
         const I = t.icon
         return (
           <NavLink key={t.to} to={t.to} className={cx('bn-item', on && 'on')} aria-current={on ? 'page' : undefined}>

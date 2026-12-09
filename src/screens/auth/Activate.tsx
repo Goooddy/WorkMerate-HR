@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { HourglassMediumIcon, CheckCircleIcon, PhoneIcon, ChatTextIcon, EnvelopeIcon, XCircleIcon } from '@phosphor-icons/react'
 import { AuthLayout } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
@@ -8,7 +8,12 @@ import { COMPANY, PEOPLE } from '../../data/people'
 import { PasswordRules } from './SignIn'
 import { useApp } from '../../store/app'
 
-const P = PEOPLE.halima
+/** Who the invite is for: Halima (employee, HR approves) or Funke (HR manager, the MD approves). /invite/hr starts Funke's. */
+function useInvitee() {
+  const { flag } = useApp()
+  const hr = flag('invitee') === 'funke'
+  return { P: hr ? PEOPLE.funke : PEOPLE.halima, hr, dob: hr ? '22/03/1985' : '14/06/1994' }
+}
 
 export function ContactHrSheet({ onClose }: { onClose: () => void }) {
   return (
@@ -25,6 +30,10 @@ export function ContactHrSheet({ onClose }: { onClose: () => void }) {
 
 /** S2 · 01 The invite email, shown as an email so testers can start activation. */
 export function InviteEmail() {
+  const { who } = useParams()
+  const { setFlag } = useApp()
+  const hr = who === 'hr'
+  useEffect(() => { setFlag('invitee', hr ? 'funke' : 'halima') }, [hr, setFlag])
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg-canvas)', display: 'flex', justifyContent: 'center', padding: 'var(--inset-xl) var(--grid-margin)' }}>
       <div className="stack gxl" style={{ width: '100%', maxWidth: 560 }}>
@@ -35,7 +44,7 @@ export function InviteEmail() {
             <span>Subject: Activate your WorkMerate HR account</span>
           </div>
           <hr className="divider" />
-          <p className="body">Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.</p>
+          <p className="body">{hr ? 'Dear Funke, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run HR for 207 staff, sign memos and see your own payslips.' : 'Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.'}</p>
           <Btn block to="/activate">Activate my account</Btn>
           <p className="small c2">This link works for 7 days. If you weren’t expecting it, ignore this email or tell HR.</p>
         </div>
@@ -55,11 +64,12 @@ function Step({ n, label }: { n: number; label: string }) {
 }
 
 export function Welcome() {
+  const { P, hr } = useInvitee()
   return (
     <AuthLayout>
-      <div className="stack gsm"><h1 className="h1">Welcome, Halima</h1><p className="body c2">McGeorge Consulting Ltd has invited you to WorkMerate HR. Setting up takes about 2 minutes.</p></div>
+      <div className="stack gsm"><h1 className="h1">Welcome, {P.first}</h1><p className="body c2">McGeorge Consulting Ltd has invited you to WorkMerate HR. Setting up takes about 2 minutes.</p></div>
       <div className="steps">
-        {['Confirm it’s you with a code sent to your phone', 'Enter your date of birth to match your HR record', 'Create a password — HR then approves your account'].map((t, i) => (
+        {['Confirm it’s you with a code sent to your phone', 'Enter your date of birth to match your HR record', hr ? 'Create a password — the MD then approves your account' : 'Create a password — HR then approves your account'].map((t, i) => (
           <div className="step" key={i}><span className="num">{i + 1}</span><span className="body" style={{ paddingTop: 3 }}>{t}</span></div>
         ))}
       </div>
@@ -69,6 +79,7 @@ export function Welcome() {
 }
 
 export function ActivateCode() {
+  const { P } = useInvitee()
   const nav = useNavigate()
   const [code, setCode] = useState('')
   const [err, setErr] = useState(false)
@@ -89,6 +100,7 @@ export function ActivateCode() {
 }
 
 export function ActivateDob() {
+  const { P, dob: onFile } = useInvitee()
   const nav = useNavigate()
   const [dob, setDob] = useState('')
   const [tries, setTries] = useState(3)
@@ -97,7 +109,7 @@ export function ActivateDob() {
   const [empty, setEmpty] = useState(false)
   const check = () => {
     if (!dob) { setEmpty(true); return }
-    if (dob === '14/06/1994') { nav('/activate/password'); return }
+    if (dob === onFile) { nav('/activate/password'); return }
     setWrong(true); setTries(tries - 1)
   }
   return (
@@ -111,25 +123,26 @@ export function ActivateDob() {
         <Btn block onClick={check}>{wrong ? 'Try again' : 'Continue'}</Btn>
         {wrong && <Btn block v="tertiary" onClick={() => setContact(true)}>Contact HR</Btn>}
       </div>
-      <p className="small c3 center">Prototype: Halima’s date of birth on file is 14/06/1994.</p>
+      <p className="small c3 center">Prototype: {P.first}’s date of birth on file is {onFile}.</p>
       {contact && <ContactHrSheet onClose={() => setContact(false)} />}
     </AuthLayout>
   )
 }
 
 export function ActivatePassword() {
+  const { P } = useInvitee()
   const nav = useNavigate()
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [err, setErr] = useState<string | null>(null)
-  const valid = a.length >= 10 && /[\d\W_]/.test(a) && !a.toLowerCase().includes('halima')
+  const valid = a.length >= 10 && /[\d\W_]/.test(a) && !a.toLowerCase().includes(P.first.toLowerCase())
   return (
     <AuthLayout>
       <Step n={3} label="Create a password" />
       <div className="stack gsm"><h1 className="h1">Create a password</h1><p className="body c2">You’ll use it with {P.personalEmail} to sign in.</p></div>
       <div className="stack glg">
         <Field label="Password" type="password" value={a} onChange={setA} />
-        <PasswordRules pw={a} name="halima" />
+        <PasswordRules pw={a} name={P.first.toLowerCase()} />
         <Field label="Confirm password" type="password" value={b} onChange={setB} error={err} />
       </div>
       <Btn block onClick={() => { if (!valid) { setErr('The password doesn’t meet all the rules above.'); return } if (a !== b) { setErr('The passwords don’t match.'); return } nav('/activate/waiting') }}>Finish</Btn>
@@ -138,19 +151,20 @@ export function ActivatePassword() {
 }
 
 export function ActivateWaiting() {
+  const { P, hr } = useInvitee()
   const [contact, setContact] = useState(false)
   return (
     <AuthLayout>
       <div className="hero">
         <span className="ring warning"><HourglassMediumIcon /></span>
-        <h1 className="h2">Almost there — HR needs to approve your account</h1>
+        <h1 className="h2">{hr ? 'Almost there — the MD needs to approve your account' : 'Almost there — HR needs to approve your account'}</h1>
         <p className="body c2">This usually takes less than one working day. We’ll text and email you as soon as it’s ready.</p>
       </div>
-      <Details variant="stacked-boxed" rows={[['Company', COMPANY.name], ['Approver', 'Funke Adeyemi, HR manager'], ['Submitted', <span className="num">02/12/2026, 21:40</span>]]} />
+      <Details variant="stacked-boxed" rows={[['Company', COMPANY.name], ['Approver', hr ? 'Adebayo Okafor, Managing Director' : 'Funke Adeyemi, HR manager'], ['Submitted', <span className="num">02/12/2026, 21:40</span>]]} />
       <div className="row" style={{ justifyContent: 'center' }}><TextLink onClick={() => setContact(true)}>Contact HR</TextLink></div>
       <div className="card subtle stack gsm">
-        <span className="small c2">Prototype: see what Halima gets once HR decides.</span>
-        <div className="row gmd wrap-row"><TextLink to="/activate/ready" caret>HR approved</TextLink><TextLink to="/activate/not-approved" caret>HR didn’t approve</TextLink></div>
+        <span className="small c2">Prototype: see what {P.first} gets once {hr ? 'the MD' : 'HR'} decides.</span>
+        <div className="row gmd wrap-row"><TextLink to="/activate/ready" caret>{hr ? 'The MD approved' : 'HR approved'}</TextLink><TextLink to="/activate/not-approved" caret>{hr ? 'The MD didn’t approve' : 'HR didn’t approve'}</TextLink></div>
       </div>
       {contact && <ContactHrSheet onClose={() => setContact(false)} />}
     </AuthLayout>
@@ -158,6 +172,7 @@ export function ActivateWaiting() {
 }
 
 export function ActivateReady() {
+  const { P, hr } = useInvitee()
   const { setFlag } = useApp()
   useEffect(() => { setFlag('justActivated', P.email) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -165,7 +180,7 @@ export function ActivateReady() {
       <div className="hero">
         <span className="ring success"><CheckCircleIcon /></span>
         <h1 className="h2">Your account is ready</h1>
-        <p className="body c2">Funke Adeyemi approved it. Sign in with your email and password — we’ll text a code to <span className="num">{P.phoneMasked}</span> the first time.</p>
+        <p className="body c2">{hr ? 'Adebayo Okafor (MD) approved it.' : 'Funke Adeyemi approved it.'} Sign in with your email and password — we’ll text a code to <span className="num">{P.phoneMasked}</span> {hr ? 'each time you sign in on a new device' : 'the first time'}.</p>
       </div>
       <Btn block to="/sign-in">Sign in</Btn>
     </AuthLayout>
@@ -173,15 +188,16 @@ export function ActivateReady() {
 }
 
 export function ActivateNotApproved() {
+  const { hr } = useInvitee()
   const { toast } = useApp()
   return (
     <AuthLayout>
       <div className="hero">
         <span className="ring error"><XCircleIcon /></span>
         <h1 className="h2">Account not approved</h1>
-        <p className="body c2">HR couldn’t approve your WorkMerate account yet.</p>
+        <p className="body c2">{hr ? 'Adebayo Okafor (MD) couldn’t approve your WorkMerate account yet.' : 'HR couldn’t approve your WorkMerate account yet.'}</p>
       </div>
-      <Details variant="stacked-boxed" rows={[['Why', 'The phone number on your HR record is out of date.'], ['What to do', `Visit HR or call ${COMPANY.hrPhone} to update it. They’ll send a new invite.`]]} />
+      <Details variant="stacked-boxed" rows={[['Why', 'The phone number on your HR record is out of date.'], ['What to do', hr ? 'Ask Tolulope Ade (HR officer) to update it. They’ll send a new invite.' : `Visit HR or call ${COMPANY.hrPhone} to update it. They’ll send a new invite.`]]} />
       <a className="btn primary block" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`} onClick={() => toast('Calling HR…')}>Call HR</a>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in">Back to sign in</TextLink></div>
     </AuthLayout>

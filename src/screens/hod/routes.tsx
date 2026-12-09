@@ -9,6 +9,7 @@ import { HiringPage, Requisition, RequisitionOutcome, Scorecard, ScorecardSent }
 import { PerformancePage, Appraisal, AppraisalOutcome, Transfer, TransferOutcome } from './Performance'
 import { HodMemos, HodMemo } from './Memos'
 import { hodGet, isShared, type Sent } from './state'
+import { HrMySpaceHome } from '../hr/Home'
 
 function HodOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -58,8 +59,9 @@ const NAMES: Record<string, string> = { payslips: 'Payslips', letters: 'Letters'
 /** In My space, heads of department see their own Home; other employee pages not designed for them say so. */
 export function MySpaceGate({ path, children }: { path: string; children: ReactNode }) {
   const { account, s } = useApp()
-  if (account?.role !== 'hod') return <>{children}</>
-  if (path === '/') return s.flags.space === 'me' ? <MySpaceHome /> : <Navigate to="/hod" replace />
+  const role = account?.role
+  if (role !== 'hod' && role !== 'hr') return <>{children}</>
+  if (path === '/') return s.flags.space === 'me' ? (role === 'hr' ? <HrMySpaceHome /> : <MySpaceHome />) : <Navigate to={'/' + role} replace />
   if (MY_SPACE.includes(path) || isShared(path)) return <>{children}</>
   const seg = path.split('/')[1]
   return <NotInMySpace title={NAMES[seg] ?? 'My space'} />
@@ -74,9 +76,11 @@ export function HodRouting() {
     // Only when the page changes: switching workspace sets the flag a moment before the new page renders.
     if (last.current === pathname) return
     last.current = pathname
-    if (account?.role !== 'hod' || !s.signedIn) return
-    if (pathname.startsWith('/hod') && s.flags.space !== 'hod') setFlag('space', 'hod')
-    else if (!pathname.startsWith('/hod') && pathname !== '/' && pathname !== '/coop-officer' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')
+    const role = account?.role
+    if ((role !== 'hod' && role !== 'hr') || !s.signedIn) return
+    const own = pathname === '/' + role || pathname.startsWith('/' + role + '/')
+    if (own && s.flags.space !== role) setFlag('space', role)
+    else if (!own && pathname !== '/' && pathname !== '/coop-officer' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')
   }, [pathname, account, s.signedIn, s.flags.space, setFlag])
   return null
 }

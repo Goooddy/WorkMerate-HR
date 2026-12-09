@@ -11,7 +11,7 @@ import { Page } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Empty, Field, Select, Sheet, Skeleton, Tabs, TextLink, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { ACTING, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, FORWARD_TO, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
+import { ACTING, ACTING_HR, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, FORWARD_TO, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
 import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
 import { useHod } from './state'
@@ -354,7 +354,9 @@ export function ApprovalEmail() {
 export function DelegatePage() {
   const h = useHod()
   const nav = useNavigate()
-  const people = ACTING[h.me]
+  const hrm = h.s.persona === 'funke'
+  const base = hrm ? '/hr' : '/hod'
+  const people = hrm ? ACTING_HR : ACTING[h.me]
   const [who, setWho] = useState(people[0].value)
   const [from, setFrom] = useState('15/12/2026')
   const [to, setTo] = useState('02/01/2027')
@@ -365,18 +367,18 @@ export function DelegatePage() {
   const a = parseDate(from), b = parseDate(to)
   const bad = !a || !b || b < a
   const none = !Object.values(scopes).some(Boolean)
-  if (h.plan !== 'full') return <Navigate to="/hod/approvals" replace />
+  if (h.plan !== 'full') return <Navigate to={base + '/approvals'} replace />
   const submit = () => {
     setTried(true)
     if (bad || none) return
     const can = ACTING_SCOPES.filter((x) => scopes[x.key]).map((x) => x.label.replace(/^Approve (and sign )?/, ''))
     h.put('delegation', { who, from, to, can, not: ACTING_SCOPES.filter((x) => !scopes[x.key]).map((x) => x.label.replace(/^Approve /, '')) })
-    nav('/hod/delegate/done', { replace: true })
+    nav(base + '/delegate/done', { replace: true })
   }
   return (
-    <Page title="Delegate approvals" dTitle="Hand over approvals" back="/hod/approvals" backLabel="Approvals" width="form"
+    <Page title="Delegate approvals" dTitle="Hand over approvals" back={base + '/approvals'} backLabel="Approvals" width="form"
       sub={`Choose someone to act for you while you’re away. What they approve shows “on behalf of ${h.person.first} ${h.person.last}”.`}
-      bar={<><Btn v="secondary" onClick={() => nav('/hod/approvals')}>Cancel</Btn><Btn onClick={submit}>Start delegation</Btn></>}>
+      bar={<><Btn v="secondary" onClick={() => nav(base + '/approvals')}>Cancel</Btn><Btn onClick={submit}>Start delegation</Btn></>}>
       <div className="form-grid">
         <Select className="full" label="Acting officer" required value={who} onChange={setWho} options={people} help="They must already have access to the areas below." />
         <DateField label="From" required value={from} onChange={setFrom} error={tried && !a ? 'Select a date.' : undefined} />
@@ -388,7 +390,7 @@ export function DelegatePage() {
         {ACTING_SCOPES.map((x) => <Check key={x.key} checked={scopes[x.key]} onChange={(v) => setScopes({ ...scopes, [x.key]: v })}>{x.label}</Check>)}
         {tried && none && <p className="small ce">Select at least one thing they can do.</p>}
       </fieldset>
-      <Alert tone="info" icon={<InfoIcon />}>{first} only sees what comes to you as head of department. Your own requests stay with you.</Alert>
+      <Alert tone="info" icon={<InfoIcon />}>{first} only sees what comes to you as {hrm ? 'HR manager' : 'head of department'}. Your own requests stay with you.</Alert>
       <Toggle checked={tell} onChange={setTell} label={`Tell ${first} by email and text message`} />
     </Page>
   )
@@ -397,21 +399,23 @@ export function DelegatePage() {
 export function DelegateDone() {
   const h = useHod()
   const nav = useNavigate()
+  const hrm = h.s.persona === 'funke'
+  const base = hrm ? '/hr' : '/hod'
   const d = h.get<{ who: string; from: string; to: string; can: string[]; not: string[] }>('delegation')
-  if (!d) return <Navigate to="/hod/approvals" replace />
+  if (!d) return <Navigate to={base + '/approvals'} replace />
   const first = d.who.split(' ')[0]
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
   return (
-    <Page title="Done" dTitle="Delegation set up" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
+    <Page title="Done" dTitle="Delegation set up" back={base + '/approvals'} backLabel="Approvals" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Delegation set up"><span className="num">{d.who} acts for you from {d.from} to {d.to}. {first === 'Zainab' ? 'She’s' : `${first}’s`} been told.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
-        ['Acting officer', `${d.who}, ${ACTING[h.me].find((x) => x.value === d.who)?.sub.split(' · ')[0] ?? ''}`],
+        ['Acting officer', `${d.who}, ${(hrm ? ACTING_HR : ACTING[h.me]).find((x) => x.value === d.who)?.sub.split(' · ')[0] ?? ''}`],
         ['Can act on', cap(d.can.join(', ').replace(/, ([^,]*)$/, ' and $1'))],
         ['Not included', cap([...d.not, 'your own requests'].join(', ').replace(/, ([^,]*)$/, ' and $1'))],
       ]} />
       <div className="stack gsm">
-        <Btn block to="/hod/approvals">Back to approvals</Btn>
-        <Btn block v="danger-outline" onClick={() => { h.put('delegation', undefined); h.toast('Delegation stopped. Requests come to you again.'); nav('/hod/approvals', { replace: true }) }}>Stop delegation</Btn>
+        <Btn block to={base + '/approvals'}>Back to approvals</Btn>
+        <Btn block v="danger-outline" onClick={() => { h.put('delegation', undefined); h.toast('Delegation stopped. Requests come to you again.'); nav(base + '/approvals', { replace: true }) }}>Stop delegation</Btn>
       </div>
     </Page>
   )

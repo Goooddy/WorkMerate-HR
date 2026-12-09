@@ -14,6 +14,7 @@ import { Notifications, NotificationSettings } from './screens/home/Notification
 import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
 import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
+import { hrRoutes, HrFakeMd } from './screens/hr/routes'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { s } = useApp()
@@ -94,6 +95,7 @@ function Root() {
         <Connectivity />
         <FakeApprovers />
         <HodFakeApprovers />
+        <HrFakeMd />
         <HodRouting />
         <InactivityGuard />
         <Routes>
@@ -108,6 +110,7 @@ function Root() {
           <Route path="/forgot-password/new" element={<NewPassword />} />
           <Route path="/forgot-password/done" element={<PasswordChanged />} />
           <Route path="/invite" element={<InviteEmail />} />
+          <Route path="/invite/:who" element={<InviteEmail />} />
           <Route path="/activate" element={<Welcome />} />
           <Route path="/activate/code" element={<ActivateCode />} />
           <Route path="/activate/dob" element={<ActivateDob />} />
@@ -117,12 +120,12 @@ function Root() {
           <Route path="/activate/not-approved" element={<ActivateNotApproved />} />
           <Route path="/" element={<RequireAuth><MySpaceGate path="/"><Home /></MySpaceGate></RequireAuth>} />
           {hodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {hrRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />
           <Route path="/no-access" element={<RequireAuth><NoAccess /></RequireAuth>} />
           {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth><MySpaceGate path={r.path}>{r.element}</MySpaceGate></RequireAuth>} />)}
-          <Route path="/hr/*" element={<RequireAuth><NoAccess /></RequireAuth>} />
           <Route path="/payroll/*" element={<RequireAuth><NoAccess /></RequireAuth>} />
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
         </Routes>

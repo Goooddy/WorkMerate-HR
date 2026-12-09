@@ -1,0 +1,190 @@
+// HR manager · Home (H8 · 01 computer, H8 · 02 phone), My tasks (H8 · 18) and Me (H17 · 01).
+import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  StampIcon, CalendarBlankIcon, ClockIcon, UsersIcon, UserCheckIcon, UserMinusIcon, StarIcon, UserCircleIcon, ReceiptIcon,
+  CertificateIcon, HandCoinsIcon, BankIcon, UserSwitchIcon, ArrowsLeftRightIcon, BellIcon, GearIcon, SignOutIcon, MoneyIcon, ClipboardTextIcon,
+  BriefcaseIcon, UserPlusIcon, GavelIcon, ChartBarIcon, CaretRightIcon,
+} from '@phosphor-icons/react'
+import { Page, useSwitchSpace } from '../../components/Shell'
+import { Avatar, Badge, Btn, Kpi, Row, Skeleton, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
+import { HR_APPROVALS, HR_HOME, HR_HOME_TASKS, HR_MY, HR_TASKS } from '../../data/hr'
+import { greeting } from '../home/Home'
+import { useHr } from './state'
+
+const tone = (t: string) => (t === 'neutral' ? '' : t)
+const ICON: Record<string, ReactNode> = { UserCheck: <UserCheckIcon />, UserMinus: <UserMinusIcon />, Star: <StarIcon /> }
+
+export function HrHome() {
+  const h = useHr()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const loading = useLoading()
+  const waiting = HR_HOME.waiting.filter((w) => !h.decided[w.id]).slice(0, 4)
+  const tasks = HR_TASKS.filter((t) => HR_HOME_TASKS.includes(t.id))
+  const open = (id: string) => {
+    const it = HR_APPROVALS.find((x) => x.id === id)
+    nav(it?.opens ?? `/hr/approvals/${id}`, { state: { from: 'home' } })
+  }
+  const up = HR_HOME.comingUp.filter((u) => u.key !== 'peace' || !h.decided['prob-peace'])
+  return (
+    <Page title="Home" dTitle="Dashboard" tab noHeading>
+      <div className="stack g2xs">
+        <h1 className="h2 only-mobile">{greeting()}, {h.person.first}</h1>
+        <h1 className="h1 only-desktop">{greeting()}, {h.person.first}</h1>
+        <p className="small c2 num only-mobile">{HR_HOME.meta}</p>
+      </div>
+      {loading ? <Skeleton lines={4} kpis={4} /> : (
+        <>
+          <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>
+            <Kpi label="Waiting on you" value={<span className="num">{h.waiting.length}</span>} icon={<StampIcon />} />
+            <Kpi label="On leave today" value={<span className="num">{HR_HOME.kpis.leave}</span>} icon={<CalendarBlankIcon />} />
+            <Kpi label="Staff" value={<span className="num">{HR_HOME.kpis.staff}</span>} icon={<UsersIcon />} />
+            <Kpi label="Late today" value={<span className="num">{HR_HOME.kpis.late}</span>} icon={<ClockIcon />} />
+          </div>
+          <div className={mobile ? 'stack glg' : 'hr-home-grid'}>
+            <section className="stack gsm">
+              <h2 className="label c2">Waiting on you</h2>
+              {waiting.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+                <div className="list">
+                  {waiting.map((w) => <Row key={w.id} title={w.title} sub={<span className="num">{w.sub}</span>} end={<Badge tone="warning">{w.age}</Badge>} onClick={() => open(w.id)} />)}
+                </div>
+              )}
+              <div><Btn block={mobile} v="secondary" to="/hr/approvals">{h.waiting.length ? `See all ${h.waiting.length} in Approvals` : 'Open Approvals'}</Btn></div>
+            </section>
+            <div className="stack glg">
+              <section className="stack gsm">
+                <h2 className="label c2">My tasks</h2>
+                <div className="list">
+                  {tasks.map((t) => <Row key={t.id} title={t.title} sub={<span className="num">{t.homeSub ?? t.sub}</span>} end={<Badge tone={tone(t.tone)}>{t.badge}</Badge>} to={t.to} />)}
+                </div>
+                <div><Btn block={mobile} v="secondary" to="/hr/tasks">See all my tasks</Btn></div>
+              </section>
+              <section className="stack gsm">
+                <h2 className="label c2">Coming up</h2>
+                <div className="list">
+                  {up.map((u) => <Row key={u.key} lead={ICON[u.icon]} leadPlain title={u.title} sub={<span className="num">{u.sub}</span>} to={u.to} />)}
+                </div>
+              </section>
+            </div>
+          </div>
+        </>
+      )}
+    </Page>
+  )
+}
+
+/* ---------------- My tasks (H8 · 18) ---------------- */
+export function HrTasks() {
+  const loading = useLoading()
+  const groups = [...new Set(HR_TASKS.map((t) => t.group))]
+  return (
+    <Page title="My tasks" back="/hr" backLabel="Dashboard" width="form" bare sub="Things only you can do, sorted by when they’re due. Approvals stay in the Approvals tab.">
+      {loading ? <Skeleton lines={6} /> : groups.map((g) => (
+        <section key={g} className="stack gsm">
+          <h2 className="label c2">{g}</h2>
+          <div className="list">
+            {HR_TASKS.filter((t) => t.group === g).map((t) => <Row key={t.id} title={t.title} sub={<span className="num">{t.sub}</span>} end={<Badge tone={tone(t.tone)}>{t.badge}</Badge>} to={t.to} />)}
+          </div>
+        </section>
+      ))}
+    </Page>
+  )
+}
+
+/* ---------------- More HR work (phone: top of the Staff tab) ---------------- */
+export const MORE_HR = [
+  { icon: <BriefcaseIcon />, title: 'Recruitment', to: '/hr/recruitment' },
+  { icon: <UserPlusIcon />, title: 'Onboarding', to: '/hr/onboarding' },
+  { icon: <CalendarBlankIcon />, title: 'Leave', to: '/hr/leave' },
+  { icon: <ClockIcon />, title: 'Attendance', to: '/hr/attendance' },
+  { icon: <StarIcon />, title: 'Performance and learning', to: '/hr/performance' },
+  { icon: <GavelIcon />, title: 'Employee relations', to: '/hr/relations' },
+  { icon: <UserMinusIcon />, title: 'Exit', to: '/hr/exit' },
+  { icon: <CertificateIcon />, title: 'Letters', to: '/hr/letters' },
+  { icon: <ChartBarIcon />, title: 'Reports', to: '/hr/reports' },
+]
+
+export function MoreHrCard() {
+  const nav = useNavigate()
+  return (
+    <section className="card stack gsm">
+      <h2 className="label">More HR work</h2>
+      <div className="more-hr">
+        {MORE_HR.map((m) => (
+          <button key={m.to} className="more-hr-item" onClick={() => nav(m.to)}>
+            <span className="more-hr-ic">{m.icon}</span><span className="small grow">{m.title}</span><CaretRightIcon className="chev" />
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Me (H17 · 01, phone) ---------------- */
+export function HrMe() {
+  const h = useHr()
+  const go = useSwitchSpace()
+  const nav = useNavigate()
+  const work: { icon: ReactNode; title: string; sub?: string; to: string }[] = [
+    { icon: <UserCircleIcon />, title: 'My profile', sub: 'Details, bank, next of kin', to: '/me' },
+    { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
+    { icon: <CalendarBlankIcon />, title: 'Leave', sub: 'Annual leave left', to: '/leave' },
+    { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
+    ...(h.s.plan === 'essentials' ? [] : [{ icon: <HandCoinsIcon />, title: 'Loans and cooperative', to: '/loans' }]),
+    { icon: <BankIcon />, title: 'Pension', to: '/me/pension' },
+  ]
+  return (
+    <Page title="Me" tab noHeading>
+      <div className="row gmd person-head">
+        <Avatar initials={h.person.initials} size="lg" />
+        <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{h.person.first} {h.person.last}</span><span className="small c2">{h.person.title} · {h.person.location}</span></div>
+      </div>
+      <section className="stack gsm">
+        <h2 className="label c2">My work</h2>
+        <div className="list">{work.map((w) => <Row key={w.title} lead={w.icon} title={w.title} sub={w.sub} onClick={() => go('me', w.to)} />)}</div>
+      </section>
+      <section className="stack gsm">
+        <h2 className="label c2">App</h2>
+        <div className="list">
+          {h.s.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate approvals" sub="Before you go on leave" to="/hr/delegate" />}
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="See only your own things" onClick={() => go('me')} />
+          <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
+          <Row lead={<GearIcon />} title="Your settings" sub="Password and devices" to="/me/settings" />
+          <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+        </div>
+      </section>
+    </Page>
+  )
+}
+
+/* ---------------- My space Home for the HR manager (H17 · 05) ---------------- */
+export function HrMySpaceHome() {
+  const h = useHr()
+  const nav = useNavigate()
+  const loading = useLoading()
+  const go = useSwitchSpace()
+  const open = h.s.requests.filter((r) => r.persona === h.s.persona && r.status === 'waiting')
+  return (
+    <Page title="Home" tab noHeading>
+      <div className="stack g2xs">
+        <h1 className="h2 only-mobile">{greeting()}, {h.person.first}</h1>
+        <h1 className="h1 only-desktop">{greeting()}, {h.person.first}</h1>
+      </div>
+      {loading ? <Skeleton lines={3} kpis={3} /> : (
+        <>
+          <div className="kpi-grid">
+            <Kpi label="Leave balance" value={<span className="num">{HR_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
+            <Kpi label="Last net pay" value={<span className="num">{HR_MY.pay}</span>} meta={HR_MY.paid} icon={<MoneyIcon />} />
+            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing waiting'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+          </div>
+          <div className="list">
+            <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Adebayo Okafor (Managing Director)" onClick={() => nav('/leave/new')} />
+            <Row lead={<ArrowsLeftRightIcon />} title="Switch back to HR manager" sub="Approvals, staff and HR memos" onClick={() => go('hr')} />
+          </div>
+        </>
+      )}
+    </Page>
+  )
+}

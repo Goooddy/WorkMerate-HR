@@ -13,7 +13,7 @@ const POLL_HIDDEN_MS = 10000
 const WHO_MS = 15000
 
 /** Flags that belong to this device, never shared. */
-const LOCAL_FLAG = /^(space|pwTries|recentSearches|justSignedOut|justActivated|e19|resetEmail|pwEmail|pendingAccount|notifPrefs|firstDone:.*|hod:.*:tick)$/
+const LOCAL_FLAG = /^(space|pwTries|recentSearches|justSignedOut|justActivated|invitee|e19|resetEmail|pwEmail|pendingAccount|notifPrefs|firstDone:.*|trusted:.*|hod:.*:tick)$/
 
 export interface Present { email: string; persona: string }
 interface Meta { room: string; since: number; base: Record<string, string>; fresh?: boolean }

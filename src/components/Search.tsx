@@ -8,6 +8,9 @@ import { SLIPS } from '../screens/pay/Payslips'
 import { CIRCULAR } from '../screens/memos/Circular'
 import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
 import { Badge, Row } from './ui'
+import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
+import { hrDecision } from '../screens/hr/state'
+import { UserIcon } from '@phosphor-icons/react'
 
 export interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode; status?: string; tone?: string; date?: string }
 
@@ -56,11 +59,29 @@ const PAGES: [string, string, string, string?, string?][] = [
   ['Privacy and consent', '/me/privacy', 'Settings', 'data location'],
 ]
 
+/** HR manager (S9 · 03): staff, their requests, letters and memos, and HR pages. Pay and bank details stay hidden. */
+function hrHits(s: AppState, has: (h: string) => boolean): Hit[] {
+  const out: Hit[] = []
+  HR_STAFF_SEARCH.forEach((p) => { if (has(`${p.title} ${p.sub}`)) out.push({ group: 'Staff', title: p.title, sub: p.sub, to: p.to, icon: <UserIcon /> }) })
+  if (has('halima bello')) {
+    HR_SEARCH_HALIMA.requests.forEach((r) => {
+      const d = 'ap' in r && r.ap ? hrDecision(s, r.ap) : undefined
+      const status = d ? (d.status === 'approved' ? 'Done' : d.status === 'rejected' ? 'Not approved' : 'Sent back') : r.status
+      const tone = d ? (d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning') : r.tone
+      out.push({ group: 'Requests', title: r.title, sub: d ? `Decided by you · ${d.at.slice(0, 10)}` : r.sub, to: 'ap' in r && r.ap ? `/hr/approvals/${r.ap}` : (r as { to: string }).to, icon: <ClipboardTextIcon />, status, tone })
+    })
+    HR_SEARCH_HALIMA.letters.forEach((l) => out.push({ group: 'Letters and memos', title: l.title, sub: l.sub, to: l.to, icon: <FileTextIcon /> }))
+  }
+  HR_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
+  return out
+}
+
 export function hitsFor(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
   const words = t.split(/\s+/)
   const has = (hay: string) => { const h = hay.toLowerCase(); return words.every((w) => h.includes(w)) }
+  if (s.flags.space === 'hr') return hrHits(s, has)
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
@@ -89,10 +110,12 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
       </div>
     )
   }
-  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.</span></div>
+  const hr = s.flags.space === 'hr'
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
     <div className="stack glg" aria-label="Search results">
+      {hr && <p className="small c2">HR sees everyone at McGeorge. Pay and bank details stay hidden here.</p>}
       {groups.map((g) => (
         <section key={g} className="stack gsm">
           <h2 className="h4">{g}</h2>
@@ -133,6 +156,7 @@ export function useRecent() {
 
 /** Computer: the search bar in the top bar, with results in a list under it. */
 export function TopbarSearch() {
+  const { s } = useApp()
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
@@ -159,7 +183,7 @@ export function TopbarSearch() {
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input ref={input} placeholder="Search pages, memos, payslips" aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder={s.flags.space === 'hr' ? 'Search staff, memos, payslips' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}

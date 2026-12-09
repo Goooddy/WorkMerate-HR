@@ -5,7 +5,7 @@
 
 export type Role = 'employee' | 'hod' | 'hr' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -97,6 +97,16 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     story: 'Head of Operations · Halima’s manager',
     coopMember: false, newStarter: false, leaving: false,
   },
+  // HR manager (Figma: Role · HR manager). Her own leave and payslips live in My space; the MD approves her requests.
+  funke: {
+    id: 'funke', first: 'Funke', last: 'Adeyemi', initials: 'FA', staffId: 'MCG-0011',
+    title: 'HR manager', dept: 'Human resources', location: 'Lagos HQ',
+    manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
+    email: 'funke.adeyemi@mcgeorgeconsulting.com', personalEmail: 'funke.adeyemi@gmail.com',
+    phone: '+234 802 451 7316', phoneMasked: '+234 802 ••• 7316',
+    story: 'HR manager · runs HR for 207 staff · joined 01/06/2019',
+    coopMember: true, newStarter: false, leaving: false,
+  },
 }
 
 export interface Account {
@@ -114,6 +124,8 @@ export interface Account {
   onbKey?: string
   /** flags set the first time this login signs in */
   seed?: Record<string, unknown>
+  /** HR logins: what the MD (and the hearing panel) decide on what HR sends on */
+  md?: 'approved' | 'rejected'
   /** where the account lands after sign-in */
   start?: string
 }
@@ -136,6 +148,10 @@ export const ACCOUNTS: Account[] = [
   { email: PEOPLE.bala.email, password: DEMO_PASSWORD, role: 'hod', persona: 'bala', label: 'Head of Operations (Halima’s manager): approvals, performance, transfers', start: '/hod/approvals' },
   { email: 'ops.notapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'bala', outcome: 'rejected', label: 'Head of Operations whose transfer isn’t approved and whose rating HR changes', start: '/hod/performance' },
   { email: 'hod.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'bala', plan: 'growth', label: 'Head of Operations on the Growth plan (no acting officer)', start: '/hod/approvals' },
+  // HR manager (Figma: Role · HR manager). She confirms a texted code on every new device (ACC-07).
+  { email: PEOPLE.funke.email, password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', label: 'HR manager: approvals, staff, hiring, leave, relations, exits, HR memos. The MD approves what she sends on', start: '/hr' },
+  { email: 'hr.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'rejected', label: 'HR manager whose second approvals the MD turns down (car loan, bank change, transfer, settlement, appeal, her own leave)', start: '/hr' },
+  { email: 'hr.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', plan: 'growth', label: 'HR manager on the Growth plan (no acting officer)', start: '/hr/approvals' },
 ]
 
 export const COMPANY = {

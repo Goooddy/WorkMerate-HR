@@ -12,8 +12,8 @@ import { NoteRow } from '../../components/NoteRow'
 type Cat = 'requests' | 'pay' | 'memos' | 'approvals' | 'other'
 function catOf(n: { id: string; icon: string; to?: string }): Cat {
   const to = n.to ?? ''
-  if (to.startsWith('/hod/approvals') || n.icon === 'Stamp') return 'approvals'
-  if (to.startsWith('/hod/memos')) return 'memos'
+  if (to.startsWith('/hod/approvals') || to.startsWith('/hr/approvals') || n.icon === 'Stamp') return 'approvals'
+  if (to.startsWith('/hod/memos') || to.startsWith('/hr/memos')) return 'memos'
   if (n.icon === 'Receipt' || to.startsWith('/payslips') || to.startsWith('/tax')) return 'pay'
   if (to.startsWith('/memos') || to.startsWith('/notifications/survey') || to.startsWith('/transfer') || n.icon === 'Megaphone') return 'memos'
   if (n.id.startsWith('req-') || /^\/(requests|loans|clock|leave|guarantee|cooperative|expenses)/.test(to)) return 'requests'
@@ -33,8 +33,9 @@ export function Notifications() {
   const mobile = useIsMobile()
   const loading = useLoading()
   const notes = useNotes()
-  const hod = useSpace() === 'hod'
-  const home = hod ? '/hod' : '/'
+  const space = useSpace()
+  const hod = space !== 'me'
+  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : '/'
   const switchTo = useSwitchSpace()
   const unread = notes.filter((n) => n.unread)
   const [tab, setTab] = useState<'all' | 'unread' | Cat>('all')

@@ -112,7 +112,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn: (a) => {
         const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags)))
         // Heads of department start in their Head of department workspace; My space holds their own requests.
-        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...s.flags, ...seed, space: a.role === 'hod' ? 'hod' : 'me' } })
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...s.flags, ...seed, space: a.role === 'hod' ? 'hod' : a.role === 'hr' ? 'hr' : 'me' } })
       },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },

@@ -1,0 +1,81 @@
+// HR manager state. HR's decisions are story data shared with the employee and head of department screens
+// (and with other devices in the demo room), so each lives in its own shared flag: `hr:dec:<item id>`.
+import { useCallback, useMemo } from 'react'
+import { useApp, type AppState } from '../../store/app'
+import { ACCOUNTS } from '../../data/people'
+import { HR_APPROVALS, HR_NOTES, type HrItem } from '../../data/hr'
+import type { Note } from '../../data/notifications'
+
+export interface HrDecision {
+  status: 'approved' | 'rejected' | 'returned'
+  text?: string
+  /** story time on the result screens */
+  at: string
+  /** when the MD's second approval lands (ms), and what he decides */
+  mdAt?: number
+  md?: 'approved' | 'rejected'
+  /** extra details captured with the decision (start date, link email) */
+  data?: Record<string, unknown>
+}
+
+/** How long the faked MD takes, in milliseconds. */
+export const MD_DECIDE_AFTER = 20000
+
+export const hrDecision = (s: Pick<AppState, 'flags'>, id: string) => s.flags['hr:dec:' + id] as HrDecision | undefined
+
+/** The MD's second approval: none until HR sends it on, waiting for ~20 s, then the account's outcome. */
+export function mdState(d: HrDecision | undefined): 'none' | 'waiting' | 'approved' | 'rejected' {
+  if (!d || d.status !== 'approved' || !d.mdAt) return 'none'
+  return Date.now() >= d.mdAt ? d.md ?? 'approved' : 'waiting'
+}
+
+export function useHr() {
+  const app = useApp()
+  const { s, setFlag, account } = app
+  const dec = useCallback((id: string) => hrDecision(s, id), [s])
+  const decided = useMemo(() => Object.fromEntries(HR_APPROVALS.map((x) => [x.id, hrDecision(s, x.id)]).filter(([, d]) => d)) as Record<string, HrDecision>, [s])
+  const waiting = HR_APPROVALS.filter((x) => !decided[x.id])
+  const md = account?.md ?? 'approved'
+  return {
+    ...app, dec, decided, waiting, md,
+    /** side menu counts (H8 · 01): memos to act on, leave requests */
+    memoCount: 12, leaveCount: 4,
+    get: <T,>(k: string) => s.flags['hr:' + k] as T | undefined,
+    put: (k: string, v: unknown) => setFlag('hr:' + k, v),
+    /** Record HR's decision; anything that needs the MD goes to him next. A linked employee request follows. */
+    decide: (it: HrItem, status: HrDecision['status'], text?: string, data?: Record<string, unknown>) => {
+      const d: HrDecision = { status, text, at: it.at, data }
+      if (status === 'approved' && it.toMd) { d.mdAt = Date.now() + MD_DECIDE_AFTER; d.md = md }
+      setFlag('hr:dec:' + it.id, d)
+      if (!it.reqId) return
+      const r = s.requests.find((x) => x.id === it.reqId)
+      if (!r || !['waiting', 'returned'].includes(r.status)) return
+      const base = { ...r.data, decideOnView: false, autoDecide: undefined, decideAt: undefined, managerApproved: true, hr: { status, text, at: it.at } }
+      if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: it.at.slice(0, 10), data: base })
+      else if (status === 'returned') app.updateRequest(r.id, { status: 'returned', returnReason: text || r.returnReason, decidedAt: it.at.slice(0, 10), data: base })
+      // The MD's second approval lands on the employee's request too (decided on her device ~20 s later).
+      else if (it.toMd) app.updateRequest(r.id, { waitingOn: 'Adebayo Okafor (MD)', rejectReason: 'Adebayo Okafor (MD) didn’t give the second approval. HR will tell you what you can do next.', data: { ...base, stage: 'md', hrMinute: text, mdAt: d.mdAt, md: d.md, autoDecide: d.md, decideAt: d.mdAt } })
+      else app.updateRequest(r.id, { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...base, hrMinute: text, ...data } })
+    },
+  }
+}
+
+/** HR notifications (S3 · 20), plus the MD's decisions on what HR sent on. */
+export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
+  const out: (Note & { unread: boolean })[] = []
+  for (const it of HR_APPROVALS) {
+    const d = hrDecision(s, it.id)
+    const m = mdState(d)
+    if (m === 'approved' || m === 'rejected') {
+      const id = `hr-md-${it.id}-${m}`
+      out.push({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: `/hr/approvals?tab=done`,
+        title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor didn’t approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
+        sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
+    }
+  }
+  const base = HR_NOTES.filter((n) => !n.ap || !hrDecision(s, n.ap)).map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  return [...out, ...base]
+}
+
+/** The HR account signed in on this device (for the MD outcome). */
+export const hrAccount = (s: AppState) => ACCOUNTS.find((a) => a.email === s.accountEmail && a.role === 'hr')

@@ -52,6 +52,14 @@ const BASE: Record<PersonaId, LeaveBase> = {
       { kind: 'Annual leave', dates: '03/08 – 14/08/2026', days: '10 days' },
     ],
   },
+  // H17 · 05: Funke has 7 days of 2026 annual leave left
+  funke: {
+    annualTotal: 20, annualLeft: 7, sick: [12, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '07/09 – 18/09/2026', days: '10 days' },
+      { kind: 'Annual leave', dates: '13/04 – 15/04/2026', days: '3 days' },
+    ],
+  },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [
@@ -83,6 +91,9 @@ export const HOD_COVER = {
   ngozi: [
     { value: 'Bisi Alade', label: 'Bisi Alade', sub: 'Sales supervisor · in that week' },
     { value: 'Chiamaka Okeke', label: 'Chiamaka Okeke', sub: 'Sales officer · in that week' },
+  ],
+  funke: [
+    { value: 'Tolulope Ade', label: 'Tolulope Ade', sub: 'HR officer · in that week' },
   ],
   bala: [
     { value: 'Zainab Ibrahim', label: 'Zainab Ibrahim', sub: 'Customer service supervisor · in that week' },

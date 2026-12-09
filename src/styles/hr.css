@@ -1,0 +1,14 @@
+/* HR manager workspace (Figma "Role · HR manager" pages 1 – 7). */
+
+/* Home (H8 · 01): Waiting on you on the left; My tasks and Coming up on the right */
+.hr-home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
+@media (max-width: 1279px) { .hr-home-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phone Staff tab: "More HR work" card */
+.more-hr { display: flex; flex-direction: column; }
+.more-hr-item { display: flex; align-items: center; gap: var(--gap-sm); min-height: 48px; padding: 0 var(--inset-xs); background: none; border: 0; border-top: 1px solid var(--color-border-subtle); color: inherit; text-align: left; cursor: pointer; }
+.more-hr-item:first-child { border-top: 0; }
+.more-hr-item:hover { background: var(--color-bg-surface-hover); }
+.more-hr-ic { display: flex; color: var(--color-icon-brand); }
+.more-hr-ic svg, .more-hr-item .chev { width: 20px; height: 20px; flex: none; }
+.more-hr-item .chev { color: var(--color-icon-secondary); }

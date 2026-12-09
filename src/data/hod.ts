@@ -338,6 +338,12 @@ export const ACTING = {
     { value: 'Chiamaka Okeke', label: 'Chiamaka Okeke', sub: 'Sales officer · on leave 21/12 – 23/12' },
   ],
 }
+/** HR manager's acting officer (not designed for HR yet: the HOD form is reused, RESERVATIONS #122). */
+export const ACTING_HR = [
+  { value: 'Tolulope Ade', label: 'Tolulope Ade', sub: 'HR officer · in the office on these dates' },
+  { value: 'Hauwa Sani', label: 'Hauwa Sani', sub: 'HR officer, Kano · started 01/12' },
+]
+
 export const ACTING_SCOPES = [
   { key: 'memos', label: 'Approve and sign memos', on: true },
   { key: 'leave', label: 'Approve leave requests', on: true },
