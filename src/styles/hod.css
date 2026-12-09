@@ -41,7 +41,9 @@
 @media (max-width: 1279px) { .ap-grid { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
 .ap-side { position: sticky; top: calc(64px + var(--gap-lg)); min-width: 0; }
 .ap-list .ap-row { cursor: pointer; }
-.ap-row.sel { background: var(--color-bg-brand-subtle); box-shadow: inset 3px 0 0 var(--color-bg-brand); }
+/* Selected row: a clear tint plus a brand outline and left bar, so it stands out in light mode too. */
+.ap-row.sel, .ap-row.sel:hover { background: color-mix(in srgb, var(--color-bg-brand) 12%, var(--color-bg-surface)); box-shadow: inset 0 0 0 1.5px var(--color-border-brand), inset 4px 0 0 var(--color-border-brand); }
+.ap-row.sel .n { color: var(--color-text-brand); font-weight: 600; }
 .ap-row.muted { opacity: .6; cursor: default; }
 .ap-row .box { width: 20px; height: 20px; flex: none; accent-color: var(--color-bg-brand); }
 .ap-empty { display: flex; align-items: center; justify-content: center; min-height: 240px; text-align: center; }

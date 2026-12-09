@@ -528,7 +528,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .details.boxed:not(.stacked) .drow .v { text-align: left; font-size: var(--font-size-body-small); }
 /* Payslips (E2 · 04 desktop) */
 .cols-list-detail { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
-.ps-months .lrow.on { background: var(--color-bg-brand-subtle); }
+.ps-months .lrow.on, .ps-months .lrow.on:hover { background: color-mix(in srgb, var(--color-bg-brand) 12%, var(--color-bg-surface)); box-shadow: inset 0 0 0 1.5px var(--color-border-brand), inset 4px 0 0 var(--color-border-brand); }
 .ps-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-xl); }
 .ps-col .drow .k { flex: 0 0 50%; font-size: var(--font-size-body-small); }
 .ps-col .drow .v { text-align: left; font-size: var(--font-size-body-small); }
