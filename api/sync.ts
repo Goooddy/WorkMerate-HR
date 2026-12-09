@@ -34,7 +34,8 @@ export async function handleSync(body: SyncBody) {
   const K = `room:${room}`
   const since = Number(body.since) || 0
   const now = Date.now()
-  const store = process.env.RUNTIME_CACHE_ENDPOINT ? 'runtime' : 'memory'
+  const ctx = (globalThis as Record<symbol, { get?: () => { cache?: unknown } } | undefined>)[Symbol.for('@vercel/request-context')]?.get?.()
+  const store = ctx?.cache ? 'runtime' : process.env.RUNTIME_CACHE_ENDPOINT ? 'runtime-env' : 'memory'
 
   // Presence: who is signed in on some device in this room.
   let who: Who | undefined
