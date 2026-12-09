@@ -1,5 +1,5 @@
 // Leave (Figma E3): balances, request leave, the request's status and outcomes, and how annual leave adds up.
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { CalendarBlankIcon, CalendarCheckIcon, CheckCircleIcon, XCircleIcon, InfoIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -124,7 +124,8 @@ function useLeaveForm() {
   const { s, person, addRequest, account } = useApp()
   const m = useManager()
   const hod = account?.role === 'hod'
-  const coverOpts = hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
+  const hr = account?.role === 'hr'
+  const coverOpts = hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
   const nav = useNavigate()
   const loc = useLocation()
   const L = leaveFor(s)
@@ -136,7 +137,10 @@ function useLeaveForm() {
   const [phone, setPhone] = useState(person.phone ?? '+234 803 555 0199')
   const [tried, setTried] = useState(false)
 
-  const free = kind === 'annual' ? L.annualFree : kind === 'sick' ? L.sickFree : kind === 'casual' ? L.casualFree : undefined
+  // H17 · 06: the HR manager books January 2027, which comes out of her fresh 2027 allowance of 20 days.
+  const y27 = hr && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
+  const used27 = L.booked.filter((r) => r.data?.kind === 'annual' && String(r.data?.from).endsWith('2027')).reduce((n, r) => n + Number(r.data?.days), 0)
+  const free = y27 ? 20 - used27 : kind === 'annual' ? L.annualFree : kind === 'sick' ? L.sickFree : kind === 'casual' ? L.casualFree : undefined
   const a = parseDate(from), b = parseDate(to)
   const days = workingDays(a, b)
   const hols = holidaysBetween(a, b)
@@ -163,8 +167,8 @@ function useLeaveForm() {
     addRequest({
       id, persona: s.persona, type: 'leave', title: `${kindLabel(kind)} · ${days} day${days === 1 ? '' : 's'}`, sub: `${short(from)} – ${short(to)} · waiting for ${m.name}`,
       status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
-      data: { kind, from, to, days, cover, phone, sentAt: `${fmtDate(TODAY)}, 10:05`, autoDecide: outcomeFor(s.persona) },
+      rejectReason: hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
+      data: { kind, from, to, days, cover, phone, sentAt: `${fmtDate(TODAY)}, 10:05`, autoDecide: hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -179,7 +183,7 @@ function useLeaveForm() {
     <>
       <div className="form-grid">
         <Select className="full" label="Leave type" required value={kind} onChange={setKind} options={kindOpts} title="Leave type"
-          display={free !== undefined ? `${kindLabel(kind)} · ${free} days left` : undefined}
+          display={y27 ? `Annual leave 2027 · ${free} days` : free !== undefined ? `${kindLabel(kind)} · ${free} days left` : undefined}
           help={free !== undefined ? undefined : kindOpts.find((k) => k.value === kind)?.sub} />
       </div>
       <div className="form-grid pair">
@@ -209,7 +213,17 @@ function useLeaveForm() {
     </>
   )
   // D8 · 02: a head of department's own leave goes to the MD, and their team's approvals need an acting officer.
-  const hodNote = hod && (
+  const hrNote = hr && (
+    <>
+      <p className="small c2">You’re the HR manager, so this goes to {m.name} ({m.title}), not to you. Tolulope Ade (HR officer) records it once he approves.</p>
+      {s.plan === 'full' && (
+        <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/hr/delegate')}>Choose an acting officer</Btn>}>
+          Approvals waiting for HR will wait while you’re away. Hand them over to an acting officer{from && to ? ` for ${short(from)} – ${short(to)}` : ''}.
+        </Alert>
+      )}
+    </>
+  )
+  const hodNote = hrNote || hod && (
     <>
       <p className="small c2">You head {person.dept}, so this goes to {m.name} ({m.title}), not to you. HR is told once he approves.</p>
       {s.plan === 'full' && (
@@ -263,6 +277,7 @@ export function LeaveStatus({ r }: { r: Req }) {
     toast({ text: 'Leave request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: { ...d } }) })
     nav('/leave')
   }
+  if (r.persona === 'funke' && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/leave" backLabel="Leave" width="narrow" noHeading>
@@ -308,6 +323,66 @@ export function LeaveStatus({ r }: { r: Req }) {
         { title: `${m.name} approves`, sub: `${m.title} · usually within a day`, state: 'now' },
         { title: 'HR records it', sub: 'Funke Adeyemi', state: 'todo' },
         { title: 'Approved', sub: d.kind === 'annual' ? `Your balance drops to ${L.annualLeft - L.booked.filter((x) => x.status === 'approved' && x.data?.kind === 'annual').reduce((n, x) => n + Number(x.data?.days), 0) - Number(d.days)} days` : undefined, state: 'todo' },
+      ]} />
+      <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>]]} />
+      <div className="stack gsm">
+        <Btn block to="/leave">Back to Leave</Btn>
+        <Btn block v="secondary" onClick={cancel}>Cancel request</Btn>
+      </div>
+    </Page>
+  )
+}
+
+/** H17 · 07 – 09: the HR manager's own leave goes to the MD, and Tolulope Ade (HR officer) records it. */
+function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const d = r.data ?? {}
+  const y27 = String(d.from).endsWith('2027') && d.kind === 'annual'
+  const days = Number(d.days)
+  const bal = y27 ? `${20 - days} days` : undefined
+  if (r.status === 'approved') {
+    return (
+      <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your leave is approved">Adebayo Okafor approved it and Tolulope Ade (HR officer) recorded it. Tolulope covers your approvals while you’re away.</ResultHead>
+        <Details variant="stacked-boxed" rows={[
+          ['Leave', <span className="num">{kindLabel(String(d.kind))} · {short(String(d.from))} – {String(d.to)} · {days} working days</span>],
+          ['Approved by', <span className="num">Adebayo Okafor (MD) · 08/12/2026, 09:00</span>],
+          ['Recorded by', <span className="num">Tolulope Ade (HR officer) · 08/12/2026, 09:20</span>],
+          ...(bal ? [['2027 balance', <span className="num">{bal}</span>] as [string, ReactNode]] : []),
+        ]} />
+        <Btn block to="/leave">Back to Leave</Btn>
+      </Page>
+    )
+  }
+  if (r.status === 'rejected') {
+    return (
+      <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Your leave wasn’t approved">Adebayo Okafor gave a reason. Your balance hasn’t changed.</ResultHead>
+        <Details variant="stacked-boxed" rows={[
+          ['His reason', r.rejectReason],
+          ['Decided by', <span className="num">Adebayo Okafor (MD) · 08/12/2026, 09:00</span>],
+          ...(y27 ? [['2027 balance', <span className="num">20 days</span>] as [string, ReactNode]] : []),
+        ]} />
+        <div className="stack gsm">
+          <Btn block onClick={() => nav('/leave/new', { state: { kind: d.kind } })}>Request different dates</Btn>
+          <Btn block v="secondary" to="/leave">Back to Leave</Btn>
+        </div>
+      </Page>
+    )
+  }
+  return (
+    <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
+      <div className="stack gsm">
+        <Badge tone="warning">Waiting for Adebayo Okafor</Badge>
+        <h1 className="h2">{kindLabel(String(d.kind))} · {days} working days</h1>
+        <p className="body c2 num">{String(d.from)} – {String(d.to)}</p>
+      </div>
+      <Timeline items={[
+        { title: 'You sent it', sub: String(d.sentAt ?? 'Today'), state: 'done' },
+        { title: 'Adebayo Okafor approves', sub: 'Managing Director · usually within a day', state: 'now' },
+        { title: 'HR records it', sub: 'Tolulope Ade', state: 'todo' },
+        { title: 'Approved', sub: bal ? `Your 2027 balance drops to ${bal}` : undefined, state: 'todo' },
       ]} />
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>]]} />
       <div className="stack gsm">

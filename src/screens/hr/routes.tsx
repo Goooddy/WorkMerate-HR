@@ -15,6 +15,7 @@ import { LetterPage, LetterReturned, LettersPage, TransferLetter } from './Lette
 import { AccountRequests, AddStaff, ChangeDone, ChangeRequestPage, ImportCheck, ImportDone, ImportStaff, OrgChart, StaffPage, StaffProfile } from './Staff'
 import { CircularReads, HearingBooked, IssueQuery, KunleAppeal, KunleCase, OutcomeIssued, QuerySent, RelationsPage, SendCircular } from './Relations'
 import { Certificate, ExitPage, PensionNotice, PensionSent, SaniRetirement, StartExit, TundeExit } from './Exit'
+import { HrMemoRead, HrMemos, MemoReads, MemoSent, WriteMemo } from './Memos'
 import { hrDecision } from './state'
 
 function HrOnly({ children }: { children: ReactNode }) {
@@ -90,13 +91,18 @@ export const hrRoutes = [
   R('/hr/exit/tunde/pension/sent', <PensionSent />),
   R('/hr/exit/tunde/certificate', <Certificate />),
   R('/hr/exit/sani', <SaniRetirement />),
+  R('/hr/memos', <HrMemos />),
+  R('/hr/memos/new', <WriteMemo />),
+  R('/hr/memos/new/sent', <MemoSent />),
+  R('/hr/memos/christmas', <HrMemoRead />),
+  R('/hr/memos/:id', <MemoReads />),
   R('/hr/*', <HrComingSoon />),
 ]
 
 function HrComingSoon() {
   return (
-    <Page title="Coming soon" back="/hr" backLabel="Dashboard" width="narrow">
-      <Alert tone="info" title="Coming in the next batch">This part of the HR manager workspace is being built. Approvals, Home and your tasks work now.</Alert>
+    <Page title="Reports" back="/hr" backLabel="Dashboard" width="narrow">
+      <Alert tone="info" title="Not designed yet">Reports aren’t in the HR manager designs yet. Everything else in this workspace can be clicked through.</Alert>
       <Btn to="/hr">Back to Dashboard</Btn>
     </Page>
   )

@@ -97,11 +97,18 @@ const BASE_GROUPS = [
 ]
 const CHANNELS = ['In-app', 'Email', 'SMS']
 
+const HR_GROUPS = [
+  { key: 'approvals', label: 'Approvals waiting on you', sub: '', def: [true, true, true] },
+  { key: 'leave', label: 'Leave and requests', sub: '', def: [true, true, false] },
+  { key: 'pay', label: 'Payslips', sub: '', def: [true, true, true] },
+]
 const HOD_GROUP = { key: 'approvals', label: 'Approvals waiting on you', sub: 'Leave, overtime, loans, memos and resignations from your team', def: [true, true, false] }
 
 export function NotificationSettings({ back = '/notifications', backLabel = 'Notifications' }: { back?: string; backLabel?: string }) {
   const { flag, setFlag, toast, person } = useApp()
-  const GROUPS = useSpace() === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
+  const space = useSpace()
+  // H17 · 03: the HR manager's settings are three cards with switches on phone and computer, saved as you go.
+  const GROUPS = space === 'hr' ? HR_GROUPS : space === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
   const nav = useNavigate()
   const stored = flag<Record<string, boolean[]>>('notifPrefs') ?? {}
   const saved = Object.fromEntries(GROUPS.map((g) => [g.key, stored[g.key] ?? g.def]))
@@ -109,7 +116,7 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
   const mobile = useIsMobile()
   const save = (next: Record<string, boolean[]>) => { setPrefs(next); setFlag('notifPrefs', next); toast('Notification settings saved.') }
   const dBack = back === '/me' ? '/me/settings' : back, dLabel = back === '/me' ? 'Settings' : backLabel
-  if (!mobile) {
+  if (!mobile && space !== 'hr') {
     // S3 · 03 Notification settings (shared design 88:2711): one table, Save changes
     const dirty = JSON.stringify(prefs) !== JSON.stringify(saved)
     return (
@@ -145,8 +152,20 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
     )
   }
   return (
-    <Page title="Notification settings" section="Notifications" back={back} backLabel={backLabel} width="narrow">
-      <p className="body c2">Sign-in codes and security alerts are always on.</p>
+    <Page title="Notification settings" section="Notifications" back={space === 'hr' ? dBack : back} backLabel={space === 'hr' ? 'Your settings' : backLabel} width="narrow">
+      {space === 'hr' && !mobile ? (
+        <section className="card pad-xl stack gmd">
+          <p className="body c2">Sign-in codes and security alerts are always on.</p>
+          {GROUPS.map((g) => (
+            <div key={g.key} className="card stack gxs tight">
+              <h2 className="h4">{g.label}</h2>
+              {['In the app', 'Email', 'Text message (SMS)'].map((ch, i) => (
+                <Toggle key={ch} label={ch} checked={prefs[g.key][i]} onChange={(v) => { const arr = prefs[g.key].slice(); arr[i] = v; save({ ...prefs, [g.key]: arr }) }} />
+              ))}
+            </div>
+          ))}
+        </section>
+      ) : <><p className="body c2">Sign-in codes and security alerts are always on.</p>
       {GROUPS.map((g) => (
         <div key={g.key} className="card stack gxs tight">
           <h2 className="h4">{g.label}</h2>
@@ -154,7 +173,7 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
             <Toggle key={ch} label={ch} checked={prefs[g.key][i]} onChange={(v) => { const arr = prefs[g.key].slice(); arr[i] = v; save({ ...prefs, [g.key]: arr }) }} />
           ))}
         </div>
-      ))}
+      ))}</>}
     </Page>
   )
 }
