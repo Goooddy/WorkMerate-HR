@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import {
   CaretRightIcon, CaretLeftIcon, CheckIcon, CheckCircleIcon, InfoIcon, WarningIcon, WarningCircleIcon, XIcon,
   XCircleIcon, EyeIcon, EyeSlashIcon, CaretDownIcon, CalendarBlankIcon, UploadSimpleIcon, FileTextIcon,
@@ -458,7 +459,8 @@ export function Sheet({ title, onClose, children, wide, footer }: { title?: Reac
     ref.current?.focus()
     return () => { document.removeEventListener('keydown', k); prev?.focus?.() }
   }, [onClose])
-  return (
+  // Rendered at the end of the page, so the dim layer covers everything, the top bar included.
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className={cx('sheet', wide && 'wide')} role="dialog" aria-modal="true" tabIndex={-1} ref={ref}>
         <div className="handle" />
@@ -470,7 +472,8 @@ export function Sheet({ title, onClose, children, wide, footer }: { title?: Reac
         {children}
         {footer}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

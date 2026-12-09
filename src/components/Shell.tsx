@@ -174,8 +174,8 @@ function SpaceList({ spaces, current, onPick }: { spaces: Workspace[]; current: 
   return (
     <>
       {spaces.map((w) => (
-        <button key={w.id} className={cx('menu-item', w.id === current && 'on')} role="menuitemradio" aria-checked={w.id === current} onClick={() => onPick(w.id)}>
-          {w.icon}<span className="grow stack"><span>{w.label}</span><span className="small c2">{w.sub}</span></span>
+        <button key={w.id} className={cx('menu-item space-item', w.id === current && 'on')} role="menuitemradio" aria-checked={w.id === current} onClick={() => onPick(w.id)}>
+          {w.icon}<span className="grow stack g2xs"><span>{w.label}</span><span className="small c2">{w.sub}</span></span>
           {w.id === current && <CheckIcon className="check-mark" />}
         </button>
       ))}

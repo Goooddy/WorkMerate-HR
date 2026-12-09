@@ -557,6 +557,8 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
   .card.tight .toggle-row { min-height: 32px; }
 }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* A legend sits outside the fieldset's flex gap, so give it the same space a label gets above its options. */
+fieldset.plain > legend:not(.sr-only) { margin-bottom: var(--gap-sm); }
 .unread-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--color-bg-brand); margin-top: 8px; flex: none; }
 /* Dropdown menus: at least as wide as the field, wider when the options need it; short options never wrap */
 .select-anchor { position: relative; }

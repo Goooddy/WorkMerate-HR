@@ -127,6 +127,8 @@
 .account-group { display: flex; flex-direction: column; padding: var(--inset-xs); }
 .account-group + .account-group { border-top: 1px solid var(--color-border-subtle); }
 .account-label { padding: var(--inset-xs) var(--inset-sm); }
+.menu-item.space-item, .popover .menu-item.space-item { min-height: 56px; padding: var(--inset-sm) var(--inset-md); }
+.menu-item.space-item + .menu-item.space-item { margin-top: var(--gap-xs); }
 .account-group .menu-item.on { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); }
 .search-all { border-top: 1px solid var(--color-border-subtle); border-radius: 0; margin-top: var(--inset-xs); }
 .search-field { width: 100%; }
