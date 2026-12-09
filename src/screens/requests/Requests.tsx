@@ -9,6 +9,8 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, Tabs, TextLink, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
+import { usePresence, usePresenceKnown } from '../../store/sync'
+import { APPROVALS } from '../../data/hod'
 import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { LeaveStatus } from '../leave/Leave'
@@ -159,11 +161,17 @@ export function RequestsPage() {
 /** Seeded requests resolve about 20 seconds after she first opens them, so their outcomes can be seen. */
 function useDecideOnView(r?: Req) {
   const { updateRequest, s } = useApp()
+  const present = usePresence()
+  const known = usePresenceKnown()
+  // When the head of department who decides this is signed in on another device, leave it to them.
+  const owner = r && APPROVALS.find((a) => a.reqId === r.id)?.owner
+  const approverHere = !!owner && !r?.data?.managerApproved && present.some((p) => p.persona === owner)
   useEffect(() => {
-    if (r && r.status === 'waiting' && r.data?.decideOnView && !r.data?.autoDecide) {
+    if (!r || r.status !== 'waiting' || !r.data?.decideOnView) return
+    if (!r.data.autoDecide && !approverHere && (known || !owner)) {
       updateRequest(r.id, { data: { ...r.data, autoDecide: outcomeFor(s.persona), decideAt: Date.now() + DECIDE_AFTER } })
     }
-  }, [r, updateRequest, s.persona])
+  }, [r, updateRequest, s.persona, approverHere, known, owner])
 }
 
 export function RequestDetail() {

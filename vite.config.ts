@@ -1,9 +1,29 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import type { Plugin } from 'vite'
+import { handleSync } from './api/sync'
+
+/** In `npm run dev`, serve /api/sync from the same code Vercel runs (kept in memory locally). */
+const devSync = (): Plugin => ({
+  name: 'dev-sync',
+  configureServer(server) {
+    server.middlewares.use('/api/sync', (req, res) => {
+      let raw = ''
+      req.on('data', (c) => { raw += c })
+      req.on('end', async () => {
+        const out = await handleSync(JSON.parse(raw || '{}'))
+        res.statusCode = out.status
+        res.setHeader('content-type', 'application/json')
+        res.end(await out.text())
+      })
+    })
+  },
+})
 
 export default defineConfig({
   plugins: [
+    devSync(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -22,7 +42,7 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { navigateFallback: '/index.html', globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: { navigateFallback: '/index.html', navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
 })

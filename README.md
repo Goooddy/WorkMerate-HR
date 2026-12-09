@@ -41,6 +41,16 @@ Built from the four **Role · Head of department** pages in Figma. A head of dep
 - **Offline:** turn the device's connection off to see the offline banner, saved payslips and offline clock-in.
 - Five wrong passwords pause sign-in. Data is kept in the browser; signing out keeps it.
 
+## Two devices at once (live demo rooms)
+
+Signed-in devices share the demo story, so a head of department on a laptop and an employee on a phone see each other's actions within about 2 seconds. For example, Ngozi approves Kunle's hotel claim and Kunle's phone shows "approved by Ngozi Eze" straight away.
+
+- Everyone starts in the shared room. For a private test, open `/room/<any-name>` (for example `/room/goodness`) on each device. Only devices in the same room share data.
+- `/reset` clears the demo for every device in that room.
+- When the head of department who decides a request isn't signed in anywhere in the room, the request is still decided automatically about 20 seconds after it is opened, as before.
+- Session details stay on each device: who is signed in, the workspace, theme and read notifications.
+- Storage is Vercel Runtime Cache (`api/sync.ts`): free on the Hobby plan, with nothing to set up, and rooms are kept for 30 days. If the sync service can't be reached, each device carries on alone.
+
 ## Run it
 
 ```bash

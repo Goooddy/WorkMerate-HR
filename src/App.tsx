@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LeaveGuard } from './components/LeaveGuard'
 import type { ReqStatus } from './data/requests'
 import { AppProvider, initialState, useApp } from './store/app'
+import { LiveSync, joinRoom, resetRoom, usePresence } from './store/sync'
+import { APPROVALS } from './data/hod'
 import { Toasts } from './components/ui'
 import { SignIn, SignInPaused, TwoFactor, ForgotPassword, ResetSent, NewPassword, PasswordChanged } from './screens/auth/SignIn'
 import { InviteEmail, Welcome, ActivateCode, ActivateDob, ActivatePassword, ActivateWaiting, ActivateReady, ActivateNotApproved } from './screens/auth/Activate'
@@ -37,8 +39,16 @@ function Connectivity() {
 function FakeApprovers() {
   const { s, decide, toast } = useApp()
   const nav = useNavigate()
+  const present = usePresence()
   useEffect(() => {
-    const pending = s.requests.filter((r) => r.status === 'waiting' && r.data?.autoDecide)
+    // A request whose head of department is signed in on another device waits for their real decision.
+    const approverHere = (r: (typeof s.requests)[number]) => {
+      const owner = APPROVALS.find((a) => a.reqId === r.id)?.owner
+      return !!owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)
+    }
+    // Only the device where the requester is signed in plays the approver, so a decision happens once.
+    if (!s.signedIn) return
+    const pending = s.requests.filter((r) => r.status === 'waiting' && r.data?.autoDecide && r.persona === s.persona && !approverHere(r))
     const timers = pending.map((r) => setTimeout(() => {
       const st = r.data?.autoDecide as ReqStatus
       decide(r.id, st)
@@ -46,16 +56,28 @@ function FakeApprovers() {
       toast({ text: `${r.title}: ${word}.`, action: { label: 'View', onClick: () => nav(r.to ?? '/requests/' + r.id) } })
     }, Math.max(0, ((r.data?.decideAt as number) ?? Date.now()) - Date.now())))
     return () => timers.forEach(clearTimeout)
-  }, [s.requests, decide, toast, nav])
+  }, [s.requests, s.signedIn, s.persona, present, decide, toast, nav])
   return null
 }
 
-/** /reset: clears every saved demo change and returns to sign-in. Not linked from the UI. */
+/** /reset: clears every saved demo change, on this device and for everyone in its demo room, and returns
+ *  to sign-in. Not linked from the UI. */
 function ResetDemo() {
   const { set } = useApp()
   const [done, setDone] = useState(false)
-  useEffect(() => { set((p) => ({ ...initialState(), theme: p.theme })); setDone(true) }, [set])
+  useEffect(() => {
+    set((p) => ({ ...initialState(), theme: p.theme }))
+    resetRoom().finally(() => setDone(true))
+  }, [set])
   return done ? <Navigate to="/sign-in" replace /> : null
+}
+
+/** /room/<name>: puts this device in a private demo room, so a tester's two devices share data only with
+ *  each other. Open the same link on both devices. /room/main is the shared room everyone starts in. */
+function JoinRoom() {
+  const { name = 'main' } = useParams()
+  useEffect(() => { joinRoom(name); window.location.replace('/sign-in') }, [name])
+  return null
 }
 
 function ScrollTop() {
@@ -66,7 +88,7 @@ function ScrollTop() {
 
 function Root() {
   return (
-      <>
+      <LiveSync>
         <ScrollTop />
         <LeaveGuard />
         <Connectivity />
@@ -76,6 +98,7 @@ function Root() {
         <InactivityGuard />
         <Routes>
           <Route path="/reset" element={<ResetDemo />} />
+          <Route path="/room/:name" element={<JoinRoom />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/sign-in/paused" element={<SignInPaused />} />
           <Route path="/sign-in/code" element={<TwoFactor />} />
@@ -104,7 +127,7 @@ function Root() {
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
         </Routes>
         <Toasts />
-      </>
+      </LiveSync>
   )
 }
 

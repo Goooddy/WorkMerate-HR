@@ -40,8 +40,8 @@ export function useHod() {
         if (r && r.status === 'waiting') {
           if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
           else if (status === 'approved' && it.id.startsWith('tr-')) app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
-          else if (status === 'approved' && it.id.startsWith('ex-')) app.updateRequest(r.id, { waitingOn: 'Chidi Nwosu (Finance)', sub: `${String(r.sub).split(' · ')[0]} · with Finance`, data: { ...r.data, managerApproved: true, minute: text } })
-          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text } })
+          else if (status === 'approved' && it.id.startsWith('ex-')) app.updateRequest(r.id, { waitingOn: 'Chidi Nwosu (Finance)', sub: `${String(r.sub).split(' · ')[0]} · with Finance`, data: { ...r.data, managerApproved: true, minute: text, autoDecide: undefined, decideAt: undefined } })
+          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text, autoDecide: undefined, decideAt: undefined } })
         }
       }
     },
