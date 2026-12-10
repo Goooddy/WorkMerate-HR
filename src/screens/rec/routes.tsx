@@ -6,6 +6,8 @@ import { Page } from '../../components/Shell'
 import { Alert, Btn } from '../../components/ui'
 import { RecHome, RecMe, RecMemos } from './Home'
 import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
+import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
+import { HireChoice, HireSent, InterviewsPage, InvitesSent, JoyPage, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
 
 function RecOnly({ children }: { children: ReactNode }) {
@@ -31,6 +33,21 @@ export const recRoutes = [
   R('/rec/jobs/093/closed', <JobClosed />),
   R('/rec/jobs/:job', <PipelinePage />),
   R('/rec/jobs/:job/rejected', <RejectedPage />),
+  R('/rec/candidates', <CandidatesPage />),
+  R('/rec/candidates/:id/check', <RecordCheck />),
+  R('/rec/referrals', <ReferralsPage />),
+  R('/rec/talent-pool', <TalentPool />),
+  R('/rec/talent-pool/:id', <PoolPerson />),
+  R('/rec/interviews', <InterviewsPage />),
+  R('/rec/interviews/shortlist', <ShortlistPage />),
+  R('/rec/interviews/shortlist/sent', <ShortlistSent />),
+  R('/rec/interviews/schedule', <SchedulePage />),
+  R('/rec/interviews/schedule/sent', <InvitesSent />),
+  R('/rec/interviews/joy', <JoyPage />),
+  R('/rec/interviews/scorecards', <ScorecardsPage />),
+  R('/rec/interviews/scores', <ScoresPage />),
+  R('/rec/interviews/hire', <HireChoice />),
+  R('/rec/interviews/hire/sent', <HireSent />),
   R('/rec/candidates/add', <AddCandidate />),
   R('/rec/candidates/add/sent', <CandidateSent />),
   R('/rec/candidates/:id', <CandidatePage />),

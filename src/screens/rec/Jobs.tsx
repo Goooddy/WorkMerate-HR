@@ -86,14 +86,14 @@ export function Requisition029() {
   return (
     <Page title="Requisition" dTitle="Sales officer · Kano" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Kano · Grade 4 · 1 place"
       bar={mobile ? btn : undefined}>
-      <Details variant="boxed" rows={REQ_029.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <Details variant="stacked-boxed" rows={REQ_029.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
       <section className="stack gsm">
         <h2 className="label c2">Approvals</h2>
         <div className="list">{REQ_029.approvals.map(([t, d]) => <Row key={t} lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={t} sub={<span className="num">{d}</span>} chevron={false} />)}</div>
       </section>
       <section className="stack gsm">
         <h2 className="label c2">Headcount and budget</h2>
-        <Details variant="boxed" rows={REQ_029.budget.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+        <Details variant="stacked-boxed" rows={REQ_029.budget.map(([k, v]) => [k, <span className="num">{v}</span>])} />
       </section>
       {r.locked && <Alert icon={<LockIcon />}>Posting jobs is on the Growth plan. The requisition stays approved.</Alert>}
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
@@ -106,7 +106,7 @@ export function RequisitionSupervisor() {
   const btn = <Btn block={mobile} disabled>Post this job</Btn>
   return (
     <Page title="Requisition" dTitle="Sales supervisor · Lagos HQ" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Lagos HQ · Grade 8 · 1 place" bar={mobile ? btn : undefined}>
-      <Details variant="boxed" rows={REQ_SUPERVISOR.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <Details variant="stacked-boxed" rows={REQ_SUPERVISOR.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
       <Alert tone="warning" title="Waiting for the MD"><span className="num">{REQ_SUPERVISOR.note}</span></Alert>
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
     </Page>
@@ -206,7 +206,7 @@ export function JobPosted() {
   return (
     <Page title="Job posted" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sales officer · Kano is live"><span className="num">Applications close on {closes}. Ngozi Eze has been told.</span></ResultHead>
-      <Details variant="boxed" rows={[
+      <Details variant="stacked-boxed" rows={[
         ['Job link', <span className="ellipsis">{JOB_LINK_029}</span>],
         ['Requisition', <span className="num">MCG/SAL/2026/029</span>],
         ['Posted', <span className="num">{p?.at ?? '09/12/2026, 09:30'} by Tolulope Ade</span>],
@@ -327,7 +327,7 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
   return (
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="form" sub={<span className="num">{j.line} · {j.places} · {j.ref}</span>} bar={mobile ? btns : undefined}>
       {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been told.</span></Alert>}
-      <Details variant="boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
+      <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
       {!mobile && <div className="row gsm">{btns}</div>}
       {closing && <CloseSheet onClose={() => setClosing(false)} onDone={(why) => { r.put('closed093', { at: '09/12/2026, 11:40', why }); nav('/rec/jobs/093/closed', { replace: true }) }} />}
       {dating && <DateSheet onClose={() => setDating(false)} onDone={(d) => { r.put('date029', d); setDating(false); setChanged(true); r.toast(`Closes on ${d} now. Ngozi has been told.`) }} />}
@@ -378,7 +378,7 @@ export function JobClosed() {
   return (
     <Page title="Applications closed" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Applications closed">The store keeper job is off the careers page. Bala Usman has been told.</ResultHead>
-      <Details variant="boxed" rows={[
+      <Details variant="stacked-boxed" rows={[
         ['Job', <span className="num">Store keeper · Kano · MCG/OPS/2026/093</span>],
         ['Closed', <span className="num">{c?.at ?? '09/12/2026, 11:40'} by Tolulope Ade · was due 31/12/2026</span>],
         ['Why', c?.why ?? 'Enough strong applicants'],

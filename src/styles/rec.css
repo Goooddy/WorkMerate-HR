@@ -18,3 +18,4 @@
 .rec-card-body:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: 4px; }
 .rec-card .t { display: block; }
 .rec-selbar { background: var(--color-bg-brand-subtle); border-radius: var(--radius-md); padding: var(--inset-sm) var(--inset-md); }
+.rec-rule { border-top: var(--border-width-default) solid var(--color-border-subtle); }

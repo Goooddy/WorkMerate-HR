@@ -1,7 +1,7 @@
 // Recruitment · Pipeline (R7 · 01 – 04, 13), a candidate (R7 · 05 – 07), rejected list (R7 · 08), add a candidate (R7 · 09 – 12).
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircleIcon, DownloadSimpleIcon, FileTextIcon, LinkIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, DownloadSimpleIcon, FileTextIcon, LinkIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, Details, Empty, Field, FilterChip, Row, Select, Sheet, Skeleton, Tabs, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -217,7 +217,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
   )
 }
 
-function MoveSheet({ n, from, counts, job, onClose, onPick }: { n: number; from: Live; counts: (s: Live) => number; job: string; onClose: () => void; onPick: (to: Live) => void }) {
+export function MoveSheet({ n, from, counts, job, onClose, onPick }: { n: number; from: Live; counts: (s: Live) => number; job: string; onClose: () => void; onPick: (to: Live) => void }) {
   const hm = JOBS[job].hm
   const order: Live[] = ['applied', 'screened', 'interview', 'offer', 'hired']
   const after = order.slice(order.indexOf(from) + 1)
@@ -268,6 +268,7 @@ export function CandidatePage() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [rej, setRej] = useState(false)
+  const [moving, setMoving] = useState(false)
   if (r.locked) return <RecLocked title="Candidates" />
   const c = (r.cands('021').concat(r.cands('093'), r.cands('029')) as LiveCand[]).find((x) => x.id === id)
   if (!c) return <Navigate to="/rec/candidates" replace />
@@ -280,6 +281,9 @@ export function CandidatePage() {
     ['Can you start within 4 weeks?', 'Yes'],
   ]
   const cv = p?.cv ?? [`${c.name} CV.pdf`, 'PDF · 200 KB']
+  const checks = r.checks(c.id)
+  const t = r.time(c.id)
+  const stageLine = c.live === 'interview' && c.job === '021' && t ? (r.day === '09/12' ? `Interview today at ${t}` : 'Interviewed 09/12/2026') : STAGE_WORD[c.live]
   const next = c.live !== 'rejected' ? NEXT[c.live as Live] : undefined
   const canMove = next === 'screened'
   const back = `/rec/jobs/${c.job}`
@@ -292,20 +296,24 @@ export function CandidatePage() {
   ) : (
     <>
       <Btn block={mobile} v="secondary" onClick={() => setRej(true)} disabled={c.live === 'hired' || c.live === 'offer'}>Reject</Btn>
+      {!canMove && c.live !== 'hired' && <Btn block={mobile} onClick={() => setMoving(true)}>Move to stage</Btn>}
       {canMove && <Btn block={mobile} onClick={() => { r.put('moved', { ...(r.get<Record<string, Stage>>('moved') ?? {}), [c.id]: 'screened' }); r.toast({ text: `${c.name} moved to Screened.`, action: { label: 'Open the pipeline', onClick: () => nav(back) } }) }}>Move to Screened</Btn>}
     </>
   )
   return (
-    <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · {STAGE_WORD[c.live]}</span>}
+    <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · {stageLine}</span>}
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
       {c.live === 'rejected' && <Alert tone="error" title="Rejected"><span className="num">{rejFlag ? `${rejFlag.reason} · ${rejFlag.date} · ${rejFlag.by}` : c.meta}</span></Alert>}
-      {(c.live === 'interview' || c.live === 'offer' || c.live === 'hired') && <div><Badge tone={STAGE_TONE[c.live]}>{STAGE_WORD[c.live]}</Badge></div>}
-      <Details variant="boxed" rows={rows} />
+      {(c.live === 'offer' || c.live === 'hired') && <div><Badge tone={STAGE_TONE[c.live]}>{STAGE_WORD[c.live]}</Badge></div>}
+      <Details variant="stacked-boxed" rows={rows} />
+      {checks.length > 0 && <CheckList id={c.id} checks={checks} />}
+      {p?.docs && <h2 className="label c2">Documents</h2>}
       <div className="list">
         <Row lead={<FileTextIcon />} title={<span className="ellipsis">{cv[0]}</span>} sub={cv[1]} onClick={() => r.toast(`${cv[0]} opened.`)} />
         {p?.docs?.map(([n, s]) => <Row key={n} lead={<FileTextIcon />} title={<span className="ellipsis">{n}</span>} sub={s} onClick={() => r.toast(`${n} opened.`)} />)}
       </div>
-      {!mobile && <><hr className="hr" /><div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btns}</div></>}
+      {!mobile && <><div className="rec-rule" /><div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btns}</div></>}
+      {moving && c.live !== 'rejected' && <MoveSheet n={1} from={c.live} counts={(st) => r.cands(c.job).filter((x) => x.live === st).length} job={c.job} onClose={() => setMoving(false)} onPick={() => setMoving(false)} />}
       {rej && <RejectSheet who={c.name} onClose={() => setRej(false)} onDone={(reason, pool) => {
         r.put('rej:' + c.id, { reason, date: '09/12/2026', by: 'Tolulope Ade', pool } satisfies Rej)
         setRej(false)
@@ -313,6 +321,24 @@ export function CandidatePage() {
         r.toast(`${c.name} rejected. ${c.name.split(' ')[0] === 'Usman' ? 'He’s' : 'They’ve'} been told by email and text.`)
       }} />}
     </Page>
+  )
+}
+
+/* ---------------- Credential checks (R8 · 02, 07, 09) ---------------- */
+function CheckList({ id, checks }: { id: string; checks: { key: string; title: string; ok: 'yes' | 'no' | 'pending'; sub: string }[] }) {
+  const nav = useNavigate()
+  const done = checks.filter((x) => x.ok !== 'pending').length
+  const no = checks.filter((x) => x.ok === 'no').length
+  const icon = { yes: <CheckCircleIcon weight="fill" className="cs" />, no: <XCircleIcon weight="fill" className="ce" />, pending: <HourglassMediumIcon className="cw" /> }
+  return (
+    <section className="stack gsm">
+      <h2 className="label c2 num">Credential checks · {done} of {checks.length} done{no ? ` · ${no} not confirmed` : ''}</h2>
+      <div className="list">
+        {checks.map((x) => <Row key={x.key} lead={icon[x.ok]} leadPlain title={x.title} sub={<span className="num">{x.sub}</span>} chevron={false}
+          end={x.ok === 'pending' ? <Btn v="secondary" size="sm" onClick={() => nav(`/rec/candidates/${id}/check?c=${x.key}`)}>Record result</Btn> : undefined} />)}
+      </div>
+      {no > 0 && <Alert tone="warning">Ask {id === 'grace' ? 'Grace' : 'them'} about the {id === 'grace' ? 'diploma' : 'check'} at {id === 'grace' ? 'her' : 'the'} interview. You decide what happens next; nothing changes on its own.</Alert>}
+    </section>
   )
 }
 
@@ -398,7 +424,7 @@ export function CandidateSent() {
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Link sent to ${w.name}`}>
         He’s added to {job} as soon as he uploads his CV and agrees to how we keep his details.
       </ResultHead>
-      <Details variant="boxed" rows={[
+      <Details variant="stacked-boxed" rows={[
         ['Sent to', <span className="num">{masked}{w.email ? ` and ${w.email}` : ''}</span>],
         ['Where he came from', w.source],
         ['Link works until', <span className="num">16/12/2026</span>],

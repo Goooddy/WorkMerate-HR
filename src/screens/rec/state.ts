@@ -56,7 +56,7 @@ export function stageOf(f: Flags, c: Cand): Stage {
 export function candsFor(f: Flags, job: Cand['job']) {
   const extra: Cand[] = []
   // A walk-in (R7 · 12) joins only once he uploads his CV and agrees, so he isn't listed here.
-  if (rget(f, 'pool:ibrahim') && job === '029') extra.push({ ...CANDS.find((c) => c.id === 'ibrahim')!, id: 'ibrahim-029', job: '029', stage: 'applied', meta: 'From the talent pool · today' })
+  if (rget<{ job: string }>(f, 'pool:ibrahim')?.job === job) extra.push({ ...CANDS.find((c) => c.id === 'ibrahim')!, id: 'ibrahim-029', job, stage: 'applied', meta: 'From the talent pool · today' })
   let list = [...CANDS.filter((c) => c.job === job), ...extra]
   if (job === '029' && !show029Apps(f)) list = extra
   return list.map((c) => ({ ...c, live: stageOf(f, c) }))
