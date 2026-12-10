@@ -479,7 +479,7 @@ export function AuthLayout({ children, center }: { children: ReactNode; center?:
       <aside className="auth-brand">
         <Logo version="onGreen" width={284} />
         <div className="stack gmd" style={{ maxWidth: 432 }}>
-          <p className="auth-headline">Memos, people and payroll in one place.</p>
+          <p className="auth-headline">People, Process and Payroll all in one place.</p>
           <p className="body-lg" style={{ opacity: .9 }}>Approve pay runs, sign memos and manage your team — from your desk or your phone.</p>
         </div>
         <p className="small" style={{ opacity: .85 }}>McGeorge Consulting Ltd · Lagos</p>
