@@ -11,7 +11,8 @@ import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, Requ
 import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
 import { HireChoice, HireSent, InterviewsPage, InvitesSent, JoyPage, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
 import { StartOnboarding } from './Onboarding'
-import { AcceptOffer, CandidateOffer, CareersApply, CareersHub, CareersJob, CareersSent, DeclineOffer, JoyMove, JoyStatus, VerifyDoc, VerifyStart } from './Careers'
+import { AiOrder, AiPage, AiSetup, AiSummary, TestResult } from './Ai'
+import { AcceptOffer, CandidateOffer, CareersApply, CareersApplyAi, CareersSentAi, CareersHub, CareersJob, CareersSent, DeclineOffer, JoyMove, JoyStatus, VerifyDoc, VerifyStart } from './Careers'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
 
 function RecOnly({ children }: { children: ReactNode }) {
@@ -60,6 +61,11 @@ export const recRoutes = [
   R('/rec/offers/:who/new', <MakeOffer />),
   R('/rec/offers/:who/edit', <EditOffer />),
   R('/rec/onboarding/:who', <StartOnboarding />),
+  R('/rec/ai', <AiPage />),
+  R('/rec/jobs/029/ai', <AiSetup />),
+  R('/rec/jobs/029/suggested', <AiOrder />),
+  R('/rec/candidates/hadiza/test', <TestResult />),
+  R('/rec/interviews/summary/khadija', <AiSummary />),
   R('/rec/*', <RecComingSoon />),
 ]
 
@@ -69,6 +75,8 @@ export const careersRoutes = [
   { path: '/careers/jobs/021', element: <CareersJob /> },
   { path: '/careers/jobs/021/apply', element: <CareersApply /> },
   { path: '/careers/jobs/021/sent', element: <CareersSent /> },
+  { path: '/careers/jobs/029/apply', element: <CareersApplyAi /> },
+  { path: '/careers/jobs/029/sent', element: <CareersSentAi /> },
   { path: '/careers/status/joy', element: <JoyStatus /> },
   { path: '/careers/status/joy/move', element: <JoyMove /> },
   { path: '/careers/offer/:who', element: <CandidateOffer /> },

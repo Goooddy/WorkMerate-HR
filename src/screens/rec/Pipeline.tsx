@@ -11,6 +11,7 @@ import {
   CAREERS, JOB_LINK_021, JOB_LINK_029, OPEN_JOBS, PROFILES, REJECT_MESSAGE, REJECT_REASONS, SCORES, SOURCES, STAGES, STAGE_TONE, STAGE_WORD, type Cand, type Stage,
 } from '../../data/rec'
 import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
+import { AiCandidate, AiStrip, AiSummaryRow } from './Ai'
 import { useRec } from './state'
 
 const lowerSrc = (m: string) => m.replace(/^Careers page/, 'careers page')
@@ -130,6 +131,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
         ) : (
           <Tabs value={tab} onChange={(v) => { setTab(v); setSel([]) }} tabs={STAGES.map((st) => ({ value: st.value, label: <span className="row gsm">{st.label}{countPill(count(st.value))}</span> }))} />
         )}
+        {!selecting && <AiStrip job={j.id} />}
         {loading ? <Skeleton lines={5} kind="list" card={false} /> : (
           <>
             {!selecting && (
@@ -168,6 +170,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
   )
   return (
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="full" actions={actions} dSub={<span className="num">{dSub}</span>}>
+      <AiStrip job={j.id} />
       <div className="row gsm wrap-row">
         <div className="filter-bar grow">
           <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search candidates" aria-label="Search candidates" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -305,6 +308,8 @@ export function CandidatePage() {
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
       {c.live === 'rejected' && <Alert tone="error" title="Rejected"><span className="num">{rejFlag ? `${rejFlag.reason} · ${rejFlag.date} · ${rejFlag.by}` : c.meta}</span></Alert>}
       {(c.live === 'offer' || c.live === 'hired') && <div><Badge tone={STAGE_TONE[c.live]}>{STAGE_WORD[c.live]}</Badge></div>}
+      <AiCandidate id={c.id} live={c.live} />
+      <AiSummaryRow id={c.id} />
       <Details variant="stacked-boxed" rows={rows} />
       {checks.length > 0 && <CheckList id={c.id} checks={checks} />}
       {p?.docs && <h2 className="label c2">Documents</h2>}

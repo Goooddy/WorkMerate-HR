@@ -58,6 +58,7 @@ export function CareersHub() {
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={see(k) ? 'Accept the offer' : 'Shows once the MD approves it'} />
             <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={see(a) ? 'Decline the offer' : 'Shows once the MD approves it'} />
+            <Hub to="/careers/jobs/029/apply" title="Apply when AI recruitment is on" sub="Hadiza Bello agrees, or not, to a computer suggesting a score" />
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
           </div>
         </div>
@@ -206,6 +207,44 @@ export function CareersSent() {
       </div>
       <Alert tone="success">Application sent. We’ve emailed and texted you a link to check where it is.</Alert>
       <Details variant="stacked-boxed" rows={[['Job', 'Sales officer · Kano'], ['Sent', <span className="num">18/11/2026, 20:14</span>], ['Applications close', <span className="num">30/11/2026</span>], ['Your details', 'Kept for 6 months, as you agreed']]} />
+    </CareersShell>
+  )
+}
+
+/* ---------------- X4 · 14 Apply when AI recruitment is on (Hadiza Bello) ---------------- */
+export function CareersApplyAi() {
+  const nav = useNavigate()
+  const [name, setName] = useState('Hadiza Bello')
+  const [phone, setPhone] = useState('+234 805 117 2290')
+  const [keep, setKeep] = useState(true)
+  const [ai, setAi] = useState(true)
+  const ok = name.trim() && phone.replace(/\D/g, '').length >= 13
+  return (
+    <CareersShell>
+      <Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" />
+      <div className="form-grid one">
+        <Field label="Full name" required value={name} onChange={setName} autoComplete="name" />
+        <Field label="Phone" required inputMode="tel" value={phone} onChange={setPhone} />
+      </div>
+      <div className="careers-file"><span className="t"><span className="n ellipsis">Hadiza Bello CV.pdf</span><span className="small c2">PDF · 260 KB</span></span></div>
+      <h2 className="body c2">How we use your details</h2>
+      <Check checked={keep} onChange={setKeep} sub="So we can tell you about other jobs">Keep my details for 6 months</Check>
+      <Check checked={ai} onChange={setAi} sub="A person makes every decision">Let a computer suggest a score</Check>
+      <p className="small c2">It reads your CV and suggests a score. A person reads every application and makes every decision. Untick this and a person reads your CV instead.</p>
+      <p className="small c2">We never use your age, gender, state of origin, religion or photo to score you. You can ask HR to see why you were scored as you were.</p>
+      <Btn block disabled={!ok} onClick={() => nav('/careers/jobs/029/sent', { state: { ai } })}>Submit application</Btn>
+    </CareersShell>
+  )
+}
+export function CareersSentAi() {
+  return (
+    <CareersShell>
+      <div className="stack gsm center careers-done">
+        <span className="ring success"><CheckCircleIcon weight="fill" /></span>
+        <Head title="Thank you, Hadiza" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
+      </div>
+      <Alert tone="success">Application sent. We’ve emailed and texted you a link to check where it is.</Alert>
+      <Details variant="stacked-boxed" rows={[['Job', 'Sales officer · Kano'], ['Sent', <span className="num">10/12/2026, 21:02</span>], ['Applications close', <span className="num">23/12/2026</span>], ['Your details', 'Kept for 6 months, as you agreed']]} />
     </CareersShell>
   )
 }

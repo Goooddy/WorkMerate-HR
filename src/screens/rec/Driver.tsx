@@ -52,6 +52,9 @@ export function RecDriver() {
       // Musa Bello sends his last two scorecards after Tolulope's reminder.
       const rem = rget<{ due: number }>(f, 'reminded')
       if (rem?.due && now >= rem.due && rget<number>(f, 'scoresIn') !== 15) { put('scoresIn', 15); put('reminded', { due: 0 }) }
+      // Hadiza does her test; it marks itself (R14 · 09).
+      const tst = rget<{ test: string; due?: number; status?: string }>(f, 'test:hadiza')
+      if (tst?.status === 'sent' && tst.due && now >= tst.due) put('test:hadiza', { ...tst, status: 'done', due: undefined })
       // Each offer goes Ngozi → Funke (HR) → the MD. Only once the MD approves does the candidate see it.
       for (const who of ['khadija', 'aminu'] as const) {
         const o = rget<Offer>(f, 'offer:' + who)
@@ -99,18 +102,24 @@ export function RecDriver() {
 
   // Tell the person on this device when something they wait on changes (Tolulope: Ngozi, Funke, the MD, candidates).
   const prev = useRef<Record<string, string>>({})
+  const prevWho = useRef('')
   useEffect(() => {
     const f = s.flags
-    const keys = ['shortlistDec', 'hireDec', 'offer:khadija', 'offer:aminu', 'shortlist', 'hire', 'scoresIn']
+    const keys = ['shortlistDec', 'hireDec', 'offer:khadija', 'offer:aminu', 'shortlist', 'hire', 'scoresIn', 'test:hadiza']
     const snap = Object.fromEntries(keys.map((k) => {
       const v = f['rec:' + k] as { status?: string; stage?: string; round?: number } | undefined
       return [k, typeof v === 'number' ? String(v) : v ? `${v.status ?? v.stage ?? 'x'}:${v.round ?? ''}` : '']
     }))
     const was = prev.current
     prev.current = snap
-    if (!s.signedIn || !Object.keys(was).length) return
+    // A new sign-in loads that login's starting point: that isn't news, so don't announce it.
+    const who = s.signedIn ? s.accountEmail ?? '' : ''
+    const same = prevWho.current === who
+    prevWho.current = who
+    if (!s.signedIn || !Object.keys(was).length || !same) return
     const say = (text: string, to: string) => toastRef.current({ text, action: { label: 'View', onClick: () => navRef.current(to) } })
     if (s.persona === 'tolulope') {
+      if (snap['test:hadiza'].startsWith('done') && was['test:hadiza'].startsWith('sent')) say('Hadiza Bello finished her test: 16 of 20 (80%).', '/rec/candidates/hadiza/test')
       if (snap.scoresIn === '15' && was.scoresIn === '13') say('Musa Bello sent his scorecards. All 15 are in.', '/rec/interviews/scores')
       if (snap.shortlistDec && snap.shortlistDec !== was.shortlistDec) say(snap.shortlistDec.startsWith('swapped') ? 'Ngozi Eze agreed the shortlist, with one change.' : 'Ngozi Eze agreed the shortlist.', '/rec/interviews/schedule')
       if (snap.hireDec && snap.hireDec !== was.hireDec) say(snap.hireDec.startsWith('agreed') ? 'Ngozi Eze agreed the hire choice. You can prepare the offers.' : 'Ngozi Eze asked for changes to the hire choice.', '/rec/interviews/hire/sent')
@@ -131,6 +140,6 @@ export function RecDriver() {
       if (snap.hire && snap.hire !== was.hire && !snap.hireDec) say('Tolulope Ade sent you the hire choice to agree.', '/hod/approvals/rec-hire')
       if (snap['offer:khadija'].startsWith('ngozi') && snap['offer:khadija'] !== was['offer:khadija']) say('Tolulope Ade sent you Khadija Umar’s offer memo.', '/hod/approvals/rec-offer')
     }
-  }, [s.flags, s.signedIn, s.persona])
+  }, [s.flags, s.signedIn, s.persona, s.accountEmail])
   return null
 }

@@ -1,4 +1,5 @@
 // Recruitment · Candidates (R8 · 01), record a check (R8 · 03 – 08), referrals (R8 · 10), talent pool (R13).
+import { SparkleIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MagnifyingGlassIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
@@ -53,6 +54,7 @@ export function CandidatesPage() {
           </section>
         </>
       )}
+      <div className="list card flush"><Row lead={<SparkleIcon />} leadPlain title="AI recruitment" sub={r.ai ? 'On · turned on by Funke Adeyemi on 10/12/2026' : 'An add-on · off'} to="/rec/ai" /></div>
       <Btn v="secondary" icon={<PlusIcon />} to="/rec/candidates/add">Add a candidate</Btn>
     </Page>
   )
