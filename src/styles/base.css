@@ -590,3 +590,19 @@ fieldset.plain > legend:not(.sr-only) { margin-bottom: var(--gap-sm); }
 .skel-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .skel-row.table > .skel:not(.round):not(.pill) { flex: 0 0 12%; }
 .skel-row.table > .skel-lines { flex: 0 0 30%; margin-right: auto; }
+
+/* Goodness 10/12: on list-and-detail pages the list and the detail panel scroll on their own (computer only) */
+@media (min-width: 960px) {
+  .ap-grid > *, .cols-list-detail > * {
+    position: sticky; top: calc(64px + var(--gap-lg));
+    max-height: calc(100dvh - 64px - 2 * var(--gap-lg));
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  /* room so focus rings aren't cut off by the scroll edge */
+  .ap-grid > * { padding: 4px; margin: -4px; }
+  .cols-list-detail > * { padding: 4px; margin: -4px; }
+  .cols-list-detail > .card { padding: 0; margin: 0; }
+  .cols-list-detail > .card .lrow:focus-visible { outline-offset: -3px; }
+  /* the list keeps its tabs in view while it scrolls */
+  .ap-grid > :first-child > .tabs { position: sticky; top: -4px; z-index: 2; background: var(--color-bg-canvas); }
+}

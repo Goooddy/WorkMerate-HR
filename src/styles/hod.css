@@ -39,7 +39,7 @@
 /* Approvals: list on the left, the request on the right (D1 · 01) */
 .ap-grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: var(--gap-xl); align-items: start; }
 @media (max-width: 1279px) { .ap-grid { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
-.ap-side { position: sticky; top: calc(64px + var(--gap-lg)); min-width: 0; }
+.ap-side { min-width: 0; }
 .ap-list .ap-row { cursor: pointer; }
 /* Selected row: a clear tint plus a brand outline and left bar, so it stands out in light mode too. */
 .ap-row.sel, .ap-row.sel:hover { background: color-mix(in srgb, var(--color-bg-brand) 12%, var(--color-bg-surface)); box-shadow: inset 0 0 0 1px var(--color-border-brand), inset 2px 0 0 var(--color-border-brand); }
