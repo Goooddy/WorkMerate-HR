@@ -173,3 +173,23 @@
 | 164 | Crossovers · E10 | Kunle sees all three outcomes (warning, suspension, demotion) as separate stories, whatever the HR panel chose. | Kept the three employee stories; Kunle’s reply and appeal text show on HR’s case file, and the MD’s decision through HR wins on Kunle’s appeal screen. | nice to have |
 | 165 | Sign in · green panel | Goodness changed the headline to “People, Process and Payroll all in one place.” (was “Memos, people and payroll in one place.”). | Changed in the prototype; update every sign-in frame in Figma. | should fix |
 | 166 | List and detail (computer) | Goodness wants the list and the detail panel to scroll on their own. | Done for HR and HOD Approvals, HR Staff changes and Payslips; note it on these frames in Figma. | should fix |
+| 167 | Recruiter · R15 · 01 | Tolulope’s staff ID MCG-0158 is also Zainab Ibrahim’s. | Kept MCG-0158 for Tolulope; give one of them a new ID. | should fix |
+| 168 | Recruiter · top bar (computer) | The search placeholder still says “Search staff, memos, payslips”, but recruiters search candidates, jobs and offers. | Prototype says “Search candidates, jobs, offers”. | should fix |
+| 169 | Recruiter · Memos | Recruiter Memos isn’t designed. | Reused the employee read-and-respond Memos. | should fix |
+| 170 | Recruiter · R15 · 01 vs R15 · 07 | Me says 14 days of annual leave left; My space Home says 7 days. | Leave pages use 7 (R15 · 07); Me shows Figma’s 14. | should fix |
+| 171 | Recruiter · pipeline filter sheets | “Where they came from” and “Each interview” sheets carry naira amounts as subs that don’t belong there. | Left the naira subs out. | nice to have |
+| 172 | Recruiter · R9 · 01 | Joy Eke shows at 13:00 on one card and 14:00 on another on the same 09/12 Interviews screen. | Her time follows Tolulope’s decision (moved = 14:00, kept = 13:00). | should fix |
+| 173 | Hiring manager · R10 · 12 | The approval checkbox said only “I’ve read the memo and the letter”. Our consent rule needs explicit wording. | “I’ve read the memo and the offer letter, and I approve this offer to Khadija Umar going to Funke Adeyemi (HR) and the MD.” Button stays off until ticked. | should fix |
+| 174 | Recruiter · R16 · 04 | “See what Growth includes” has no design. | Opens a short list of what the plan adds. | nice to have |
+| 175 | Recruiter · offers | The no-reply outcome (Aminu) has no login in the brief. | Added rec.noreply@mcgeorgeconsulting.com (starts after 18/12). | nice to have |
+| 176 | Recruiter · offers | Funke’s side of the offer approval (HR checks pay and letter) isn’t designed for this story. | A stand-in decides for Funke and the MD about 20 s later. | should fix |
+| 177 | Recruiter · job 021 | The offer says Grade 4 · Step 1 but some screens call the band Grade 5. | Used Grade 4 (₦180,000 – ₦230,000, Step 1 = ₦200,000) everywhere. | should fix |
+| 178 | Candidate · X4 · 01 (computer) | The side card says ₦180,000 – ₦220,000 and closes 30/04/2026; the chips say ₦180k – ₦230k and 30/11/2026. | Used ₦180,000 – ₦230,000 and 30/11/2026. | should fix |
+| 179 | Verifier · V1 · 05 | The frame is a copy of Halima’s employment letter check, not Khadija’s offer letter. | Shows Khadija’s offer letter (MCG/HR/2026/0188, issued 10/12/2026, name partly hidden). | should fix |
+| 180 | Verifier · V1 · 05 | No design for a code that isn’t found, a withdrawn letter, or “Check another document”. | Simple stand-ins: “We can’t find this document”, “This letter was withdrawn”, and a code box. | nice to have |
+| 181 | Candidate · X4 · 04 – 07 | No candidate screen for while HR decides, or when HR keeps the 13:00 time. | Shows the request as waiting, or HR’s message, on “Your application”. | nice to have |
+| 182 | Candidate · X4 · 08 | No candidate design before the MD approves, or after the reply-by date passes. | “HR will text and email you” before approval; “This offer has ended” after. | nice to have |
+| 183 | Candidate · X4 · 10 | “Set up my account” has no candidate activation flow for Khadija. | Explains that the new starter steps are tried as Aisha Lawal, per the brief. | nice to have |
+| 184 | Recruiter · R15 · 08 | “Choose an acting officer” for booked interviews has no screen. | Opens Interviews. | should fix |
+| 185 | Recruiter · R14 · 06 – 09 | No design for “Fix something AI got wrong”, waiting on the test, or “See her answers”. | Simple sheets and a waiting row; the test marks itself about 20 s later. | nice to have |
+| 186 | Recruiter · R14 · 03 / 05 | No way into the AI set-up or suggested order from the job is shown. | A small “AI suggests an order” card on job 029’s pipeline when the add-on is on. | should fix |

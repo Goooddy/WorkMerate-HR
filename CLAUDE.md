@@ -6,7 +6,7 @@ Scope: **the employee portal only**, as a clickable prototype with sample data. 
 
 > Tip: save this file as `CLAUDE.md` in the root of the prototype repo. Claude Code then reads it at the start of every session.
 
-> **More roles:** the head of department brief is in the project files, and the HR manager brief is in `docs/hr-manager-brief.md`. Everything in this brief still applies to them unless their brief says otherwise.
+> **More roles:** the head of department brief is in the project files, and the HR manager brief is in `docs/hr-manager-brief.md`, and the recruiter and hiring manager brief is in `docs/recruiter-brief.md`. Everything in this brief still applies to them unless their brief says otherwise.
 
 ---
 
