@@ -30,7 +30,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
       <TextLink to="/invite">Open the invite email to try account activation</TextLink>
       <TextLink to="/invite/hr">Open Funke’s invite email (HR manager: the MD approves her account)</TextLink>
       <TextLink to="/invite/rec">Open Tolulope’s invite email (HR officer: the MD approves her account)</TextLink>
-      <TextLink to="/careers">Open the careers page (candidates, no sign-in)</TextLink>
+      <TextLink to="/careers">Open the candidate and verifier pages (careers page, offers, letter check)</TextLink>
     </div>
   )
 }

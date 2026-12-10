@@ -100,6 +100,9 @@ export const HOD_COVER = {
     { value: 'Bisi Alade', label: 'Bisi Alade', sub: 'Sales supervisor · in that week' },
     { value: 'Chiamaka Okeke', label: 'Chiamaka Okeke', sub: 'Sales officer · in that week' },
   ],
+  tolulope: [
+    { value: 'Hauwa Sani', label: 'Hauwa Sani', sub: 'HR officer · in that week' },
+  ],
   funke: [
     { value: 'Tolulope Ade', label: 'Tolulope Ade', sub: 'HR officer · in that week' },
   ],
@@ -117,7 +120,7 @@ export function bookings(s: AppState): Req[] {
 export function leaveFor(s: AppState) {
   const b = BASE[s.persona]
   // The HR manager's January 2027 leave comes out of her 2027 allowance, not this year's (H17 · 06).
-  const held = (kind: string) => bookings(s).filter((r) => r.data?.kind === kind && !(s.persona === 'funke' && String(r.data?.from).endsWith('2027')))
+  const held = (kind: string) => bookings(s).filter((r) => r.data?.kind === kind && !((s.persona === 'funke' || s.persona === 'tolulope') && String(r.data?.from).endsWith('2027')))
   const used = (kind: string, approvedOnly = false) => held(kind).filter((r) => !approvedOnly || r.status === 'approved').reduce((n, r) => n + Number(r.data?.days ?? 0), 0)
   return {
     ...b,

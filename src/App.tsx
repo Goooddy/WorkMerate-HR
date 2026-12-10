@@ -15,7 +15,7 @@ import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
 import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
 import { hrRoutes, HrFakeMd } from './screens/hr/routes'
-import { recRoutes, recHodRoutes } from './screens/rec/routes'
+import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -125,6 +125,7 @@ function Root() {
           <Route path="/activate/waiting" element={<ActivateWaiting />} />
           <Route path="/activate/ready" element={<ActivateReady />} />
           <Route path="/activate/not-approved" element={<ActivateNotApproved />} />
+          {careersRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
           <Route path="/" element={<RequireAuth><MySpaceGate path="/"><Home /></MySpaceGate></RequireAuth>} />
           {hodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {hrRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}

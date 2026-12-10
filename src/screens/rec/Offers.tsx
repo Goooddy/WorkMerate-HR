@@ -271,7 +271,7 @@ export function OfferPage() {
       btns = <><Btn block={mobile} onClick={() => setMsg(true)} disabled={!!r.get('msg:' + w)}>{r.get('msg:' + w) ? 'Message sent' : `Message ${first}`}</Btn>{back}</>
       break
     case 'accepted':
-      head = <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`${first} accepted the offer`}>She signed by typing her full name. Her details move to onboarding with nothing retyped.</ResultHead>
+      head = <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`${first} accepted the offer`}>{he === 'she' ? 'She' : 'He'} signed by typing {he === 'she' ? 'her' : 'his'} full name. {he === 'she' ? 'Her' : 'His'} details move to onboarding with nothing retyped.</ResultHead>
       rows = [['Accepted', <span className="num">{o.t.accepted}</span>], ['Starts', <span className="num">Monday {o.terms.start}</span>], ['Letter', <span className="num">{ref.letter}</span>], ['Pipeline', 'Moved to Hired']]
       btns = <><Btn block={mobile} onClick={() => nav(`/rec/onboarding/${w}`)}>{r.get('onb:' + w) ? 'Open onboarding' : 'Start onboarding'}</Btn>{back}</>
       break
@@ -304,7 +304,8 @@ export function OfferPage() {
         <Sheet title={`Offer letter · ${name}`} onClose={() => setLetter(false)}>
           <Details variant="stacked-boxed" rows={[['Letter', <span className="num">{ref.letter}</span>], ['Signed by', 'Adebayo Okafor, Managing Director (MD)'], ['Start', <span className="num">Monday {o.terms.start}</span>], ['Pay', <span className="num">{naira(payFor(o.terms.grade).gross)} a month · {o.terms.grade}</span>], o.terms.route ? ['Sales route', o.terms.route] : null]} />
           <div className="row gsm"><QrCodeIcon size={40} /><p className="small c2 num">Anyone can check it’s real at verify.workmerate.com with code {ref.code}.</p></div>
-          <Btn block v="secondary" onClick={() => setLetter(false)}>Close</Btn>
+          <Btn block v="secondary" to={`/careers/offer/${w}`}>See what {first} sees</Btn>
+          <Btn block v="tertiary" onClick={() => setLetter(false)}>Close</Btn>
         </Sheet>
       )}
       {msg && <MessageSheet first={first} onClose={() => setMsg(false)} onSend={() => { r.put('msg:' + w, true); setMsg(false); r.toast(`Message sent to ${first} by email and text.`) }} />}

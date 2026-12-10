@@ -22,13 +22,18 @@ export function OnboardingPage() {
   const loading = useLoading()
   const groups = ['Starting soon', 'In progress', 'Done this year']
   const go: Record<string, string> = { 'Hauwa Sani': '/hr/staff/hauwa', 'Aisha Lawal': '/hr/onboarding/aisha' }
+  // R12 · 02: once Tolulope hands Khadija over, she joins this list (shared recruitment flag).
+  const h = useHr()
+  const rows = h.s.flags['rec:onb:khadija']
+    ? [{ group: 'Starting soon', name: 'Khadija Umar', sub: 'Sales officer, Kano · starts 04/01/2027 · from Recruitment (Tolulope Ade)', status: 'New starter steps due 28/12', tone: 'warning' as const }, ...ONBOARDING]
+    : ONBOARDING
   return (
     <Page title="Onboarding" sub="New starters, their checklists and the checks payroll needs." width="form">
       {loading ? <Skeleton lines={4} kind="list" /> : groups.map((g) => (
         <section key={g} className="stack gsm">
           <h2 className="label c2">{g}</h2>
           <div className="list card flush">
-            {ONBOARDING.filter((o) => o.group === g).map((o) => {
+            {rows.filter((o) => o.group === g).map((o) => {
               const inner = <><Avatar initials={o.name.split(' ').map((x) => x[0]).join('')} size="sm" /><span className="t"><span className="n">{o.name}</span><span className="s num">{o.sub}</span></span><Badge tone={o.tone}>{o.status}</Badge>{go[o.name] && <CaretRightIcon className="chev" />}</>
               return go[o.name] ? <button key={o.name} className="lrow" onClick={() => nav(go[o.name])}>{inner}</button> : <div key={o.name} className="lrow">{inner}</div>
             })}

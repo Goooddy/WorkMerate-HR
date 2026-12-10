@@ -125,7 +125,8 @@ function useLeaveForm() {
   const m = useManager()
   const hod = account?.role === 'hod'
   const hr = account?.role === 'hr'
-  const coverOpts = hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
+  const rec = account?.role === 'rec'
+  const coverOpts = rec ? HOD_COVER.tolulope : hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
   const nav = useNavigate()
   const loc = useLocation()
   const L = leaveFor(s)
@@ -138,7 +139,7 @@ function useLeaveForm() {
   const [tried, setTried] = useState(false)
 
   // H17 · 06: the HR manager books January 2027, which comes out of her fresh 2027 allowance of 20 days.
-  const y27 = hr && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
+  const y27 = (hr || rec) && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
   const used27 = L.booked.filter((r) => r.data?.kind === 'annual' && String(r.data?.from).endsWith('2027')).reduce((n, r) => n + Number(r.data?.days), 0)
   const free = y27 ? 20 - used27 : kind === 'annual' ? L.annualFree : kind === 'sick' ? L.sickFree : kind === 'casual' ? L.casualFree : undefined
   const a = parseDate(from), b = parseDate(to)
@@ -167,8 +168,8 @@ function useLeaveForm() {
     addRequest({
       id, persona: s.persona, type: 'leave', title: `${kindLabel(kind)} · ${days} day${days === 1 ? '' : 's'}`, sub: `${short(from)} – ${short(to)} · waiting for ${m.name}`,
       status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
-      data: { kind, from, to, days, cover, phone, sentAt: `${fmtDate(TODAY)}, 10:05`, autoDecide: hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
+      rejectReason: rec ? 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.' : hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
+      data: { kind, from, to, days, cover, phone, sentAt: `${fmtDate(TODAY)}, 10:05`, autoDecide: rec ? account?.recOut?.leave ?? 'approved' : hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -198,7 +199,7 @@ function useLeaveForm() {
       {days > 0 && !over && (
         <div className="leave-sum">
           <div className="row gsm" style={{ alignItems: 'baseline' }}><span className="kv-md">{days}</span><span className="label num">working day{days === 1 ? '' : 's'}<span className="only-desktop">{free !== undefined && ` · balance ${free} → ${free - days}`}</span></span></div>
-          {free !== undefined && <span className="body num only-mobile">{kindLabel(kind).split(' ')[0]} balance: {free} → {free - days} days</span>}
+          {free !== undefined && <span className="body num only-mobile">{y27 && rec ? '2027' : kindLabel(kind).split(' ')[0]} balance: {free} → {free - days} days</span>}
           <span className="small c2 num">
             {hols.length > 0 && `${hols.map((h) => fmtDate(h.date).slice(0, 5)).join(' and ')} ${hols.length > 1 ? 'are public holidays, so they aren’t' : 'is a public holiday, so it isn’t'} counted. `}
             {back && `Back at work ${back.toLocaleDateString('en-GB', { weekday: 'short' })} ${fmtDate(back)}.`}
@@ -223,7 +224,18 @@ function useLeaveForm() {
       )}
     </>
   )
-  const hodNote = hrNote || hod && (
+  // R15 · 08: the recruiter's own leave goes to Funke Adeyemi, and her booked interviews need someone else.
+  const recNote = rec && (
+    <>
+      <p className="small c2">Your manager is {m.name} ({m.title}), so it goes to her. Hauwa Sani (HR officer) records it once she approves.</p>
+      {s.plan !== 'essentials' && (
+        <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/rec/interviews')}>Choose an acting officer</Btn>}>
+          Interviews booked for {from && to ? `${short(from)} – ${short(to)}` : 'those days'} need someone else. Choose who runs them.
+        </Alert>
+      )}
+    </>
+  )
+  const hodNote = recNote || hrNote || hod && (
     <>
       <p className="small c2">You head {person.dept}, so this goes to {m.name} ({m.title}), not to you. HR is told once he approves.</p>
       {s.plan === 'full' && (
@@ -277,7 +289,7 @@ export function LeaveStatus({ r }: { r: Req }) {
     toast({ text: 'Leave request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: { ...d } }) })
     nav('/leave')
   }
-  if (r.persona === 'funke' && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
+  if ((r.persona === 'funke' || r.persona === 'tolulope') && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/leave" backLabel="Leave" width="narrow" noHeading>
@@ -341,14 +353,18 @@ function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
   const y27 = String(d.from).endsWith('2027') && d.kind === 'annual'
   const days = Number(d.days)
   const bal = y27 ? `${20 - days} days` : undefined
+  const rec = r.persona === 'tolulope'
+  const O = rec
+    ? { name: 'Funke Adeyemi', role: 'HR manager', title: 'HR manager', rec: 'Hauwa Sani', her: 'Her', at: '10/12/2026, 08:30', recAt: '10/12/2026, 08:45', cover: 'Hauwa runs your interviews while you’re away.' }
+    : { name: 'Adebayo Okafor', role: 'MD', title: 'Managing Director', rec: 'Tolulope Ade', her: 'His', at: '08/12/2026, 09:00', recAt: '08/12/2026, 09:20', cover: 'Tolulope covers your approvals while you’re away.' }
   if (r.status === 'approved') {
     return (
       <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your leave is approved">Adebayo Okafor approved it and Tolulope Ade (HR officer) recorded it. Tolulope covers your approvals while you’re away.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your leave is approved">{O.name} approved it and {O.rec} (HR officer) recorded it. {O.cover}</ResultHead>
         <Details variant="stacked-boxed" rows={[
           ['Leave', <span className="num">{kindLabel(String(d.kind))} · {short(String(d.from))} – {String(d.to)} · {days} working days</span>],
-          ['Approved by', <span className="num">Adebayo Okafor (MD) · 08/12/2026, 09:00</span>],
-          ['Recorded by', <span className="num">Tolulope Ade (HR officer) · 08/12/2026, 09:20</span>],
+          ['Approved by', <span className="num">{O.name} ({O.role}) · {O.at}</span>],
+          ['Recorded by', <span className="num">{O.rec} (HR officer) · {O.recAt}</span>],
           ...(bal ? [['2027 balance', <span className="num">{bal}</span>] as [string, ReactNode]] : []),
         ]} />
         <Btn block to="/leave">Back to Leave</Btn>
@@ -358,10 +374,10 @@ function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
   if (r.status === 'rejected') {
     return (
       <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Your leave wasn’t approved">Adebayo Okafor gave a reason. Your balance hasn’t changed.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Your leave wasn’t approved">{O.name} gave a reason. Your balance hasn’t changed.</ResultHead>
         <Details variant="stacked-boxed" rows={[
-          ['His reason', r.rejectReason],
-          ['Decided by', <span className="num">Adebayo Okafor (MD) · 08/12/2026, 09:00</span>],
+          [`${O.her} reason`, r.rejectReason],
+          ['Decided by', <span className="num">{O.name} ({O.role}) · {O.at}</span>],
           ...(y27 ? [['2027 balance', <span className="num">20 days</span>] as [string, ReactNode]] : []),
         ]} />
         <div className="stack gsm">
@@ -374,14 +390,14 @@ function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
   return (
     <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
       <div className="stack gsm">
-        <Badge tone="warning">Waiting for Adebayo Okafor</Badge>
+        <Badge tone="warning">Waiting for {O.name}</Badge>
         <h1 className="h2">{kindLabel(String(d.kind))} · {days} working days</h1>
         <p className="body c2 num">{String(d.from)} – {String(d.to)}</p>
       </div>
       <Timeline items={[
         { title: 'You sent it', sub: String(d.sentAt ?? 'Today'), state: 'done' },
-        { title: 'Adebayo Okafor approves', sub: 'Managing Director · usually within a day', state: 'now' },
-        { title: 'HR records it', sub: 'Tolulope Ade', state: 'todo' },
+        { title: `${O.name} approves`, sub: `${O.title} · usually within a day`, state: 'now' },
+        { title: 'HR records it', sub: O.rec, state: 'todo' },
         { title: 'Approved', sub: bal ? `Your 2027 balance drops to ${bal}` : undefined, state: 'todo' },
       ]} />
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>]]} />
