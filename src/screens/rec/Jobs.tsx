@@ -1,0 +1,390 @@
+// Recruitment · Requisitions (R5), Jobs (R6), job states (R16).
+import { useEffect, useState, type ReactNode } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import {
+  BriefcaseIcon, UserListIcon, CheckCircleIcon, LockIcon, WhatsappLogoIcon, LinkedinLogoIcon, LinkIcon, ArrowSquareOutIcon, WarningCircleIcon,
+} from '@phosphor-icons/react'
+import { Page } from '../../components/Shell'
+import { Alert, Badge, Btn, TextLink, Check, DateField, Details, Field, Kpi, Row, Select, Sheet, Skeleton, Empty, useLoading } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
+import { ResultHead } from '../common'
+import { Who } from '../hr/parts'
+import { CAREERS, CLOSE_WHY, JOB_LINK_029, JOB_TYPES, POST_029, REQ_029, REQ_SUPERVISOR, REQUISITIONS, SHARE_TO, type Requisition } from '../../data/rec'
+import { useRec } from './state'
+
+export interface JobInfo { id: '021' | '093' | '029'; title: string; ref: string; line: string; places: string; hm: string; hmFull: string }
+export const JOBS: Record<string, JobInfo> = {
+  '021': { id: '021', title: 'Sales officer · Kano', ref: 'MCG/SAL/2026/021', line: 'Sales · Kano · Grade 4', places: '2 places', hm: 'Ngozi', hmFull: 'Ngozi Eze, Head of Sales' },
+  '093': { id: '093', title: 'Store keeper · Kano', ref: 'MCG/OPS/2026/093', line: 'Operations · Kano · Grade 3', places: '1 place', hm: 'Bala', hmFull: 'Bala Usman, Head of Operations' },
+  '029': { id: '029', title: 'Sales officer · Kano', ref: 'MCG/SAL/2026/029', line: 'Sales · Kano · Grade 4', places: '1 place', hm: 'Ngozi', hmFull: 'Ngozi Eze, Head of Sales' },
+}
+export const close029 = (r: ReturnType<typeof useRec>) => r.get<string>('date029') ?? r.get<{ closes: string }>('posted029')?.closes ?? '23/12/2026'
+
+export function copyText(r: { toast: (t: string) => void }, text: string, what = 'Link') {
+  navigator.clipboard?.writeText('https://' + text).catch(() => {})
+  r.toast(`${what} copied: ${text}`)
+}
+
+/* ---------------- Locked on Essentials (R16 · 04) ---------------- */
+export function RecLocked({ title }: { title: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Page title={title} tab top width="narrow">
+      <div className="card">
+        <Empty icon={<LockIcon />} title="Recruitment is on the Growth plan" action={<Btn onClick={() => setOpen(true)}>See what Growth includes</Btn>}>
+          McGeorge is on Essentials, which doesn’t include jobs, the careers page or the pipeline. Funke Adeyemi or your admin can upgrade. Nothing is lost if you do.
+        </Empty>
+      </div>
+      <Alert>Requisitions still work on Essentials: heads of department can ask to hire and the MD approves.</Alert>
+      <Btn v="secondary" to="/rec/requisitions">Open requisitions</Btn>
+      {open && (
+        <Sheet title="What Growth includes" onClose={() => setOpen(false)}>
+          <div className="list">
+            {['Jobs and your careers page', 'The pipeline for every job', 'Interviews, scorecards and offers', 'The talent pool and referrals'].map((x) => <Row key={x} title={x} chevron={false} />)}
+          </div>
+          <p className="small c2">Ask Funke Adeyemi or your admin to upgrade.</p>
+          <Btn block v="secondary" onClick={() => setOpen(false)}>Close</Btn>
+        </Sheet>
+      )}
+    </Page>
+  )
+}
+
+/* ---------------- Requisitions (R5 · 01) ---------------- */
+export function Requisitions() {
+  const r = useRec()
+  const loading = useLoading()
+  const list: Requisition[] = REQUISITIONS.map((q) => q.id === '029' && r.posted029
+    ? { ...q, group: 'posted', title: 'Sales officer · Kano · Grade 4 · 1 place', sub: 'MCG/SAL/2026/029 · approved 08/12/2026 · posted 09/12/2026', status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
+    : q.id === '093' && r.get('closed093') ? { ...q, status: 'Closed', tone: '', sub: 'MCG/OPS/2026/093 · approved 20/11/2026 · 9 applicants · closed 09/12/2026' } : q)
+  const groups: [Requisition['group'], string][] = [['ready', 'Ready to post'], ['waiting', 'Waiting for approval'], ['posted', 'Posted'], ['filled', 'Filled this year']]
+  return (
+    <Page title="Requisitions" tab={false} back="/rec/jobs" backLabel="Jobs" top dSub="Requests to hire from heads of department. Approved ones become jobs." boxed>
+      <Alert>A job can be posted only after its requisition is approved.</Alert>
+      {loading ? <Skeleton lines={6} card={false} kind="list" /> : groups.map(([g, label]) => {
+        const items = list.filter((q) => q.group === g)
+        if (!items.length) return null
+        return (
+          <section key={g} className="stack gsm">
+            <h2 className="label c2">{label} · <span className="num">{items.length}</span></h2>
+            <div className="list">
+              {items.map((q) => <Row key={q.id} title={q.title} sub={<span className="num">{q.sub}</span>} end={<Badge tone={q.tone}>{q.status}</Badge>} to={q.to} chevron={!!q.to} />)}
+            </div>
+          </section>
+        )
+      })}
+    </Page>
+  )
+}
+
+/* ---------------- Requisition 029 (R5 · 02) and the one with the MD (R5 · 08) ---------------- */
+export function Requisition029() {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const btn = r.posted029 ? <Btn block={mobile} onClick={() => nav('/rec/jobs/029/about')}>Open the job</Btn> : <Btn block={mobile} onClick={() => nav('/rec/jobs/029/post')} disabled={r.locked}>Post this job</Btn>
+  return (
+    <Page title="Requisition" dTitle="Sales officer · Kano" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Kano · Grade 4 · 1 place"
+      bar={mobile ? btn : undefined}>
+      <Details variant="boxed" rows={REQ_029.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <section className="stack gsm">
+        <h2 className="label c2">Approvals</h2>
+        <div className="list">{REQ_029.approvals.map(([t, d]) => <Row key={t} lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={t} sub={<span className="num">{d}</span>} chevron={false} />)}</div>
+      </section>
+      <section className="stack gsm">
+        <h2 className="label c2">Headcount and budget</h2>
+        <Details variant="boxed" rows={REQ_029.budget.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      </section>
+      {r.locked && <Alert icon={<LockIcon />}>Posting jobs is on the Growth plan. The requisition stays approved.</Alert>}
+      {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
+    </Page>
+  )
+}
+
+export function RequisitionSupervisor() {
+  const mobile = useIsMobile()
+  const btn = <Btn block={mobile} disabled>Post this job</Btn>
+  return (
+    <Page title="Requisition" dTitle="Sales supervisor · Lagos HQ" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Lagos HQ · Grade 8 · 1 place" bar={mobile ? btn : undefined}>
+      <Details variant="boxed" rows={REQ_SUPERVISOR.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <Alert tone="warning" title="Waiting for the MD"><span className="num">{REQ_SUPERVISOR.note}</span></Alert>
+      {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
+    </Page>
+  )
+}
+
+/* ---------------- Post a job (R5 · 03 – 05) ---------------- */
+const parseD = (s: string) => { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d) }
+export function PostJob() {
+  const r = useRec()
+  const nav = useNavigate()
+  const mobile = useIsMobile()
+  const [title, setTitle] = useState('Sales officer')
+  const [loc, setLoc] = useState('Kano · Bompai Road office')
+  const [type, setType] = useState('Full-time')
+  const [places, setPlaces] = useState('1')
+  const [pay, setPay] = useState('₦180,000 – ₦230,000 a month')
+  const [closes, setCloses] = useState('23/12/2026')
+  const [showPay, setShowPay] = useState(true)
+  const [about, setAbout] = useState(POST_029.about)
+  const [need, setNeed] = useState(POST_029.need)
+  const [send, setSend] = useState({ certs: true, nysc: true, cover: false })
+  const [q, setQ] = useState(POST_029.question)
+  const [tried, setTried] = useState(false)
+  if (r.posted029) return <JobPosted />
+  const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
+  const tooSoon = parseD(closes) < new Date(2026, 11, 23)
+  const post = () => {
+    setTried(true)
+    if (![title, loc, type, places, pay, closes, about, need].every((v) => v.trim()) || tooSoon) return
+    r.put('posted029', { at: '09/12/2026, 09:30', closes, by: 'Tolulope Ade' })
+    nav('/rec/jobs/029/posted', { replace: true })
+  }
+  const buttons = <><Btn block={mobile} onClick={post}>Post job</Btn><Btn block={mobile} v="secondary" onClick={() => { r.toast('Saved as a draft. Only you and Ngozi can see it.'); nav('/rec/requisitions/029') }}>Save as draft</Btn></>
+  return (
+    <Page title="Post a job" dTitle="Post Sales officer · Kano" back="/rec/requisitions/029" backLabel="Requisition MCG/SAL/2026/029" width="form" bar={mobile ? buttons : undefined}>
+      <Alert><span className="num">From requisition MCG/SAL/2026/029, approved by Adebayo Okafor (MD) on 08/12/2026.</span></Alert>
+      <div className="form-grid">
+        <Field label="Job title" required value={title} onChange={setTitle} error={req(title)} />
+        <Field label="Location" required value={loc} onChange={setLoc} error={req(loc)} />
+        <Select label="Job type" required value={type} onChange={setType} options={JOB_TYPES} />
+        <Field label="Places" required value={places} onChange={(v) => setPlaces(v.replace(/\D/g, ''))} inputMode="numeric" error={req(places)} />
+        <Field label="Pay range" required value={pay} onChange={setPay} help="Grade 4 band" error={req(pay)} />
+        <DateField label="Applications close" required value={closes} onChange={setCloses} min={new Date(2026, 11, 23)} help="At least 14 days from posting" error={tried && tooSoon ? 'Pick a date at least 14 days from today.' : undefined} />
+        <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
+        <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
+        <div className="full"><Field label="What you need" required multiline value={need} onChange={setNeed} maxLength={1000} count error={req(need)} /></div>
+      </div>
+      <section className="stack gsm">
+        <h2 className="label c2">What applicants send</h2>
+        <Check checked onChange={() => r.toast('A CV is always asked for.')} sub="Always asked">CV</Check>
+        <Check checked={send.certs} onChange={(v) => setSend({ ...send, certs: v })}>Certificates</Check>
+        <Check checked={send.nysc} onChange={(v) => setSend({ ...send, nysc: v })} sub="Discharge or exemption certificate">National Youth Service Corps (NYSC)</Check>
+        <Check checked={send.cover} onChange={(v) => setSend({ ...send, cover: v })}>Cover letter</Check>
+      </section>
+      <Field label="Screening question (yes or no)" value={q} onChange={setQ} />
+      <section className="stack gxs">
+        <h2 className="label c2">Interview scorecard</h2>
+        <p className="small c2">{POST_029.scorecard}</p>
+      </section>
+      <section className="stack gsm">
+        <h2 className="label c2">Hiring team</h2>
+        <div className="list">
+          <div className="lrow"><Who initials="NE" name="Ngozi Eze" sub="Hiring manager · agrees the shortlist and the hire choice" /></div>
+          <div className="lrow"><Who initials="MB" name="Musa Bello" sub="Senior sales officer, Kano · interview panel" /></div>
+          <div className="lrow"><Who initials="TA" name="Tolulope Ade" sub="HR · you" /></div>
+        </div>
+      </section>
+      <Alert><span className="num">Once it’s posted, the link works and Ngozi is told. Applications close on their own on {closes}.</span></Alert>
+      {!mobile && <div className="stack gsm">{buttons}</div>}
+    </Page>
+  )
+}
+
+/* ---------------- Job posted and share (R5 · 06 – 07) ---------------- */
+export function ShareSheet({ link, onClose }: { link: string; onClose: () => void }) {
+  const r = useRec()
+  const icons: Record<string, ReactNode> = { wa: <WhatsappLogoIcon />, li: <LinkedinLogoIcon />, jb: <ArrowSquareOutIcon /> }
+  return (
+    <Sheet title="Share the job" onClose={onClose}>
+      <div className="list">
+        {SHARE_TO.map((x) => <Row key={x.key} lead={icons[x.key]} title={x.label} sub={x.sub} onClick={() => { onClose(); r.toast(`${x.label} opened with the job link.`) }} />)}
+        <Row lead={<LinkIcon />} title="Copy link" sub={<span className="ellipsis">{link}</span>} onClick={() => { onClose(); copyText(r, link) }} chevron={false} />
+      </div>
+    </Sheet>
+  )
+}
+
+export function JobPosted() {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const [share, setShare] = useState(false)
+  const p = r.get<{ at: string; closes: string }>('posted029')
+  const closes = close029(r)
+  const btns = <><Btn block={mobile} onClick={() => setShare(true)}>Share the link</Btn><Btn block={mobile} v="secondary" onClick={() => nav('/rec/jobs')}>Back to Jobs</Btn></>
+  return (
+    <Page title="Job posted" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sales officer · Kano is live"><span className="num">Applications close on {closes}. Ngozi Eze has been told.</span></ResultHead>
+      <Details variant="boxed" rows={[
+        ['Job link', <span className="ellipsis">{JOB_LINK_029}</span>],
+        ['Requisition', <span className="num">MCG/SAL/2026/029</span>],
+        ['Posted', <span className="num">{p?.at ?? '09/12/2026, 09:30'} by Tolulope Ade</span>],
+        ['Closes', <span className="num">{closes}</span>],
+      ]} />
+      {!mobile && <div className="row gsm">{btns}</div>}
+      {share && <ShareSheet link={JOB_LINK_029} onClose={() => setShare(false)} />}
+    </Page>
+  )
+}
+
+/* ---------------- Jobs (R6 · 01) with loading, didn't load and offline (R16 · 01 – 03) ---------------- */
+let jobsSeenAt: string | undefined
+export function JobsPage() {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const loading = useLoading()
+  const [failed, setFailed] = useState(!r.s.online && !jobsSeenAt)
+  useEffect(() => {
+    if (r.s.online && !loading) { const d = new Date(); jobsSeenAt = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+  }, [r.s.online, loading])
+  if (r.locked) return <RecLocked title="Jobs" />
+  const apps029 = r.cands('029').length
+  const rows: { key: string; title: string; sub: string; status: string; tone: string; to: string }[] = [
+    { key: '021', title: 'Sales officer · Kano · 2 places', sub: `MCG/SAL/2026/021 · 38 applicants · closed 30/11${r.invited && r.day === '09/12' ? ' · interviews today' : ''}`, status: 'Interviewing', tone: 'info', to: '/rec/jobs/021' },
+    r.get('closed093')
+      ? { key: '093', title: 'Store keeper · Kano · 1 place', sub: 'MCG/OPS/2026/093 · 9 applicants · closed 09/12/2026', status: 'Closed', tone: '', to: '/rec/jobs/093/about' }
+      : { key: '093', title: 'Store keeper · Kano · 1 place', sub: 'MCG/OPS/2026/093 · 9 applicants · closes 31/12/2026', status: 'Live', tone: 'success', to: '/rec/jobs/093/about' },
+    r.posted029
+      ? { key: '029', title: 'Sales officer · Kano · 1 place', sub: `MCG/SAL/2026/029 · ${apps029 ? `${apps029} applicants` : 'no applicants yet'} · closes ${close029(r)}`, status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
+      : { key: '029', title: 'Sales officer · Kano · 1 place', sub: 'MCG/SAL/2026/029 · approved 08/12 · not posted yet', status: 'Ready to post', tone: 'warning', to: '/rec/requisitions/029' },
+    { key: '318', title: 'Accountant · Lagos HQ · 1 place', sub: 'MCG/FIN/2026/318 · filled 30/11/2026', status: 'Filled', tone: '', to: '' },
+  ]
+  const copy = <Btn v="secondary" block icon={<LinkIcon />} onClick={() => copyText(r, CAREERS, 'Careers page link')}>Copy careers page link</Btn>
+  let body: ReactNode
+  if (failed) {
+    body = (
+      <div className="card"><Empty icon={<WarningCircleIcon />} title="We couldn’t load your jobs" action={<Btn onClick={() => { if (r.s.online) setFailed(false); else r.toast('You’re still offline. Try again when you’re back online.') }}>Try again</Btn>}>
+        Something went wrong on our side. Nothing you did was lost. Try again in a moment.
+      </Empty></div>
+    )
+  } else if (loading) {
+    body = <div className="stack gsm"><p className="small c2" role="status">Loading your jobs…</p><Skeleton lines={4} kpis={2} card={false} /></div>
+  } else {
+    body = (
+      <>
+        {!r.s.online && <Alert tone="warning"><span className="num">You’re offline. You’re seeing jobs as they were at {jobsSeenAt ?? '08:52'}. Changes will wait until you’re back online.</span></Alert>}
+        <div className="kpi-grid two">
+          <Kpi label="Open jobs" value={<span className="num">{2 + (r.posted029 ? 1 : 0)}</span>} icon={<BriefcaseIcon />} />
+          <Kpi label="Applicants since 01/11" value={<span className="num">{47 + apps029}</span>} icon={<UserListIcon />} />
+        </div>
+        <section className="stack gsm">
+          <h2 className="label c2 only-desktop">Jobs</h2>
+          <div className="list">
+            {rows.map((j) => <Row key={j.key} title={j.title} sub={<span className="num">{j.sub}</span>} end={<Badge tone={j.tone}>{j.status}</Badge>} onClick={j.to ? () => nav(j.to) : () => r.toast('This job is filled. Its candidates are kept for 6 months.')} />)}
+          </div>
+        </section>
+        {r.s.online && copy}
+      </>
+    )
+  }
+  return (
+    <Page title="Jobs" tab top boxed dSub="Jobs open to apply for and jobs being filled.">
+      {mobile && (
+        <section className="card stack gsm">
+          <h2 className="h4">More recruitment</h2>
+          <p className="body">
+            {([['/rec/requisitions', `Requisitions${r.reqCount ? ` (${r.reqCount} ready to post)` : ''}`], ['/rec/offers', 'Offers'], ['/rec/talent-pool', 'Talent pool'], ['/rec/referrals', 'Referrals'], ['/rec/memos', 'Memos']] as const)
+              .map(([to, label], i) => <span key={to}>{i > 0 && <span className="c2"> · </span>}<TextLink to={to}>{label}</TextLink></span>)}
+          </p>
+        </section>
+      )}
+      {body}
+    </Page>
+  )
+}
+
+/* ---------------- About a job: 093 close early (R6 · 02 – 05), 029 change the date (R6 · 06 – 08), 021 ---------------- */
+export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const [closing, setClosing] = useState(false)
+  const [dating, setDating] = useState(false)
+  const [changed, setChanged] = useState(false)
+  if (r.locked) return <RecLocked title="Jobs" />
+  if (job === '029' && !r.posted029) return <Navigate to="/rec/requisitions/029" replace />
+  const j = JOBS[job]
+  const closed093 = r.get<{ at: string; why: string }>('closed093')
+  let rows: [ReactNode, ReactNode][] = []
+  let btns: ReactNode
+  if (job === '093') {
+    rows = [
+      ['Status', closed093 ? `Closed ${closed093.at} · was due 31/12/2026` : 'Live since 01/12/2026 · closes 31/12/2026'],
+      ['Applicants', '9 · Applied 6 · Screened 3'],
+      ['Hiring manager', j.hmFull],
+      ['Referrals', 'Ibrahim Danladi, referred by Halima Bello on 04/12/2026'],
+    ]
+    btns = <><Btn block={mobile} onClick={() => nav('/rec/jobs/093')}>Open the pipeline</Btn>{!closed093 && <Btn block={mobile} v="secondary" onClick={() => setClosing(true)}>Close applications now</Btn>}</>
+  } else if (job === '029') {
+    const n = r.cands('029').length
+    rows = [
+      ['Status', `Live since 09/12/2026 · closes ${close029(r)}`],
+      ['Applicants', n ? `${n} so far` : 'None yet'],
+      ['Hiring manager', j.hmFull],
+    ]
+    btns = <><Btn block={mobile} onClick={() => nav('/rec/jobs/029')}>Open the pipeline</Btn><Btn block={mobile} v="secondary" onClick={() => setDating(true)}>Change the closing date</Btn></>
+  } else {
+    rows = [
+      ['Status', 'Closed to applications on 30/11/2026 · interviewing'],
+      ['Applicants', '38'],
+      ['Hiring manager', j.hmFull],
+      ['Job link', <span className="ellipsis">{CAREERS}/sales-officer-kano</span>],
+    ]
+    btns = <Btn block={mobile} onClick={() => nav('/rec/jobs/021')}>Open the pipeline</Btn>
+  }
+  return (
+    <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="form" sub={<span className="num">{j.line} · {j.places} · {j.ref}</span>} bar={mobile ? btns : undefined}>
+      {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been told.</span></Alert>}
+      <Details variant="boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
+      {!mobile && <div className="row gsm">{btns}</div>}
+      {closing && <CloseSheet onClose={() => setClosing(false)} onDone={(why) => { r.put('closed093', { at: '09/12/2026, 11:40', why }); nav('/rec/jobs/093/closed', { replace: true }) }} />}
+      {dating && <DateSheet onClose={() => setDating(false)} onDone={(d) => { r.put('date029', d); setDating(false); setChanged(true); r.toast(`Closes on ${d} now. Ngozi has been told.`) }} />}
+    </Page>
+  )
+}
+
+function CloseSheet({ onClose, onDone }: { onClose: () => void; onDone: (why: string) => void }) {
+  const [why, setWhy] = useState('Enough strong applicants')
+  const [note, setNote] = useState('We have 3 good people screened. Closing so we can interview before the holidays.')
+  return (
+    <Sheet title="Close applications now?" onClose={onClose}>
+      <p className="body c2">The link stops working and the job comes off the careers page. The 9 people who applied stay in the pipeline.</p>
+      <Select label="Why" required value={why} onChange={setWhy} options={CLOSE_WHY} />
+      <Field label="Note for Bala Usman" multiline value={note} onChange={setNote} maxLength={300} count error={why === 'Something else' && !note.trim() ? 'Write the reason in the note.' : undefined} />
+      <div className="stack gsm">
+        <Btn block onClick={() => { if (why !== 'Something else' || note.trim()) onDone(why) }}>Close applications</Btn>
+        <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
+      </div>
+    </Sheet>
+  )
+}
+
+function DateSheet({ onClose, onDone }: { onClose: () => void; onDone: (d: string) => void }) {
+  const r = useRec()
+  const was = close029(r)
+  const [d, setD] = useState('30/12/2026')
+  const [why, setWhy] = useState('Only 6 applicants so far, and 25–26/12 are public holidays.')
+  const [tried, setTried] = useState(false)
+  return (
+    <Sheet title="Change the closing date" onClose={onClose}>
+      <DateField label="Applications close" required value={d} onChange={setD} min={new Date(2026, 11, 10)} help={<span className="num">Was {was}</span>} />
+      <Field label="Why (Ngozi sees this)" multiline value={why} onChange={setWhy} maxLength={300} count error={tried && !why.trim() ? 'Tell Ngozi why.' : undefined} />
+      <div className="stack gsm">
+        <Btn block onClick={() => { setTried(true); if (why.trim()) onDone(d) }}>Save date</Btn>
+        <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
+      </div>
+    </Sheet>
+  )
+}
+
+export function JobClosed() {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const nav = useNavigate()
+  const c = r.get<{ at: string; why: string }>('closed093')
+  const btns = <><Btn block={mobile} onClick={() => nav('/rec/jobs/093')}>Open the pipeline</Btn><Btn block={mobile} v="secondary" onClick={() => nav('/rec/jobs')}>Back to Jobs</Btn></>
+  return (
+    <Page title="Applications closed" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Applications closed">The store keeper job is off the careers page. Bala Usman has been told.</ResultHead>
+      <Details variant="boxed" rows={[
+        ['Job', <span className="num">Store keeper · Kano · MCG/OPS/2026/093</span>],
+        ['Closed', <span className="num">{c?.at ?? '09/12/2026, 11:40'} by Tolulope Ade · was due 31/12/2026</span>],
+        ['Why', c?.why ?? 'Enough strong applicants'],
+        ['In the pipeline', '9 people · nobody was removed'],
+      ]} />
+      {!mobile && <div className="row gsm">{btns}</div>}
+    </Page>
+  )
+}

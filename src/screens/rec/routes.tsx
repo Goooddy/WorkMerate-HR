@@ -5,6 +5,8 @@ import { useApp } from '../../store/app'
 import { Page } from '../../components/Shell'
 import { Alert, Btn } from '../../components/ui'
 import { RecHome, RecMe, RecMemos } from './Home'
+import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
+import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
 
 function RecOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -17,6 +19,21 @@ export const recRoutes = [
   R('/rec', <RecHome />),
   R('/rec/me', <RecMe />),
   R('/rec/memos', <RecMemos />),
+  R('/rec/requisitions', <Requisitions />),
+  R('/rec/requisitions/029', <Requisition029 />),
+  R('/rec/requisitions/supervisor', <RequisitionSupervisor />),
+  R('/rec/jobs', <JobsPage />),
+  R('/rec/jobs/029/post', <PostJob />),
+  R('/rec/jobs/029/posted', <JobPosted />),
+  R('/rec/jobs/021/about', <JobAbout job="021" />),
+  R('/rec/jobs/093/about', <JobAbout job="093" />),
+  R('/rec/jobs/029/about', <JobAbout job="029" />),
+  R('/rec/jobs/093/closed', <JobClosed />),
+  R('/rec/jobs/:job', <PipelinePage />),
+  R('/rec/jobs/:job/rejected', <RejectedPage />),
+  R('/rec/candidates/add', <AddCandidate />),
+  R('/rec/candidates/add/sent', <CandidateSent />),
+  R('/rec/candidates/:id', <CandidatePage />),
   R('/rec/*', <RecComingSoon />),
 ]
 

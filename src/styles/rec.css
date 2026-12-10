@@ -9,3 +9,12 @@
 .rec-col-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
 .rec-card { background: var(--color-surface, #fff); border: 1px solid var(--color-border); border-radius: var(--radius-md, 8px); padding: var(--inset-sm); display: flex; gap: var(--gap-sm); min-width: 0; text-align: left; }
 .rec-card .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-board { overflow-x: auto; }
+@media (max-width: 1279px) { .rec-board { grid-template-columns: repeat(5, minmax(200px, 1fr)); } }
+.rec-col { background: var(--color-bg-subtle, var(--color-bg-page)); border: var(--border-width-default) solid var(--color-border-subtle); }
+.rec-card { align-items: flex-start; background: var(--color-bg-surface); border-color: var(--color-border-subtle); }
+.rec-card .rec-cb { margin-top: 6px; flex: none; accent-color: var(--color-bg-brand); width: 16px; height: 16px; }
+.rec-card-body { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.rec-card-body:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: 4px; }
+.rec-card .t { display: block; }
+.rec-selbar { background: var(--color-bg-brand-subtle); border-radius: var(--radius-md); padding: var(--inset-sm) var(--inset-md); }

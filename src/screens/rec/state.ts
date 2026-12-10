@@ -55,8 +55,7 @@ export function stageOf(f: Flags, c: Cand): Stage {
 /** Candidates on a job, with their live stage. Walk-ins and talent-pool adds join 029. */
 export function candsFor(f: Flags, job: Cand['job']) {
   const extra: Cand[] = []
-  const w = rget<{ name: string; job: string; source: string }>(f, 'walkin')
-  if (w && w.job === job) extra.push({ id: 'walkin', name: w.name, job, stage: 'applied', now: 'Link sent · waiting for his CV', meta: w.source, source: w.source, initials: w.name.split(' ').map((x) => x[0]).join('').slice(0, 2) })
+  // A walk-in (R7 · 12) joins only once he uploads his CV and agrees, so he isn't listed here.
   if (rget(f, 'pool:ibrahim') && job === '029') extra.push({ ...CANDS.find((c) => c.id === 'ibrahim')!, id: 'ibrahim-029', job: '029', stage: 'applied', meta: 'From the talent pool · today' })
   let list = [...CANDS.filter((c) => c.job === job), ...extra]
   if (job === '029' && !show029Apps(f)) list = extra
