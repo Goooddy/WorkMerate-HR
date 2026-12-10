@@ -3,9 +3,9 @@
 // add an account with that role and a home route; employee flows read and write the
 // shared request store, so approver screens can act on the same requests.
 
-export type Role = 'employee' | 'hod' | 'hr' | 'payroll' | 'md' | 'coop'
+export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -107,6 +107,16 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     story: 'HR manager · runs HR for 207 staff · joined 01/06/2019',
     coopMember: true, newStarter: false, leaving: false,
   },
+  // HR officer (recruitment) (Figma: Role · Recruiter and hiring manager). Her manager is Funke, who approves her leave.
+  tolulope: {
+    id: 'tolulope', first: 'Tolulope', last: 'Ade', initials: 'TA', staffId: 'MCG-0158',
+    title: 'HR officer (recruitment)', dept: 'Human resources', location: 'Lagos HQ',
+    manager: 'Funke Adeyemi', managerTitle: 'HR manager',
+    email: 'tolulope.ade@mcgeorgeconsulting.com', personalEmail: 'tolulope.ade@gmail.com',
+    phone: '+234 809 214 6612', phoneMasked: '+234 809 ••• 6612',
+    story: 'Runs recruitment: jobs, candidates, interviews and offers',
+    coopMember: false, newStarter: false, leaving: false,
+  },
 }
 
 export interface Account {
@@ -128,6 +138,13 @@ export interface Account {
   md?: 'approved' | 'rejected'
   /** where the account lands after sign-in */
   start?: string
+  /** Recruitment: the story day this login starts on, and whether signing in puts the story back to that day */
+  recDay?: '02/12' | '03/12' | '09/12' | '10/12' | '11/12' | '02/12s'
+  recForce?: boolean
+  /** Recruitment: how the people Tolulope waits on decide (Ngozi, Funke, the MD) */
+  recOut?: import('../screens/rec/story').RecOut
+  /** Recruitment: the AI recruitment add-on is turned on */
+  ai?: boolean
 }
 
 export const DEMO_PASSWORD = 'Demo@2026'
@@ -152,6 +169,17 @@ export const ACCOUNTS: Account[] = [
   { email: PEOPLE.funke.email, password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', label: 'HR manager: approvals, staff, hiring, leave, relations, exits, HR memos. The MD approves what she sends on', start: '/hr' },
   { email: 'hr.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'rejected', label: 'HR manager whose second approvals the MD turns down (car loan, bank change, transfer, settlement, appeal, her own leave)', start: '/hr' },
   { email: 'hr.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', plan: 'growth', label: 'HR manager on the Growth plan (no acting officer)', start: '/hr/approvals' },
+  // HR officer (recruitment) (Figma: Role · Recruiter and hiring manager). A texted code on every new device, like HR.
+  { email: PEOPLE.tolulope.email, password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '09/12', label: 'HR officer (recruitment): jobs, pipeline, interviews and offers on Wednesday 09/12. Ngozi, Funke and the MD approve', start: '/rec' },
+  { email: 'rec.shortlist@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '02/12', recForce: true, label: 'Starts on 02/12: propose the Kano shortlist; Ngozi swaps one person, then schedule the interviews', start: '/rec/interviews' },
+  { email: 'rec.offers@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, label: 'Starts on 10/12: make Khadija’s offer; Ngozi, Funke and the MD approve, then she accepts', start: '/rec/offers' },
+  { email: 'rec.accepted@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '11/12', recForce: true, label: 'Starts on 11/12: Khadija accepted (start onboarding), Aminu declined', start: '/rec/offers' },
+  { email: 'rec.sentback@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '09/12', recForce: true, recOut: { hire: 'changes', ngozi: 'back' }, label: 'Ngozi asks for changes to the hire choice and sends the offer back once', start: '/rec/interviews' },
+  { email: 'rec.hrsentback@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, recOut: { funke: 'back' }, label: 'Starts on 10/12: Funke (HR) sends Khadija’s offer back once', start: '/rec/offers' },
+  { email: 'rec.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, recOut: { md: 'reject', leave: 'rejected' }, label: 'Starts on 10/12: the MD doesn’t approve Khadija’s offer; Funke doesn’t approve her own leave', start: '/rec/offers' },
+  { email: 'rec.ai@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, ai: true, plan: 'growth', label: 'Growth plan with the AI recruitment add-on turned on (suggested order, CVs read into fields, tests, summaries)', start: '/rec/jobs/029' },
+  { email: 'rec.essentials@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', plan: 'essentials', label: 'Essentials plan: recruitment is locked; requisitions still work', start: '/rec' },
+  { email: 'hod.hiring@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', recDay: '02/12s', recForce: true, label: 'Head of Sales as hiring manager: agree the shortlist, score Khadija, agree the hire choice and approve the offer memo', start: '/hod/approvals' },
 ]
 
 export const COMPANY = {

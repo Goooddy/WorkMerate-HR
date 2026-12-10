@@ -1,0 +1,11 @@
+/* Recruitment workspace (Tolulope Ade) and the candidate pages. */
+.rec-home-card { max-width: 880px; }
+.rec-kpis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-md); }
+.rec-tabs-scroll { overflow-x: auto; scrollbar-width: none; }
+.rec-tabs-scroll::-webkit-scrollbar { display: none; }
+.rec-tabs-scroll > * { flex-wrap: nowrap; }
+.rec-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap-md); align-items: start; }
+.rec-col { background: var(--color-surface-subtle, var(--color-bg-subtle)); border-radius: var(--radius-md, 8px); padding: var(--inset-sm); display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+.rec-col-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.rec-card { background: var(--color-surface, #fff); border: 1px solid var(--color-border); border-radius: var(--radius-md, 8px); padding: var(--inset-sm); display: flex; gap: var(--gap-sm); min-width: 0; text-align: left; }
+.rec-card .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

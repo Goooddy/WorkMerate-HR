@@ -10,7 +10,9 @@ import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
 import { Badge, Row } from './ui'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
 import { hrDecision } from '../screens/hr/state'
-import { UserIcon } from '@phosphor-icons/react'
+import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon } from '@phosphor-icons/react'
+import { CANDS, REC_JOBS_SEARCH, STAGE_TONE, STAGE_WORD } from '../data/rec'
+import { offerOf, stageOf, timeOf } from '../screens/rec/state'
 
 export interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode; status?: string; tone?: string; date?: string }
 
@@ -76,12 +78,32 @@ function hrHits(s: AppState, has: (h: string) => boolean): Hit[] {
   return out
 }
 
+/** Recruitment (R4 · 03): candidates, jobs, requisitions and offers only. Staff records aren't open to recruiters. */
+function recHits(s: AppState, has: (h: string) => boolean): Hit[] {
+  const out: Hit[] = []
+  const JOB: Record<string, string> = { '021': 'Sales officer · Kano (MCG/SAL/2026/021)', '093': 'Store keeper · Kano (MCG/OPS/2026/093)', '029': 'Sales officer · Kano (MCG/SAL/2026/029)' }
+  CANDS.forEach((c) => {
+    if (!has(`${c.name} ${c.now} ${JOB[c.job]}`)) return
+    const st = stageOf(s.flags, c)
+    const t = timeOf(s.flags, c.id)
+    out.push({ group: 'Candidates', title: c.name, sub: `${JOB[c.job]}${st === 'interview' && t ? ` · interview today, ${t}` : ''}`, to: `/rec/candidates/${c.id}`, icon: <UserListIcon />, status: STAGE_WORD[st], tone: STAGE_TONE[st] })
+  })
+  REC_JOBS_SEARCH.forEach((j) => { if (has(`${j.title} ${j.sub} job requisition`)) out.push({ group: 'Jobs', title: j.title, sub: j.sub, to: j.to, icon: <BriefcaseIcon /> }) })
+  ;(['khadija', 'aminu'] as const).forEach((w) => {
+    const o = offerOf(s.flags, w)
+    const name = w === 'khadija' ? 'Khadija Umar' : 'Aminu Bello'
+    if (o && has(`${name} offer letter`)) out.push({ group: 'Offers', title: `${name} · Sales officer, Kano`, sub: w === 'khadija' ? 'Memo MCG/HRM/2026/446' : 'Memo MCG/HRM/2026/447', to: `/rec/offers/${w}`, icon: <CertificateIcon /> })
+  })
+  return out
+}
+
 export function hitsFor(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
   const words = t.split(/\s+/)
   const has = (hay: string) => { const h = hay.toLowerCase(); return words.every((w) => h.includes(w)) }
   if (s.flags.space === 'hr') return hrHits(s, has)
+  if (s.flags.space === 'rec') return recHits(s, has)
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
@@ -111,11 +133,13 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
     )
   }
   const hr = s.flags.space === 'hr'
-  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
+  const rec = s.flags.space === 'rec'
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
     <div className="stack glg" aria-label="Search results">
       {hr && <p className="small c2">HR sees everyone at McGeorge. Pay and bank details stay hidden here.</p>}
+      {rec && <p className="small c2">You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.</p>}
       {groups.map((g) => (
         <section key={g} className="stack gsm">
           <h2 className="h4">{g}</h2>
@@ -183,7 +207,7 @@ export function TopbarSearch() {
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input ref={input} placeholder={s.flags.space === 'hr' ? 'Search staff, memos, payslips' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder={s.flags.space === 'hr' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}

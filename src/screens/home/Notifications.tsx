@@ -35,7 +35,7 @@ export function Notifications() {
   const notes = useNotes()
   const space = useSpace()
   const hod = space !== 'me'
-  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : '/'
+  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : space === 'rec' ? '/rec' : '/'
   const switchTo = useSwitchSpace()
   const unread = notes.filter((n) => n.unread)
   const [tab, setTab] = useState<'all' | 'unread' | Cat>('all')
@@ -102,13 +102,20 @@ const HR_GROUPS = [
   { key: 'leave', label: 'Leave and requests', sub: '', def: [true, true, false] },
   { key: 'pay', label: 'Payslips', sub: '', def: [true, true, true] },
 ]
+// R15 · 03: the recruiter's three cards
+const REC_GROUPS = [
+  { key: 'applicants', label: 'New applicants', sub: '', def: [true, true, false] },
+  { key: 'interviews', label: 'Interviews and scorecards', sub: '', def: [true, true, true] },
+  { key: 'offers', label: 'Offers and approvals', sub: '', def: [true, true, true] },
+]
 const HOD_GROUP = { key: 'approvals', label: 'Approvals waiting on you', sub: 'Leave, overtime, loans, memos and resignations from your team', def: [true, true, false] }
 
 export function NotificationSettings({ back = '/notifications', backLabel = 'Notifications' }: { back?: string; backLabel?: string }) {
   const { flag, setFlag, toast, person } = useApp()
   const space = useSpace()
   // H17 · 03: the HR manager's settings are three cards with switches on phone and computer, saved as you go.
-  const GROUPS = space === 'hr' ? HR_GROUPS : space === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
+  const cards = space === 'hr' || space === 'rec'
+  const GROUPS = space === 'hr' ? HR_GROUPS : space === 'rec' ? REC_GROUPS : space === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
   const nav = useNavigate()
   const stored = flag<Record<string, boolean[]>>('notifPrefs') ?? {}
   const saved = Object.fromEntries(GROUPS.map((g) => [g.key, stored[g.key] ?? g.def]))
@@ -116,7 +123,7 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
   const mobile = useIsMobile()
   const save = (next: Record<string, boolean[]>) => { setPrefs(next); setFlag('notifPrefs', next); toast('Notification settings saved.') }
   const dBack = back === '/me' ? '/me/settings' : back, dLabel = back === '/me' ? 'Settings' : backLabel
-  if (!mobile && space !== 'hr') {
+  if (!mobile && !cards) {
     // S3 · 03 Notification settings (shared design 88:2711): one table, Save changes
     const dirty = JSON.stringify(prefs) !== JSON.stringify(saved)
     return (
@@ -152,8 +159,8 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
     )
   }
   return (
-    <Page title="Notification settings" section="Notifications" back={space === 'hr' ? dBack : back} backLabel={space === 'hr' ? 'Your settings' : backLabel} width="narrow">
-      {space === 'hr' && !mobile ? (
+    <Page title="Notification settings" section="Notifications" back={cards ? dBack : back} backLabel={cards ? 'Your settings' : backLabel} width="narrow">
+      {cards && !mobile ? (
         <section className="card pad-xl stack gmd">
           <p className="body c2">Sign-in codes and security alerts are always on.</p>
           {GROUPS.map((g) => (

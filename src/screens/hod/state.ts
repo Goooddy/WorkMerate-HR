@@ -7,6 +7,7 @@ import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
 import { notesFor, type Note } from '../../data/notifications'
 import { hrDecision, hrNotes, mdState, type HrDecision } from '../hr/state'
+import { recNotes, recHodNotes } from '../rec/state'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
 /** Something the head of department sent on to HR or the MD; it's decided about 20 seconds later. */
@@ -119,13 +120,14 @@ const SHARED = ['/notifications', '/search', '/me/settings', '/me/notifications'
 export const isShared = (p: string) => SHARED.some((x) => p === x || p.startsWith(x + '/'))
 
 /** Which workspace the page belongs to: Head of department, HR manager or My space (S6 · 01). */
-export function useSpace(): 'hod' | 'hr' | 'me' {
+export function useSpace(): 'hod' | 'hr' | 'rec' | 'me' {
   const { account, s } = useApp()
   const here = useLocation().pathname
   const role = account?.role
-  if (role !== 'hod' && role !== 'hr') return 'me'
+  if (role !== 'hod' && role !== 'hr' && role !== 'rec') return 'me'
   if (role === 'hod' && here.startsWith('/hod')) return 'hod'
   if (role === 'hr' && here.startsWith('/hr')) return 'hr'
+  if (role === 'rec' && here.startsWith('/rec')) return 'rec'
   if (isShared(here)) return s.flags.space === 'me' ? 'me' : role
   return 'me'
 }
@@ -134,5 +136,5 @@ export function useSpace(): 'hod' | 'hr' | 'me' {
 export function useNotes() {
   const { s } = useApp()
   const space = useSpace()
-  return space === 'hod' ? hodNotes(s) : space === 'hr' ? hrNotes(s) : notesFor(s)
+  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : notesFor(s)
 }

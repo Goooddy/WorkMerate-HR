@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
+import { recBaseline } from '../screens/rec/story'
 
 export type Theme = 'light' | 'dark' | 'system'
 export type Plan = 'full' | 'essentials' | 'growth'
@@ -112,7 +113,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn: (a) => {
         const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags)))
         // Heads of department start in their Head of department workspace; My space holds their own requests.
-        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...s.flags, ...seed, space: a.role === 'hod' ? 'hod' : a.role === 'hr' ? 'hr' : 'me' } })
+        // Recruitment logins start the story on their own day (the brief's "jump in time").
+        const rec = a.recDay && (a.recForce || !('rec:day' in s.flags)) ? { ...recBaseline(a.recDay, a.recOut), ...(a.ai ? { 'rec:apps029': true } : {}) } : {}
+        const base = Object.keys(rec).length ? Object.fromEntries(Object.entries(s.flags).filter(([k]) => !k.startsWith('rec:'))) : s.flags
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...base, ...seed, ...rec, space: a.role === 'hod' ? 'hod' : a.role === 'hr' ? 'hr' : a.role === 'rec' ? 'rec' : 'me' } })
       },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },

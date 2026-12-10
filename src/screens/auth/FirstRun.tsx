@@ -46,8 +46,8 @@ export function PrivacyNotice() {
 export function NoAccess() {
   const [contact, setContact] = useState(false)
   const { account, toast } = useApp()
-  const hr = account?.role === 'hr'
-  const home = hr ? '/hr' : account?.role === 'hod' ? '/hod' : '/'
+  const hr = account?.role === 'hr' || account?.role === 'rec'
+  const home = account?.role === 'hr' || account?.role === 'rec' || account?.role === 'hod' ? '/' + account.role : '/'
   return (
     <Page title="No access" back={home} backLabel="Home" width="narrow" noHeading>
       <div className="hero" style={{ paddingTop: 24 }}>

@@ -10,6 +10,7 @@ import { PerformancePage, Appraisal, AppraisalOutcome, Transfer, TransferOutcome
 import { HodMemos, HodMemo } from './Memos'
 import { hodGet, isShared, type Sent } from './state'
 import { HrMySpaceHome } from '../hr/Home'
+import { RecMySpaceHome } from '../rec/Home'
 
 function HodOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -60,8 +61,8 @@ const NAMES: Record<string, string> = { payslips: 'Payslips', letters: 'Letters'
 export function MySpaceGate({ path, children }: { path: string; children: ReactNode }) {
   const { account, s } = useApp()
   const role = account?.role
-  if (role !== 'hod' && role !== 'hr') return <>{children}</>
-  if (path === '/') return s.flags.space === 'me' ? (role === 'hr' ? <HrMySpaceHome /> : <MySpaceHome />) : <Navigate to={'/' + role} replace />
+  if (role !== 'hod' && role !== 'hr' && role !== 'rec') return <>{children}</>
+  if (path === '/') return s.flags.space === 'me' ? (role === 'hr' ? <HrMySpaceHome /> : role === 'rec' ? <RecMySpaceHome /> : <MySpaceHome />) : <Navigate to={'/' + role} replace />
   if (MY_SPACE.includes(path) || isShared(path)) return <>{children}</>
   const seg = path.split('/')[1]
   return <NotInMySpace title={NAMES[seg] ?? 'My space'} />
@@ -77,7 +78,7 @@ export function HodRouting() {
     if (last.current === pathname) return
     last.current = pathname
     const role = account?.role
-    if ((role !== 'hod' && role !== 'hr') || !s.signedIn) return
+    if ((role !== 'hod' && role !== 'hr' && role !== 'rec') || !s.signedIn) return
     const own = pathname === '/' + role || pathname.startsWith('/' + role + '/')
     if (own && s.flags.space !== role) setFlag('space', role)
     else if (!own && pathname !== '/' && pathname !== '/coop-officer' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')

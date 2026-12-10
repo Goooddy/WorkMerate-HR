@@ -31,6 +31,7 @@ export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: strin
   ngozi: { pfa: 'Stanbic IBTC', pin: 'PEN100220184471', since: '11/02/2016', grade: 'Grade 10 · Step 2' },
   bala: { pfa: 'ARM Pension', pin: 'PEN100330917735', since: '03/06/2017', grade: 'Grade 10 · Step 1' },
   funke: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100552018840', since: '01/06/2019', grade: 'Grade 11 · Step 2' },
+  tolulope: { pfa: 'ARM Pension', pin: 'PEN100771932210', since: '02/05/2022', grade: 'Grade 7 · Step 1' },
 }
 const maskPin = (p: string) => `PEN••••••${p.slice(-4)}`
 
@@ -206,6 +207,7 @@ const BENS: Record<PersonaId, Ben[]> = {
   ngozi: [{ name: 'Chinedu Eze', rel: 'Spouse', phone: '+234 803 118 9054', share: '100' }],
   bala: [{ name: 'Amina Usman', rel: 'Spouse', phone: '+234 806 551 4410', share: '100' }],
   funke: [{ name: 'Tayo Adeyemi', rel: 'Spouse', phone: '+234 803 118 2290', share: '100' }],
+  tolulope: [{ name: 'Bisi Ade', rel: 'Mother', phone: '+234 802 650 4471', share: '100' }],
 }
 const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 const maskPhone = (p: string) => (p ? p.replace(/(\+234 \d{3}) \d{3} (\d{4})/, '$1 ••• $2') : '')

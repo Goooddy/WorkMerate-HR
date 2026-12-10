@@ -7,6 +7,7 @@ const ICONS: Record<string, I.Icon> = {
   CheckCircle: I.CheckCircleIcon, XCircle: I.XCircleIcon, ArrowUUpLeft: I.ArrowUUpLeftIcon, Megaphone: I.MegaphoneIcon, Star: I.StarIcon,
   GraduationCap: I.GraduationCapIcon, HandCoins: I.HandCoinsIcon, FileText: I.FileTextIcon, MapPin: I.MapPinIcon,
   Gavel: I.GavelIcon, Briefcase: I.BriefcaseIcon, Bank: I.BankIcon, UserMinus: I.UserMinusIcon,
+  UserFocus: I.UserFocusIcon, UserList: I.UserListIcon, FilePlus: I.FilePlusIcon, Certificate: I.CertificateIcon, Exam: I.ExamIcon, Tray: I.TrayIcon,
 }
 
 /** Lead circle colour by kind (S3 · 04): waiting = warning, messages = info, done = success, problems = error. */

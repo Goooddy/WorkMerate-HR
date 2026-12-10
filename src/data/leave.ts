@@ -60,6 +60,14 @@ const BASE: Record<PersonaId, LeaveBase> = {
       { kind: 'Annual leave', dates: '13/04 – 15/04/2026', days: '3 days' },
     ],
   },
+  // R15 · 07: Tolulope has 7 days of 2026 annual leave left
+  tolulope: {
+    annualTotal: 20, annualLeft: 7, sick: [12, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '10/08 – 21/08/2026', days: '10 days' },
+      { kind: 'Annual leave', dates: '06/04 – 08/04/2026', days: '3 days' },
+    ],
+  },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [

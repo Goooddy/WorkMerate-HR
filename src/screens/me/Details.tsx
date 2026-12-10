@@ -18,6 +18,7 @@ export const INFO: Record<PersonaId, Info> = {
   ngozi: { dob: '07/05/1982', street: '9 Admiralty Way, Lekki', lga: 'Eti-Osa', state: 'Lagos', address: '9 Admiralty Way, Lekki, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Chinedu Eze · spouse', kinPhone: '+234 803 ••• 9054', kinPhoneFull: '+234 803 118 9054' },
   bala: { dob: '21/10/1979', street: '27 Sultan Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '27 Sultan Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Amina Usman · spouse', kinPhone: '+234 806 ••• 4410', kinPhoneFull: '+234 806 551 4410' },
   funke: { dob: '22/03/1985', street: '5 Adeola Odeku Street, Victoria Island, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '5 Adeola Odeku Street, Victoria Island, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Tayo Adeyemi · spouse', kinPhone: '+234 803 ••• 2290', kinPhoneFull: '+234 803 118 2290' },
+  tolulope: { dob: '11/09/1992', street: '21 Allen Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '21 Allen Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Bisi Ade · mother', kinPhone: '+234 802 ••• 4471', kinPhoneFull: '+234 802 650 4471' },
   zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
 }
 const LGAS: Record<string, string[]> = {

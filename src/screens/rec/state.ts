@@ -1,0 +1,157 @@
+// Recruitment state helpers: what stage each candidate is at, who is interviewed when, where each offer is, and the
+// notifications for Tolulope and for Ngozi as hiring manager. Everything reads the shared `rec:` story flags.
+import { useCallback } from 'react'
+import { useApp, type AppState } from '../../store/app'
+import { CANDS, CHECKS, DAY_LABEL, REC_NOTES, type Cand, type RecDay, type Stage, type Check } from '../../data/rec'
+import type { Note } from '../../data/notifications'
+import { DEFAULT_OUT, type Hire, type HireDec, type Invites, type Offer, type RecOut, type Shortlist, type ShortlistDec } from './story'
+
+type Flags = AppState['flags']
+export const rget = <T,>(f: Flags, k: string) => f['rec:' + k] as T | undefined
+
+export const recDay = (f: Flags): RecDay => (rget<RecDay>(f, 'day') ?? '09/12')
+const n = (d: RecDay) => Number(d.slice(0, 2))
+
+/** The five people interviewed, in time order (Ngozi's swap decides who). */
+export function interviewees(f: Flags): string[] {
+  const sl = rget<Shortlist>(f, 'shortlist')
+  const dec = rget<ShortlistDec>(f, 'shortlistDec')
+  const names = sl?.names ?? ['khadija', 'aminu', 'musa-lawan', 'grace', 'joy']
+  if (dec?.status === 'swapped' && dec.out && dec.in) return names.map((x) => (x === dec.out ? dec.in! : x))
+  return names
+}
+export const TIMES = ['09:00', '10:00', '11:00', '12:00', '13:00']
+export function timeOf(f: Flags, id: string): string | undefined {
+  if (!rget(f, 'invites')) return undefined
+  const i = interviewees(f).indexOf(id)
+  if (i < 0) return undefined
+  if (id === 'joy' && rget(f, 'joy') === 'moved') return '14:00'
+  return TIMES[i]
+}
+
+/** Where a candidate is in the pipeline right now. */
+export function stageOf(f: Flags, c: Cand): Stage {
+  const rej = rget<{ reason: string }>(f, 'rej:' + c.id)
+  if (rej) return 'rejected'
+  if (c.id === 'khadija' || c.id === 'aminu') {
+    const o = rget<Offer>(f, 'offer:' + c.id)
+    if (o?.stage === 'accepted') return 'hired'
+    if (o?.stage === 'declined' || o?.stage === 'closed') return 'rejected'
+    if (o && o.stage !== 'notapproved') return 'offer'
+  }
+  const moved = rget<Record<string, Stage>>(f, 'moved')?.[c.id]
+  if (moved) return moved
+  if (c.job === '021') {
+    const invited = !!rget<Invites>(f, 'invites')
+    const list = interviewees(f)
+    const short = ['khadija', 'aminu', 'musa-lawan', 'grace', 'joy', 'ibrahim', 'sadiq', 'blessing']
+    if (!invited) return short.includes(c.id) ? 'screened' : c.stage === 'screened' ? 'applied' : c.stage === 'interview' ? 'screened' : c.stage
+    if (list.includes(c.id)) return 'interview'
+    if (c.stage === 'interview') return 'screened'
+  }
+  return c.stage
+}
+
+/** Candidates on a job, with their live stage. Walk-ins and talent-pool adds join 029. */
+export function candsFor(f: Flags, job: Cand['job']) {
+  const extra: Cand[] = []
+  const w = rget<{ name: string; job: string; source: string }>(f, 'walkin')
+  if (w && w.job === job) extra.push({ id: 'walkin', name: w.name, job, stage: 'applied', now: 'Link sent · waiting for his CV', meta: w.source, source: w.source, initials: w.name.split(' ').map((x) => x[0]).join('').slice(0, 2) })
+  if (rget(f, 'pool:ibrahim') && job === '029') extra.push({ ...CANDS.find((c) => c.id === 'ibrahim')!, id: 'ibrahim-029', job: '029', stage: 'applied', meta: 'From the talent pool · today' })
+  let list = [...CANDS.filter((c) => c.job === job), ...extra]
+  if (job === '029' && !show029Apps(f)) list = extra
+  return list.map((c) => ({ ...c, live: stageOf(f, c) }))
+}
+export const posted029 = (f: Flags) => !!rget(f, 'posted029') || n(recDay(f)) >= 10
+export const show029Apps = (f: Flags) => !!rget(f, 'apps029') || n(recDay(f)) >= 10
+
+/** Credential checks with any result Tolulope has recorded. */
+export function checksFor(f: Flags, id: string): Check[] {
+  return (CHECKS[id] ?? []).map((c) => {
+    const r = rget<{ result: string; who: string; date: string; said: string; at: string }>(f, `chk:${id}:${c.key}`)
+    if (!r) return c
+    if (r.result === 'Confirmed') return { ...c, ok: 'yes', sub: c.key === 'ref' && id === 'khadija' ? `Confirmed by Sadiq Bello (area manager) on ${r.date} · recorded by Tolulope Ade, ${r.at}` : `Confirmed by ${r.who} on ${r.date}` }
+    if (r.result === 'Not confirmed') return { ...c, ok: 'no', sub: id === 'grace' && c.key === 'diploma' ? `Not confirmed: the registry has no record of certificate number UJ/DM/2016/0441 (${r.date})` : `Not confirmed by ${r.who} (${r.date})` }
+    return { ...c, ok: 'pending', sub: `No reply yet from ${r.who} · we’ll remind them in 3 working days` }
+  })
+}
+
+export function offerOf(f: Flags, who: 'khadija' | 'aminu') { return rget<Offer>(f, 'offer:' + who) }
+
+export function useRec() {
+  const app = useApp()
+  const { s, setFlag, account } = app
+  const f = s.flags
+  const get = useCallback(<T,>(k: string) => rget<T>(s.flags, k), [s.flags])
+  const put = useCallback((k: string, v: unknown) => setFlag('rec:' + k, v), [setFlag])
+  const day = recDay(f)
+  const out: Required<RecOut> = { ...DEFAULT_OUT, ...(account?.recOut ?? {}) }
+  const reqCount = posted029(f) ? 0 : 1
+  const invited = !!get<Invites>('invites')
+  return {
+    ...app, f, get, put, day, dayLabel: DAY_LABEL[day], out,
+    reqCount, interviewCount: invited && n(day) <= 9 ? 5 : 0,
+    ai: !!account?.ai,
+    locked: s.plan === 'essentials',
+    invited,
+    shortlist: get<Shortlist>('shortlist'), shortlistDec: get<ShortlistDec>('shortlistDec'),
+    hire: get<Hire>('hire'), hireDec: get<HireDec>('hireDec'),
+    offer: (who: 'khadija' | 'aminu') => offerOf(f, who),
+    putOffer: (o: Offer) => setFlag('rec:offer:' + o.who, o),
+    stage: (c: Cand) => stageOf(f, c),
+    cands: (job: Cand['job']) => candsFor(f, job),
+    time: (id: string) => timeOf(f, id),
+    interviewees: interviewees(f),
+    checks: (id: string) => checksFor(f, id),
+    posted029: posted029(f),
+  }
+}
+
+/* ---------------- Notifications ---------------- */
+type N = Note & { unread: boolean }
+const OFFER_NOTE: Partial<Record<Offer['stage'], [Note['icon'], string, string]>> = {
+  sent: ['CheckCircle', 'Adebayo Okafor (MD) approved {n}’s offer', 'The letter went to {f} with its QR code'],
+  accepted: ['CheckCircle', '{n} accepted the offer', 'Starts Monday 04/01/2027 · start onboarding'],
+  declined: ['XCircle', '{n} declined the offer', '“I’ve accepted a counter-offer from Nestlé.”'],
+  noreply: ['Warning', 'No reply from {n}', 'The reply-by date passed'],
+  'back-ngozi': ['ArrowUUpLeft', 'Ngozi Eze sent {n}’s offer back', 'Change it and send it again'],
+  'back-funke': ['ArrowUUpLeft', 'Funke Adeyemi sent {n}’s offer back', 'Change it and send it again'],
+  notapproved: ['XCircle', 'The MD didn’t approve {n}’s offer', 'Nothing was sent to {f}'],
+}
+const FULL: Record<string, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
+
+/** Tolulope's bell (R4 · 02), with what has happened since. */
+export function recNotes(s: AppState): N[] {
+  const f = s.flags
+  const out: N[] = []
+  const push = (id: string, x: Omit<Note, 'id'>) => out.push({ ...x, id, unread: !s.readNotes.includes(id) })
+  for (const who of ['khadija', 'aminu'] as const) {
+    const o = offerOf(f, who)
+    const t = o && OFFER_NOTE[o.stage]
+    if (o && t) push(`rn-offer-${who}-${o.stage}-${o.round}`, { icon: t[0], title: t[1].replace('{n}', FULL[who]), sub: t[2].replace('{f}', FULL[who].split(' ')[0]), time: 'Just now', to: `/rec/offers/${who}` })
+  }
+  const hd = rget<HireDec>(f, 'hireDec')
+  if (hd && rget<Hire>(f, 'hire')) push('rn-hire-' + hd.status + (rget<Hire>(f, 'hire')?.round ?? 1), hd.status === 'agreed'
+    ? { icon: 'CheckCircle', title: 'Ngozi Eze agreed the hire choice', sub: 'You can prepare the offers', time: hd.at.split(', ')[0], to: '/rec/interviews/hire/sent' }
+    : { icon: 'ArrowUUpLeft', title: 'Ngozi Eze asked for changes to the hire choice', sub: hd.text ?? '', time: hd.at.split(', ')[0], to: '/rec/interviews/hire/sent' })
+  const sd = rget<ShortlistDec>(f, 'shortlistDec')
+  const day = recDay(f)
+  if (sd && n(day) <= 3) push('rn-short-' + sd.status, { icon: 'CheckCircle', title: sd.status === 'swapped' ? 'Ngozi Eze agreed the shortlist, with one change' : 'Ngozi Eze agreed the shortlist', sub: 'You can invite the 5 people now', time: sd.at.split(', ')[0], to: '/rec/interviews/schedule' })
+  const base = n(day) >= 9 ? REC_NOTES.filter((x) => !(x.id === 'rn-joy' && rget(f, 'joy') !== 'asked') && !(x.id === 'rn-ref' && rget(f, 'chk:khadija:ref')) && !(x.id === 'rn-029' && posted029(f))) : []
+  return [...out, ...base.map((x) => ({ ...(x as Note), unread: x.unread && !s.readNotes.includes(x.id) }))]
+}
+
+/** Ngozi's hiring-manager notifications (her Approvals hold the items themselves). */
+export function recHodNotes(s: AppState): N[] {
+  if (s.persona !== 'ngozi') return []
+  const f = s.flags
+  const out: N[] = []
+  const push = (id: string, x: Omit<Note, 'id'>) => out.push({ ...x, id, unread: !s.readNotes.includes(id) })
+  const sl = rget<Shortlist>(f, 'shortlist')
+  if (sl && !rget(f, 'shortlistDec')) push('nh-short-' + (sl.round ?? 1), { icon: 'Stamp', title: 'Shortlist to agree · Sales officer, Kano', sub: '5 people for 2 places · from Tolulope Ade (HR)', time: sl.at.split(', ')[0], to: '/hod/approvals/rec-shortlist' })
+  const h = rget<Hire>(f, 'hire')
+  if (h && !rget(f, 'hireDec')) push('nh-hire-' + h.round, { icon: 'Stamp', title: 'Hire choice to agree · Sales officer, Kano', sub: 'Khadija Umar and Aminu Bello · from Tolulope Ade (HR)', time: h.at.split(', ')[0], to: '/hod/approvals/rec-hire' })
+  const o = offerOf(f, 'khadija')
+  if (o?.stage === 'ngozi') push('nh-offer-' + o.round, { icon: 'Stamp', title: 'Offer memo to approve · Khadija Umar', sub: 'Memo MCG/HRM/2026/446 · from Tolulope Ade (HR)', time: (o.t.prep ?? '').split(', ')[0], to: '/hod/approvals/rec-offer' })
+  return out
+}
