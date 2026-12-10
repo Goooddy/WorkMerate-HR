@@ -15,7 +15,7 @@ import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
 import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
 import { hrRoutes, HrFakeMd } from './screens/hr/routes'
-import { recRoutes } from './screens/rec/routes'
+import { recRoutes, recHodRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -128,6 +128,7 @@ function Root() {
           <Route path="/" element={<RequireAuth><MySpaceGate path="/"><Home /></MySpaceGate></RequireAuth>} />
           {hodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {hrRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {recHodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {recRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />

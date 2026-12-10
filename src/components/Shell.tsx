@@ -18,6 +18,7 @@ import { useHr } from '../screens/hr/state'
 import { HR_SPACE_SUB } from '../data/hr'
 import { REC_SPACE_SUB } from '../data/rec'
 import { useRec } from '../screens/rec/state'
+import { useRecHodItems } from '../screens/rec/Hod'
 import { NoteRow } from './NoteRow'
 
 interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean | 'memos' | 'leave' | 'reqs' | 'interviews' }
@@ -152,6 +153,7 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
   const { waiting: hodWaiting } = useHod()
   const hr = useHr()
   const rec = useRec()
+  const recHod = useRecHodItems()
   const waiting = space === 'hr' ? hr.waiting : hodWaiting
   const counts = space === 'rec' ? { memos: 4, leave: 0, reqs: rec.reqCount, interviews: rec.interviewCount } : { memos: hr.memoCount, leave: hr.leaveCount, reqs: 0, interviews: 0 }
   const here = useLocation().pathname
@@ -184,7 +186,7 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
               return (
                 <Link key={it.to} to={it.to} className={cx('sidenav-item', on && 'on')} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
                   <I weight={on ? 'fill' : 'regular'} />{!collapsed && <span className="grow">{it.label}</span>}
-                  {it.count === true && waiting.length > 0 && !collapsed && <span className="nav-count num" aria-label={`${waiting.length} waiting`}>{waiting.length}</span>}
+                  {it.count === true && (() => { const n = waiting.length + (hod ? recHod.length : 0); return n > 0 && !collapsed && <span className="nav-count num" aria-label={`${n} waiting`}>{n}</span> })()}
                   {typeof it.count === 'string' && counts[it.count] > 0 && !collapsed && <span className="nav-count num" aria-label={`${counts[it.count]} to act on`}>{counts[it.count]}</span>}
                 </Link>
               )

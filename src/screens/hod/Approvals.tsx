@@ -16,6 +16,7 @@ import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
 import { hrOn, hrWord, useHod } from './state'
 import { ResultHead } from '../common'
+import { RecHodList, useRecHodItems } from '../rec/Hod'
 
 const groupsOf = (list: ApItem[]) => GROUP_ORDER.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
 
@@ -242,6 +243,7 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
   const [confirm, setConfirm] = useState(false)
   const failed = q.get('failed') === '1'
   const list = h.waiting
+  const recItems = useRecHodItems()
   const sel = list.find((x) => x.id === selected)
   const bulkable = list.filter((x) => x.bulk)
   useEffect(() => { if (bulk) setPicked(bulkable.map((x) => x.id)) }, [bulk]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -249,7 +251,7 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
   const pickedItems = list.filter((x) => picked.includes(x.id))
   const tabs = (
     <Tabs value={tab} onChange={(v) => { setTab(v); setBulk(false) }} tabs={[
-      { value: 'wait', label: <span className="row gsm">Waiting on you{list.length > 0 && <span className="count-pill num">{list.length}</span>}</span> },
+      { value: 'wait', label: <span className="row gsm">Waiting on you{list.length + recItems.length > 0 && <span className="count-pill num">{list.length + recItems.length}</span>}</span> },
       { value: 'done', label: 'Done' },
     ]} />
   )
@@ -282,8 +284,8 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
   if (loading) body = <Skeleton lines={6} />
   else if (failed) body = <div className="card"><Empty icon={<WarningCircleIcon />} title="Approvals didn’t load" action={<Btn v="secondary" onClick={() => nav('/hod/approvals', { replace: true })}>Try again</Btn>}>Check your connection and try again. Nothing you approved earlier is lost.</Empty></div>
   else if (tab === 'done') body = <DoneList />
-  else if (list.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="Nothing waiting for you">Requests from your team show here, grouped by type. We’ll send you a message when something arrives.</Empty></div>
-  else body = <ApList list={list} selected={sel?.id} bulk={bulk} picked={picked} onPick={(id, on) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id))} onBulk={() => setBulk(true)} onOpen={open} />
+  else if (list.length === 0 && recItems.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="Nothing waiting for you">Requests from your team show here, grouped by type. We’ll send you a message when something arrives.</Empty></div>
+  else body = <div className="stack glg">{!bulk && <RecHodList />}{list.length > 0 && <ApList list={list} selected={sel?.id} bulk={bulk} picked={picked} onPick={(id, on) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id))} onBulk={() => setBulk(true)} onOpen={open} />}</div>
 
   const offline = !h.s.online && (
     <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. This is what was waiting at 08:40. You can approve and reject again when you’re back online.</span></div>

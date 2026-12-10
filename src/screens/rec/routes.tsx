@@ -5,6 +5,8 @@ import { useApp } from '../../store/app'
 import { Page } from '../../components/Shell'
 import { Alert, Btn } from '../../components/ui'
 import { RecHome, RecMe, RecMemos } from './Home'
+import { HodHire, HodHireDone, HodOffer, HodOfferDone, HodShortlist, HodShortlistDone, KhadijaScorecard, KhadijaScorecardSent } from './Hod'
+import { EditOffer, MakeOffer, OfferPage, OffersPage } from './Offers'
 import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
 import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
 import { HireChoice, HireSent, InterviewsPage, InvitesSent, JoyPage, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
@@ -51,7 +53,29 @@ export const recRoutes = [
   R('/rec/candidates/add', <AddCandidate />),
   R('/rec/candidates/add/sent', <CandidateSent />),
   R('/rec/candidates/:id', <CandidatePage />),
+  R('/rec/offers', <OffersPage />),
+  R('/rec/offers/:who', <OfferPage />),
+  R('/rec/offers/:who/new', <MakeOffer />),
+  R('/rec/offers/:who/edit', <EditOffer />),
   R('/rec/*', <RecComingSoon />),
+]
+
+/** Ngozi's hiring-manager pages live in her Head of department workspace. */
+function NgoziOnly({ children }: { children: ReactNode }) {
+  const { account } = useApp()
+  if (account?.role !== 'hod') return <Navigate to="/no-access" replace />
+  return <>{children}</>
+}
+const H = (path: string, element: ReactNode) => ({ path, element: <NgoziOnly>{element}</NgoziOnly> })
+export const recHodRoutes = [
+  H('/hod/approvals/rec-shortlist', <HodShortlist />),
+  H('/hod/approvals/rec-shortlist/done', <HodShortlistDone />),
+  H('/hod/approvals/rec-hire', <HodHire />),
+  H('/hod/approvals/rec-hire/done', <HodHireDone />),
+  H('/hod/approvals/rec-offer', <HodOffer />),
+  H('/hod/approvals/rec-offer/done', <HodOfferDone />),
+  H('/hod/scorecard/khadija', <KhadijaScorecard />),
+  H('/hod/scorecard/khadija/sent', <KhadijaScorecardSent />),
 ]
 
 function RecComingSoon() {

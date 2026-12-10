@@ -210,6 +210,8 @@ export function Scorecard() {
   const [rec, setRec] = useState(saved?.rec ?? '')
   const [notes, setNotes] = useState(saved?.notes ?? 'Strong on retail visits; already knows the Sabon Gari and Kantin Kwari traders. Would need a motorbike allowance.')
   const [tried, setTried] = useState(false)
+  // Once the Kano interviews are booked in the recruitment story, Ngozi's scorecard is for Khadija Umar (R2 · 04).
+  if (h.s.flags['rec:invites']) return <Navigate to="/hod/scorecard/khadija" replace />
   if (h.get('scorecard')) return <Navigate to="/hod/scorecard/sent" replace />
   const missing = SCORE_CRITERIA.some((c) => !scores[c.key]) || !rec
   const submit = () => {

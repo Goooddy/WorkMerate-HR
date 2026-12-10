@@ -32,8 +32,10 @@ export interface RecOut {
   funke?: 'approve' | 'back'
   md?: 'approve' | 'reject'
   leave?: 'approved' | 'rejected'
+  /** 11/12 logins: Aminu declines (default) or doesn't reply by the date */
+  aminu?: 'declined' | 'noreply'
 }
-export const DEFAULT_OUT: Required<RecOut> = { shortlist: 'swap', hire: 'agree', ngozi: 'approve', funke: 'approve', md: 'approve', leave: 'approved' }
+export const DEFAULT_OUT: Required<RecOut> = { shortlist: 'swap', hire: 'agree', ngozi: 'approve', funke: 'approve', md: 'approve', leave: 'approved', aminu: 'declined' }
 
 export interface Shortlist { at: string; names: string[]; note: string; out: 'agree' | 'swap'; due?: number; round?: number }
 export interface ShortlistDec { status: 'agreed' | 'swapped'; out?: string; in?: string; why?: string; at: string }
@@ -74,6 +76,8 @@ export function recBaseline(day: RecDay | '02/12s', out: RecOut = {}): Record<st
   put('offer:aminu', { who: 'aminu', stage: 'md', due: now + REC_DECIDE_AFTER, round: 1, terms: TERMS, out: { ...o, md: 'approve' }, minute: '', t: { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10' } } satisfies Offer)
   if (day === '10/12') return f
   put('offer:khadija', { who: 'khadija', stage: 'accepted', round: 1, terms: TERMS, out: o, minute: 'Agreed. Khadija starts on the Sabon Gari route.', t: { prep: '10/12/2026, 09:40', ngozi: '10/12/2026, 10:15', funke: '10/12/2026, 11:05', md: '10/12/2026, 15:20', sent: '10/12/2026, 15:21', accepted: '11/12/2026, 08:45' } } satisfies Offer)
-  put('offer:aminu', { who: 'aminu', stage: 'declined', round: 1, terms: TERMS, out: o, t: { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10', md: '10/12/2026, 15:25', sent: '10/12/2026, 15:26', declined: '12/12/2026, 13:10' } } satisfies Offer)
+  put('offer:aminu', o.aminu === 'noreply'
+    ? { who: 'aminu', stage: 'noreply', round: 1, terms: TERMS, out: o, t: { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10', md: '10/12/2026, 15:25', sent: '10/12/2026, 15:26' } } satisfies Offer
+    : { who: 'aminu', stage: 'declined', round: 1, terms: TERMS, out: o, t: { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10', md: '10/12/2026, 15:25', sent: '10/12/2026, 15:26', declined: '12/12/2026, 13:10' } } satisfies Offer)
   return f
 }
