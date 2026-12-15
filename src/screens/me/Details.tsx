@@ -8,6 +8,7 @@ import { ResultHead } from '../common'
 import { hrDecision } from '../hr/state'
 import { useApp } from '../../store/app'
 import type { PersonaId } from '../../data/people'
+import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 
 interface Info { dob: string; address: string; street: string; lga: string; state: string; kin: string; kinPhone: string; kinPhoneFull: string }
 export const INFO: Record<PersonaId, Info> = {
@@ -21,11 +22,6 @@ export const INFO: Record<PersonaId, Info> = {
   tolulope: { dob: '11/09/1992', street: '21 Allen Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '21 Allen Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Bisi Ade · mother', kinPhone: '+234 802 ••• 4471', kinPhoneFull: '+234 802 650 4471' },
   zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
 }
-const LGAS: Record<string, string[]> = {
-  Kano: ['Dala', 'Fagge', 'Gwale', 'Kano Municipal', 'Nassarawa', 'Tarauni', 'Ungogo'],
-  Lagos: ['Alimosho', 'Eti-Osa', 'Ikeja', 'Lagos Island', 'Lagos Mainland', 'Surulere'],
-}
-const STATES = ['Kano', 'Lagos', 'Abuja (FCT)', 'Kaduna', 'Ogun', 'Oyo', 'Rivers'].map((x) => ({ value: x, label: x }))
 
 const NEW_PHONE = '+234 812 334 9020'
 const maskPhone = (p: string) => p.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')
@@ -112,7 +108,7 @@ export function ChangeDetails() {
   const send = () => {
     const e: Record<string, string> = {}
     if (!phoneOk(phone)) e.phone = 'Enter a Nigerian number, like +234 812 334 9020.'
-    if (!lga.trim()) e.lga = 'Enter your Local Government Area.'
+    if (!lga.trim()) e.lga = 'Choose your Local Government Area.'
     if (!phoneOk(kinPhone)) e.kinPhone = 'Enter a Nigerian number, like +234 806 221 1190.'
     setErr(e)
     if (Object.keys(e).length) return
@@ -133,8 +129,8 @@ export function ChangeDetails() {
       <div className="form-grid">
         <Field className="full" label="Phone" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
         <Field className="full" label="Street address" value={street} onChange={setStreet} />
-        <Select label="State" required value={state} onChange={(v) => { setState(v); if (v !== state) setLga('') }} options={STATES} title="State" />
-        {LGAS[state] ? <Select label="Local Government Area (LGA)" required value={lga} onChange={setLga} options={LGAS[state].map((x) => ({ value: x, label: x }))} title="Local Government Area (LGA)" error={err.lga} /> : <Field label="Local Government Area (LGA)" required value={lga} onChange={setLga} error={err.lga} />}
+        <Select label="State" required value={state} onChange={(v) => { setState(v); if (v !== state) { setLga(''); setErr({ ...err, lga: '' }) } }} options={STATE_OPTIONS} title="State" />
+        <Select label="Local Government Area (LGA)" required value={lga} onChange={(v) => { setLga(v); setErr({ ...err, lga: '' }) }} options={lgaOptions(state)} title={`Local Government Area (LGA) in ${state}`} error={err.lga} />
         <Field label="Next of kin" value={kin} onChange={setKin} />
         <Field label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
       </div>

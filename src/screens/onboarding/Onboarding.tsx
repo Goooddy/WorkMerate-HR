@@ -4,6 +4,7 @@ import { CheckCircleIcon, CheckIcon, FileTextIcon, DownloadSimpleIcon, XIcon, In
 import { Alert, Btn, Check, DateField, Details, Field, Progress, RadioCards, Select, TextLink, cx } from '../../components/ui'
 import { ContactHrSheet } from '../auth/Activate'
 import { useApp } from '../../store/app'
+import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 
 const STEPS = ['About you', 'IDs for payroll', 'Pension', 'Bank account', 'Documents', 'Your choices', 'Sign', 'Check and send']
 
@@ -152,8 +153,6 @@ export function OnboardingStart() {
   )
 }
 
-const STATES = ['Abia', 'Abuja (FCT)', 'Kaduna', 'Kano', 'Katsina', 'Lagos', 'Ogun', 'Oyo', 'Rivers'].map((v) => ({ value: v, label: v }))
-const LGAS = ['Dala', 'Fagge', 'Gwale', 'Kano Municipal', 'Nassarawa', 'Tarauni', 'Ungogo'].map((v) => ({ value: v, label: v }))
 const RELS = ['Father', 'Mother', 'Spouse', 'Brother', 'Sister', 'Child', 'Other'].map((v) => ({ value: v, label: v }))
 const PFAS = ['ARM Pension Managers', 'Leadway Pensure', 'Stanbic IBTC Pension Managers', 'Premium Pension', 'Access Pensions'].map((v) => ({ value: v, label: v }))
 const BANKS = ['Access Bank', 'First Bank', 'GTBank', 'UBA', 'Zenith Bank', 'Fidelity Bank'].map((v) => ({ value: v, label: v }))
@@ -190,15 +189,15 @@ export function OnboardingStep() {
         <Field label="Personal email" required type="email" value={f.email} onChange={u('email')} error={errs.email} />
         <p className="full body c2">Home address</p>
         <Field className="full" label="Street address" required value={f.street} onChange={u('street')} error={errs.street} />
-        <Select label="State" required value={f.state} onChange={u('state')} options={STATES} help="Your income tax goes to the state you live in" />
-        <Select label="Local Government Area (LGA)" required value={f.lga} onChange={u('lga')} options={LGAS} />
+        <Select label="State" required value={f.state} onChange={(v) => { setF({ ...f, state: v, lga: v === f.state ? f.lga : '' }); setErrs({ ...errs, state: '' }) }} options={STATE_OPTIONS} title="State" help="Your income tax goes to the state you live in" />
+        <Select label="Local Government Area (LGA)" required value={f.lga} onChange={u('lga')} options={lgaOptions(f.state)} title={`Local Government Area (LGA) in ${f.state}`} error={errs.lga} />
         <p className="full body c2">Next of kin</p>
         <Field label="Name" required value={f.kin} onChange={u('kin')} error={errs.kin} />
         <Field label="Email" required type="email" value={f.kinEmail} onChange={u('kinEmail')} error={errs.kinEmail} />
         <Select label="Relationship" required value={f.kinRel} onChange={u('kinRel')} options={RELS} />
         <Field label="Phone" required type="tel" value={f.kinPhone} onChange={u('kinPhone')} error={errs.kinPhone} />
       </div>
-      <Nav step={1} onNext={() => need(['name', 'dob', 'phone', 'email', 'street', 'kin', 'kinEmail', 'kinPhone']) && go()} />
+      <Nav step={1} onNext={() => need(['name', 'dob', 'phone', 'email', 'street', 'lga', 'kin', 'kinEmail', 'kinPhone']) && go()} />
     </CareersLayout>
   )
 
