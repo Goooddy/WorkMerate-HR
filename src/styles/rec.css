@@ -43,3 +43,4 @@ button.careers-file { cursor: pointer; }
 .careers-qr { display: flex; align-items: center; gap: var(--gap-md); padding: var(--inset-md); background: var(--color-bg-surface-subtle); border-radius: var(--radius-md); }
 .careers-done { align-items: center; text-align: center; }
 @media (max-width: 767px) { .careers-job { grid-template-columns: minmax(0, 1fr); } }
+.sec-gap { margin-top: var(--gap-sm); } /* 16 px column gap + 8 = a full 24 px section gap above a label */

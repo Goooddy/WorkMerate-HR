@@ -227,7 +227,7 @@ export function CareersApplyAi() {
         <Field label="Phone" required inputMode="tel" value={phone} onChange={setPhone} />
       </div>
       <div className="careers-file"><span className="t"><span className="n ellipsis">Hadiza Bello CV.pdf</span><span className="small c2">PDF · 260 KB</span></span></div>
-      <h2 className="body c2">How we use your details</h2>
+      <h2 className="body c2 sec-gap">How we use your details</h2>
       <Check checked={keep} onChange={setKeep} sub="So we can tell you about other jobs">Keep my details for 6 months</Check>
       <Check checked={ai} onChange={setAi} sub="A person makes every decision">Let a computer suggest a score</Check>
       <p className="small c2">It reads your CV and suggests a score. A person reads every application and makes every decision. Untick this and a person reads your CV instead.</p>

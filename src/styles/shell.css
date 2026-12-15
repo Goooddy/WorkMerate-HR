@@ -111,6 +111,11 @@
 .page-card > .card:not(.clock-face):not(.pad-md):not(.flush), .page-card > .stack > .card:not(.flush) { box-shadow: none; }
 /* Section labels inside a computer page card are small and grey (Figma desktop sub-pages: "You", "Next of kin", "2026"…) */
 .page-card > h2.h4, .page-card > .stack:not(.card) > h2.h4:first-child, .stack.gsm:not(.card) > h2.h4:first-child, .m-content > h2.h4 { font-size: var(--font-size-body-medium); line-height: var(--line-height-body-medium); font-weight: 400; color: var(--color-text-secondary); }
+/* Space above section labels (Goodness 15/12): wherever a list is split into labelled groups ("My file", "Pay and benefits", "Leave · 1"…),
+   the groups sit a full section gap apart so each label clearly belongs to the list under it, not the one above. */
+.me-grid { display: flex; flex-direction: column; }
+:is(.stack, .me-grid):not(.card):has(> :is(section, .stack):not(.card) > :is(h2.h4, h2.label):first-child),
+:is(.stack, .me-grid):not(.card):has(> :is(section, .stack):not(.card) > .row:first-child > :is(h2.h4, h2.label):first-child) { gap: var(--gap-xl); }
 /* Bell panel on the computer (admin design 88:1852) */
 .bell-pop { right: 0; top: 100%; margin-top: 8px; width: 400px; max-height: none; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .bell-head, .bell-foot { display: flex; align-items: center; gap: var(--gap-md); padding: var(--inset-md) var(--inset-lg); }
