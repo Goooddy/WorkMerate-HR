@@ -22,7 +22,7 @@ export interface Requisition { id: string; title: string; sub: string; status: s
 export const REQUISITIONS: Requisition[] = [
   { id: '029', group: 'ready', title: 'Sales officer · Kano · Grade 4 · 1 place', sub: 'MCG/SAL/2026/029 · Ngozi Eze · approved 08/12/2026 · replaces Tunde Bakare', status: 'Ready to post', tone: 'success', to: '/rec/requisitions/029' },
   { id: 'store-asst', group: 'waiting', title: 'Store assistant · Kano · Grade 2 · 1 place', sub: 'Bala Usman · raised 25/11/2026 · with Funke Adeyemi (HR)', status: 'With HR', tone: 'info' },
-  { id: 'supervisor', group: 'waiting', title: 'Sales supervisor · Lagos HQ · Grade 8 · 1 place', sub: 'Ngozi Eze · raised 02/12/2026 · no vacant place, over budget', status: 'With the MD', tone: 'info', to: '/rec/requisitions/supervisor' },
+  { id: 'supervisor', group: 'waiting', title: 'Sales supervisor · Lagos HQ · Grade 6 · 1 place', sub: 'Ngozi Eze · raised 02/12/2026 · no vacant place, over budget', status: 'With the MD', tone: 'info', to: '/rec/requisitions/supervisor' },
   { id: '021', group: 'posted', title: 'Sales officer · Kano · Grade 4 · 2 places', sub: 'MCG/SAL/2026/021 · approved 14/08/2026 · 38 applicants', status: 'Interviewing', tone: 'info', to: '/rec/jobs/021' },
   { id: '093', group: 'posted', title: 'Store keeper · Kano · Grade 3 · 1 place', sub: 'MCG/OPS/2026/093 · approved 20/11/2026 · 9 applicants', status: 'Live', tone: 'success', to: '/rec/jobs/093/about' },
   { id: 'acct', group: 'filled', title: 'Accountant · Lagos HQ · Grade 6', sub: 'Chidi Nwosu · filled 30/11/2026', status: 'Filled', tone: '' },
@@ -51,9 +51,9 @@ export const REQ_SUPERVISOR = {
     ['Raised by', 'Ngozi Eze, Head of Sales · 02/12/2026'],
     ['Reason', 'New role · more Lagos accounts'],
     ['Needed from', '01/02/2027'],
-    ['Pay range', '₦300,000 – ₦350,000 a month (Grade 8)'],
+    ['Pay range', '₦380,000 – ₦450,000 a month (Grade 6)'],
   ] as [string, string][],
-  note: 'Waiting for Adebayo Okafor (MD) since 02/12/2026. There’s no vacant place and it’s ₦2,850,000 a year over budget, so the MD decides. You can post the job once it’s approved.',
+  note: 'Waiting for Adebayo Okafor (MD) since 02/12/2026. There’s no vacant place and it’s ₦4,050,000 a year over budget, so the MD decides. You can post the job once it’s approved.',
 }
 
 /* ---------------- Post a job (R5 · 03 – 07) ---------------- */

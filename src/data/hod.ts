@@ -428,10 +428,10 @@ export const OVERTIME_CLAIMS = [
 
 /* ---------------- Hiring (D1 · 08, D3) ---------------- */
 export const POSITIONS = [
-  { value: 'so5', label: 'Sales officer · Grade 5', sub: '2 vacant places in Kano', branch: 'Kano', approved: 14, filled: 12, vacant: 2, budget: '₦2,760,000.00', left: '₦6,900,000.00', pay: '₦180,000.00 – ₦230,000.00 a month', grade: 'Grade 5', role: 'Sales officers' },
+  { value: 'so5', label: 'Sales officer · Grade 4', sub: '2 vacant places in Kano', branch: 'Kano', approved: 14, filled: 12, vacant: 2, budget: '₦2,760,000.00', left: '₦6,900,000.00', pay: '₦180,000.00 – ₦230,000.00 a month', grade: 'Grade 4', role: 'Sales officers' },
   { value: 'se6', label: 'Sales executive · Grade 6', sub: '1 vacant place at Lagos HQ', branch: 'Lagos HQ', approved: 8, filled: 7, vacant: 1, budget: '₦3,240,000.00', left: '₦6,900,000.00', pay: '₦220,000.00 – ₦270,000.00 a month', grade: 'Grade 6', role: 'Sales executives' },
   { value: 'sso7', label: 'Senior sales officer · Grade 7', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 4, filled: 4, vacant: 0, budget: '₦3,600,000.00', left: '₦1,350,000.00', pay: '₦260,000.00 – ₦300,000.00 a month', grade: 'Grade 7', role: 'Senior sales officers', over: '₦2,250,000.00' },
-  { value: 'ss8', label: 'Sales supervisor · Grade 8', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 3, filled: 3, vacant: 0, budget: '₦4,200,000.00', left: '₦1,350,000.00', pay: '₦300,000.00 – ₦350,000.00 a month', grade: 'Grade 8', role: 'Sales supervisors', over: '₦2,850,000.00' },
+  { value: 'ss8', label: 'Sales supervisor · Grade 6', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 3, filled: 3, vacant: 0, budget: '₦5,400,000.00', left: '₦1,350,000.00', pay: '₦380,000.00 – ₦450,000.00 a month', grade: 'Grade 6', role: 'Sales supervisors', over: '₦4,050,000.00' },
 ]
 export const REASONS = [
   { value: 'tunde', label: 'Replacing Tunde Bakare (leaving)', sub: 'Leaves 31/12/2026 · his place opens then' },
@@ -441,9 +441,9 @@ export const REASONS = [
   { value: 'cover', label: 'Cover for long leave', sub: 'Fixed term, up to 6 months' },
 ]
 export const REQUISITIONS = [
-  { role: 'Sales officer', where: 'Kano · Grade 5', places: '2', req: 'Approved 14/08/2026', job: 'Posted · 38 applicants', stage: 'Interviews 09/12', tone: 'info', mobileSub: 'Kano · Grade 5 · approved 14/08/2026 · posted, 38 applicants', titleM: 'Sales officer · 2 places', to: '/hod/scorecard' },
-  { role: 'Sales supervisor', where: 'Lagos HQ · Grade 8', places: '1', req: 'With the MD since 02/12/2026', job: 'Not posted yet', stage: 'Waiting for approval', tone: 'warning', mobileSub: 'Lagos HQ · Grade 8 · with the MD since 02/12/2026 · not posted yet', titleM: 'Sales supervisor · 1 place' },
-  { role: 'Sales officer', where: 'Lagos HQ · Grade 5', places: '1', req: 'Approved 03/03/2026', job: 'Closed', stage: 'Filled · Peace Uche', tone: 'success', mobileSub: 'Lagos HQ · Grade 5 · approved 03/03/2026 · closed, filled by Peace Uche', titleM: 'Sales officer · 1 place' },
+  { role: 'Sales officer', where: 'Kano · Grade 4', places: '2', req: 'Approved 14/08/2026', job: 'Posted · 38 applicants', stage: 'Interviews 09/12', tone: 'info', mobileSub: 'Kano · Grade 4 · approved 14/08/2026 · posted, 38 applicants', titleM: 'Sales officer · 2 places', to: '/hod/scorecard' },
+  { role: 'Sales supervisor', where: 'Lagos HQ · Grade 6', places: '1', req: 'With the MD since 02/12/2026', job: 'Not posted yet', stage: 'Waiting for approval', tone: 'warning', mobileSub: 'Lagos HQ · Grade 6 · with the MD since 02/12/2026 · not posted yet', titleM: 'Sales supervisor · 1 place' },
+  { role: 'Sales officer', where: 'Lagos HQ · Grade 4', places: '1', req: 'Approved 03/03/2026', job: 'Closed', stage: 'Filled · Peace Uche', tone: 'success', mobileSub: 'Lagos HQ · Grade 4 · approved 03/03/2026 · closed, filled by Peace Uche', titleM: 'Sales officer · 1 place' },
 ]
 
 /* ---------------- Performance (D5 · 17), Bala ---------------- */
@@ -470,8 +470,8 @@ export const TRANSFER_STAFF_SALES = [
   { value: 'yusuf', label: 'Yusuf Garba', sub: 'MCG-0119 · Sales officer · Kano' },
 ]
 export const MOVE_TO_SALES = [
-  { value: 'saleskano', label: 'Sales · Kano', sub: '2 vacant places at Grade 5' },
-  { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 5', disabled: true },
+  { value: 'saleskano', label: 'Sales · Kano', sub: '2 vacant places at Grade 4' },
+  { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 4', disabled: true },
   { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 55 of 57 filled' },
 ]
 export const NEW_MANAGER_SALES = [
@@ -496,8 +496,8 @@ export const TRANSFER_STAFF = [
 export const MOVE_TO = [
   { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 55 of 57 filled' },
   { value: 'opskano', label: 'Operations · Kano', sub: 'Where she works now', disabled: true },
-  { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 5', disabled: true },
-  { value: 'saleskano', label: 'Sales · Kano', sub: 'No vacant place at Grade 5', disabled: true },
+  { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 4', disabled: true },
+  { value: 'saleskano', label: 'Sales · Kano', sub: 'No vacant place at Grade 4', disabled: true },
 ]
 export const NEW_MANAGER = [
   { value: 'Kemi Adebayo', label: 'Kemi Adebayo', sub: 'Customer service supervisor · Lagos HQ' },
@@ -515,7 +515,7 @@ export const HOD_MEMOS = [
 export const OLD_HOD_MEMOS: Record<string, { body: string }> = {
   'overtime-policy': { body: 'From 01/12/2026, overtime must be approved by the line manager before the shift. Approved overtime is paid at 1.5× the hourly rate, up to 40 hours a month, with the next pay run. Heads of department see overtime claims under Approvals.' },
   'christmas-closure': { body: 'The office closes from Thursday 24/12/2026 and reopens on Monday 04/01/2027. 25/12, 28/12 and 01/01 are public holidays; the other days come from annual leave. Customer desks in Lagos and Kano keep a skeleton team; heads of department agree the rota by 11/12.' },
-  'req-kano': { body: 'Request for two sales officers (Grade 5) for the Kano branch, to cover growth in Kantin Kwari and Sabon Gari markets. Approved by Funke Adeyemi (HR) on 12/08/2026 and Adebayo Okafor (MD) on 14/08/2026. Budget: up to ₦2,760,000.00 a year for each role.' },
+  'req-kano': { body: 'Request for two sales officers (Grade 4) for the Kano branch, to cover growth in Kantin Kwari and Sabon Gari markets. Approved by Funke Adeyemi (HR) on 12/08/2026 and Adebayo Okafor (MD) on 14/08/2026. Budget: up to ₦2,760,000.00 a year for each role.' },
 }
 
 /* ---------------- Notifications (D1 · 55) ---------------- */

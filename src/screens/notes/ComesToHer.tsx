@@ -360,3 +360,24 @@ export function TransferLetter() {
     </Page>
   )
 }
+
+/** E20 · 01 Probation confirmed (Figma 17/12, shown for Peace Uche). */
+export function ProbationConfirmed() {
+  const { s, toast } = useApp()
+  if (s.persona !== 'peace') return <Navigate to="/" replace />
+  return (
+    <Page title="Probation" back="/" backLabel="Home" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your probation is confirmed"><span className="num">You’re permanent from 18/12/2026. Your confirmation letter is in Me › Letters.</span></ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        ['Confirmation letter', <span className="num">MCG/HR/2026/0181 · with a QR code</span>],
+        ['Ngozi’s comments', 'Strong start; opened 14 new retail accounts in Lekki.'],
+        ['Ratings', <span className="num">Does the job well 4 of 5 · Reliable 4 of 5 · Works well with others 5 of 5</span>],
+        ['Signed by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:50</span>],
+      ]} />
+      <div className="stack gsm">
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Opening MCG-HR-2026-0181.pdf…')}>View the letter</Btn>
+        <Btn block v="secondary" to="/">Back to Home</Btn>
+      </div>
+    </Page>
+  )
+}

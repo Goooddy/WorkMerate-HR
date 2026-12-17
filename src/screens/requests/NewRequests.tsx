@@ -137,7 +137,7 @@ function ReceiptPhoto() {
         <div className="r"><span>Service</span><span>₦1,750.00</span></div>
         <hr />
         <div className="r" style={{ fontWeight: 700 }}><span>TOTAL</span><span>₦120,000.00</span></div>
-        <div>Guest: Kunle Ade · Paid by card</div>
+        <div>Guest: Kunle Adebisi · Paid by card</div>
       </div>
     </div>
   )
@@ -235,7 +235,8 @@ export function ExpenseStatus({ r }: { r: Req }) {
   if (r.status === 'approved') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{m.name} approved your claim. {d.paid ? `${amt} was paid on ${String(d.paid)}.` : `${amt} is paid with your December pay on 24/12.`}</ResultHead>
+        {/* E13 · 08 (Figma 15/12): Kunle's claim is over ₦100,000, so Finance checks it and payroll pays it by transfer. */}
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{d.paid ? `${m.name} approved your claim. ${amt} was paid on ${String(d.paid)}.` : d.big ? `${m.name} approved your ${amt} ${String(d.type).toLowerCase()} claim. As it’s over ₦100,000, Chidi Nwosu (Finance) checks it next. Then payroll pays it by transfer before pay day.` : `${m.name} approved your claim. ${amt} is paid with your December pay on 24/12.`}</ResultHead>
         <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? 'Approved. Thanks for the receipts.')]]} />
         <Btn block to="/requests">Back to Requests</Btn>
       </Page>
@@ -245,7 +246,7 @@ export function ExpenseStatus({ r }: { r: Req }) {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{m.name} didn’t approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 02/12 – 03/12/2026' : ' · ' + String(d.date)}`]]} />
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 30/11 – 02/12/2026' : ' · ' + String(d.date)}`]]} />
         <div className="stack gsm">
           <Btn block onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })}>Edit claim</Btn>
           <Btn block v="secondary" to="/requests">Back to Requests</Btn>

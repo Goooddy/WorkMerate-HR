@@ -110,7 +110,7 @@ export function BlockView({ b }: { b: Block }) {
           <div className="r"><span>Service</span><span>₦1,750.00</span></div>
           <hr />
           <div className="r"><b>TOTAL</b><b>₦120,000.00</b></div>
-          <div className="small">Guest: Kunle Ade · Paid by card</div>
+          <div className="small">Guest: Kunle Adebisi · Paid by card</div>
         </div>
       )
   }

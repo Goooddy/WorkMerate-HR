@@ -18,7 +18,7 @@ import { AppraisalsPage, SelfReview, SelfReviewSent, GoalsPage, UpdateGoal, Impr
 import { ChangeSaving, Borrow, JoinCoop, JoinForm } from './screens/coop/CoopMore'
 import { NotificationSettings } from './screens/home/Notifications'
 import { useParams } from 'react-router-dom'
-import { QueryPage, QuerySent, OutcomePage, AppealPage, GuaranteePage, AppraisalResult, StaffSurvey, SurveyDone, TransferPage, TransferLetter } from './screens/notes/ComesToHer'
+import { QueryPage, QuerySent, OutcomePage, AppealPage, GuaranteePage, AppraisalResult, StaffSurvey, SurveyDone, TransferPage, ProbationConfirmed, TransferLetter } from './screens/notes/ComesToHer'
 import { MePage, Beneficiaries, ChangeBeneficiaries, ChangeBank, PensionPage, ExtraPension, NhfPage } from './screens/me/Me'
 
 export const employeeRoutes: { path: string; element: ReactNode }[] = [
@@ -138,6 +138,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/notifications/survey', element: <StaffSurvey /> },
   { path: '/notifications/survey/done', element: <SurveyDone /> },
   { path: '/transfer', element: <TransferPage /> },
+  { path: '/probation', element: <ProbationConfirmed /> },
   { path: '/transfer/letter', element: <TransferLetter /> },
 ]
 

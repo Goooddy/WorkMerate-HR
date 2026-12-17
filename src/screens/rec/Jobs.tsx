@@ -105,7 +105,7 @@ export function RequisitionSupervisor() {
   const mobile = useIsMobile()
   const btn = <Btn block={mobile} disabled>Post this job</Btn>
   return (
-    <Page title="Requisition" dTitle="Sales supervisor · Lagos HQ" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Lagos HQ · Grade 8 · 1 place" bar={mobile ? btn : undefined}>
+    <Page title="Requisition" dTitle="Sales supervisor · Lagos HQ" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Lagos HQ · Grade 6 · 1 place" bar={mobile ? btn : undefined}>
       <Details variant="stacked-boxed" rows={REQ_SUPERVISOR.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
       <Alert tone="warning" title="Waiting for the MD"><span className="num">{REQ_SUPERVISOR.note}</span></Alert>
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}

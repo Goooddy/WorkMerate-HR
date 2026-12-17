@@ -23,6 +23,7 @@ const BASE: Record<PersonaId, LeaveBase> = {
     ],
   },
   aisha: { annualTotal: 13, annualLeft: 13, sick: [12, 12], casual: [5, 5], taken: [], note: 'Annual leave is counted from your start date, 04/05/2026.' },
+  peace: { annualTotal: 11, annualLeft: 11, sick: [12, 12], casual: [5, 5], taken: [], note: 'Annual leave is counted from your start date, 18/06/2026.' },
   kunle: {
     annualTotal: 20, annualLeft: 11, sick: [12, 12], casual: [5, 5],
     taken: [

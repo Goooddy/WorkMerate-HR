@@ -318,7 +318,7 @@ export function PostJob() {
           <Field label="Job title" required value={title} onChange={setTitle} error={req(title)} />
           <Select label="Location" required value={loc} onChange={setLoc} options={['Kano', 'Lagos HQ', 'Abuja'].map((x) => ({ value: x, label: x }))} />
           <Select label="Job type" required value={type} onChange={setType} options={['Full-time', 'Part-time', 'Contract'].map((x) => ({ value: x, label: x }))} />
-          <Field label="Pay range" required value={pay} onChange={setPay} help="Grade 5 band" error={req(pay)} />
+          <Field label="Pay range" required value={pay} onChange={setPay} help="Grade 4 band" error={req(pay)} />
           <DateField label="Applications close" required value={closes} onChange={setCloses} help="At least 14 days from posting" />
           <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
           <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
@@ -364,7 +364,7 @@ export function MakeOffer() {
   const mobile = useIsMobile()
   const sent = !!h.get('offer:aisha')
   const [start, setStart] = useState('04/05/2026')
-  const [grade, setGrade] = useState('Grade 5 · Step 2')
+  const [grade, setGrade] = useState('Grade 4 · Step 2')
   const [to, setTo] = useState('Ngozi Eze · Head of Sales')
   const [prob, setProb] = useState('6 months')
   const [reply, setReply] = useState('24/04/2026')
@@ -381,7 +381,7 @@ export function MakeOffer() {
             <h2 className="h3">Terms</h2>
             <div className="form-grid">
               <DateField label="Start date" required value={start} onChange={setStart} />
-              <Select label="Grade and step" required value={grade} onChange={setGrade} options={['Grade 5 · Step 1', 'Grade 5 · Step 2', 'Grade 5 · Step 3'].map((x) => ({ value: x, label: x }))} />
+              <Select label="Grade and step" required value={grade} onChange={setGrade} options={['Grade 4 · Step 1', 'Grade 4 · Step 2', 'Grade 4 · Step 3'].map((x) => ({ value: x, label: x }))} />
               <Select label="Reports to" required value={to} onChange={setTo} options={['Ngozi Eze · Head of Sales', 'Bisi Alade · Sales supervisor'].map((x) => ({ value: x, label: x }))} />
               <Select label="Probation" required value={prob} onChange={setProb} options={['3 months', '6 months'].map((x) => ({ value: x, label: x }))} />
             </div>
@@ -389,7 +389,7 @@ export function MakeOffer() {
           <section className="card pad-xl stack gmd">
             <h2 className="h3">Monthly pay</h2>
             <Details rows={[...OFFER_PAY.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">₦220,000</span>, 'total']]} />
-            <Alert tone="success">Inside the Grade 5 band (₦180,000 – ₦230,000). Matches what she asked for.</Alert>
+            <Alert tone="success">Inside the Grade 4 band (₦180,000 – ₦230,000). Matches what she asked for.</Alert>
             <div className="form-grid">
               <DateField label="Reply by" required value={reply} onChange={setReply} help="The link stops working after this date" />
               <Select label="Letter template" required value={tpl} onChange={setTpl} options={['Offer letter · Sales staff', 'Offer letter · General'].map((x) => ({ value: x, label: x }))} />

@@ -7,7 +7,7 @@ export interface StaffRow { id: string; initials: string; name: string; title: s
 
 /** H2 · 01: the first page of the directory, A to Z. */
 export const STAFF: StaffRow[] = [
-  { id: 'aisha', initials: 'AL', name: 'Aisha Lawal', title: 'Sales officer', staffId: 'MCG-0231', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 1', joined: '04/05/2026', status: 'On probation', tone: 'warning' },
+  { id: 'aisha', initials: 'AL', name: 'Aisha Lawal', title: 'Sales officer', staffId: 'MCG-0231', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 2', joined: '04/05/2026', status: 'On probation', tone: 'warning' },
   { id: 'adebayo', initials: 'AO', name: 'Adebayo Okafor', title: 'Managing Director', staffId: 'MCG-0001', dept: 'Management', branch: 'Lagos HQ', grade: 'Grade 12 · Step 1', joined: '02/01/2014', status: 'Active', tone: 'success' },
   { id: 'bala', initials: 'BU', name: 'Bala Usman', title: 'Head of Operations', staffId: 'MCG-0044', dept: 'Operations', branch: 'Kano', grade: 'Grade 9 · Step 3', joined: '15/08/2017', status: 'Active', tone: 'success' },
   { id: 'chidi', initials: 'CN', name: 'Chidi Nwosu', title: 'Finance manager', staffId: 'MCG-0058', dept: 'Finance', branch: 'Lagos HQ', grade: 'Grade 9 · Step 2', joined: '03/02/2018', status: 'Active', tone: 'success' },
@@ -179,7 +179,7 @@ export const AISHA_TASKS = [
   ['Issue phone and motorbike', 'Assets', 'YG', 'Yusuf Garba', 'Admin', '04/05', 'Not started'],
   ['Plan first-week route', '', 'NE', 'Ngozi Eze', 'Head of Sales', '04/05', 'Not started'],
 ]
-export const AISHA_RECORD: Rows = [['Staff ID', 'MCG-0252'], ['Department', 'Human resources · Kano'], ['Grade', 'Grade 5 · Step 2'], ['Gross a month', '₦220,000'], ['Bank', 'GTBank ****4412'], ['First payroll', 'May 2026 · pay date 29/05/2026']]
+export const AISHA_RECORD: Rows = [['Staff ID', 'MCG-0252'], ['Department', 'Human resources · Kano'], ['Grade', 'Grade 4 · Step 2'], ['Gross a month', '₦220,000'], ['Bank', 'GTBank ****4412'], ['First payroll', 'May 2026 · pay date 29/05/2026']]
 export const AISHA_TAX_EX = { reason: 'Applied for a tax ID, waiting for Kano IRS', details: 'She applied at the Kano IRS Nassarawa office on 24/04/2026. Acknowledgement slip uploaded.', by: '29/05/2026' }
 export const AISHA_DOCS = {
   signed: [['Contract', 'Signed 27/04/2026 · she typed her full name'], ['Non-disclosure agreement (NDA)', 'Signed 27/04/2026']],
@@ -193,7 +193,7 @@ export const REC_KPIS = [['Open jobs', '3', ''], ['Applicants in April', '118', 
 export const JOBS = [
   { title: 'Store keeper', where: 'Operations · Kano · Grade 3', status: 'Approved · not posted', tone: 'warning' as Tone, apps: '—', closes: '—', mgr: ['BU', 'Bala Usman', 'Operations manager'], post: true },
   { title: 'Accountant', where: 'Finance · Lagos · Grade 6', status: 'Live', tone: 'success' as Tone, apps: '46', closes: '15/05/2026', mgr: ['CN', 'Chidi Nwosu', 'Finance manager'] },
-  { title: 'Sales officer', where: 'Sales · Kano · Grade 5', status: 'Live', tone: 'success' as Tone, apps: '57', closes: '30/04/2026', mgr: ['NE', 'Ngozi Eze', 'Head of Sales'], offer: true },
+  { title: 'Sales officer', where: 'Sales · Kano · Grade 4', status: 'Live', tone: 'success' as Tone, apps: '57', closes: '30/04/2026', mgr: ['NE', 'Ngozi Eze', 'Head of Sales'], offer: true },
   { title: 'Driver', where: 'Admin · Abuja · Grade 2', status: 'Live', tone: 'success' as Tone, apps: '15', closes: '08/05/2026', mgr: ['YG', 'Yusuf Garba', 'Admin manager'] },
 ]
 export const REQUISITIONS = [
@@ -215,7 +215,7 @@ export const JOB_POST = {
   criteria: ['Communication', 'Field sales experience', 'Knows Kano markets', 'Hausa fluency'],
 }
 export const OFFER_PAY: Rows = [['Basic', '₦110,000'], ['Housing', '₦55,000'], ['Transport', '₦33,000'], ['Motorbike allowance', '₦22,000']]
-export const OFFER_LETTER = 'We are pleased to offer you the role of Sales officer (Grade 5, Step 2) in our Kano sales team, starting on Monday 04/05/2026. You will report to Ngozi Eze, Head of Sales. Your gross pay is ₦220,000 a month, made up of basic, housing, transport and a motorbike allowance. The first 6 months are probation. Please accept or decline online by 24/04/2026.'
+export const OFFER_LETTER = 'We are pleased to offer you the role of Sales officer (Grade 4, Step 2) in our Kano sales team, starting on Monday 04/05/2026. You will report to Ngozi Eze, Head of Sales. Your gross pay is ₦220,000 a month, made up of basic, housing, transport and a motorbike allowance. The first 6 months are probation. Please accept or decline online by 24/04/2026.'
 
 /* ---------------- Letters (H3 · 01 – 10, H13 · 02) ---------------- */
 export const LETTER_KPIS = [['Waiting for you', '3', ''], ['Issued in November', '112', ''], ['Issued automatically', '71%', ''], ['Average time to issue', '22 min', 'Target under 5 min']]

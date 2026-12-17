@@ -255,12 +255,12 @@ export const HR_APPROVALS: HrItem[] = [
     id: 'req-029', group: 'Hiring', who: 'Ngozi Eze', initials: 'NE', role: 'Head of Sales · Lagos', toMd: true,
     line: 'Requisition · Sales officer, Kano', date: '04/12', topTitle: 'Job requisition', status: 'Waiting for you',
     blocks: [
-      { t: 'head', label: 'Job requisition · memo MCG/SAL/2026/029', value: 'Sales officer · Grade 5 · Kano', sub: 'Needed from 01/02/2027 · replacing Tunde Bakare (leaving)' },
+      { t: 'head', label: 'Job requisition · memo MCG/SAL/2026/029', value: 'Sales officer · Grade 4 · Kano', sub: 'Needed from 01/02/2027 · replacing Tunde Bakare (leaving)' },
       { t: 'checks', title: 'Checked against the plan and budget', items: [
         { ok: true, title: 'An approved place is vacant', sub: 'Sales · Kano: 14 approved, 12 filled, 2 vacant' },
         { ok: true, title: 'Within the 2027 Sales salary budget', sub: 'Up to ₦2,760,000 a year for this role · ₦6,900,000 left' },
       ] },
-      { t: 'section', title: 'From Ngozi', rows: [['Pay range', '₦180,000 – ₦230,000 a month · set by Grade 5'], ['Anything HR should know?', 'Must speak Hausa and have field sales experience in Kano markets.']] },
+      { t: 'section', title: 'From Ngozi', rows: [['Pay range', '₦180,000 – ₦230,000 a month · set by Grade 4'], ['Anything HR should know?', 'Must speak Hausa and have field sales experience in Kano markets.']] },
       { t: 'alert', text: 'After you, it goes to Adebayo Okafor (MD). The job can’t be posted until he approves.' },
     ],
     approveLabel: 'Approve', rejectLabel: 'Send back', rejectWord: 'returned',
@@ -269,7 +269,7 @@ export const HR_APPROVALS: HrItem[] = [
     approved: { title: 'Sent to the MD', text: 'Adebayo Okafor (MD) approves it next. Ngozi has been told. You can post the job once he approves.',
       rows: [['Memo', 'MCG/SAL/2026/029'], ['Approved by', 'Funke Adeyemi (HR) · 07/12/2026, 10:10'], ['Next', 'Adebayo Okafor (MD)']] },
     rejected: { title: 'Sent back to Ngozi', text: 'Ngozi edits the requisition and sends it again. It doesn’t go to the MD until then.',
-      rows: [['What to fix', 'Add the main duties so I can write the job advert.'], ['Requisition', 'Sales officer · Grade 5 · Kano · from 01/02/2027']] },
+      rows: [['What to fix', 'Add the main duties so I can write the job advert.'], ['Requisition', 'Sales officer · Grade 4 · Kano · from 01/02/2027']] },
     approvedToast: 'Requisition sent to Adebayo Okafor (MD). Ngozi has been told.',
     rejectedToast: 'Requisition sent back to Ngozi.',
     at: '07/12/2026, 10:10', done: { approved: 'Requisition · approved · with the MD', rejected: 'Requisition · sent back to Ngozi', md: { approved: 'Requisition · approved · MD approved 08/12', rejected: 'Requisition · the MD didn’t approve' } },

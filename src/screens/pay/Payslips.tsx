@@ -30,7 +30,7 @@ const regular = (id: string, name: string, paid: string): Slip => ({
 
 export const SLIPS: Slip[] = [
   {
-    id: '2027-01', name: 'January', year: 2027, paid: 'Pay day 25/01', paidFull: '25/01/2027', net: '₦189,148.00', preview: true,
+    id: '2027-01', name: 'January', year: 2027, paid: 'Pay day 25/01', paidFull: '25/01/2027', net: '₦189,148.00', preview: true, bank: 'Access Bank ••••7781',
     earnings: BASE_EARN, gross: '₦310,000.00',
     deductions: [
       { k: 'PAYE (income tax)', v: '₦32,252.00', note: 'Lower from January: your rent relief (₦180,000 a year) is applied. Paid to Kano State, where you live.' },
@@ -40,10 +40,12 @@ export const SLIPS: Slip[] = [
     total: '₦120,852.00', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%). No National Housing Fund (NHF) this month: you stopped it from January.',
   },
   {
-    id: '2026-12', name: 'December', year: 2026, paid: 'Pay day 24/12', paidFull: '24/12/2026', net: '₦385,790.50', preview: true,
-    earnings: [...BASE_EARN, { k: 'Leave allowance', v: '₦186,000.00', note: '10% of your yearly basic, paid each December.' }], gross: '₦496,000.00',
-    deductions: [{ k: 'PAYE (income tax)', v: '₦67,734.50', note: 'Higher this month: the tax on your leave allowance is taken now. Paid to Kano State, where you live.' }, PENSION, NHF, COOP],
-    total: '₦110,209.50', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%). Your staff loan repayments start with January’s pay.',
+    // E2 · 13 (Figma 15/12): overtime added, paid to the new Access Bank account.
+    id: '2026-12', name: 'December', year: 2026, paid: 'Pay day 24/12', paidFull: '24/12/2026', net: '₦390,484.53', preview: true, bank: 'Access Bank ••••7781',
+    earnings: [...BASE_EARN, { k: 'Leave allowance', v: '₦186,000.00', note: '10% of your yearly basic, paid with your annual leave (22/12 – 31/12).' },
+      { k: 'Overtime · 2 h 10 min', v: '₦5,724.43', note: 'Thursday 03/12, at 1.5 times your hourly pay, approved by Bala Usman.' }], gross: '₦501,724.43',
+    deductions: [{ k: 'PAYE (income tax)', v: '₦68,764.90', note: 'Higher this month: the tax on your leave allowance and overtime is taken now. Paid to Kano State, where you live.' }, PENSION, NHF, COOP],
+    total: '₦111,239.90', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%). Your staff loan repayments start with January’s pay.',
   },
   {
     persona: 'kunle', bank: 'Zenith Bank ••••2045', id: 'kunle-2026-12', name: 'December', year: 2026, paid: 'Pay day 24/12', paidFull: '24/12/2026', net: '₦184,273.09', preview: true,

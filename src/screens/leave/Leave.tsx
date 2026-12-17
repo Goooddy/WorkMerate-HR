@@ -472,7 +472,7 @@ export function LeaveBalance() {
       <div className="stack gsm">
         <h2 className="label c2">2026</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Your yearly leave', <span className="num">{L.annualTotal} days · Grade 5</span>],
+          ['Your yearly leave', <span className="num">{L.annualTotal} days · {s.persona === 'aisha' || s.persona === 'peace' ? 'Grade 4' : 'Grade 5'}</span>],
           ['Carried from 2025', <span className="num">0 days</span>],
           ['Earned so far', <span className="num">18.3 days · 1.67 a month. You can book all {L.annualTotal} now.</span>],
           ['Taken', <span className="num">{taken} days</span>],

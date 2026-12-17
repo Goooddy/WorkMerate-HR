@@ -5,7 +5,7 @@
 
 export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo' | 'olumide'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'peace' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo' | 'olumide'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -67,6 +67,16 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     phone: '+234 806 554 2210', phoneMasked: '+234 806 ••• 2210',
     story: 'New starter from Mon 04/05/2026 · step-by-step onboarding',
     coopMember: false, newStarter: true, leaving: false,
+  },
+  // E20 · 01 (Figma 17/12): Peace Uche, whose probation Ngozi and HR confirmed.
+  peace: {
+    id: 'peace', first: 'Peace', last: 'Uche', initials: 'PU', staffId: 'MCG-0246',
+    title: 'Sales officer', dept: 'Sales', location: 'Head office, Lagos',
+    manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
+    email: 'peace.uche@mcgeorgeconsulting.com', personalEmail: 'peace.uche@gmail.com',
+    phone: '+234 809 412 6620', phoneMasked: '+234 809 ••• 6620',
+    story: 'Probation confirmed · permanent from 18/12/2026',
+    coopMember: false, newStarter: false, leaving: false,
   },
   zainab: {
     id: 'zainab', first: 'Zainab', last: 'Ibrahim', initials: 'ZI', staffId: 'MCG-0158',
@@ -210,6 +220,7 @@ export const ACCOUNTS: Account[] = [
   { email: PEOPLE.aisha.email, password: DEMO_PASSWORD, role: 'employee', persona: 'aisha', label: 'New staff: onboarding, no payslips yet', start: '/onboarding' },
   { email: PEOPLE.kunle.email, password: DEMO_PASSWORD, role: 'employee', persona: 'kunle', label: 'Staff on an improvement plan, disciplinary outcome' },
   { email: PEOPLE.tunde.email, password: DEMO_PASSWORD, role: 'employee', persona: 'tunde', label: 'Staff who resigned, leaving 31/12' },
+  { email: PEOPLE.peace.email, password: DEMO_PASSWORD, role: 'employee', persona: 'peace', label: 'Staff whose probation was just confirmed', start: '/probation' },
   { email: PEOPLE.zainab.email, password: DEMO_PASSWORD, role: 'employee', persona: 'zainab', label: 'Colleague asked to guarantee a car loan' },
   { email: 'essentials.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', plan: 'essentials', label: 'Halima on the Essentials plan (no loans or cooperative)' },
   { email: 'interest.demo@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'employee', persona: 'halima', interest: true, label: 'Halima when McGeorge charges 5% interest on staff loans', start: '/loans/staff' },
