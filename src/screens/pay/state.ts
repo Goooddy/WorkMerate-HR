@@ -41,11 +41,11 @@ export const DECIDE_TEXT: Record<string, { chidi?: [string, string, string?]; md
   corr: { chidi: ['', 'His signed offer letter is Step 2. Step 3 was in the first draft HR withdrew. No correction is needed.', '28/12/2026, 11:02'] },
   oneoff: { chidi: ['', 'The acting memo covers 05/10 to 20/11 only. Please pay ₦61,333.33 for those days, not two full months.', '08/12/2026, 16:05'] },
   settle: { md: ['', 'Hold it until his laptop and ID card are returned. HR’s clearance list shows them as handed in, but IT hasn’t confirmed.', '23/12/2026, 10:40'] },
-  emeka: { chidi: ['', 'Emeka already has a staff loan repaying ₦45,000.00 a month. With this advance his deductions go over one-third of pay. Ask HR to reduce it to ₦90,000.00.', '21/12/2026, 15:10'] },
-  loan: { chidi: ['', '', '09/12/2026, 10:20'] },
+  emeka: { chidi: ['', 'Emeka still owes ₦50,000.00 on his June advance. A second advance needs the Managing Director’s written reason first (Labour Act, section 4).', '21/12/2026, 17:40'] },
+  loan: { chidi: ['', 'The bank name check failed. Confirm her account with HR before we pay.', '09/12/2026, 10:20'] },
   nhf: { chidi: ['', 'The schedule shows 2 staff who stopped NHF in November. Take them out and send it again.', '21/12/2026, 17:30'] },
-  society: { chidi: ['', 'The schedule is ₦20,000.00 more than the cooperative’s own list. Check with Yetunde Bakare before we pay.', '02/12/2026, 11:15'] },
-  expense: { chidi: ['', 'The receipt shows 3 nights but the claim is for 4. Pay 3 nights by transfer and ask Kunle for the 4th receipt.', '08/12/2026, 14:20'] },
+  society: { chidi: ['', 'The schedule lists 101 members but the total is for 102. Ask Yetunde Bakare to send the corrected schedule first.', '26/11/2026, 17:10'] },
+  expense: { chidi: ['', 'It isn’t urgent. Pay it with his December pay on 24/12, like other refunds under ₦200,000.00.', '08/12/2026, 13:40'] },
   leave: { chidi: ['', 'We close the year-end accounts that week. Please take 04/01 – 07/01/2027 instead.', '18/12/2026, 16:40'] },
   grade: { md: ['', 'Hold the Grade 5 change until the 2027 budget is approved in March. Send it again then.', '23/12/2026, 11:00'] },
 }
@@ -72,7 +72,9 @@ export function flowState(f: Flags, key: string): FlowState {
 }
 
 /** Who decides the next step, and what they decide when they're a stand-in. */
-export function standInOutcome(sent: Sent, who: Who): 'approved' | 'rejected' {
+export function standInOutcome(sent: Sent, who: Who, key?: string): 'approved' | 'rejected' {
+  // Figma F4 · 24–30: Chidi doesn’t approve Emeka Obi’s second advance (he still owes on June’s).
+  if (key === 'emeka' && sent.round === 1) return 'rejected'
   const out = sent.out?.[who]
   return out === 'rejected' && sent.round === 1 ? 'rejected' : 'approved'
 }
@@ -123,8 +125,8 @@ export function usePay() {
     stage, left: toFix(f), waiting,
     locked: s.plan === 'essentials',
     memoCount: pget(f, 'memo:kunle') ? 1 : 2,
-    loanCount: flowState(f, 'emeka') === 'none' ? 1 : 0,
-    expCount: pget(f, 'exp:added') ? 0 : 3,
+    loanCount: (flowState(f, 'emeka') === 'none' ? 1 : 0) + (flowState(f, 'loan') === 'none' ? 1 : 0),
+    expCount: (pget(f, 'exp:added') ? 0 : 3) + (flowState(f, 'expense') === 'none' && !pget(f, 'exp:kunle') ? 1 : 0),
     statCount: (flowState(f, 'nhf') === 'none' ? 1 : 0) + 1,
   }
 }
@@ -139,10 +141,16 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
   if (who === 'ibrahim') {
     const st = runStage(f, ACCOUNTS.find((a) => a.email === s.accountEmail))
     if (flowState(f, 'nhf') === 'none') out.push({ key: 'nhf', what: 'NHF for November', sub: 'Send for approval · Federal Mortgage Bank of Nigeria', from: 'Statutory schedule', fromSub: 'From the November pay run', amount: '₦640,500.00', since: '26/11/2026', status: 'Send', to: '/payroll/statutory/nhf' })
-    if (!pget(f, 'rent:kemi')) out.push({ key: 'rent', what: 'Rent relief · Kemi Adebayo', sub: 'Tenancy agreement · ₦1,800,000.00 a year', from: 'Kemi Adebayo', fromSub: 'Operations · Lagos HQ', amount: '₦360,000.00', since: '17/12/2026', status: 'Check', to: '/payroll/approvals/rent-kemi', homeSub: 'Tenancy agreement · ₦1,800,000.00 a year · sent 17/12' })
+    if (!pget(f, 'rent:kemi')) out.push({ key: 'rent', what: 'Rent relief · Kemi Adebayo', sub: 'Tenancy agreement · ₦1,800,000.00 a year', from: 'Kemi Adebayo', fromSub: 'Operations · Lagos HQ', amount: '₦360,000.00', since: '17/12/2026', status: 'Check', to: '/payroll/approvals/rent/kemi', homeSub: 'Tenancy agreement · ₦1,800,000.00 a year · sent 17/12' })
     if (!pget(f, 'exp:added')) out.push({ key: 'exp', what: '3 expenses for December pay', sub: 'Bala Usman, Hauwa Sani, Ngozi Eze', from: 'Approved claims', fromSub: 'Heads of department', amount: '₦164,300.00', since: '17/12/2026', status: 'Add', to: '/payroll/expenses/december', homeSub: 'Bala Usman, Hauwa Sani, Ngozi Eze · ₦164,300.00' })
     if (['none', 'rejected'].includes(flowState(f, 'emeka'))) out.push({ key: 'emeka', what: 'Salary advance · Emeka Obi', sub: 'Pay out · Chidi Nwosu gives second approval', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '₦150,000.00', since: '18/12/2026', status: 'Pay out', to: '/payroll/loans/emeka', homeSub: '₦150,000.00 · Managing Director (MD) approved 18/12' })
     if (['none', 'rejected'].includes(flowState(f, 'settle'))) out.push({ key: 'settle', what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · clearance done 18/12', from: 'Funke Adeyemi', fromSub: 'HR manager', amount: '₦212,290.91', since: '18/12/2026', status: 'Prepare', to: '/payroll/runs/leavers/tunde', homeSub: '₦212,290.91 · leaves 31/12/2026' })
+    const rh = pget<{ status: string }>(f, 'rent:halima')
+    if (!rh) out.push({ key: 'rent-halima', what: 'Rent relief · Halima Bello', sub: 'Tenancy agreement · ₦900,000.00 a year · sent 05/12/2026, 18:52', from: 'Halima Bello', fromSub: 'Customer service · Kano', amount: '₦180,000.00', since: '05/12/2026', status: 'Check', to: '/payroll/approvals/rent/halima' })
+    if (!pget(f, 'nhfnote:halima')) out.push({ key: 'nhf-halima', what: 'National Housing Fund (NHF) stopped · Halima Bello', sub: 'For you to note · from January 2027 pay · 05/12/2026, 18:55', from: 'Halima Bello', fromSub: 'Customer service · Kano', amount: '—', since: '05/12/2026', status: 'Note', to: '/payroll/approvals/nhf-halima' })
+    if (['none', 'rejected'].includes(flowState(f, 'loan'))) out.push({ key: 'loan', what: 'Staff loan · Halima Bello', sub: 'Pay out · 12 months · ₦50,000.00 a month', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '₦600,000.00', since: '08/12/2026', status: 'Pay out', to: '/payroll/loans/halima' })
+    if (flowState(f, 'society') === 'none' || (flowState(f, 'society') === 'approved' && !pget(f, 'society:paid'))) out.push({ key: 'society', what: 'Cooperative · November remittance', sub: 'McGeorge Staff Cooperative · 102 members', from: 'Yetunde Bakare', fromSub: 'Cooperative secretary', amount: '₦1,335,000.00', since: '26/11/2026', status: 'Pay', to: flowState(f, 'society') === 'approved' ? '/payroll/cooperative/pay/record' : '/payroll/cooperative/pay' })
+    if (flowState(f, 'expense') === 'none' && !pget(f, 'exp:kunle')) out.push({ key: 'expense', what: 'Expense · Kunle Adebisi', sub: 'Hotel · Abuja client visit · choose how it’s paid', from: 'Chidi Nwosu', fromSub: 'Finance · approved 07/12', amount: '₦120,000.00', since: '07/12/2026', status: 'Pay', to: '/payroll/expenses' })
     const left = toFix(f)
     if (st === 'notstarted') out.push({ key: 'run', what: 'December pay run · not started', sub: 'Pay date 24/12/2026', from: 'Pre-run checks', fromSub: 'Bank file by 23/12, 15:00', amount: '—', since: '21/12/2026', status: 'Start', to: '/payroll/runs/start', homeSub: 'Pay date 24/12/2026 · bank file by 23/12, 15:00' })
     else if (st === 'checks' || st === 'failed') out.push({ key: 'run', what: left ? `December pay run · fix ${left} issues` : 'December pay run · ready to submit', sub: 'Checks run 21/12/2026, 08:10', from: 'Pre-run checks', fromSub: 'Submit by 22/12, 12:00', amount: '₦59,062,476.89', since: '21/12/2026', status: left ? 'To fix' : 'Submit', to: '/payroll/runs/dec', homeSub: 'Checked 21/12/2026, 08:10 · submit by 22/12, 12:00' })
@@ -159,8 +167,8 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
     if (flowState(f, 'corr') === 'chidi') push('corr', { what: 'Correction · Bello Sule', sub: 'Reversal and correction run · second approval', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦7,990.00', since: '28/12/2026', status: 'Approve', to: '/payroll/approvals/corr' })
     if (flowState(f, 'oneoff') === 'chidi') push('oneoff', { what: 'One-off payment · Musa Danjuma', sub: 'Arrears · acting allowance October–November', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦80,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/oneoff' })
     if (flowState(f, 'loan') === 'chidi') push('loan', { what: 'Payout · Halima Bello’s staff loan', sub: 'Second approval · approved by the Managing Director 08/12', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦600,000.00', since: '09/12/2026', status: 'Approve', to: '/payroll/approvals/loan' })
-    if (flowState(f, 'society') === 'chidi') push('society', { what: 'Cooperative · pay the society for November', sub: 'McGeorge Staff Cooperative', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦1,355,000.00', since: '01/12/2026', status: 'Approve', to: '/payroll/approvals/society' })
-    if (flowState(f, 'expense') === 'chidi') push('expense', { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel, Abuja client visit', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦86,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/expense' })
+    if (flowState(f, 'society') === 'chidi') push('society', { what: 'Cooperative · pay the society for November', sub: 'McGeorge Staff Cooperative', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦1,335,000.00', since: '01/12/2026', status: 'Approve', to: '/payroll/approvals/society' })
+    if (flowState(f, 'expense') === 'chidi') push('expense', { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel, Abuja client visit', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦120,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/expense' })
     return out
   }
   if (flowState(f, 'run') === 'md') push('run', { what: 'Pay run · December 2026', sub: '207 staff · finance review by Chidi Nwosu', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/md-run' })
@@ -180,8 +188,8 @@ export function sentWaiting(s: AppState): WaitItem[] {
     emeka: { what: 'Payout · Emeka Obi’s salary advance', sub: 'Salary advance', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦150,000.00', since: '21/12/2026', to: '/payroll/loans/emeka/sent' },
     loan: { what: 'Payout · Halima Bello’s staff loan', sub: 'Staff loan', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦600,000.00', since: '09/12/2026', to: '/payroll/loans/halima/sent' },
     nhf: { what: 'Remittance · NHF for November', sub: 'Federal Mortgage Bank of Nigeria', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦640,500.00', since: '21/12/2026', to: '/payroll/statutory/nhf/sent' },
-    society: { what: 'Cooperative · pay the society', sub: 'November deductions', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦1,355,000.00', since: '01/12/2026', to: '/payroll/cooperative/pay/sent' },
-    expense: { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel claim', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦86,000.00', since: '08/12/2026', to: '/payroll/expenses/kunle/sent' },
+    society: { what: 'Cooperative · pay the society', sub: 'November deductions', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦1,335,000.00', since: '01/12/2026', to: '/payroll/cooperative/pay/sent' },
+    expense: { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel claim', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦120,000.00', since: '08/12/2026', to: '/payroll/expenses/kunle/sent' },
     grade: { what: 'Grade change · Grade 5', sub: 'From 01/04/2027', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '+₦1,240,000.00 a month', since: '22/12/2026', to: '/payroll/structures/grade5/sent' },
   }
   return Object.keys(L).filter((k) => { const st = flowState(f, k); return st === 'chidi' || st === 'md' }).map((k) => ({ key: k, ...L[k], status: flowState(f, k) === 'md' ? 'With the MD' : 'With Chidi Nwosu' }))
@@ -193,7 +201,7 @@ export function doneItems(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): (WaitIt
   const NAMES: Record<string, [string, string]> = {
     run: ['December pay run', '₦59,062,476.89'], corr: ['Correction · Bello Sule', '₦7,990.00'], oneoff: ['One-off payment · Musa Danjuma', '₦80,000.00'],
     settle: ['Final settlement · Tunde Bakare', '₦212,290.91'], emeka: ['Payout · Emeka Obi’s salary advance', '₦150,000.00'], loan: ['Payout · Halima Bello’s staff loan', '₦600,000.00'],
-    nhf: ['Remittance · NHF for November', '₦640,500.00'], society: ['Cooperative · pay the society', '₦1,355,000.00'], expense: ['Expense transfer · Kunle Adebisi', '₦86,000.00'],
+    nhf: ['Remittance · NHF for November', '₦640,500.00'], society: ['Cooperative · pay the society', '₦1,335,000.00'], expense: ['Expense transfer · Kunle Adebisi', '₦120,000.00'],
     leave: ['Leave · Ibrahim Musa', '—'], grade: ['Grade change · Grade 5', '+₦1,240,000.00 a month'],
   }
   const out: (WaitItem & { tone: string })[] = []

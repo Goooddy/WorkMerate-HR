@@ -119,8 +119,8 @@ function payHits(has: (h: string) => boolean): Hit[] {
       { group: 'Pay and loans', title: 'December 2026 payslip (draft)', sub: 'Net ₦390,484.53 · leave allowance and overtime', to: '/payroll/runs/dec/register', icon: <ReceiptIcon /> },
       { group: 'Pay and loans', title: 'Staff loan · ₦600,000.00', sub: 'Repayments from January 2027', to: '/payroll/loans/halima', icon: <HandCoinsIcon />, status: 'Paid 09/12/2026', tone: 'success' },
       { group: 'Pay and loans', title: 'Bank account · Access Bank ••••7781', sub: 'Approved 04/12 · used from December pay', to: '/payroll/runs/dec', icon: <BankIcon />, status: 'Applied', tone: 'success' },
-      { group: 'Changes that affect pay', title: 'Rent relief · tenancy agreement', sub: 'From January 2027 · checked 08/12/2026', to: '/payroll/changes/rent-halima', icon: <PercentIcon />, status: 'Applied', tone: 'success' },
-      { group: 'Changes that affect pay', title: 'National Housing Fund (NHF) stopped', sub: 'From January 2027 · recorded 05/12, 18:55', to: '/payroll/changes/nhf-halima', icon: <PercentIcon /> },
+      { group: 'Changes that affect pay', title: 'Rent relief · tenancy agreement', sub: 'From January 2027 · checked 08/12/2026', to: '/payroll/approvals/rent/halima', icon: <PercentIcon />, status: 'Applied', tone: 'success' },
+      { group: 'Changes that affect pay', title: 'National Housing Fund (NHF) stopped', sub: 'From January 2027 · recorded 05/12, 18:55', to: '/payroll/approvals/nhf-halima', icon: <PercentIcon /> },
     )
   }
   PAY_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })

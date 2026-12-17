@@ -11,6 +11,10 @@ import {
   PayRuns, StartRun, RunPage, FixBello, FixHauwa, Register, SubmitRun, MarkPaid, RunComplete, Reverse, ReverseSent, NovRun, JanRun,
   OneOffs, NewOneOff, OneOffSent, Leavers, TundeSettlement, TundeSent,
 } from './Runs'
+import {
+  PayLoans, LoanPage, OwnAdvance, PayoutApproval, PayoutNo, PayoutDone, PayCooperative, PaySociety, SocietySent, SocietyRecord, SocietyDone, CoopDecember,
+  RentCheck, RentNo, RentDone, NhfNote, PayExpenses, KunleExpense,
+} from './Money'
 
 function PayOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -58,6 +62,26 @@ export const payRoutes = [
   R('/payroll/runs/leavers', <Leavers />),
   R('/payroll/runs/leavers/tunde', <TundeSettlement />),
   R('/payroll/runs/leavers/tunde/sent', <TundeSent />),
+  R('/payroll/approvals/rent/:who', <RentCheck />),
+  R('/payroll/approvals/rent/:who/no', <RentNo />),
+  R('/payroll/approvals/rent/:who/done', <RentDone />),
+  R('/payroll/approvals/nhf-halima', <NhfNote />),
+  R('/payroll/approvals/:flow', <PayoutApproval />),
+  R('/payroll/approvals/:flow/no', <PayoutNo />),
+  R('/payroll/approvals/:flow/done', <PayoutDone />),
+  R('/payroll/loans', <PayLoans />),
+  R('/payroll/loans/ibrahim', <OwnAdvance />),
+  R('/payroll/loans/:who', <LoanPage />),
+  R('/payroll/loans/:who/sent', <LoanPage />),
+  R('/payroll/cooperative', <PayCooperative />),
+  R('/payroll/cooperative/december', <CoopDecember />),
+  R('/payroll/cooperative/pay', <PaySociety />),
+  R('/payroll/cooperative/pay/sent', <SocietySent />),
+  R('/payroll/cooperative/pay/record', <SocietyRecord />),
+  R('/payroll/cooperative/pay/done', <SocietyDone />),
+  R('/payroll/expenses', <PayExpenses />),
+  R('/payroll/expenses/december', <PayExpenses />),
+  R('/payroll/expenses/kunle/sent', <KunleExpense />),
   R('/payroll/accounting', <PayAccounting />),
   R('/payroll/me', <PayMe />),
   R('/payroll/*', <PayComingSoon />),

@@ -38,7 +38,7 @@ export function PayDriver() {
           const elsewhere = pres.current.some((p) => p.persona === persona)
           if (cur.persona === persona || elsewhere) break
           if (now < prevT + PAY_DECIDE_AFTER) break
-          const out = standInOutcome(sent as Sent, who)
+          const out = standInOutcome(sent as Sent, who, key)
           const txt = DECIDE_TEXT[key]?.[who]
           const status: Dec['status'] = out === 'approved' ? 'approved' : key === 'run' && who === 'chidi' ? 'returned' : 'rejected'
           w[`pay:dec:${key}:${who}`] = { status, text: status === 'approved' ? (txt?.[0] || undefined) : txt?.[1], at: txt?.[2] ?? '21/12/2026, 17:20', round: sent.round, t: now } satisfies Dec
