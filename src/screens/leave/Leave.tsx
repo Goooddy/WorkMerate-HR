@@ -126,7 +126,8 @@ function useLeaveForm() {
   const hod = account?.role === 'hod'
   const hr = account?.role === 'hr'
   const rec = account?.role === 'rec'
-  const coverOpts = rec ? HOD_COVER.tolulope : hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
+  const pay = account?.role === 'payroll'
+  const coverOpts = pay ? [{ value: 'Ifeoma Chukwu', label: 'Ifeoma Chukwu', sub: 'Accountant · in that week' }] : rec ? HOD_COVER.tolulope : hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
   const nav = useNavigate()
   const loc = useLocation()
   const L = leaveFor(s)
@@ -168,8 +169,8 @@ function useLeaveForm() {
     addRequest({
       id, persona: s.persona, type: 'leave', title: `${kindLabel(kind)} · ${days} day${days === 1 ? '' : 's'}`, sub: `${short(from)} – ${short(to)} · waiting for ${m.name}`,
       status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: rec ? 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.' : hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
-      data: { kind, from, to, days, cover, phone, sentAt: `${fmtDate(TODAY)}, 10:05`, autoDecide: rec ? account?.recOut?.leave ?? 'approved' : hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
+      rejectReason: pay ? 'Year-end close needs you on 29–31/12 for the December remittances and the audit pack. Could you take 04/01 – 07/01 instead?' : rec ? 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.' : hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
+      data: { kind, from, to, days, cover, phone, sentAt: pay ? "21/12/2026, 10:05" : `${fmtDate(TODAY)}, 10:05`, autoDecide: pay ? account?.payOut?.chidi ?? 'approved' : rec ? account?.recOut?.leave ?? 'approved' : hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -235,7 +236,11 @@ function useLeaveForm() {
       )}
     </>
   )
-  const hodNote = recNote || hrNote || hod && (
+  // F13 · 18: the payroll officer's own leave goes to Chidi Nwosu, never to himself.
+  const payNote = pay && (
+    <Details variant="stacked-boxed" rows={[['Goes to', `${m.name} · your manager`], ['Pay run', <span className="num">December is paid on 24/12, before you go</span>]]} />
+  )
+  const hodNote = payNote || recNote || hrNote || hod && (
     <>
       <p className="small c2">You head {person.dept}, so this goes to {m.name} ({m.title}), not to you. HR is told once he approves.</p>
       {s.plan === 'full' && (
@@ -289,7 +294,7 @@ export function LeaveStatus({ r }: { r: Req }) {
     toast({ text: 'Leave request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: { ...d } }) })
     nav('/leave')
   }
-  if ((r.persona === 'funke' || r.persona === 'tolulope') && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
+  if ((r.persona === 'funke' || r.persona === 'tolulope' || r.persona === 'ibrahim') && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/leave" backLabel="Leave" width="narrow" noHeading>
@@ -354,7 +359,9 @@ function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
   const days = Number(d.days)
   const bal = y27 ? `${20 - days} days` : undefined
   const rec = r.persona === 'tolulope'
-  const O = rec
+  const O = r.persona === 'ibrahim'
+    ? { name: 'Chidi Nwosu', role: 'finance manager', title: 'Finance manager', rec: 'Tolulope Ade', her: 'Chidi’s', at: String(d.decidedAt ?? '21/12/2026, 17:45'), recAt: '21/12/2026, 18:00', cover: String(d.minute ?? 'Ifeoma covers the bank confirmations.') }
+    : rec
     ? { name: 'Funke Adeyemi', role: 'HR manager', title: 'HR manager', rec: 'Hauwa Sani', her: 'Her', at: '10/12/2026, 08:30', recAt: '10/12/2026, 08:45', cover: 'Hauwa runs your interviews while you’re away.' }
     : { name: 'Adebayo Okafor', role: 'MD', title: 'Managing Director', rec: 'Tolulope Ade', her: 'His', at: '08/12/2026, 09:00', recAt: '08/12/2026, 09:20', cover: 'Tolulope covers your approvals while you’re away.' }
   if (r.status === 'approved') {

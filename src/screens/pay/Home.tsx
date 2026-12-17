@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import {
   MoneyIcon, WarningIcon, BankIcon, HandCoinsIcon, PercentIcon, UserPlusIcon, TrayIcon, LockIcon, ArrowsLeftRightIcon,
   BellIcon, GearIcon, SignOutIcon, UserCircleIcon, ReceiptIcon, CalendarBlankIcon, CertificateIcon, FlowArrowIcon, BookOpenTextIcon,
-  ScalesIcon, PackageIcon, ClipboardTextIcon, PackageIcon as AuditIcon,
+  ScalesIcon, PackageIcon, ClipboardTextIcon, WalletIcon,
 } from '@phosphor-icons/react'
 import { Page, useSwitchSpace } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Kpi, Row, Skeleton, useLoading } from '../../components/ui'
@@ -13,6 +13,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { greeting } from '../home/Home'
 import { usePay } from './state'
 import { Stepper, runSteps } from './parts'
+import { leaveFor } from '../../data/leave'
 
 const runBtn: Record<string, [string, string]> = {
   none: ['Start a pay run', '/payroll/runs/start'], notstarted: ['Start December pay run', '/payroll/runs/start'], checking: ['Continue December pay run', '/payroll/runs/dec'],
@@ -140,7 +141,7 @@ function ChidiHome() {
               <h2 className="label c2">Coming up</h2>
               <div className="list card flush">
                 <Row lead={<ScalesIcon />} leadPlain title="Close November" sub="After NHF is paid (due 25/12) · reconcile PAYE (income tax), pension, NHF and NSITF" end={<Badge tone="info">January</Badge>} to="/payroll/reconciliation" />
-                <Row lead={<AuditIcon />} leadPlain title="Audit pack · October 2026" sub={<span className="num">Ready to download since 13/11/2026</span>} to="/payroll/audit" />
+                <Row lead={<PackageIcon />} leadPlain title="Audit pack · October 2026" sub={<span className="num">Ready to download since 13/11/2026</span>} to="/payroll/audit" />
                 <Row lead={<PercentIcon />} leadPlain title="Form H1 returns for 2026" sub={<span className="num">Due 31/01/2027 · Lagos and Kano</span>} end={<Badge>January</Badge>} to="/payroll/statutory/returns" />
               </div>
             </section>
@@ -165,66 +166,52 @@ export function PayAccounting() {
   )
 }
 
-/* ---------------- Me (F13 · 11/12) ---------------- */
+/* ---------------- Me (F13 · 12) ---------------- */
 export function PayMe() {
   const p = usePay()
   const go = useSwitchSpace()
   const nav = useNavigate()
-  const work: { icon: ReactNode; title: string; sub: string; to: string }[] = [
-    { icon: <UserCircleIcon />, title: 'My profile', sub: 'Details, bank, next of kin', to: '/me' },
-    { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
-    { icon: <CalendarBlankIcon />, title: 'Leave', sub: '14 days of annual leave left', to: '/leave' },
-    { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
-  ]
   return (
-    <Page title="Me" dTitle="Your account" tab noHeading>
+    <Page title="Me" sub="Your account and settings" tab>
       <div className="row gmd person-head">
         <Avatar initials={p.person.initials} size="lg" />
-        <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{p.person.first} {p.person.last}</span><span className="small c2 num">{p.person.title} · {p.person.location} · {p.person.staffId}</span></div>
+        <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{p.person.first} {p.person.last}</span><span className="small c2 num">{p.person.title} · {p.person.dept} · {p.person.location}</span></div>
       </div>
-      {!p.md && (
-        <section className="stack gsm">
-          <h2 className="label c2">My work</h2>
-          <div className="list">{work.map((w) => <Row key={w.title} lead={w.icon} title={w.title} sub={w.sub} onClick={() => go('me', w.to)} />)}</div>
-        </section>
-      )}
-      <section className="stack gsm">
-        <h2 className="label c2">App</h2>
-        <div className="list">
-          {!p.md && <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="See only your own things" onClick={() => go('me')} />}
-          {!p.md && <Row lead={<GearIcon />} title="Payroll settings" sub={p.chidi ? 'Pay day, approvals and limits' : 'Pay day, approvals and limits · view only'} to="/payroll/settings" />}
-          <Row lead={<BellIcon />} title="Notifications" sub="App, email and SMS" to="/me/notifications" />
-          <Row lead={<GearIcon />} title="Your settings" sub="Appearance, password and devices" to="/me/settings" />
-          <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
-        </div>
-      </section>
+      <div className="list card flush">
+        {!p.md && <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />}
+        {!p.md && <Row lead={<GearIcon />} title="Payroll settings" sub="Pay day, cut-off, finance review, reminders" to="/payroll/settings" />}
+        <Row lead={<BellIcon />} title="Notifications" sub="In the app, by email and by text" to="/notifications/settings" />
+        <Row lead={<LockIcon />} title="Sign-in and security" sub="Texted code on new devices" to="/me/security" />
+        <Row className="danger" lead={<SignOutIcon />} title="Sign out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
+      </div>
     </Page>
   )
 }
 
-/* ---------------- My space Home (F13 · 15/16) ---------------- */
+/* ---------------- My space Home (F13 · 16) ---------------- */
 export function PayMySpaceHome() {
   const p = usePay()
   const nav = useNavigate()
   const loading = useLoading()
-  const go = useSwitchSpace()
-  const open = p.s.requests.filter((x) => x.persona === p.s.persona && x.status === 'waiting')
+  const L = leaveFor(p.s)
+  const booked = L.booked.filter((r) => r.data?.kind === 'annual' && r.status === 'approved').reduce((n, r) => n + Number(r.data?.days), 0)
   return (
     <Page title="Home" tab noHeading>
       <div className="stack g2xs">
         <h1 className="h2 only-mobile">{greeting()}, {p.person.first}</h1>
         <h1 className="h1 only-desktop">{greeting()}, {p.person.first}</h1>
       </div>
-      {loading ? <Skeleton lines={3} kpis={3} /> : (
+      <Alert tone="info" title="You’re in My space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
+      {loading ? <Skeleton lines={3} kpis={2} /> : (
         <>
           <div className="kpi-grid">
-            <Kpi label="Leave balance" value={<span className="num">14 days</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
-            <Kpi label="Last net pay" value={<span className="num">₦268,410.00</span>} meta="November · paid 25/11/2026" icon={<MoneyIcon />} link="See payslips" to="/payslips" />
-            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing waiting'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+            <Kpi label="Annual leave left" value={<span className="num">{L.annualLeft - booked} days</span>} meta={<span className="num">Of {L.annualTotal} for 2026</span>} icon={<CalendarBlankIcon />} link="Request leave" to="/leave/new" />
+            <Kpi label="Next payslip" value={<span className="num">24/12/2026</span>} meta="December 2026" icon={<ReceiptIcon />} link="Payslips" to="/payslips" />
           </div>
-          <div className="list">
-            <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Chidi Nwosu (finance manager), not to you" onClick={() => nav('/leave/new')} />
-            <Row lead={<ArrowsLeftRightIcon />} title="Switch back to Payroll and finance" sub="Pay runs, approvals and journals" onClick={() => go('payroll')} />
+          <div className="list card flush">
+            <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Chidi Nwosu" onClick={() => nav('/leave/new')} />
+            <Row lead={<ReceiptIcon />} title="Payslips" sub="Your own pay only" to="/payslips" />
+            <Row lead={<WalletIcon />} title="Salary advance" sub={<span className="num">₦75,000.00 left · ends January 2027</span>} to="/loans" />
           </div>
         </>
       )}
@@ -233,11 +220,3 @@ export function PayMySpaceHome() {
 }
 
 /** Payroll pages not built yet. */
-export function PayComingSoon() {
-  return (
-    <Page title="Coming in the next batch" back="/payroll" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Coming in the next batch">This part of Payroll and finance is being built now. Home, Approvals and pay runs already work.</Alert>
-      <Btn to="/payroll">Back to Home</Btn>
-    </Page>
-  )
-}

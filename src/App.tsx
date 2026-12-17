@@ -50,6 +50,8 @@ function FakeApprovers() {
     const approverHere = (r: (typeof s.requests)[number]) => {
       const owner = APPROVALS.find((a) => a.reqId === r.id)?.owner
       if (owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)) return true
+      // Ibrahim's own leave waits for Chidi Nwosu when he is signed in elsewhere (F13 · 22).
+      if (r.persona === 'ibrahim' && r.type === 'leave' && present.some((p) => p.persona === 'chidi')) return true
       // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
       if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true
       // Once the manager has approved, a request HR decides waits for Funke when she is signed in elsewhere.

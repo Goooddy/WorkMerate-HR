@@ -47,7 +47,7 @@ export const DECIDE_TEXT: Record<string, { chidi?: [string, string, string?]; md
   society: { chidi: ['', 'The schedule lists 101 members but the total is for 102. Ask Yetunde Bakare to send the corrected schedule first.', '26/11/2026, 17:10'] },
   expense: { chidi: ['', 'It isn’t urgent. Pay it with his December pay on 24/12, like other refunds under ₦200,000.00.', '08/12/2026, 13:40'] },
   leave: { chidi: ['', 'We close the year-end accounts that week. Please take 04/01 – 07/01/2027 instead.', '18/12/2026, 16:40'] },
-  grade: { md: ['', 'Hold the Grade 5 change until the 2027 budget is approved in March. Send it again then.', '23/12/2026, 11:00'] },
+  grade: { md: ['', 'Hold this until the 2027 budget is signed in March. Send it again then.', '29/12/2026, 09:40'] },
 }
 
 export const pget = <T,>(f: Flags, k: string) => f['pay:' + k] as T | undefined
@@ -160,7 +160,8 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
   }
   const push = (key: string, it: Omit<WaitItem, 'key'>) => out.push({ key, ...it })
   if (who === 'chidi') {
-    if (flowState(f, 'leave') === 'chidi') push('leave', { what: 'Leave · Ibrahim Musa', sub: 'Annual · 28/12 – 31/12/2026 · 3 working days', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '—', since: '18/12/2026', status: 'Approve', to: '/payroll/approvals/leave', home: 'Leave · Ibrahim Musa', homeSub: 'Annual leave · 28/12 – 31/12/2026 · 3 working days' })
+    const lv = s.requests.find((r) => r.persona === 'ibrahim' && r.type === 'leave' && r.status === 'waiting')
+    if (lv) push('leave', { what: 'Leave · Ibrahim Musa', sub: `${String(lv.data?.kind) === 'annual' ? 'Annual' : 'Leave'} · ${String(lv.data?.from).slice(0, 5)} – ${String(lv.data?.to)} · ${lv.data?.days} working days`, from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '—', since: String(lv.data?.sentAt ?? '18/12/2026').slice(0, 10), status: 'Approve', to: `/payroll/approvals/leave/${lv.id}`, home: 'Leave · Ibrahim Musa', homeSub: `${String(lv.data?.from).slice(0, 5)} – ${String(lv.data?.to)} · ${lv.data?.days} working days` })
     if (flowState(f, 'nhf') === 'chidi') push('nhf', { what: 'Remittance · NHF for November', sub: 'National Housing Fund (NHF) · Federal Mortgage Bank of Nigeria', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦640,500.00', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/nhf', home: 'Remittance · National Housing Fund (NHF) for November', homeSub: '₦640,500.00 to Federal Mortgage Bank of Nigeria · due 25/12' })
     if (flowState(f, 'emeka') === 'chidi') push('emeka', { what: 'Payout · Emeka Obi’s salary advance', sub: 'Second approval · approved by the Managing Director 18/12', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦150,000.00', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/emeka', homeSub: '₦150,000.00 · second approval · from Ibrahim 21/12, 11:40' })
     if (flowState(f, 'run') === 'chidi') push('run', { what: 'Finance review · December pay run', sub: '207 staff · before the Managing Director’s second approval', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Review', to: '/payroll/approvals/run', homeSub: '₦59,062,476.89 net · 207 staff · from Ibrahim Musa 21/12, 16:10' })
@@ -173,7 +174,7 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
   }
   if (flowState(f, 'run') === 'md') push('run', { what: 'Pay run · December 2026', sub: '207 staff · finance review by Chidi Nwosu', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/md-run' })
   if (flowState(f, 'settle') === 'md') push('settle', { what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · paid through payroll', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦212,290.91', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/md-settle' })
-  if (flowState(f, 'grade') === 'md') push('grade', { what: 'Grade change · Grade 5 from 01/04/2027', sub: 'Salary structure · 64 staff', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '+₦1,240,000.00 a month', since: '22/12/2026', status: 'Approve', to: '/payroll/approvals/md-grade' })
+  if (flowState(f, 'grade') === 'md') push('grade', { what: 'Grade change · Grade 5 from 01/04/2027', sub: 'Salary structure · 38 staff · 8% on every part of pay', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '+₦942,400.00 a month', since: '28/12/2026', status: 'Approve', to: '/payroll/approvals/md-grade' })
   return out
 }
 
@@ -190,7 +191,7 @@ export function sentWaiting(s: AppState): WaitItem[] {
     nhf: { what: 'Remittance · NHF for November', sub: 'Federal Mortgage Bank of Nigeria', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦640,500.00', since: '21/12/2026', to: '/payroll/statutory/nhf/sent' },
     society: { what: 'Cooperative · pay the society', sub: 'November deductions', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦1,335,000.00', since: '01/12/2026', to: '/payroll/cooperative/pay/sent' },
     expense: { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel claim', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦120,000.00', since: '08/12/2026', to: '/payroll/expenses/kunle/sent' },
-    grade: { what: 'Grade change · Grade 5', sub: 'From 01/04/2027', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '+₦1,240,000.00 a month', since: '22/12/2026', to: '/payroll/structures/grade5/sent' },
+    grade: { what: 'Grade change · Grade 5', sub: 'From 01/04/2027', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '+₦942,400.00 a month', since: '28/12/2026', to: '/payroll/structures/grade5/sent' },
   }
   return Object.keys(L).filter((k) => { const st = flowState(f, k); return st === 'chidi' || st === 'md' }).map((k) => ({ key: k, ...L[k], status: flowState(f, k) === 'md' ? 'With the MD' : 'With Chidi Nwosu' }))
 }
@@ -202,7 +203,7 @@ export function doneItems(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): (WaitIt
     run: ['December pay run', '₦59,062,476.89'], corr: ['Correction · Bello Sule', '₦7,990.00'], oneoff: ['One-off payment · Musa Danjuma', '₦80,000.00'],
     settle: ['Final settlement · Tunde Bakare', '₦212,290.91'], emeka: ['Payout · Emeka Obi’s salary advance', '₦150,000.00'], loan: ['Payout · Halima Bello’s staff loan', '₦600,000.00'],
     nhf: ['Remittance · NHF for November', '₦640,500.00'], society: ['Cooperative · pay the society', '₦1,335,000.00'], expense: ['Expense transfer · Kunle Adebisi', '₦120,000.00'],
-    leave: ['Leave · Ibrahim Musa', '—'], grade: ['Grade change · Grade 5', '+₦1,240,000.00 a month'],
+    leave: ['Leave · Ibrahim Musa', '—'], grade: ['Grade change · Grade 5', '+₦942,400.00 a month'],
   }
   const out: (WaitItem & { tone: string })[] = []
   for (const k of Object.keys(NAMES)) {

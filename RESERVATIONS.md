@@ -193,3 +193,27 @@
 | 184 | Recruiter · R15 · 08 | “Choose an acting officer” for booked interviews has no screen. | Opens Interviews. | should fix |
 | 185 | Recruiter · R14 · 06 – 09 | No design for “Fix something AI got wrong”, waiting on the test, or “See her answers”. | Simple sheets and a waiting row; the test marks itself about 20 s later. | nice to have |
 | 186 | Recruiter · R14 · 03 / 05 | No way into the AI set-up or suggested order from the job is shown. | A small “AI suggests an order” card on job 029’s pipeline when the add-on is on. | should fix |
+| 187 | Payroll · F7·01 / F7·02 | Home shows the December run already in checks while Pay runs shows Not started | Prototype starts Not started; Home KPIs as Figma, stepper and button follow the live stage | should fix |
+| 188 | Payroll · All pages | Flows are dated 26/11, 08/12, 09/12, 21/12 and 28/12 | One story day (21/12) with Figma's own timestamps kept on each item | should fix |
+| 189 | Payroll · F4·01 / F7·01 | Home says 1 loan to pay out (Emeka) but Halima's loan payout (09/12) is also demoable | Both appear under To pay out; the KPI counts them live | nice to have |
+| 190 | Payroll · F4·02 | Balance-after figures have no thousands separator (₦550000.00) | Shown as ₦550,000.00 | should fix |
+| 191 | Payroll · F4·17 | Second approver list offers the MD, but the flows only go to Chidi | MD option shown but disabled ("only when Chidi is away") | should fix |
+| 192 | Payroll · F4·21 → F4·03 | No screen for Ibrahim recording the loan payout after approval | Approval leads straight to "Paid out" | should fix |
+| 193 | Payroll · F4·36–40 | Ibrahim's own advance (20/10) prepared by Chidi is in the past | Built as a read-only record under Running (Your own); Chidi's prepare screen not built | nice to have |
+| 194 | Payroll · F4·24–30 | Emeka's payout has only the "don't approve" outcome | Stand-in Chidi always declines it first time; real Chidi can approve | nice to have |
+| 195 | Payroll · F7·01 | Home lists "Rent relief · Kemi Adebayo" but Figma has no screens for Kemi | Kemi uses Halima's check screen (F11·04) with invented details (MCG-0233, landlord, address) | should fix |
+| 196 | Payroll · F8·05 | Choosing "With December pay" for Kunle has no next screen | Adds it to December pay with a toast | nice to have |
+| 197 | Payroll · F8·07 | No "transfer approved" result for Chidi | Built in the style of F4·21 | nice to have |
+| 198 | Payroll · F5·27 / F5·29 | Pension upload and "waiting for PFAs" are earlier days (01/12, 03/12) | Built the confirmed state (F5·31) only; the earlier states are summarised in its details | nice to have |
+| 199 | Payroll · F5·34 / S3·22 | Overdue is dated 26/12, after the story day | Built as a page that shows the overdue view until NHF is paid; Chidi gets the 20/12 reminder note | nice to have |
+| 200 | Payroll · F6·02 | Filing the Lagos return is dated 12/01/2027, after the December run | Allowed on the story day; the Annual returns tab still says the December run isn't done until it is | should fix |
+| 201 | Payroll · F5·01 | Schedules tab has no frame of its own | Built as a simple list of the month's schedules (PAYE Kano, PAYE Lagos, pension, NHF, WHT) | should fix |
+| 202 | Payroll · F12 · 02 | Mapping page doesn't say who may change it | Only Chidi (finance controller) sees Change; Ibrahim sees a view-only note | should fix |
+| 203 | Payroll · F12 · 10 | Journal list shows December entries before the run is approved | Entries appear as the run, NHF payment and pay-out actually happen | nice to have |
+| 204 | Payroll · F12 · 18 | Reconciliation shows NHF as paid 22/12 even if NHF isn't paid yet | Kept as Figma so Chidi can close November on his own | should fix |
+| 205 | Payroll · F12 · 32 | Only November has a pack screen; October "Ready" row has no detail | October downloads straight away | nice to have |
+| 206 | Payroll · F13 · 22 – 30 | Ibrahim's own leave status and result reuse the HR manager's own-leave screens, not the exact F13 · 26 / 30 frames | Same steps and wording pattern; Chidi's minute and time come from his decision | nice to have |
+| 207 | Payroll · F13 · 18 | No frame shows Chidi already holding Ibrahim's leave when he signs in | Ibrahim sends it first; Chidi sees it live (or the stand-in decides ~20 s later) | nice to have |
+| 208 | Payroll · F2 · 03 | "Add a grade" (Grade 13) has no MD approval or result screen | Sending shows a toast and marks Grade 13 as waiting for the MD on Salary structures | should fix |
+| 209 | Payroll · F14 · 04 | Cost report has no HR and Finance lines | HR and Finance are counted under "Other departments" | nice to have |
+| 210 | Payroll · F13 · 32 | No design for the toast after switching back from My space | Reuses the switch toast with "Switch back" | nice to have |

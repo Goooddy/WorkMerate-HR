@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
-import { PayHome, PayAccounting, PayMe, PayComingSoon } from './Home'
+import { PayHome, PayAccounting, PayMe } from './Home'
 import {
   PayApprovals, ReviewRun, ReviewRunApprove, ReviewRunBack, ReviewRunDone, CorrectionApproval, CorrectionNo, CorrectionDone,
   OneOffApproval, OneOffNo, OneOffDone, MdRun, MdRunSign, MdRunReject, MdRunDone, MdSettle, MdSettleReject, MdSettleDone,
@@ -15,6 +15,7 @@ import {
   PayLoans, LoanPage, OwnAdvance, PayoutApproval, PayoutNo, PayoutDone, PayCooperative, PaySociety, SocietySent, SocietyRecord, SocietyDone, CoopDecember,
   RentCheck, RentNo, RentDone, NhfNote, PayExpenses, KunleExpense,
 } from './Money'
+import { PayStructures, Grade5, Grade5Sent, MdGrade, MdGradeReject, MdGradeDone, AddGrade, TaxRules, PayReports, CostReport, PayMemos, MemoKunle, PaySettings, LeaveReview, LeaveNo, LeaveDone } from './Structures'
 import { PayMapping, MappingChange, MappingSaved, PayJournals, JournalDec, JournalQueued, PayReconciliation, ExplainDifference, ClosePeriod, PeriodClosed, PayAudit, AuditNov } from './Accounting'
 import { PayStatutory, NhfPage, NhfSent, PensionPage, PayeKano, WhtPage, OverduePage, FileReturn } from './Statutory'
 
@@ -68,6 +69,12 @@ export const payRoutes = [
   R('/payroll/approvals/rent/:who/no', <RentNo />),
   R('/payroll/approvals/rent/:who/done', <RentDone />),
   R('/payroll/approvals/nhf-halima', <NhfNote />),
+  R('/payroll/approvals/md-grade', <MdGrade />),
+  R('/payroll/approvals/md-grade/reject', <MdGradeReject />),
+  R('/payroll/approvals/md-grade/done', <MdGradeDone />),
+  R('/payroll/approvals/leave/:id', <LeaveReview />),
+  R('/payroll/approvals/leave/:id/no', <LeaveNo />),
+  R('/payroll/approvals/leave/:id/done', <LeaveDone />),
   R('/payroll/approvals/:flow', <PayoutApproval />),
   R('/payroll/approvals/:flow/no', <PayoutNo />),
   R('/payroll/approvals/:flow/done', <PayoutDone />),
@@ -105,7 +112,17 @@ export const payRoutes = [
   R('/payroll/reconciliation/closed', <PeriodClosed />),
   R('/payroll/audit', <PayAudit />),
   R('/payroll/audit/nov', <AuditNov />),
+  R('/payroll/structures', <PayStructures />),
+  R('/payroll/structures/grade5', <Grade5 />),
+  R('/payroll/structures/grade5/sent', <Grade5Sent />),
+  R('/payroll/structures/new', <AddGrade />),
+  R('/payroll/structures/tax', <TaxRules />),
+  R('/payroll/reports', <PayReports />),
+  R('/payroll/reports/cost', <CostReport />),
+  R('/payroll/memos', <PayMemos />),
+  R('/payroll/memos/kunle', <MemoKunle />),
+  R('/payroll/settings', <PaySettings />),
   R('/payroll/accounting', <PayAccounting />),
   R('/payroll/me', <PayMe />),
-  R('/payroll/*', <PayComingSoon />),
+  R('/payroll/*', <Navigate to="/payroll" replace />),
 ]
