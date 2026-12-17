@@ -1,0 +1,12 @@
+/* Managing Director portal (Figma "Role · MD") */
+/* Home tiles on the phone (M1 · 01): staff and waiting side by side, payroll cost and risk score full width. */
+@media (max-width: 959px) {
+  .kpi-grid.four.md-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); }
+  .md-kpis > :nth-child(1) { order: 1; }
+  .md-kpis > :nth-child(3) { order: 2; }
+  .md-kpis > :nth-child(2) { order: 3; grid-column: 1 / -1; }
+  .md-kpis > :nth-child(4) { order: 4; grid-column: 1 / -1; }
+  .md-kpis .kpi { padding: var(--inset-md); }
+}
+.sheet-btns { flex-wrap: wrap; }
+.md-checks { list-style: none; margin: 0; padding: 0; }

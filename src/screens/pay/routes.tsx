@@ -21,7 +21,7 @@ import { PayStatutory, NhfPage, NhfSent, PensionPage, PayeKano, WhtPage, Overdue
 
 function PayOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
-  if (account?.role !== 'payroll') return <Navigate to="/no-access" replace />
+  if (account?.role !== 'payroll' && account?.role !== 'md') return <Navigate to="/no-access" replace />
   return <>{children}</>
 }
 
@@ -39,13 +39,13 @@ export const payRoutes = [
   R('/payroll/approvals/oneoff', <OneOffApproval />),
   R('/payroll/approvals/oneoff/no', <OneOffNo />),
   R('/payroll/approvals/oneoff/done', <OneOffDone />),
-  R('/payroll/approvals/md-run', <MdRun />),
-  R('/payroll/approvals/md-run/sign', <MdRunSign />),
-  R('/payroll/approvals/md-run/reject', <MdRunReject />),
-  R('/payroll/approvals/md-run/done', <MdRunDone />),
-  R('/payroll/approvals/md-settle', <MdSettle />),
-  R('/payroll/approvals/md-settle/reject', <MdSettleReject />),
-  R('/payroll/approvals/md-settle/done', <MdSettleDone />),
+  R('/md/approvals/md-run', <MdRun />),
+  R('/md/approvals/md-run/sign', <MdRunSign />),
+  R('/md/approvals/md-run/reject', <MdRunReject />),
+  R('/md/approvals/md-run/done', <MdRunDone />),
+  R('/md/approvals/md-settle', <MdSettle />),
+  R('/md/approvals/md-settle/reject', <MdSettleReject />),
+  R('/md/approvals/md-settle/done', <MdSettleDone />),
   R('/payroll/runs', <PayRuns />),
   R('/payroll/runs/start', <StartRun />),
   R('/payroll/runs/dec', <RunPage />),
@@ -69,9 +69,9 @@ export const payRoutes = [
   R('/payroll/approvals/rent/:who/no', <RentNo />),
   R('/payroll/approvals/rent/:who/done', <RentDone />),
   R('/payroll/approvals/nhf-halima', <NhfNote />),
-  R('/payroll/approvals/md-grade', <MdGrade />),
-  R('/payroll/approvals/md-grade/reject', <MdGradeReject />),
-  R('/payroll/approvals/md-grade/done', <MdGradeDone />),
+  R('/md/approvals/md-grade', <MdGrade />),
+  R('/md/approvals/md-grade/reject', <MdGradeReject />),
+  R('/md/approvals/md-grade/done', <MdGradeDone />),
   R('/payroll/approvals/leave/:id', <LeaveReview />),
   R('/payroll/approvals/leave/:id/no', <LeaveNo />),
   R('/payroll/approvals/leave/:id/done', <LeaveDone />),

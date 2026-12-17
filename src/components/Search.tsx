@@ -10,9 +10,10 @@ import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
 import { Badge, Row } from './ui'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
 import { hrDecision } from '../screens/hr/state'
-import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon } from '@phosphor-icons/react'
+import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon, StampIcon } from '@phosphor-icons/react'
 import { CANDS, REC_JOBS_SEARCH, STAGE_TONE, STAGE_WORD } from '../data/rec'
 import { offerOf, stageOf, timeOf } from '../screens/rec/state'
+import { waitingList } from '../screens/md/state'
 
 export interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode; status?: string; tone?: string; date?: string }
 
@@ -127,6 +128,33 @@ function payHits(has: (h: string) => boolean): Hit[] {
   return out
 }
 
+/** MD (M1 · 11): people, approvals waiting on him, memos, and the MD pages. */
+const MD_PAGES: [string, string, string, string][] = [
+  ['Approvals', '/md/approvals', 'MD', 'second approval waiting done'],
+  ['Memos', '/md/memos', 'MD', 'sign circular'],
+  ['Compliance', '/md/compliance', 'Company', 'NHF PAYE pension NSITF certificate remittance'],
+  ['Tender packs', '/md/tender-packs', 'Company', 'FCT water board'],
+  ['Reports', '/md/reports', 'Company', 'payroll cost'],
+  ['Company rules', '/md/rules', 'Admin', 'limit second approver'],
+  ['Admin users', '/md/admin-users', 'Admin', 'auditor accounts'],
+  ['Plan and billing', '/md/plan', 'Admin', 'invoice'],
+  ['Support access', '/md/support', 'Admin', 'workmerate'],
+  ['Audit log', '/md/audit', 'Admin', 'signed'],
+  ['Delegate approvals', '/md/delegate', 'Me', 'acting officer'],
+]
+function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
+  const out: Hit[] = []
+  if (has('Tunde Bakare Sales officer Kano leaving')) out.push({ group: 'People', title: 'Tunde Bakare · Sales officer', sub: 'Sales · Kano · leaving 31/12/2026', to: '/md/people', icon: <UserIcon /> })
+  if (has('Halima Bello Customer service officer Operations Kano MCG-0187')) out.push({ group: 'People', title: 'Halima Bello · Customer service officer', sub: 'Operations · Kano · MCG-0187', to: '/md/people', icon: <UserIcon /> })
+  waitingList(s).forEach((w) => { if (has(`${w.title} ${w.line}`)) out.push({ group: 'Waiting on you', title: w.title, sub: w.line, to: w.to, icon: <StampIcon />, status: w.badge, tone: w.tone || undefined }) })
+  if (has('Final settlement Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Final settlement · Tunde Bakare', sub: 'From Ibrahim Musa · 21/12/2026, 14:30', to: '/md/approvals/md-settle', icon: <FileTextIcon /> })
+  if (has('Resignation Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Resignation · Tunde Bakare', sub: 'Accepted by Ngozi Eze · 02/12/2026', to: '/md/memos', icon: <FileTextIcon /> })
+  if (has('Sales team end-of-year review day memo MCG/SAL/2026/031')) out.push({ group: 'Memos', title: 'Sales team end-of-year review day', sub: 'MCG/SAL/2026/031 · signed for you', to: '/md/memos/031', icon: <FileTextIcon /> })
+  if (has('New closing time Kano branch circular MCG/ADM/2026/208')) out.push({ group: 'Memos', title: 'New closing time for the Kano branch', sub: 'Circular MCG/ADM/2026/208 · 57 of 59', to: '/md/memos/circular', icon: <MegaphoneIcon /> })
+  MD_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
+  return out
+}
+
 export function hitsFor(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
@@ -135,6 +163,7 @@ export function hitsFor(s: AppState, q: string): Hit[] {
   if (s.flags.space === 'hr') return hrHits(s, has)
   if (s.flags.space === 'rec') return recHits(s, has)
   if (s.flags.space === 'payroll') return payHits(has)
+  if (s.flags.space === 'md') return mdHits(s, has)
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
@@ -165,7 +194,7 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
   }
   const hr = s.flags.space === 'hr'
   const rec = s.flags.space === 'rec'
-  const pay = s.flags.space === 'payroll'
+  const pay = s.flags.space === 'payroll' || s.flags.space === 'md'
   if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
@@ -239,7 +268,7 @@ export function TopbarSearch() {
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input ref={input} placeholder={s.flags.space === 'hr' || s.flags.space === 'payroll' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder={s.flags.space === 'hr' || s.flags.space === 'payroll' || s.flags.space === 'md' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}

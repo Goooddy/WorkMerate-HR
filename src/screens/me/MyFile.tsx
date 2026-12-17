@@ -44,6 +44,7 @@ const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: st
   ibrahim: { tin: '2318807731', nin: '61205582214', bvn: '22388190375', office: 'Lagos State Internal Revenue Service' },
   chidi: { tin: '2318811402', nin: '61205501973', bvn: '22388120944', office: 'Lagos State Internal Revenue Service' },
   adebayo: { tin: '2318800215', nin: '61205500118', bvn: '22388100027', office: 'Lagos State Internal Revenue Service' },
+  olumide: { tin: '2318800215', nin: '61205500118', bvn: '22388100027', office: 'Lagos State Internal Revenue Service' },
 }
 function Secret({ v, label }: { v: string; label: string }) {
   const [show, setShow] = useState(false)
@@ -78,6 +79,7 @@ export const JOB: Record<PersonaId, { branch: string; state: string; grade: stri
   ibrahim: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 3', started: '01/06/2021', contract: 'Permanent · 1 month’s notice' },
   chidi: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '15/01/2018', contract: 'Permanent · 3 months’ notice' },
   adebayo: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
+  olumide: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
 }
 export function JobPage() {
   const { s, person } = useApp()

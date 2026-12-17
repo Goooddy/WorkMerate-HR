@@ -217,3 +217,16 @@
 | 208 | Payroll · F2 · 03 | "Add a grade" (Grade 13) has no MD approval or result screen | Sending shows a toast and marks Grade 13 as waiting for the MD on Salary structures | should fix |
 | 209 | Payroll · F14 · 04 | Cost report has no HR and Finance lines | HR and Finance are counted under "Other departments" | nice to have |
 | 210 | Payroll · F13 · 32 | No design for the toast after switching back from My space | Reuses the switch toast with "Switch back" | nice to have |
+| 211 | MD · M1 · 25 › People | No People page design for the MD (list of staff, reports of wrongdoing) | Stand-in: headcount, the one report (WB-7Q4K-2M, M22 designed) and department rows that don't open | should fix |
+| 212 | MD · M1 · 25 › Payroll (view only) | No Payroll view-only page | Stand-in: December and November runs, net pay and a link to the cost report | should fix |
+| 213 | MD · M3 · 02 | Only Hauwa Sani's admin account has pages (M21); Yetunde Bakare's and Oluwaseun Adebayo's are listed but not designed | Built the same way as Hauwa's, with wording by analogy (md.backlog@ login) | should fix |
+| 214 | MD · M30 | No frames for Olumide Bankole deciding the MD's own leave | Olumide sees it in Approvals as a leave item built like M18 · 02; the MD's side follows M30 · 06–10 | should fix |
+| 215 | MD · M5 · 03 | Only the NSITF certificate opens (M5 · 04); pension and ITF certificates and the remittance rows have no detail | Those rows don't open | nice to have |
+| 216 | MD · M1 · 24 | Memos Drafts tab has no design | Shows an empty state ("No drafts") | nice to have |
+| 217 | MD · M1 · 09 | Done rows open a record that isn't designed | Opens the decision's result page (same as right after deciding), with "Decided by" when Olumide decided | nice to have |
+| 218 | MD · M24 · 04 | Locked "More than one company" page's button reads "New memo" | Built as "Talk to WorkMerate", the same action as Plan and billing | should fix |
+| 219 | MD · M23 · 04, M24 · 02, M5 · 08 | "See what they opened", "See invoices" and "See the register" have no next screen | Each shows a toast | nice to have |
+| 220 | MD · M6 · 16 | "Withdraw link" has no confirm or result frame | Confirm dialog, then a toast; the pack shows Withdrawn | nice to have |
+| 221 | MD · M5 · 08 | No frame for the "Remind Chidi Nwosu" dialog (M5 · 09) | Dialog with "Your note" prefilled from M5 · 10 | nice to have |
+| 222 | MD · M1 · 23 | Olumide's Home says "3 things" but lists 4 | Counts what is really waiting | nice to have |
+| 223 | MD · M30 · 02 | "Last pay · tap to show" has no figure for the MD | The tile opens Payslips instead of showing an amount | should fix |

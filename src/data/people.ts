@@ -5,7 +5,7 @@
 
 export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo' | 'olumide'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -140,10 +140,19 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   adebayo: {
     id: 'adebayo', first: 'Adebayo', last: 'Okafor', initials: 'AO', staffId: 'MCG-0001',
     title: 'Managing Director', dept: 'Management', location: 'Lagos HQ',
-    manager: 'Board of directors', managerTitle: 'Board',
+    manager: 'Olumide Bankole', managerTitle: 'Executive Director',
     email: 'adebayo.okafor@mcgeorgeconsulting.com', personalEmail: 'adebayo.okafor@gmail.com',
-    phone: '+234 802 110 4400', phoneMasked: '+234 802 ••• 4400',
-    story: 'Managing Director · signs pay runs, settlements and grade changes',
+    phone: '+234 803 410 6612', phoneMasked: '+234 803 ••• 6612',
+    story: 'Managing Director and client super admin · second approvals, compliance and company rules',
+    coopMember: false, newStarter: false, leaving: false,
+  },
+  olumide: {
+    id: 'olumide', first: 'Olumide', last: 'Bankole', initials: 'OB', staffId: 'MCG-0002',
+    title: 'Executive Director', dept: 'Management', location: 'Lagos HQ',
+    manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
+    email: 'olumide.bankole@mcgeorgeconsulting.com', personalEmail: 'olumide.bankole@gmail.com',
+    phone: '+234 802 771 3025', phoneMasked: '+234 802 ••• 3025',
+    story: 'Executive Director · the second client super admin',
     coopMember: false, newStarter: false, leaving: false,
   },
 }
@@ -178,6 +187,9 @@ export interface Account {
   payOut?: { chidi?: 'approved' | 'rejected'; md?: 'approved' | 'rejected' }
   /** Payroll: a client with no pay runs yet (F7 · 22) */
   payNew?: boolean
+  /** MD: how Olumide Bankole decides the MD's own leave, and the story day (26/12: NHF overdue) */
+  mdOut?: { leave?: 'approved' | 'rejected' }
+  mdDay?: '22/12' | '26/12'
 }
 
 export const DEMO_PASSWORD = 'Demo@2026'
@@ -185,6 +197,8 @@ export const DEMO_PASSWORD = 'Demo@2026'
 /** Chidi and the MD signing in on their own find Ibrahim's December run already with them (F7 · 06, M2 · 06). */
 const PAY_RUN_SENT = { 'pay:started': true, 'pay:fix:bello': true, 'pay:fix:hauwa': true, 'pay:sent:run': { round: 1, t: 0, at: '21/12/2026, 16:10' } }
 const PAY_SEED_CHIDI: Record<string, unknown> = { ...PAY_RUN_SENT, 'pay:sent:nhf': { round: 1, t: 0, at: '21/12/2026, 11:20' }, 'pay:sent:emeka': { round: 1, t: 0, at: '21/12/2026, 11:40' } }
+/** The MD's story on Tuesday 22/12/2026 (M1 · 06): four things wait for him. */
+const MD_OPEN = (keys: string[]) => Object.fromEntries(keys.map((k) => ['md:open:' + k, true]))
 const PAY_SEED_MD: Record<string, unknown> = {
   ...PAY_RUN_SENT,
   'pay:dec:run:chidi': { status: 'approved', text: 'Checked against the accounts and the timesheet. Leave allowance and overtime agree to HR’s lists.', at: '21/12/2026, 17:20', round: 1, t: 0 },
@@ -227,9 +241,14 @@ export const ACCOUNTS: Account[] = [
   { email: 'payroll.chidino@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payOut: { chidi: 'rejected' }, label: 'Payroll officer whose first sending Chidi sends back or doesn’t approve (pay run, correction, one-off, payouts, remittance, expense, leave)', start: '/payroll' },
   { email: 'payroll.mdno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payOut: { md: 'rejected' }, label: 'Payroll officer whose second approvals the MD rejects once (pay run, Tunde’s settlement, the grade change)', start: '/payroll' },
   { email: PEOPLE.chidi.email, password: DEMO_PASSWORD, role: 'payroll', persona: 'chidi', seed: PAY_SEED_CHIDI, label: 'Finance manager: finance review, second approvals, reconciliation and closing the period', start: '/payroll' },
-  { email: PEOPLE.adebayo.email, password: DEMO_PASSWORD, role: 'payroll', persona: 'adebayo', seed: PAY_SEED_MD, label: 'Managing Director: second approval of the pay run, Tunde’s final settlement and the grade change', start: '/payroll/approvals' },
   { email: 'payroll.essentials@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', plan: 'essentials', label: 'Essentials plan: loans and advances are locked', start: '/payroll/loans' },
   { email: 'payroll.new@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payNew: true, label: 'A new client with no pay runs yet', start: '/payroll/runs' },
+  // Managing Director (Figma: Role · MD). Story day Tuesday 22/12/2026. A texted code on every new device.
+  { email: PEOPLE.adebayo.email, password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Managing Director: second approvals (pay run, settlement, requisition, transfer), compliance, tender packs, company rules, admin users, memos and delegation', start: '/md' },
+  { email: 'md.backlog@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', seed: { ...PAY_SEED_MD, 'pay:sent:grade': { round: 1, t: 0, at: '28/12/2026, 11:30', data: { from: '01/04/2027' } }, ...MD_OPEN(['sup', 'halima-tf', 'loan', 'emeka', 'bank', 'req029', 'offer', 'fatima', 'memo087', 'apr', 'ngozi-leave', 'funke-leave', 'appeal', 'hauwa', 'yetunde', 'oluwaseun', 'tender', 'support', 'wb']) }, label: 'Every MD decision still open, so you can try each one (approve, don’t approve, send back or return), plus the 3 admin accounts', start: '/md/approvals' },
+  { email: 'md.overdue@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', mdDay: '26/12', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Saturday 26/12: NHF for November wasn’t paid by Christmas, so Compliance shows it overdue', start: '/md/compliance' },
+  { email: 'md.leaveno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', mdOut: { leave: 'rejected' }, seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Managing Director whose own leave Olumide Bankole doesn’t approve (My space)', start: '/md' },
+  { email: PEOPLE.olumide.email, password: DEMO_PASSWORD, role: 'md', persona: 'olumide', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Executive Director, the second super admin: the same second approvals, and the MD’s own leave', start: '/md' },
   { email: 'hod.hiring@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', recDay: '02/12s', recForce: true, label: 'Head of Sales as hiring manager: agree the shortlist, score Khadija, agree the hire choice and approve the offer memo', start: '/hod/approvals' },
 ]
 

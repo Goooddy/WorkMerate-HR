@@ -69,7 +69,7 @@ export function RecDriver() {
           put('offer:' + who, out.funke === 'back' && first
             ? { ...o, stage: 'back-funke', due: undefined, backText: FUNKE_BACK, t: { ...o.t, back: '10/12/2026, 11:05' } }
             : { ...o, stage: 'md', due: now + REC_DECIDE_AFTER, t: { ...o.t, funke: first ? '10/12/2026, 11:05' : '10/12/2026, 11:30' } })
-        } else if (o.stage === 'md') {
+        } else if (o.stage === 'md' && cur.persona !== 'adebayo' && cur.persona !== 'olumide' && !pres.current.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) {
           put('offer:' + who, out.md === 'reject'
             ? { ...o, stage: 'notapproved', due: undefined, backText: MD_REASON, t: { ...o.t, md: '10/12/2026, 15:20' } }
             : { ...o, stage: 'sent', due: undefined, t: { ...o.t, md: who === 'khadija' ? '10/12/2026, 15:20' : '10/12/2026, 15:25', sent: who === 'khadija' ? '10/12/2026, 15:21' : '10/12/2026, 15:26' } })

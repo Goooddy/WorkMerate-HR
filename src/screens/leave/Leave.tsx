@@ -127,7 +127,8 @@ function useLeaveForm() {
   const hr = account?.role === 'hr'
   const rec = account?.role === 'rec'
   const pay = account?.role === 'payroll'
-  const coverOpts = pay ? [{ value: 'Ifeoma Chukwu', label: 'Ifeoma Chukwu', sub: 'Accountant · in that week' }] : rec ? HOD_COVER.tolulope : hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
+  const md = account?.role === 'md'
+  const coverOpts = md ? [{ value: 'Olumide Bankole', label: 'Olumide Bankole', sub: 'Executive Director' }] : pay ? [{ value: 'Ifeoma Chukwu', label: 'Ifeoma Chukwu', sub: 'Accountant · in that week' }] : rec ? HOD_COVER.tolulope : hr ? HOD_COVER.funke : hod ? (s.persona === 'bala' ? HOD_COVER.bala : HOD_COVER.ngozi) : COVER_PEOPLE
   const nav = useNavigate()
   const loc = useLocation()
   const L = leaveFor(s)
@@ -140,9 +141,9 @@ function useLeaveForm() {
   const [tried, setTried] = useState(false)
 
   // H17 · 06: the HR manager books January 2027, which comes out of her fresh 2027 allowance of 20 days.
-  const y27 = (hr || rec) && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
+  const y27 = (hr || rec || md) && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
   const used27 = L.booked.filter((r) => r.data?.kind === 'annual' && String(r.data?.from).endsWith('2027')).reduce((n, r) => n + Number(r.data?.days), 0)
-  const free = y27 ? 20 - used27 : kind === 'annual' ? L.annualFree : kind === 'sick' ? L.sickFree : kind === 'casual' ? L.casualFree : undefined
+  const free = y27 ? (md ? 24 : 20) - used27 : kind === 'annual' ? L.annualFree : kind === 'sick' ? L.sickFree : kind === 'casual' ? L.casualFree : undefined
   const a = parseDate(from), b = parseDate(to)
   const days = workingDays(a, b)
   const hols = holidaysBetween(a, b)
@@ -169,8 +170,8 @@ function useLeaveForm() {
     addRequest({
       id, persona: s.persona, type: 'leave', title: `${kindLabel(kind)} · ${days} day${days === 1 ? '' : 's'}`, sub: `${short(from)} – ${short(to)} · waiting for ${m.name}`,
       status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: pay ? 'Year-end close needs you on 29–31/12 for the December remittances and the audit pack. Could you take 04/01 – 07/01 instead?' : rec ? 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.' : hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
-      data: { kind, from, to, days, cover, phone, sentAt: pay ? "21/12/2026, 10:05" : `${fmtDate(TODAY)}, 10:05`, autoDecide: pay ? account?.payOut?.chidi ?? 'approved' : rec ? account?.recOut?.leave ?? 'approved' : hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
+      rejectReason: md ? 'The board meets on 27/01. Please move it to the week after.' : pay ? 'Year-end close needs you on 29–31/12 for the December remittances and the audit pack. Could you take 04/01 – 07/01 instead?' : rec ? 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.' : hr ? 'The year-end audit runs from 18/01 to 22/01. Please pick dates in February.' : s.persona === 'kunle' ? 'Year-end is the busiest week for the sales team. Can you take 05/01 – 09/01 instead?' : 'Year-end is the busiest week at the Kano desk. Can you take 05/01 – 09/01 instead?',
+      data: { kind, from, to, days, cover, phone, sentAt: md ? '22/12/2026, 10:30' : pay ? "21/12/2026, 10:05" : `${fmtDate(TODAY)}, 10:05`, autoDecide: md ? account?.mdOut?.leave ?? 'approved' : pay ? account?.payOut?.chidi ?? 'approved' : rec ? account?.recOut?.leave ?? 'approved' : hr ? account?.md ?? 'approved' : outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -240,7 +241,9 @@ function useLeaveForm() {
   const payNote = pay && (
     <Details variant="stacked-boxed" rows={[['Goes to', `${m.name} · your manager`], ['Pay run', <span className="num">December is paid on 24/12, before you go</span>]]} />
   )
-  const hodNote = payNote || recNote || hrNote || hod && (
+  // M30 · 04: the MD's own leave goes to Olumide Bankole, the other super admin.
+  const mdNote = md && <Alert tone="info" icon={<InfoIcon />}>You’re the MD, so this goes to Olumide Bankole (Executive Director), the other super admin, not to you. HR records it once he approves.</Alert>
+  const hodNote = mdNote || payNote || recNote || hrNote || hod && (
     <>
       <p className="small c2">You head {person.dept}, so this goes to {m.name} ({m.title}), not to you. HR is told once he approves.</p>
       {s.plan === 'full' && (

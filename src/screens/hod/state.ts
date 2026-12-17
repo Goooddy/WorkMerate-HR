@@ -9,6 +9,7 @@ import { notesFor, type Note } from '../../data/notifications'
 import { hrDecision, hrNotes, mdState, type HrDecision } from '../hr/state'
 import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
+import { mdNotes } from '../md/state'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
 /** Something the head of department sent on to HR or the MD; it's decided about 20 seconds later. */
@@ -121,11 +122,12 @@ const SHARED = ['/notifications', '/search', '/me/settings', '/me/notifications'
 export const isShared = (p: string) => SHARED.some((x) => p === x || p.startsWith(x + '/'))
 
 /** Which workspace the page belongs to: Head of department, HR manager or My space (S6 · 01). */
-export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'me' {
+export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'me' {
   const { account, s } = useApp()
   const here = useLocation().pathname
   const role = account?.role
-  if (role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll') return 'me'
+  if (role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll' && role !== 'md') return 'me'
+  if (role === 'md' && here.startsWith('/md')) return 'md'
   if (role === 'payroll' && here.startsWith('/payroll')) return 'payroll'
   if (role === 'hod' && here.startsWith('/hod')) return 'hod'
   if (role === 'hr' && here.startsWith('/hr')) return 'hr'
@@ -138,5 +140,5 @@ export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'me' {
 export function useNotes() {
   const { s } = useApp()
   const space = useSpace()
-  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : notesFor(s)
+  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : notesFor(s)
 }

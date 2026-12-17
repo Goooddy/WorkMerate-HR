@@ -18,6 +18,7 @@ import { hrRoutes, HrFakeMd } from './screens/hr/routes'
 import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 import { payRoutes } from './screens/pay/routes'
+import { mdRoutes } from './screens/md/routes'
 import { PayDriver } from './screens/pay/Driver'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -52,6 +53,10 @@ function FakeApprovers() {
       if (owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)) return true
       // Ibrahim's own leave waits for Chidi Nwosu when he is signed in elsewhere (F13 · 22).
       if (r.persona === 'ibrahim' && r.type === 'leave' && present.some((p) => p.persona === 'chidi')) return true
+      // A head of department's or the HR manager's own leave waits for the MD when a super admin is signed in elsewhere;
+      // the MD's own leave waits for Olumide Bankole (M30).
+      if (r.type === 'leave' && ['ngozi', 'bala', 'funke'].includes(r.persona) && present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) return true
+      if (r.type === 'leave' && r.persona === 'adebayo' && present.some((p) => p.persona === 'olumide')) return true
       // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
       if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true
       // Once the manager has approved, a request HR decides waits for Funke when she is signed in elsewhere.
@@ -137,6 +142,7 @@ function Root() {
           {recHodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {recRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {payRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {mdRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />

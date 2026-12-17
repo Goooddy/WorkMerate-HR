@@ -116,7 +116,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Recruitment logins start the story on their own day (the brief's "jump in time").
         const rec = a.recDay && (a.recForce || !('rec:day' in s.flags)) ? { ...recBaseline(a.recDay, a.recOut), ...(a.ai ? { 'rec:apps029': true } : {}) } : {}
         const base = Object.keys(rec).length ? Object.fromEntries(Object.entries(s.flags).filter(([k]) => !k.startsWith('rec:'))) : s.flags
-        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...base, ...seed, ...rec, space: a.role === 'hod' || a.role === 'hr' || a.role === 'rec' || a.role === 'payroll' ? a.role : 'me' } })
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...base, ...seed, ...rec, space: a.role === 'hod' || a.role === 'hr' || a.role === 'rec' || a.role === 'payroll' || a.role === 'md' ? a.role : 'me' } })
       },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },

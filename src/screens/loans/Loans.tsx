@@ -27,6 +27,7 @@ const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; 
   ibrahim: { pay: 420000, other: 0, bank: 'Zenith Bank ••••5521', since: '01/06/2021' },
   chidi: { pay: 980000, other: 0, bank: 'Access Bank ••••0913', since: '15/01/2018' },
   adebayo: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
+  olumide: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
 }
 
 export function useLimits() {

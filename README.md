@@ -35,6 +35,21 @@ Built from the four **Role · Head of department** pages in Figma. A head of dep
 - What a head of department sends (probation review, requisition, appraisal, transfer) is decided by "HR" or "the MD" about 20 seconds later, with a notification and a toast.
 - Decisions on Halima's loan and training requests show up in Halima's own account too (same browser).
 
+### Managing Director (MD)
+
+Built from the six **Role · MD** pages in Figma. The MD and the Executive Director are the two client super admins: they give second approvals (pay run, final settlement, grade change, loans, bank changes, requisitions, offers, transfers, memos, appeals, admin accounts), watch compliance, approve tender packs, set company rules and delegate memos, leave and letters. Story day Tuesday 22/12/2026. A texted code is asked on each new device (any 6 digits).
+
+| Person | Email | Case |
+| --- | --- | --- |
+| Adebayo Okafor, MD | adebayo.okafor@mcgeorgeconsulting.com | Home, 4 waiting (pay run, Tunde's settlement, Sales supervisor requisition, Halima's transfer), memos, compliance, tender pack, support access, rules, admin users, delegation, My space |
+| MD, everything open | md.backlog@mcgeorgeconsulting.com | Every MD decision still open (loan, advance, bank change, requisitions, offer, transfers, memos, leave, appeal, 3 admin accounts) to try each outcome |
+| MD, NHF overdue | md.overdue@mcgeorgeconsulting.com | Saturday 26/12: NHF for November wasn't paid, so Compliance shows it overdue and he reminds Chidi |
+| MD, own leave turned down | md.leaveno@mcgeorgeconsulting.com | His own leave (My space) is not approved by Olumide Bankole |
+| Olumide Bankole, Executive Director | olumide.bankole@mcgeorgeconsulting.com | The second super admin: the same second approvals, and the MD's own leave |
+
+- With an MD login signed in on another device in the same demo room, HR's, payroll's and recruitment's second approvals and heads of department's own leave wait for the real decision instead of the 20-second stand-in.
+- MD invite: /invite/md (date of birth on file 22/07/1971).
+
 - The **first sign-in** of each account asks for a 6-digit text code (any 6 digits work) and the privacy notice. Later sign-ins go straight to Home.
 - **Account activation** starts from "Open the invite email" on the sign-in screen. Halima's date of birth on file is 14/06/1994.
 - **Approver decisions** (head of department, HR, payroll, MD, cooperative officer) are faked: a request she sends is decided about 20 seconds later, with a notification. The story already includes requests in other states (not approved, sent back) to open from Requests.

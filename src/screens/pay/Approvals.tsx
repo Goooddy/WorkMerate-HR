@@ -78,7 +78,7 @@ function useGate(key: string, who: Who, done: string) {
   const p = usePay()
   const st = p.state(key)
   const decided = !!p.dec(key, who)
-  return { p, redirect: decided ? <Navigate to={done} replace /> : st !== who ? <Navigate to="/payroll/approvals" replace /> : null }
+  return { p, redirect: decided ? <Navigate to={done} replace /> : st !== who ? <Navigate to={who === 'md' ? '/md/approvals' : '/payroll/approvals'} replace /> : null }
 }
 
 /* ---------------- Finance review (F1 · 32) ---------------- */
@@ -217,14 +217,14 @@ export function OneOffDone() {
 
 /* ---------------- MD: pay run approval (M2 · 06) ---------------- */
 export function MdRun() {
-  const { p, redirect } = useGate('run', 'md', '/payroll/approvals/md-run/done')
+  const { p, redirect } = useGate('run', 'md', '/md/approvals/md-run/done')
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (redirect) return redirect
   const c = p.dec('run', 'chidi')
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/md-run/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => nav('/payroll/approvals/md-run/sign')}>Approve and sign</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/md/approvals/md-run/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => nav('/md/approvals/md-run/sign')}>Approve and sign</Btn></>
   return (
-    <Page title="Pay run approval · December 2026" back="/payroll/approvals" backLabel="Approvals" sub="Started by Ibrahim Musa on 21/12/2026 · finance review by Chidi Nwosu · you give the second approval" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
+    <Page title="Pay run approval · December 2026" back="/md/approvals" backLabel="Approvals" sub="Started by Ibrahim Musa on 21/12/2026 · finance review by Chidi Nwosu · you give the second approval" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <TwoCol asideFirst
         main={<Journal title="Journal preview · posts to Workmerate ERP when you approve" />}
         aside={<>
@@ -259,9 +259,9 @@ export function MdRunSign() {
   const mobile = useIsMobile()
   const [t, setT] = useState(DECIDE_TEXT.run.md![0])
   const [ok, setOk] = useState(false)
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/md-run')}>Cancel</Btn><Btn block={mobile} disabled={!ok} onClick={() => { p.decide('run', 'md', 'approved', t.trim() || undefined); nav('/payroll/approvals/md-run/done', { replace: true }) }}>Approve and sign</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/md/approvals/md-run')}>Cancel</Btn><Btn block={mobile} disabled={!ok} onClick={() => { p.decide('run', 'md', 'approved', t.trim() || undefined); nav('/md/approvals/md-run/done', { replace: true }) }}>Approve and sign</Btn></>
   return (
-    <Page title="Approve and sign" back="/payroll/approvals/md-run" backLabel="Pay run approval · December 2026" width="form" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title="Approve and sign" back="/md/approvals/md-run" backLabel="Pay run approval · December 2026" width="form" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <p className="body num">You’re approving ₦59,062,476.89 for 207 staff, paid on Thursday 24/12/2026. The journal posts first, then the bank file and payslips are made.</p>
       <Details variant="stacked-boxed" rows={[['Your signature on file', <span className="pay-sig">Adebayo Okafor</span>], ['Registry number', 'Given when you sign']]} />
       <Field label="Minute" optional multiline value={t} onChange={setT} maxLength={500} />
@@ -273,29 +273,29 @@ export function MdRunSign() {
 export function MdRunReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Reject the pay run" back="/payroll/approvals/md-run" backLabel="Pay run approval · December 2026" label="Why are you rejecting it?" required
+  return <DecisionPage title="Reject the pay run" back="/md/approvals/md-run" backLabel="Pay run approval · December 2026" label="Why are you rejecting it?" required
     text="Ibrahim Musa and Chidi Nwosu see your reason. Nothing is paid. The run goes back to Ibrahim to change and submit again."
-    value={DECIDE_TEXT.run.md![1]} button="Reject the run" danger onDone={(t) => { p.decide('run', 'md', 'rejected', t); nav('/payroll/approvals/md-run/done', { replace: true }) }} />
+    value={DECIDE_TEXT.run.md![1]} button="Reject the run" danger onDone={(t) => { p.decide('run', 'md', 'rejected', t); nav('/md/approvals/md-run/done', { replace: true }) }} />
 }
 export function MdRunDone() {
   const p = usePay()
   const d = p.dec('run', 'md')
-  if (!d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Pay run approved" head="Pay run approved" text="The journal is posted now. Ibrahim Musa can send the bank file, and staff are paid on 24/12/2026." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
+  if (!d) return <Navigate to="/md/approvals" replace />
+  if (d.status === 'approved') return <ResultPage title="Pay run approved" head="Pay run approved" text="The journal is posted now. Ibrahim Musa can send the bank file, and staff are paid on 24/12/2026." back="/md/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Registry number', 'MCG/FIN/2026/471'], ['Signed', d.at], ['Net pay', '₦59,062,476.89 · 207 staff'], ['Your minute', d.text || 'No minute']]} />
-  return <ResultPage title="Pay run rejected" tone="error" head="Pay run rejected" text="Nothing was paid. Ibrahim Musa and Chidi Nwosu have your reason." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
+  return <ResultPage title="Pay run rejected" tone="error" head="Pay run rejected" text="Nothing was paid. Ibrahim Musa and Chidi Nwosu have your reason." back="/md/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Pay run', 'December 2026 · ₦59,062,476.89'], ['Your reason', d.text ?? ''], ['Rejected', d.at]]} />
 }
 
 /* ---------------- MD: final settlement (M7 · 02) ---------------- */
 export function MdSettle() {
-  const { p, redirect } = useGate('settle', 'md', '/payroll/approvals/md-settle/done')
+  const { p, redirect } = useGate('settle', 'md', '/md/approvals/md-settle/done')
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (redirect) return redirect
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/md-settle/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => { p.decide('settle', 'md', 'approved'); nav('/payroll/approvals/md-settle/done', { replace: true }) }}>Approve and sign</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/md/approvals/md-settle/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => { p.decide('settle', 'md', 'approved'); nav('/md/approvals/md-settle/done', { replace: true }) }}>Approve and sign</Btn></>
   return (
-    <Page title="Final settlement · Tunde Bakare" back="/payroll/approvals" backLabel="Approvals" width="form" sub="Second approval · paid through payroll" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
+    <Page title="Final settlement · Tunde Bakare" back="/md/approvals" backLabel="Approvals" width="form" sub="Second approval · paid through payroll" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[['From', <span className="num">Ibrahim Musa (payroll) · {p.sent('settle')?.at ?? '21/12/2026, 14:30'}</span>], ['Leaver', 'Tunde Bakare · sales officer, Kano · last day 31/12/2026']]} />
       <section className="stack gsm">
         <h2 className="label c2">Final settlement</h2>
@@ -317,17 +317,17 @@ export function SettleRows() {
 export function MdSettleReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Reject the final settlement" back="/payroll/approvals/md-settle" backLabel="Final settlement · Tunde Bakare" label="Why are you rejecting it?" required
+  return <DecisionPage title="Reject the final settlement" back="/md/approvals/md-settle" backLabel="Final settlement · Tunde Bakare" label="Why are you rejecting it?" required
     text="Ibrahim Musa and Funke Adeyemi (HR) see your reason. Nothing is paid yet." value={DECIDE_TEXT.settle.md![1]} button="Reject" danger
-    onDone={(t) => { p.decide('settle', 'md', 'rejected', t); nav('/payroll/approvals/md-settle/done', { replace: true }) }} />
+    onDone={(t) => { p.decide('settle', 'md', 'rejected', t); nav('/md/approvals/md-settle/done', { replace: true }) }} />
 }
 export function MdSettleDone() {
   const p = usePay()
   const d = p.dec('settle', 'md')
-  if (!d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Approved" head="Final settlement approved" text="Ibrahim Musa pays ₦212,290.91 to Tunde Bakare on 14/01/2027. Tunde sees it on his phone." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
+  if (!d) return <Navigate to="/md/approvals" replace />
+  if (d.status === 'approved') return <ResultPage title="Approved" head="Final settlement approved" text="Ibrahim Musa pays ₦212,290.91 to Tunde Bakare on 14/01/2027. Tunde sees it on his phone." back="/md/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Registry number', 'MCG/FIN/2026/478'], ['Signed', d.at]]} />
-  return <ResultPage title="Not approved" tone="error" head="Final settlement not approved" text="Nothing is paid yet. Ibrahim Musa and Funke Adeyemi (HR) have your reason." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
+  return <ResultPage title="Not approved" tone="error" head="Final settlement not approved" text="Nothing is paid yet. Ibrahim Musa and Funke Adeyemi (HR) have your reason." back="/md/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} />
 }
 

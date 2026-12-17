@@ -3,7 +3,7 @@ import * as I from '@phosphor-icons/react'
 import type { Note } from '../data/notifications'
 
 const ICONS: Record<string, I.Icon> = {
-  Stamp: I.StampIcon, ChatText: I.ChatTextIcon, PaperPlaneTilt: I.PaperPlaneTiltIcon, Receipt: I.ReceiptIcon, Warning: I.WarningIcon,
+  Stamp: I.StampIcon, HourglassMedium: I.HourglassMediumIcon, ChatText: I.ChatTextIcon, PaperPlaneTilt: I.PaperPlaneTiltIcon, Receipt: I.ReceiptIcon, Warning: I.WarningIcon,
   CheckCircle: I.CheckCircleIcon, XCircle: I.XCircleIcon, ArrowUUpLeft: I.ArrowUUpLeftIcon, Megaphone: I.MegaphoneIcon, Star: I.StarIcon,
   GraduationCap: I.GraduationCapIcon, HandCoins: I.HandCoinsIcon, FileText: I.FileTextIcon, MapPin: I.MapPinIcon,
   Gavel: I.GavelIcon, Briefcase: I.BriefcaseIcon, Bank: I.BankIcon, UserMinus: I.UserMinusIcon,

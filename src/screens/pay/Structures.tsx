@@ -98,11 +98,11 @@ export function MdGrade() {
   const p = usePay()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  if (p.dec('grade', 'md')) return <Navigate to="/payroll/approvals/md-grade/done" replace />
-  if (p.state('grade') !== 'md') return <Navigate to="/payroll/approvals" replace />
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/md-grade/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => { p.decide('grade', 'md', 'approved'); nav('/payroll/approvals/md-grade/done', { replace: true }) }}>Approve and sign</Btn></>
+  if (p.dec('grade', 'md')) return <Navigate to="/md/approvals/md-grade/done" replace />
+  if (p.state('grade') !== 'md') return <Navigate to="/md/approvals" replace />
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/md/approvals/md-grade/reject')}>Reject</Btn><Btn block={mobile} icon={<SignatureIcon />} onClick={() => { p.decide('grade', 'md', 'approved'); nav('/md/approvals/md-grade/done', { replace: true }) }}>Approve and sign</Btn></>
   return (
-    <Page title="Grade change · Grade 5" back="/payroll/approvals" backLabel="Approvals" width="form" sub="Second approval" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
+    <Page title="Grade change · Grade 5" back="/md/approvals" backLabel="Approvals" width="form" sub="Second approval" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[['From', <span className="num">Ibrahim Musa (payroll) · {p.sent('grade')?.at}</span>], ['Change', `Grade 5 · Senior officers · 8% on every part of pay from ${String(p.sent('grade')?.data?.from ?? '01/04/2027')}`]]} />
       <Section title="What it costs"><Details variant="stacked-boxed" rows={[G5_COST[0], G5_COST[2], G5_COST[4]].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
       {!mobile && <div className="row gsm">{btns}</div>}
@@ -112,16 +112,16 @@ export function MdGrade() {
 export function MdGradeReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Don’t approve the grade change" back="/payroll/approvals/md-grade" backLabel="Grade change · Grade 5" label="Why don’t you approve it?" required
+  return <DecisionPage title="Don’t approve the grade change" back="/md/approvals/md-grade" backLabel="Grade change · Grade 5" label="Why don’t you approve it?" required
     text="Ibrahim Musa sees your reason. Grade 5 pay stays the same." value={DECIDE_TEXT.grade.md![1]} button="Reject" danger
-    onDone={(t) => { p.decide('grade', 'md', 'rejected', t); nav('/payroll/approvals/md-grade/done', { replace: true }) }} />
+    onDone={(t) => { p.decide('grade', 'md', 'rejected', t); nav('/md/approvals/md-grade/done', { replace: true }) }} />
 }
 export function MdGradeDone() {
   const p = usePay()
   const d = p.dec('grade', 'md')
-  if (!d) return <Navigate to="/payroll/approvals" replace />
+  if (!d) return <Navigate to="/md/approvals" replace />
   if (d.status === 'approved') return <ResultPage title="Approved" head="Grade change approved" text="Grade 5 pays 8% more from 01/04/2027. Ibrahim Musa and HR have been told."
-    rows={[['Registry number', 'MCG/FIN/2026/482'], ['Signed', d.at]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
+    rows={[['Registry number', 'MCG/FIN/2026/482'], ['Signed', d.at]]} back="/md/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not approved" tone="error" head="Grade change not approved" text="Grade 5 pay stays the same. Ibrahim Musa has your reason."
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
 }

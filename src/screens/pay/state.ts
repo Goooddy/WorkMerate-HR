@@ -172,9 +172,9 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
     if (flowState(f, 'expense') === 'chidi') push('expense', { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel, Abuja client visit', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦120,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/expense' })
     return out
   }
-  if (flowState(f, 'run') === 'md') push('run', { what: 'Pay run · December 2026', sub: '207 staff · finance review by Chidi Nwosu', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/md-run' })
-  if (flowState(f, 'settle') === 'md') push('settle', { what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · paid through payroll', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦212,290.91', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/md-settle' })
-  if (flowState(f, 'grade') === 'md') push('grade', { what: 'Grade change · Grade 5 from 01/04/2027', sub: 'Salary structure · 38 staff · 8% on every part of pay', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '+₦942,400.00 a month', since: '28/12/2026', status: 'Approve', to: '/payroll/approvals/md-grade' })
+  if (flowState(f, 'run') === 'md') push('run', { what: 'Pay run · December 2026', sub: '207 staff · finance review by Chidi Nwosu', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Approve', to: '/md/approvals/md-run' })
+  if (flowState(f, 'settle') === 'md') push('settle', { what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · paid through payroll', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦212,290.91', since: '21/12/2026', status: 'Approve', to: '/md/approvals/md-settle' })
+  if (flowState(f, 'grade') === 'md') push('grade', { what: 'Grade change · Grade 5 from 01/04/2027', sub: 'Salary structure · 38 staff · 8% on every part of pay', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '+₦942,400.00 a month', since: '28/12/2026', status: 'Approve', to: '/md/approvals/md-grade' })
   return out
 }
 

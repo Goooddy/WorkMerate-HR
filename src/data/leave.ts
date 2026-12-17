@@ -77,7 +77,8 @@ const BASE: Record<PersonaId, LeaveBase> = {
     ],
   },
   chidi: { annualTotal: 24, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 21/08/2026', days: '14 days' }] },
-  adebayo: { annualTotal: 30, annualLeft: 18, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 22/07/2026', days: '12 days' }] },
+  adebayo: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
+  olumide: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [
@@ -130,7 +131,7 @@ export function bookings(s: AppState): Req[] {
 export function leaveFor(s: AppState) {
   const b = BASE[s.persona]
   // The HR manager's January 2027 leave comes out of her 2027 allowance, not this year's (H17 · 06).
-  const held = (kind: string) => bookings(s).filter((r) => r.data?.kind === kind && !((s.persona === 'funke' || s.persona === 'tolulope') && String(r.data?.from).endsWith('2027')))
+  const held = (kind: string) => bookings(s).filter((r) => r.data?.kind === kind && !((s.persona === 'funke' || s.persona === 'tolulope' || s.persona === 'adebayo') && String(r.data?.from).endsWith('2027')))
   const used = (kind: string, approvedOnly = false) => held(kind).filter((r) => !approvedOnly || r.status === 'approved').reduce((n, r) => n + Number(r.data?.days ?? 0), 0)
   return {
     ...b,
