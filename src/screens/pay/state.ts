@@ -43,7 +43,7 @@ export const DECIDE_TEXT: Record<string, { chidi?: [string, string, string?]; md
   settle: { md: ['', 'Hold it until his laptop and ID card are returned. HR’s clearance list shows them as handed in, but IT hasn’t confirmed.', '23/12/2026, 10:40'] },
   emeka: { chidi: ['', 'Emeka still owes ₦50,000.00 on his June advance. A second advance needs the Managing Director’s written reason first (Labour Act, section 4).', '21/12/2026, 17:40'] },
   loan: { chidi: ['', 'The bank name check failed. Confirm her account with HR before we pay.', '09/12/2026, 10:20'] },
-  nhf: { chidi: ['', 'The schedule shows 2 staff who stopped NHF in November. Take them out and send it again.', '21/12/2026, 17:30'] },
+  nhf: { chidi: ['', 'The e-collection file still lists Tunde Bakare, who stopped NHF in September. Rebuild it from the pay run and send it again.', '21/12/2026, 17:30'] },
   society: { chidi: ['', 'The schedule lists 101 members but the total is for 102. Ask Yetunde Bakare to send the corrected schedule first.', '26/11/2026, 17:10'] },
   expense: { chidi: ['', 'It isn’t urgent. Pay it with his December pay on 24/12, like other refunds under ₦200,000.00.', '08/12/2026, 13:40'] },
   leave: { chidi: ['', 'We close the year-end accounts that week. Please take 04/01 – 07/01/2027 instead.', '18/12/2026, 16:40'] },
@@ -127,7 +127,7 @@ export function usePay() {
     memoCount: pget(f, 'memo:kunle') ? 1 : 2,
     loanCount: (flowState(f, 'emeka') === 'none' ? 1 : 0) + (flowState(f, 'loan') === 'none' ? 1 : 0),
     expCount: (pget(f, 'exp:added') ? 0 : 3) + (flowState(f, 'expense') === 'none' && !pget(f, 'exp:kunle') ? 1 : 0),
-    statCount: (flowState(f, 'nhf') === 'none' ? 1 : 0) + 1,
+    statCount: (pget(f, 'nhf:paid') ? 0 : 1) + (pget(f, 'h1:lagos') ? 0 : 1),
   }
 }
 
@@ -140,7 +140,7 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
   const out: WaitItem[] = []
   if (who === 'ibrahim') {
     const st = runStage(f, ACCOUNTS.find((a) => a.email === s.accountEmail))
-    if (flowState(f, 'nhf') === 'none') out.push({ key: 'nhf', what: 'NHF for November', sub: 'Send for approval · Federal Mortgage Bank of Nigeria', from: 'Statutory schedule', fromSub: 'From the November pay run', amount: '₦640,500.00', since: '26/11/2026', status: 'Send', to: '/payroll/statutory/nhf' })
+    if (['none', 'rejected'].includes(flowState(f, 'nhf')) || (flowState(f, 'nhf') === 'approved' && !pget(f, 'nhf:paid'))) out.push({ key: 'nhf', what: 'NHF for November', sub: 'Send for approval · Federal Mortgage Bank of Nigeria', from: 'Statutory schedule', fromSub: 'From the November pay run', amount: '₦640,500.00', since: '26/11/2026', status: 'Send', to: '/payroll/statutory/nhf' })
     if (!pget(f, 'rent:kemi')) out.push({ key: 'rent', what: 'Rent relief · Kemi Adebayo', sub: 'Tenancy agreement · ₦1,800,000.00 a year', from: 'Kemi Adebayo', fromSub: 'Operations · Lagos HQ', amount: '₦360,000.00', since: '17/12/2026', status: 'Check', to: '/payroll/approvals/rent/kemi', homeSub: 'Tenancy agreement · ₦1,800,000.00 a year · sent 17/12' })
     if (!pget(f, 'exp:added')) out.push({ key: 'exp', what: '3 expenses for December pay', sub: 'Bala Usman, Hauwa Sani, Ngozi Eze', from: 'Approved claims', fromSub: 'Heads of department', amount: '₦164,300.00', since: '17/12/2026', status: 'Add', to: '/payroll/expenses/december', homeSub: 'Bala Usman, Hauwa Sani, Ngozi Eze · ₦164,300.00' })
     if (['none', 'rejected'].includes(flowState(f, 'emeka'))) out.push({ key: 'emeka', what: 'Salary advance · Emeka Obi', sub: 'Pay out · Chidi Nwosu gives second approval', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '₦150,000.00', since: '18/12/2026', status: 'Pay out', to: '/payroll/loans/emeka', homeSub: '₦150,000.00 · Managing Director (MD) approved 18/12' })
@@ -231,7 +231,7 @@ export function payNotes(s: AppState): N[] {
   }
   if (persona === 'chidi') {
     for (const w of waitingFor(s, 'chidi')) push('pn-chidi-' + w.key + (sentOf(f, w.key)?.round ?? 1), { icon: 'Stamp', title: `${w.what}`, sub: `${w.amount === '—' ? w.sub : w.amount} · from ${w.from}`, time: w.since.slice(0, 5), to: w.to })
-    push('pn-chidi-overdue', { icon: 'Warning', title: 'NSITF for October is overdue', sub: '₦670,405.00 · Ibrahim was reminded 3 times · 20/12', time: '20/12', to: '/payroll/statutory/overdue' }, false)
+    if (!pget(f, 'nhf:paid')) push('pn-chidi-nhf5', { icon: 'Warning', title: 'Reminder: NHF for November is due in 5 days', sub: 'Sent to Ibrahim Musa · 20/12, 08:00', time: '20/12', to: '/payroll/statutory/overdue' }, false)
     return out
   }
   // Decisions on what Ibrahim sent

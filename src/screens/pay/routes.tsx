@@ -15,6 +15,7 @@ import {
   PayLoans, LoanPage, OwnAdvance, PayoutApproval, PayoutNo, PayoutDone, PayCooperative, PaySociety, SocietySent, SocietyRecord, SocietyDone, CoopDecember,
   RentCheck, RentNo, RentDone, NhfNote, PayExpenses, KunleExpense,
 } from './Money'
+import { PayStatutory, NhfPage, NhfSent, PensionPage, PayeKano, WhtPage, OverduePage, FileReturn } from './Statutory'
 
 function PayOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -82,6 +83,15 @@ export const payRoutes = [
   R('/payroll/expenses', <PayExpenses />),
   R('/payroll/expenses/december', <PayExpenses />),
   R('/payroll/expenses/kunle/sent', <KunleExpense />),
+  R('/payroll/statutory', <PayStatutory />),
+  R('/payroll/statutory/nhf', <NhfPage />),
+  R('/payroll/statutory/nhf/sent', <NhfSent />),
+  R('/payroll/statutory/pension', <PensionPage />),
+  R('/payroll/statutory/paye-kano', <PayeKano />),
+  R('/payroll/statutory/wht', <WhtPage />),
+  R('/payroll/statutory/overdue', <OverduePage />),
+  R('/payroll/statutory/returns', <Navigate to="/payroll/statutory?tab=returns" replace />),
+  R('/payroll/statutory/returns/lagos', <FileReturn />),
   R('/payroll/accounting', <PayAccounting />),
   R('/payroll/me', <PayMe />),
   R('/payroll/*', <PayComingSoon />),

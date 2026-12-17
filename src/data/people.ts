@@ -184,7 +184,7 @@ export const DEMO_PASSWORD = 'Demo@2026'
 
 /** Chidi and the MD signing in on their own find Ibrahim's December run already with them (F7 · 06, M2 · 06). */
 const PAY_RUN_SENT = { 'pay:started': true, 'pay:fix:bello': true, 'pay:fix:hauwa': true, 'pay:sent:run': { round: 1, t: 0, at: '21/12/2026, 16:10' } }
-const PAY_SEED_CHIDI: Record<string, unknown> = { ...PAY_RUN_SENT }
+const PAY_SEED_CHIDI: Record<string, unknown> = { ...PAY_RUN_SENT, 'pay:sent:nhf': { round: 1, t: 0, at: '21/12/2026, 11:20' }, 'pay:sent:emeka': { round: 1, t: 0, at: '21/12/2026, 11:40' } }
 const PAY_SEED_MD: Record<string, unknown> = {
   ...PAY_RUN_SENT,
   'pay:dec:run:chidi': { status: 'approved', text: 'Checked against the accounts and the timesheet. Leave allowance and overtime agree to HR’s lists.', at: '21/12/2026, 17:20', round: 1, t: 0 },

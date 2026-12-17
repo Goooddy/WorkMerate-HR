@@ -233,6 +233,7 @@ export function OwnAdvance() {
 
 /* ================= Chidi's second approval of a payout (F4 · 20/24, F10 · 04, F8 · 07) ================= */
 interface PayoutCfg {
+  yesTitle?: string; prepared?: boolean
   title: string; sub: string; payLabel: string; amount: string; amountSub: (at: string) => string; rows: [string, string][]; already?: [string, string][]
   approve: string; noTitle: string; noLabel: string; noText: string; yesHead: string; yesText: string; yesRows: (at: string) => [string, string][]; noHead: string; noDone: string
 }
@@ -261,10 +262,19 @@ const PAYOUTS: Record<string, PayoutCfg> = {
     title: 'Society payment · November 2026', sub: 'Needs your second approval', payLabel: 'Pay to the society', amount: '₦1,335,000.00',
     amountSub: () => 'November 2026 · 102 members',
     rows: [['Account', 'McGeorge Staff Cooperative · Zenith Bank ••••2201'], ['Matches payroll', 'Yes · savings ₦1,015,000.00, loan repayments ₦320,000.00']],
-    approve: 'Approve payment', noTitle: 'Don’t approve', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa and Yetunde Bakare see your reason. Nothing is paid.',
+    prepared: true, approve: 'Approve payment', noTitle: 'Don’t approve', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa and Yetunde Bakare see your reason. Nothing is paid.',
     yesHead: 'Payment approved', yesText: 'Ibrahim Musa can pay the society now and add the bank receipt.',
     yesRows: (at) => [['Amount', '₦1,335,000.00'], ['Approved', at]],
     noHead: 'Payment not approved', noDone: 'Nothing was paid. Ibrahim Musa and Yetunde Bakare have your reason.',
+  },
+  nhf: {
+    title: 'Remittance · NHF for November', sub: 'Statutory payments need your second approval', payLabel: 'Pay to Federal Mortgage Bank', amount: '₦640,500.00',
+    amountSub: () => 'NHF · November 2026 · 198 staff', prepared: true,
+    rows: [['Matches the pay run', 'Yes · NHF deducted in November: ₦640,500.00'], ['Matches the ledger', 'Account 2230 National Housing Fund payable: ₦640,500.00'], ['Due', '25/12/2026 (Christmas Day: pay by 24/12)']],
+    approve: 'Approve payment', noTitle: 'Don’t approve the remittance', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa sees your reason. Nothing is paid, and it’s still due on 25/12/2026.',
+    yesTitle: 'Approved', yesHead: 'Remittance approved', yesText: 'Ibrahim Musa can pay ₦640,500.00 to the Federal Mortgage Bank and add the receipt.',
+    yesRows: (at) => [['Approved', at]],
+    noHead: 'Remittance not approved', noDone: 'Nothing was paid. Ibrahim Musa has your reason. It’s still due on 25/12/2026.',
   },
   expense: {
     title: 'Expense transfer · Kunle Adebisi', sub: 'Needs your second approval for the payment', payLabel: 'Pay to Kunle Adebisi', amount: '₦120,000.00',
@@ -276,7 +286,7 @@ const PAYOUTS: Record<string, PayoutCfg> = {
     noHead: 'Transfer not approved', noDone: 'The claim isn’t lost: it moves to Kunle’s December pay. Ibrahim Musa has your reason.',
   },
 }
-const PREPARED: Record<string, string> = { loan: '09/12/2026, 09:50', emeka: '21/12/2026, 11:40', society: '26/11/2026, 15:30', expense: '08/12, 11:15' }
+const PREPARED: Record<string, string> = { nhf: '21/12/2026, 11:20', loan: '09/12/2026, 09:50', emeka: '21/12/2026, 11:40', society: '26/11/2026, 15:30', expense: '08/12, 11:15' }
 
 export function PayoutApproval() {
   const { flow = '' } = useParams()
@@ -292,7 +302,7 @@ export function PayoutApproval() {
   return (
     <Page title={c.title} back="/payroll/approvals" backLabel="Approvals" width="form" sub={c.sub} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <div className="card stack g2xs"><span className="small c2">{c.payLabel}</span><span className="h2 num">{c.amount}</span><span className="small c2 num">{c.amountSub(at)}</span></div>
-      <Details variant="stacked-boxed" rows={[...c.rows, ...(flow === 'society' ? [['Prepared by', `Ibrahim Musa · ${at}`] as [string, string]] : [])].map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <Details variant="stacked-boxed" rows={[...c.rows, ...(c.prepared ? [['Prepared by', `Ibrahim Musa · ${at}`] as [string, string]] : [])].map(([k, v]) => [k, <span className="num">{v}</span>])} />
       {c.already && <Section title="Already approved"><Details variant="stacked-boxed" rows={c.already.map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>}
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
@@ -314,7 +324,7 @@ export function PayoutDone() {
   const p = usePay()
   const d = p.dec(flow, 'chidi')
   if (!c || !d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title={c.yesHead} head={c.yesHead} text={c.yesText} rows={c.yesRows(d.at)} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
+  if (d.status === 'approved') return <ResultPage title={c.yesTitle ?? c.yesHead} head={c.yesHead} text={c.yesText} rows={c.yesRows(d.at)} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not approved" tone="error" head={c.noHead} text={c.noDone} rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
 }
 
