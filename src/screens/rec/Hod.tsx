@@ -132,8 +132,9 @@ export function KhadijaScorecard() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const draft = r.get<{ scores: Record<string, number>; rec: string; notes: string }>('ngoziDraft')
-  const [scores, setScores] = useState<Record<string, number>>(draft?.scores ?? {})
-  const [rec, setRec] = useState(draft?.rec ?? '')
+  // Figma 17/12: Ngozi's ratings are 5, 5, 5, 4 (4.8 overall) and she recommends Hire.
+  const [scores, setScores] = useState<Record<string, number>>(draft?.scores ?? { comm: 5, field: 5, kano: 5, hausa: 4 })
+  const [rec, setRec] = useState(draft?.rec ?? 'hire')
   const [notes, setNotes] = useState(draft?.notes ?? 'Knows the Sabon Gari and Kantin Kwari traders and sells with ease in Hausa. Would need a motorbike allowance.')
   const [tried, setTried] = useState(false)
   if (r.get('ngoziScore')) return <Navigate to="/hod/scorecard/khadija/sent" replace />

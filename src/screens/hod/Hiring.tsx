@@ -13,6 +13,8 @@ import { hrOn, useHod } from './state'
 
 interface ReqData { position: string; reason: string; from: string; notes: string }
 const REF = 'MCG/SAL/2026/029'
+const REQ_029 = { role: 'Sales officer', where: 'Kano · Grade 4', places: '1', req: 'Sent 04/12/2026 · with HR', job: 'Not posted yet', stage: 'Waiting for approval', tone: 'warning',
+  mobileSub: 'Kano · Grade 4 · sent 04/12/2026 · with Funke Adeyemi (HR) · replaces Tunde Bakare', titleM: 'Sales officer · 1 place', to: undefined as string | undefined }
 const pos = (v?: string) => POSITIONS.find((p) => p.value === v)
 const reason = (v?: string) => REASONS.find((r) => r.value === v)
 const place = (p: (typeof POSITIONS)[number]) => p.branch === 'Kano' ? 'Kano' : 'Lagos HQ'
@@ -38,7 +40,8 @@ export function HiringPage() {
   const mobile = useIsMobile()
   const loading = useLoading()
   const mine = useMyRequisition()
-  const rows = [...(mine ? [mine] : []), ...REQUISITIONS] as (typeof REQUISITIONS[number] & { to?: string })[]
+  // D1 · 08 (Figma 17/12): requisition 029 (sent 04/12, with HR) is in the list until this login sends its own.
+  const rows = [REQUISITIONS[0], ...(mine ? [mine] : [REQ_029]), ...REQUISITIONS.slice(1)] as (typeof REQUISITIONS[number] & { to?: string })[]
   const raise = <Btn icon={<PlusIcon />} onClick={() => nav('/hod/hiring/new')}>Raise a requisition</Btn>
   const info = <Alert tone="info">Sales has 2 vacant approved places for 2026, both in Kano. Asking for more goes to the MD through the 2027 headcount plan.</Alert>
   return (
@@ -94,7 +97,9 @@ export function Requisition() {
     // Sending it again after HR sent it back puts it back in Funke's Approvals.
     if (hrOn(h.s, 'req-029')) h.setFlag('hr:dec:req-029', undefined)
     h.put('reqDraft', undefined)
-    nav('/hod/hiring/outcome', { replace: true })
+    // D3 · 04: on the computer she goes back to Hiring with a toast; the phone shows the sent screen.
+    if (!mobile) { h.toast({ text: `Requisition sent to Funke Adeyemi (HR) as ${REF}.`, tone: 'success' }); nav('/hod/hiring', { replace: true }) }
+    else nav('/hod/hiring/outcome', { replace: true })
   }
   const draft = () => { h.put('reqDraft', { position, reason: why, from, notes }); h.toast('Draft saved. Carry on from Hiring any time.'); nav('/hod/hiring') }
   const side = p && (
@@ -210,8 +215,8 @@ export function Scorecard() {
   const [rec, setRec] = useState(saved?.rec ?? '')
   const [notes, setNotes] = useState(saved?.notes ?? 'Strong on retail visits; already knows the Sabon Gari and Kantin Kwari traders. Would need a motorbike allowance.')
   const [tried, setTried] = useState(false)
-  // Once the Kano interviews are booked in the recruitment story, Ngozi's scorecard is for Khadija Umar (R2 · 04).
-  if (h.s.flags['rec:invites']) return <Navigate to="/hod/scorecard/khadija" replace />
+  // Figma 17/12: Home › Kano interviews opens Ngozi's scorecard for Khadija Umar (R2 · 04).
+  if (h.s.flags['rec:invites'] || h.s.persona === 'ngozi') return <Navigate to="/hod/scorecard/khadija" replace />
   if (h.get('scorecard')) return <Navigate to="/hod/scorecard/sent" replace />
   const missing = SCORE_CRITERIA.some((c) => !scores[c.key]) || !rec
   const submit = () => {
