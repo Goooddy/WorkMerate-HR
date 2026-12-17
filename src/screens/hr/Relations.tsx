@@ -146,7 +146,7 @@ export function IssueQuery() {
     <Page title="Issue a query" back={P} backLabel="Employee relations" width="form" sub="The staff member replies in the app. The query and the reply are filed in their staff file.">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
-          <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales executive · Lagos HQ' }]} />
+          <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales officer · Lagos HQ' }]} />
           <Field label="Subject" required value={subject} onChange={setSubject} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
           <Field label="What happened" required multiline value={what} onChange={setWhat} maxLength={2000} count error={tried && !what.trim() ? 'Say what happened.' : undefined} />
           <div className="stack g2xs">

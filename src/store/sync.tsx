@@ -104,7 +104,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         if (!o || n.persona !== me || !before.accountEmail) continue
         const open = () => navRef.current(n.to ?? '/requests/' + n.id)
         if (o.status !== n.status && n.status !== 'waiting') {
-          const word = n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'sent back to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? 'ready' : 'approved'
+          const word = n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'sent back to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? 'ready' : 'approved'
           toastRef.current({ text: `${n.title}: ${word}.`, action: { label: 'View', onClick: open } })
         } else if (!o.data?.managerApproved && n.data?.managerApproved) {
           toastRef.current({ text: `${n.title}: approved by ${PEOPLE[me]?.manager ?? 'your manager'}. Now with ${(n.waitingOn ?? 'the next approver').replace(/^With /, '')}.`, action: { label: 'View', onClick: open } })

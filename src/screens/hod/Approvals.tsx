@@ -144,7 +144,7 @@ function useDecide(it: ApItem | undefined, after: () => void) {
   const buttons = (
     <>
       {it.reject && <Btn v="secondary" disabled={offline} onClick={() => setDlg('reject')}>Reject</Btn>}
-      <Btn disabled={offline} onClick={approve}>{it.approveLabel ?? 'Approve'}</Btn>
+      {!it.noApprove && <Btn disabled={offline} onClick={approve}>{it.approveLabel ?? 'Approve'}</Btn>}
     </>
   )
   const minuteField = it.minute && (

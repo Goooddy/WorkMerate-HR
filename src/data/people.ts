@@ -43,7 +43,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   kunle: {
     id: 'kunle', first: 'Kunle', last: 'Adebisi', initials: 'KA', staffId: 'MCG-0142',
-    title: 'Sales executive', dept: 'Sales', location: 'Head office, Lagos',
+    title: 'Sales officer', dept: 'Sales', location: 'Head office, Lagos',
     manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'kunle.adebisi@mcgeorgeconsulting.com', personalEmail: 'kunle.adebisi@gmail.com',
     phone: '+234 802 318 7734', phoneMasked: '+234 802 ••• 7734',

@@ -15,7 +15,7 @@ export const STAFF: StaffRow[] = [
   { id: 'funke', initials: 'FA', name: 'Funke Adeyemi', title: 'HR manager', staffId: 'MCG-0071', dept: 'Human resources', branch: 'Lagos HQ', grade: 'Grade 9 · Step 1', joined: '01/06/2019', status: 'Active', tone: 'success' },
   { id: 'halima', initials: 'HB', name: 'Halima Bello', title: 'Customer service officer', staffId: 'MCG-0187', dept: 'Operations', branch: 'Kano', grade: 'Grade 5 · Step 2', joined: '06/03/2023', status: 'Active', tone: 'success' },
   { id: 'ibrahim', initials: 'IM', name: 'Ibrahim Musa', title: 'Payroll officer', staffId: 'MCG-0112', dept: 'Finance', branch: 'Lagos HQ', grade: 'Grade 6 · Step 2', joined: '14/09/2021', status: 'Active', tone: 'success' },
-  { id: 'kunle', initials: 'KA', name: 'Kunle Adebisi', title: 'Sales executive', staffId: 'MCG-0149', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 4 · Step 3', joined: '20/07/2022', status: 'Active', tone: 'success' },
+  { id: 'kunle', initials: 'KA', name: 'Kunle Adebisi', title: 'Sales officer', staffId: 'MCG-0149', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 4 · Step 3', joined: '20/07/2022', status: 'Active', tone: 'success' },
   { id: 'ngozi', initials: 'NE', name: 'Ngozi Eze', title: 'Head of Sales', staffId: 'MCG-0062', dept: 'Sales', branch: 'Kano', grade: 'Grade 9 · Step 1', joined: '11/04/2018', status: 'Active', tone: 'success' },
   { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0166', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 2', joined: '05/12/2022', status: 'Leaving 31/12', tone: 'neutral' },
 ]
@@ -227,7 +227,7 @@ export const LETTER_REQS = [
 export const LETTERS_ISSUED = [
   ['HB', 'Halima Bello', 'Customer service officer', 'Employment letter', '20/11/2026', 'MCG/HR/2026/0145', '2 times'],
   ['AL', 'Aisha Lawal', 'Sales officer', 'Employment letter (no salary)', '13/11/2026', 'MCG/HR/2026/0141', 'Not yet'],
-  ['KA', 'Kunle Adebisi', 'Sales executive', 'Reference letter', '06/11/2026', 'MCG/HR/2026/0137', '1 time'],
+  ['KA', 'Kunle Adebisi', 'Sales officer', 'Reference letter', '06/11/2026', 'MCG/HR/2026/0137', '1 time'],
   ['BA', 'Bisi Alade', 'Sales supervisor', 'Employment letter', '30/10/2026', 'MCG/HR/2026/0129', '3 times'],
 ]
 export const LETTERS_WITHDRAWN = [

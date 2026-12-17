@@ -52,6 +52,8 @@ export interface ApItem {
   approve?: Dialog
   reject?: Dialog
   approveLabel?: string
+  /** Figma has only the not-approved path (car loan, 17/12) */
+  noApprove?: boolean
   approvedToast: string
   rejectedToast: string
   /** where the person lands after deciding */
@@ -162,7 +164,7 @@ export const APPROVALS: ApItem[] = [
     rejectedToast: 'Loan rejected. Halima Bello can see your reason.',
   },
   {
-    id: 'car-halima', owner: 'bala', group: 'Loans', who: 'Halima Bello', initials: 'HB', role: 'Customer service officer · Kano',
+    id: 'car-halima', owner: 'bala', noApprove: true, group: 'Loans', who: 'Halima Bello', initials: 'HB', role: 'Customer service officer · Kano',
     line: 'Car loan · ₦2,400,000 · 36 months', date: '03/12', topTitle: 'Car loan request',
     blocks: [
       { t: 'moneyHead', label: 'Car loan · buying a car', amount: '₦2,400,000.00', sub: '₦66,666.67 a month for 36 months, from January 2027. No interest.' },

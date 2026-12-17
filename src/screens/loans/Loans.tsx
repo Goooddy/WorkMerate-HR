@@ -264,7 +264,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
 
 /** E4 · 03 sent, E4 · 17 not approved; approved goes to the statement (E4 · 04). */
 export function LoanStatus({ r }: { r: Req }) {
-  const { updateRequest, toast, pflag, setPflag } = useApp()
+  const { s, updateRequest, toast, pflag, setPflag } = useApp()
   const m = useManager()
   const nav = useNavigate()
   const L = useLimits()
@@ -273,6 +273,23 @@ export function LoanStatus({ r }: { r: Req }) {
   if (d.stage === 'guarantor') return <GuarantorStatus r={r} />
   if (d.kind === 'car' && (r.status === 'approved' || r.status === 'rejected')) return <CarLoanOutcome r={r} />
   if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
+  // E4 · 34: her manager turned it down, so it never reached HR.
+  if (r.status === 'rejected' && d.stage === 'manager' && !d.managerApproved && r.type === 'loan' && s.persona === 'halima') {
+    return (
+      <Page title="Loans" back="/loans" backLabel="Loans" width="narrow" noHeading>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">{m.name}, your manager, didn’t approve your {n0(Number(d.amount))} staff loan, so it didn’t go to HR.</ResultHead>
+        <Details variant="stacked-boxed" rows={[
+          [`${m.first}’s reason`, (r.rejectReason ?? '').replace('₦300,000.00', '₦300,000')],
+          ['Decided', <span className="num">{r.decidedAt && /\d{2}\/\d{2}\/\d{4}/.test(r.decidedAt) ? r.decidedAt : '02/12/2026, 08:50'}</span>],
+          ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>],
+        ]} />
+        <div className="stack gsm">
+          <Btn block to="/loans/staff">Ask for a smaller loan</Btn>
+          <Btn block v="secondary" to="/loans">Back to Loans</Btn>
+        </div>
+      </Page>
+    )
+  }
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
@@ -313,23 +330,23 @@ export function LoanStatus({ r }: { r: Req }) {
   )
 }
 
-/** E4 · 32 car loan approved (after Bala, Funke and the MD), E4 · 33 not approved by HR. */
+/** E4 · 35 car loan not approved by her manager, E4 · 33 not approved by HR. Figma removed the approved
+ *  car loan (E4 · 32, 15/12): with her staff loan it goes over the one-third limit. */
 function CarLoanOutcome({ r }: { r: Req }) {
   const d = r.data ?? {}
   const g = ((d.guarantors as string[]) ?? ['Zainab Ibrahim'])[0]
   const amount = n0(Number(d.amount))
-  const hr = d.hr as { at?: string } | undefined
-  if (r.status === 'approved') {
+  const bala = d.stage === 'manager' || r.status === 'approved'
+  if (bala) {
     return (
       <Page title="Car loan" back="/loans" backLabel="Loans" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Car loan approved">Bala Usman, Funke Adeyemi (HR) and Adebayo Okafor (MD) approved it. Payroll pays it into your salary account. {g} has been told.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Car loan not approved">Bala Usman, your manager, didn’t approve your {amount} car loan, so it didn’t go to HR. {g} has been told her guarantee isn’t needed.</ResultHead>
         <Details variant="stacked-boxed" rows={[
-          ['Loan', <span className="num">Car loan · {amount}</span>],
-          ['Repayment', <span className="num">{naira(Number(d.monthly), 2)} a month for {String(d.months)} months</span>],
-          ['Guarantor', g],
-          ['Approved by', <span className="num">Bala Usman (04/12/2026), Funke Adeyemi ({hr?.at?.slice(0, 10) ?? '07/12/2026'}), Adebayo Okafor (MD)</span>],
+          ['Bala’s reason', r.status === 'rejected' && r.rejectReason ? r.rejectReason : 'Please choose the staff loan or the car loan. Together they go over the one-third limit.'],
+          ['Decided', <span className="num">{r.decidedAt && /\d{2}\/\d{2}\/\d{4}/.test(r.decidedAt) ? r.decidedAt : '03/12/2026, 16:30'}</span>],
+          ['Your staff loan', <span className="num">₦600,000 · with HR</span>],
         ]} />
-        <Btn block to="/loans/statement">See statement</Btn>
+        <Btn block to="/loans">Back to Loans</Btn>
       </Page>
     )
   }

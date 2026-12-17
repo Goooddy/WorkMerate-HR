@@ -220,7 +220,7 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
   const decideTo = car ? 'Bala Usman' : 'the secretary'
   const accept = () => {
     setPflag(`guarantee-${type}`, 'accepted')
-    if (r && car && r.status === 'waiting') updateRequest(r.id, { waitingOn: 'Manager', sub: `${naira(amount, 0)} over ${months} months · with Bala Usman`, data: { ...d, stage: 'hr', guarantorAccepted: 'Zainab Ibrahim', autoDecide: 'approved', decideAt: Date.now() + DECIDE_AFTER } })
+    if (r && car && r.status === 'waiting') updateRequest(r.id, { waitingOn: 'Manager', sub: `${naira(amount, 0)} over ${months} months · with Bala Usman`, rejectReason: 'Please choose the staff loan or the car loan. Together they go over the one-third limit.', data: { ...d, stage: 'manager', guarantorAccepted: 'Zainab Ibrahim', autoDecide: 'rejected', decideAt: Date.now() + DECIDE_AFTER } })
     toast({ text: `You’ve accepted. Halima and ${car ? 'Bala Usman' : 'the secretary'} have been told.`, tone: 'success' })
   }
   const decline = () => {

@@ -189,7 +189,7 @@ function useDecide(it: HrItem | undefined) {
   const buttons = (
     <>
       {it.reject && <Btn v="secondary" disabled={offline} onClick={() => setDlg('reject')}>{it.rejectLabel}</Btn>}
-      <Btn disabled={offline || (training && (!start || !email.includes('@')))} onClick={() => (training ? finish('approved', undefined, { start, email }) : setDlg('approve'))}>{it.approveLabel}</Btn>
+      {!it.noApprove && <Btn disabled={offline || (training && (!start || !email.includes('@')))} onClick={() => (training ? finish('approved', undefined, { start, email }) : setDlg('approve'))}>{it.approveLabel}</Btn>}
     </>
   )
   const dialog = dlg === 'approve' ? <DecideDialog d={it.approve} onClose={() => setDlg(null)} onDone={(t) => finish('approved', t)} />

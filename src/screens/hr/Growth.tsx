@@ -234,7 +234,7 @@ export function KunlePlan() {
   }
   const btn = <Btn block={mobile} v={choice === 'refer' ? 'danger' : 'primary'} disabled={!h.s.online} onClick={go}>{label}</Btn>
   return (
-    <Page title="Kunle Adebisi · improvement plan" back={P} backLabel="Improvement plans" width="form" sub="Sales executive · Lagos · 04/01/2027 – 31/03/2027 · from his 2026 appraisal (2 · Below expectations)"
+    <Page title="Kunle Adebisi · improvement plan" back={P} backLabel="Improvement plans" width="form" sub="Sales officer · Lagos · 04/01/2027 – 31/03/2027 · from his 2026 appraisal (2 · Below expectations)"
       bar={mobile ? <div className="row gsm ap-bar">{btn}</div> : undefined}>
       <InfoCard title="Targets at the end">
         <ul className="check-list" role="list">{KUNLE_TARGETS.map(([t, s]) => <li key={t} className="check-result ok"><CheckCircleIcon weight="fill" aria-label="Met" /><span className="stack g2xs"><span className="label">{t}</span><span className="small c2 num">{s}</span></span></li>)}</ul>

@@ -44,6 +44,8 @@ export interface HrItem {
   status: string
   blocks: HrBlock[]
   approveLabel: string
+  /** Figma has only the not-approved path (car loan, 15/12) */
+  noApprove?: boolean
   approve: HrDialog
   rejectLabel?: string
   reject?: HrDialog
@@ -139,7 +141,7 @@ export const HR_APPROVALS: HrItem[] = [
     at: '07/12/2026, 09:30', done: { approved: 'Staff loan · approved · with the MD', rejected: 'Staff loan · not approved', md: { approved: 'Staff loan · approved · paid 09/12', rejected: 'Staff loan · the MD didn’t approve' } },
   },
   {
-    id: 'car-halima', group: 'Loans', who: 'Halima Bello', initials: 'HB', role: HALIMA_ROLE, toMd: true,
+    id: 'car-halima', noApprove: true, group: 'Loans', who: 'Halima Bello', initials: 'HB', role: HALIMA_ROLE, toMd: true,
     line: 'Car loan · ₦2,400,000 · 36 months', date: '04/12', topTitle: 'Car loan request', status: 'Waiting for you',
     blocks: [
       { t: 'head', label: 'Car loan · buying a car', value: '₦2,400,000', sub: '₦66,666.67 a month for 36 months, from January 2027. No interest.' },
@@ -465,7 +467,7 @@ export const HR_MY = { leave: '7 days', pay: '₦655,400.00', paid: 'Paid 25/11/
 /** Staff HR can find from search (a few of the 207; the directory has the rest). */
 export const HR_STAFF_SEARCH = [
   { title: 'Halima Bello', sub: 'Customer service officer · Operations, Kano · MCG-0187', to: '/hr/staff/halima' },
-  { title: 'Kunle Adebisi', sub: 'Sales executive · Sales, Lagos HQ · MCG-0142', to: '/hr/staff/kunle' },
+  { title: 'Kunle Adebisi', sub: 'Sales officer · Sales, Lagos HQ · MCG-0149', to: '/hr/staff/kunle' },
   { title: 'Tunde Bakare', sub: 'Sales officer · Sales, Kano · MCG-0096', to: '/hr/staff/tunde' },
   { title: 'Aisha Lawal', sub: 'Sales officer · Sales, Kano · MCG-0231', to: '/hr/staff/aisha' },
   { title: 'Zainab Ibrahim', sub: 'Customer service supervisor · Operations, Kano · MCG-0158', to: '/hr/staff/zainab' },

@@ -2,7 +2,7 @@
 // Training (E12 · 14), My skills (E12 · 22) and the online course (E12 · 23 – 25).
 import { useState } from 'react'
 import { Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { CheckCircleIcon, XCircleIcon, StarIcon, GraduationCapIcon, DownloadSimpleIcon, CertificateIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, StarIcon, GraduationCapIcon, DownloadSimpleIcon, CertificateIcon, CalendarCheckIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Progress, RadioCards, Row, Select, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -216,10 +216,11 @@ export function ImprovementPlan() {
     )
   }
   if (req?.status === 'rejected') {
+    // E12 · 21 (Figma 17/12): renamed from "not met" to "extended".
     return (
-      <Page title="Improvement plan" back="/appraisals" backLabel="Appraisals" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Targets not met">You didn’t reach two of the three targets by 31/03/2027.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Next step', 'HR will meet you on 07/04/2027 to talk about what happens next. You can bring a colleague.'], ['Your rights', 'You can reply in writing before the meeting.']]} />
+      <Page title="Improvement plan" back="/appraisals" backLabel="My appraisals" width="narrow" noHeading>
+        <ResultHead tone="info" icon={<CalendarCheckIcon />} title="Plan extended to 30/04/2027">You met two of the three targets. Ngozi Eze and HR gave you one more month to keep customer call logging (CRM) above 95%. Ngozi writes one more check-in on 30/04/2027.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['What must improve', 'Keep CRM logging above 95% every week.'], ['New end date', <span className="num">30/04/2027</span>], ['Decided by', <span className="num">Funke Adeyemi (HR) with Ngozi Eze · 31/03/2027, 10:00</span>]]} />
         <Btn block to="/appraisals/plan/targets">See the plan</Btn>
       </Page>
     )
