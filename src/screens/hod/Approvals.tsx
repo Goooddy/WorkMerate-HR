@@ -129,12 +129,15 @@ function DoneList() {
 /* ---------------- Detail (D2 · 01, D1 · 02, D1 · 61, D4 · 01, D4 · 06, D1 · 65, D6 · 01, D7 · 01) ---------------- */
 function useDecide(it: ApItem | undefined, after: () => void) {
   const h = useHod()
+  const navD = useNavigate()
   const [dlg, setDlg] = useState<'approve' | 'reject' | null>(null)
   const [minute, setMinute] = useState(it?.minute?.value ?? '')
   useEffect(() => { setMinute(it?.minute?.value ?? ''); setDlg(null) }, [it?.id, it?.minute?.value])
   if (!it) return { dlg: null, buttons: null, minuteField: null }
   const finish = (status: 'approved' | 'rejected', text?: string) => {
     h.decide(it, status, text)
+    // D2 · 12: Aisha's maternity leave has its own done screen.
+    if (it.id === 'ml-aisha') { h.toast({ text: it.approvedToast, tone: undefined }); navD('/hod/approvals/ml-aisha/done', { replace: true }); return }
     if (it.id === 'rs-tunde' && status === 'approved') h.put('resignAccepted', true)
     h.toast({ text: status === 'approved' ? it.approvedToast : it.rejectedToast, tone: undefined })
     after()
@@ -587,3 +590,22 @@ export function MemoPage() {
   )
 }
 
+
+/** D2 · 12 Maternity leave approved (Ngozi). */
+export function MaternityApproved() {
+  const h = useHod()
+  const d = h.decided['ml-aisha']
+  if (!d) return <Navigate to="/hod/approvals/ml-aisha" replace />
+  return (
+    <Page title="Approved" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Aisha’s maternity leave is approved">Funke Adeyemi (HR) records it and tells payroll. Aisha has been told.</ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        ['Leave', <span className="num">Maternity · 04/01/2027 – 23/04/2027 · 16 weeks</span>],
+        ['You approved', <span className="num">03/12/2026, 11:10</span>],
+        d.text ? ['Your minute', d.text] : null,
+        ['Next', 'Funke Adeyemi (HR) records it'],
+      ]} />
+      <Btn block to="/hod/approvals">Back to Approvals</Btn>
+    </Page>
+  )
+}

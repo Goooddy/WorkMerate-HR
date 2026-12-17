@@ -68,7 +68,7 @@ function FakeApprovers() {
     const timers = pending.map((r) => setTimeout(() => {
       const st = r.data?.autoDecide as ReqStatus
       decide(r.id, st)
-      const word = r.id === 'PIP-CHECKIN' && st === 'rejected' ? 'extended to 30/04/2027' : st === 'rejected' ? 'not approved' : st === 'returned' ? 'sent back to you' : st === 'done' ? 'ready' : 'approved'
+      const word = r.type === 'question' && st === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && st === 'rejected' ? 'extended to 30/04/2027' : st === 'rejected' ? 'not approved' : st === 'returned' ? 'sent back to you' : st === 'done' ? 'ready' : 'approved'
       toast({ text: `${r.title}: ${word}.`, action: { label: 'View', onClick: () => nav(r.to ?? '/requests/' + r.id) } })
     }, Math.max(0, ((r.data?.decideAt as number) ?? Date.now()) - Date.now())))
     return () => timers.forEach(clearTimeout)

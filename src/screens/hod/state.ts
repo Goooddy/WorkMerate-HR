@@ -2,6 +2,7 @@
 // logins for the same person (e.g. ngozi.eze@ and hod.sentback@) don't share their story.
 import { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
+import { DECIDE_AFTER } from '../../data/requests'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
@@ -59,6 +60,8 @@ export function useHod() {
           if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
           else if (status === 'approved' && it.id.startsWith('tr-')) app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
           else if (status === 'approved' && it.id.startsWith('ex-')) app.updateRequest(r.id, { waitingOn: 'Chidi Nwosu (Finance)', sub: `${String(r.sub).split(' · ')[0]} · with Finance`, data: { ...r.data, managerApproved: true, minute: text, autoDecide: undefined, decideAt: undefined } })
+          // Aisha's maternity leave: HR records it next (H4 lv-aisha), or the stand-in does about 20 s later.
+          else if (status === 'approved' && it.id === 'ml-aisha') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text, decideOnView: false, autoDecide: 'approved', decideAt: Date.now() + DECIDE_AFTER } })
           else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text, autoDecide: undefined, decideAt: undefined } })
         }
       }

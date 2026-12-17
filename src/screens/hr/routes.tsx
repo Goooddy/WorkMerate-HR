@@ -1,5 +1,6 @@
 // HR manager routes, and the stand-in for the MD's second approval.
 import { useEffect, type ReactNode } from 'react'
+import { CircQuestionPage, CircReplyPage, GrievancePage, GrievanceReplyPage } from './Questions'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { Page } from '../../components/Shell'
@@ -84,6 +85,10 @@ export const hrRoutes = [
   R('/hr/relations/kunle/appeal', <KunleAppeal />),
   R('/hr/relations/circular/new', <SendCircular />),
   R('/hr/relations/circular/kano', <CircularReads />),
+  R('/hr/relations/circular/question', <CircQuestionPage />),
+  R('/hr/relations/circular/question/reply', <CircReplyPage />),
+  R('/hr/relations/grievance/aminat', <GrievancePage />),
+  R('/hr/relations/grievance/aminat/reply', <GrievanceReplyPage />),
   R('/hr/exit', <ExitPage />),
   R('/hr/exit/start', <StartExit />),
   R('/hr/exit/tunde', <TundeExit />),

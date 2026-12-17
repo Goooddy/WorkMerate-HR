@@ -2,7 +2,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
-import { ApprovalsPage, ApprovalPage, ApprovalEmail, DelegatePage, DelegateDone } from './Approvals'
+import { ApprovalsPage, ApprovalPage, MaternityApproved, ApprovalEmail, DelegatePage, DelegateDone } from './Approvals'
 import { HodHome, MySpaceHome, HodMe, CoopOfficer, NotInMySpace } from './Home'
 import { TeamPage, MemberPage, TeamLeave, TeamLeaveCalendar, Attendance, ImprovementPlan, PlanNote, ProbationReview, ProbationSent, ProbationOutcome, Leaving } from './Team'
 import { HiringPage, Requisition, RequisitionOutcome, Scorecard, ScorecardSent } from './Hiring'
@@ -25,6 +25,7 @@ export const hodRoutes = [
   R('/hod', <HodHome />),
   R('/hod/approvals', <ApprovalsPage />),
   R('/hod/approvals/email', <ApprovalEmail />),
+  R('/hod/approvals/ml-aisha/done', <MaternityApproved />),
   R('/hod/approvals/:id', <ApprovalPage />),
   R('/hod/delegate', <DelegatePage />),
   R('/hod/delegate/done', <DelegateDone />),

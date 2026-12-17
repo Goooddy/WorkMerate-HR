@@ -17,6 +17,7 @@ import {
 } from '../../data/hrCases'
 import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
 import { mdState, useHr } from './state'
+import { useCircQuestion } from './Questions'
 
 const P = '/hr/relations'
 type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
@@ -36,6 +37,10 @@ export function RelationsPage() {
   const tab = (q.get('tab') as Tab) || 'cases'
   const c = useCase()
   const circ = h.get<Circ>('circ:kano')
+  // H18 · 04 – 06 (Figma 17/12): Aminat's grievance waits for a reply, then her meeting on 08/12.
+  const griev = GRIEVANCES.map((x) => x.from !== 'Aminat Yusuf' ? x : h.get('griev:aminat') ? { ...x, status: 'Meeting 08/12', tone: 'info' as const } : { ...x, status: 'To reply', tone: 'warning' as const })
+  // H18 · 01 – 03: Halima's question about the Kano circular.
+  const cq = useCircQuestion()
   const kunle = c.stage === 'replied' ? { next: 'Decide by 07/12', status: 'Replied', tone: 'warning' }
     : c.stage === 'hearing' ? { next: 'Hearing 09/12, 10:00', status: 'Hearing booked', tone: 'info' }
     : { next: '—', status: 'Closed', tone: 'neutral' }
@@ -77,14 +82,15 @@ export function RelationsPage() {
     body = (
       <>
         {mobile ? (
-          <div className="list">{GRIEVANCES.map((r) => <div key={r.what} className="lrow"><span className="t"><span className="n">{r.from} · {r.what}</span><span className="s">{r.whatSub}</span><span className="s num">{r.sent} · {r.by[1]}</span></span><Badge tone={r.tone}>{r.status}</Badge></div>)}</div>
+          <div className="list">{griev.map((r) => r.from === 'Aminat Yusuf' ? <button key={r.what} className="lrow" onClick={() => nav(`${P}/grievance/aminat`)}><span className="t"><span className="n">{r.from} · {r.what}</span><span className="s">{r.whatSub}</span><span className="s num">{r.sent} · {r.by[1]}</span></span><Badge tone={r.tone}>{r.status}</Badge></button> : <div key={r.what} className="lrow"><span className="t"><span className="n">{r.from} · {r.what}</span><span className="s">{r.whatSub}</span><span className="s num">{r.sent} · {r.by[1]}</span></span><Badge tone={r.tone}>{r.status}</Badge></div>)}</div>
         ) : (
           <div className="table-card">
             <table className="table">
               <colgroup><col style={{ width: '22%' }} /><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '22%' }} /><col /></colgroup>
               <thead><tr><th>From</th><th>What</th><th>Sent</th><th>Handled by</th><th>Status</th></tr></thead>
-              <tbody>{GRIEVANCES.map((r) => (
-                <tr key={r.what}>
+              <tbody>{griev.map((r) => (
+                <tr key={r.what} className={r.from === 'Aminat Yusuf' ? 'click' : undefined} tabIndex={r.from === 'Aminat Yusuf' ? 0 : undefined}
+                  onClick={() => r.from === 'Aminat Yusuf' && nav(`${P}/grievance/aminat`)} onKeyDown={(e) => { if (e.key === 'Enter' && r.from === 'Aminat Yusuf') nav(`${P}/grievance/aminat`) }}>
                   <td>{r.from === 'Anonymous' ? <div className="stack"><span>{r.from}</span><span className="small c2 num">{r.fromSub}</span></div> : <Who initials="AY" name={r.from} sub={r.fromSub} />}</td>
                   <td><div className="stack"><span>{r.what}</span><span className="small c2">{r.whatSub}</span></div></td>
                   <td className="num">{r.sent}</td><td><Who initials={r.by[0]} name={r.by[1]} sub={r.by[2]} /></td><td><Badge tone={r.tone}>{r.status}</Badge></td>
@@ -98,6 +104,12 @@ export function RelationsPage() {
     )
   } else {
     const go = (r: string[]) => r[7] && nav(`${P}/circular/kano`)
+    const question = (
+      <Alert tone={cq.replied ? 'success' : 'warning'} icon={<ChatTextIcon />} title={cq.replied ? 'You replied to Halima Bello’s question' : 'Halima Bello asked a question about MCG/ADM/2026/208'}
+        action={<Btn v="secondary" size="sm" onClick={() => nav(`${P}/circular/question`)}>{cq.replied ? 'View' : 'Reply'}</Btn>}>
+        <span className="num">{cq.replied ? 'Sent 04/12/2026, 16:05 · Bala Usman copied' : `Sent ${cq.sent} · she hasn’t confirmed the circular yet`}</span>
+      </Alert>
+    )
     body = mobile ? (
       <div className="list">{circulars.map((r) => r[7]
         ? <button key={r[0]} className="lrow" onClick={() => go(r)}><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></button>
@@ -116,6 +128,7 @@ export function RelationsPage() {
         </table>
       </div>
     )
+    body = <>{question}{body}</>
   }
   return (
     <Page title="Employee relations" sub="Queries, disciplinary cases, grievances and circulars. Every step is a memo in the staff file." actions={!mobile ? actions : undefined}>

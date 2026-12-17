@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { CalendarBlankIcon, CalendarCheckIcon, CheckCircleIcon, XCircleIcon, InfoIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Skeleton, TextLink, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Skeleton, TextLink, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COVER_PEOPLE, HOD_COVER, LEAVE_KINDS, kindLabel, leaveFor } from '../../data/leave'
@@ -139,6 +139,17 @@ function useLeaveForm() {
   const [cover, setCover] = useState('')
   const [phone, setPhone] = useState(person.phone ?? '+234 803 555 0199')
   const [tried, setTried] = useState(false)
+  // E3 · 17 (Figma 17/12): maternity leave asks for the start date, the expected date of delivery and a medical certificate.
+  const mat = kind === 'maternity'
+  const [edd, setEdd] = useState('')
+  const [cert, setCert] = useState<string | undefined>()
+  const matEnd = useMemo(() => {
+    const st = parseDate(from); if (!st) return undefined
+    const e = new Date(st); e.setDate(e.getDate() + 16 * 7 - 1)
+    while (!isWorkingDay(e)) e.setDate(e.getDate() - 1)
+    const bk = new Date(e); do bk.setDate(bk.getDate() + 1); while (!isWorkingDay(bk))
+    return { end: e, back: bk }
+  }, [from])
 
   // H17 · 06: the HR manager books January 2027, which comes out of her fresh 2027 allowance of 20 days.
   const y27 = (hr || rec || md) && kind === 'annual' && !!parseDate(from) && parseDate(from)!.getFullYear() >= 2027
@@ -165,6 +176,17 @@ function useLeaveForm() {
 
   const send = () => {
     setTried(true)
+    if (mat) {
+      if (!from || !edd || !cert || !matEnd) return
+      const end = fmtDate(matEnd.end)
+      addRequest({
+        id: 'ML-0101', persona: s.persona, type: 'leave', title: 'Maternity leave · 16 weeks', sub: `${short(from)} – ${short(end)} · waiting for ${m.name}`,
+        status: 'waiting', waitingOn: m.name, to: '/requests/ML-0101',
+        data: { kind, from, to: end, days: workingDays(parseDate(from), matEnd.end), weeks: 16, edd, cert, back: `${matEnd.back.toLocaleDateString('en-GB', { weekday: 'short' })} ${fmtDate(matEnd.back)}`, sentAt: '01/12/2026, 10:20', stage: 'manager', autoDecide: 'approved' },
+      })
+      nav('/requests/ML-0101', { replace: true })
+      return
+    }
     if (!from || !to || !cover || over || backward || days === 0) return
     const id = 'LV-' + Date.now().toString().slice(-4)
     addRequest({
@@ -189,6 +211,21 @@ function useLeaveForm() {
           display={y27 ? `Annual leave 2027 · ${free} days` : free !== undefined ? `${kindLabel(kind)} · ${free} days left` : undefined}
           help={free !== undefined ? undefined : kindOpts.find((k) => k.value === kind)?.sub} />
       </div>
+      {mat ? (
+        <>
+          <div className="form-grid pair">
+            <DateField label="Start date" required value={from} onChange={setFrom} min={TODAY} error={tried && !from ? 'Select the first day.' : undefined} title="Start date" />
+            <DateField label="Expected date of delivery" required value={edd} onChange={setEdd} min={TODAY} error={tried && !edd ? 'Select the expected date.' : undefined} title="Expected date of delivery" />
+          </div>
+          <Details variant="stacked-boxed" rows={[
+            ['Ends', <span className="num">{matEnd ? `${fmtDate(matEnd.end)} · back at work ${matEnd.back.toLocaleDateString('en-GB', { weekday: 'short' })} ${fmtDate(matEnd.back)}` : 'Select a start date'}</span>],
+            ['Pay', 'Full pay for 16 weeks'],
+            ['Annual leave', 'Not used · your days stay as they are'],
+          ]} />
+          <Upload label="Medical certificate" required file={cert} onFile={setCert} hint="Only HR can open it" />
+          {tried && !cert && <span className="small ce">Add your medical certificate.</span>}
+        </>
+      ) : (<>
       <div className="form-grid pair">
         <DateField counting label="From" required value={from} onChange={setFrom} min={TODAY} error={err.from} title="Choose your dates" />
         <DateField counting label="To" required value={to} onChange={setTo} min={a ?? TODAY} error={err.to} title="Choose your dates" />
@@ -213,6 +250,7 @@ function useLeaveForm() {
           help={cover ? 'They’ll be told if your leave is approved' : undefined} />
         <Field label="Phone while you’re away" value={phone} onChange={setPhone} inputMode="tel" />
       </div>
+      </>)}
     </>
   )
   // D8 · 02: a head of department's own leave goes to the MD, and their team's approvals need an acting officer.
@@ -253,7 +291,8 @@ function useLeaveForm() {
       )}
     </>
   )
-  return { fields, send, blocked: over || backward, m, hodNote }
+  const matNote = mat && !hodNote ? <p className="small c2">It goes to {m.name} ({m.title}). Then Funke Adeyemi in HR records it and tells payroll.</p> : undefined
+  return { fields, send, blocked: !mat && (over || backward), m, hodNote: hodNote || matNote }
 }
 
 /** Phone: its own screen (E3 · 02). Computer: the form sits on the Leave page (E3 · 06). */
@@ -298,6 +337,7 @@ export function LeaveStatus({ r }: { r: Req }) {
     nav('/leave')
   }
   if ((r.persona === 'funke' || r.persona === 'tolulope' || r.persona === 'ibrahim') && r.status !== 'cancelled') return <HrOwnLeave r={r} cancel={cancel} />
+  if (d.kind === 'maternity' && r.status !== 'cancelled') return <MaternityStatus r={r} />
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/leave" backLabel="Leave" width="narrow" noHeading>
@@ -453,6 +493,41 @@ export function LeaveBalance() {
         <Details variant="stacked-boxed" rows={[['Amount', <span className="num">₦186,000.00 · 10% of your yearly basic</span>], ['Paid', 'With your December 2026 pay']]} />
       </div>
       <Btn block to="/leave/new">Request leave</Btn>
+    </Page>
+  )
+}
+
+/** E3 · 18 maternity request sent, E3 · 19 recorded by HR (Figma 17/12, shown for Aisha Lawal). */
+function MaternityStatus({ r }: { r: Req }) {
+  const m = useManager()
+  const d = r.data ?? {}
+  const leave = <span className="num">Maternity · {String(d.from)} – {String(d.to)} · 16 weeks</span>
+  if (r.status === 'approved') {
+    const hr = d.hr as { at?: string } | undefined
+    return (
+      <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your maternity leave is recorded"><span className="num">Payroll keeps you on full pay from {String(d.from)} to {String(d.to)}. Your annual leave days stay as they are.</span></ResultHead>
+        <Details variant="stacked-boxed" rows={[
+          ['Leave', leave],
+          ['Approved by', <span className="num">{m.name} ({m.title}) · 03/12/2026</span>],
+          [`${m.first}’s minute`, String(d.minute ?? 'Congratulations, Aisha. Musa Bello looks after your Kano accounts while you’re away.')],
+          ['Recorded by', <span className="num">Funke Adeyemi (HR) · {hr?.at ?? '07/12/2026, 09:25'}</span>],
+          ['Back at work', <span className="num">{String(d.back ?? 'Mon 26/04/2027')}</span>],
+        ]} />
+        <Btn block to="/leave">Back to Leave</Btn>
+      </Page>
+    )
+  }
+  const hrNow = !!d.managerApproved
+  return (
+    <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title={hrNow ? `Approved by ${m.name}` : `Sent to ${m.name}`}>{hrNow ? 'Funke Adeyemi in HR records it and tells payroll. We’ll let you know.' : `${m.first} approves it, then Funke Adeyemi in HR records it and tells payroll. We’ll let you know.`}</ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        ['Leave', leave],
+        ['Sent', <span className="num">{String(d.sentAt ?? '01/12/2026, 10:20')}</span>],
+        ['Next', hrNow ? 'Funke Adeyemi (HR) records it' : `${m.name} (${m.title}), then HR`],
+      ]} />
+      <Btn block to="/leave">Back to Leave</Btn>
     </Page>
   )
 }

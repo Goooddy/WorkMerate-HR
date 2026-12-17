@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { OnboardingStart, OnboardingStep, OnboardingSent } from './screens/onboarding/Onboarding'
 import { ClockPage, ClockLocation, ClockOut, OvertimeOutcome, MyTimes, DayTimes, CorrectTime } from './screens/clock/Clock'
 import { LeavePage, RequestLeave, LeaveBalance } from './screens/leave/Leave'
-import { CircularPage, CircularAsk } from './screens/memos/Circular'
+import { CircularPage, CircularAsk, CircularReply } from './screens/memos/Circular'
 import { RequestsPage, RequestDetail } from './screens/requests/Requests'
 import { LettersPage, IssuedLetter, RequestLetter } from './screens/letters/Letters'
 import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders, PartnerApply, PastLoan } from './screens/loans/Loans'
@@ -38,6 +38,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/leave/balance', element: <LeaveBalance /> },
   { path: '/memos/:id', element: <CircularPage /> },
   { path: '/memos/:id/ask', element: <CircularAsk /> },
+  { path: '/memos/:id/reply', element: <CircularReply /> },
   { path: '/requests', element: <RequestsPage /> },
   { path: '/requests/new/letter', element: <RequestLetter /> },
   { path: '/requests/:id', element: <RequestDetail /> },

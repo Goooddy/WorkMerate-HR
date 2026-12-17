@@ -62,6 +62,8 @@ export interface ApItem {
   reqId?: string
 }
 
+/** Ngozi's minute on Aisha's maternity leave (D2 · 11, E3 · 19). */
+export const AISHA_MINUTE = 'Congratulations, Aisha. Musa Bello looks after your Kano accounts while you’re away.'
 const BALA_LEAVE_CHECK = 'Halima and Aminat will be told. HR gets a copy and the team calendar updates.'
 
 export const APPROVALS: ApItem[] = [
@@ -210,6 +212,18 @@ export const APPROVALS: ApItem[] = [
   },
 
   // ---- Ngozi Eze (Head of Sales) · D1 · 03 Waiting on you
+  // D2 · 10 – 12 (Figma 17/12): Ngozi approves Aisha's maternity leave; HR then records it (H4 lv-aisha).
+  {
+    id: 'ml-aisha', owner: 'ngozi', reqId: 'ML-0101', group: 'Leave', who: 'Aisha Lawal', initials: 'AL', role: 'Sales officer · Sales, Kano',
+    line: 'Maternity · 04/01 – 23/04/2027 · 16 weeks', date: '01/12', topTitle: 'Maternity leave',
+    blocks: [
+      { t: 'rows', rows: [['Leave', 'Maternity leave · 04/01/2027 – 23/04/2027 · 16 weeks'], ['Back at work', 'Mon 26/04/2027'], ['Pay', 'Full pay for 16 weeks (McGeorge policy)'], ['Sent', '01/12/2026, 10:20'], ['Medical certificate', 'Attached · only HR can open it']] },
+      { t: 'alert', tone: 'info', text: 'After you approve, Funke Adeyemi (HR) records it and tells payroll.' },
+    ],
+    approve: { title: 'Approve Aisha’s maternity leave', text: 'Funke Adeyemi (HR) records it and tells payroll. Aisha will be told.', label: 'Minute (optional · Aisha sees this)', value: AISHA_MINUTE, button: 'Approve' },
+    approvedToast: 'Maternity leave approved. Funke Adeyemi (HR) records it next.',
+    rejectedToast: '',
+  },
   {
     id: 'lv-chiamaka', owner: 'ngozi', group: 'Leave', who: 'Chiamaka Okeke', initials: 'CO', role: 'Sales officer · Lagos',
     line: 'Annual · 21/12 – 23/12 · 3 days', date: '02/12', topTitle: 'Leave request',
@@ -383,7 +397,7 @@ export const TEAM_LEAVE = [
   { who: 'Chiamaka Okeke', role: 'Sales officer · Lagos', kind: 'Annual leave', dates: '21/12 – 23/12/2026', days: '3', daysLong: '3 days', branch: 'Lagos', status: 'Waiting for you', tone: 'warning', when: 'waiting', to: '/hod/approvals/lv-chiamaka' },
   { who: 'Bisi Alade', role: 'Sales supervisor · Lagos', kind: 'Annual leave', dates: '14/12 – 18/12/2026', days: '5', daysLong: '5 days', branch: 'Lagos', status: 'Approved', tone: 'success', when: 'upcoming' },
   { who: 'Kunle Adebisi', role: 'Sales officer · Lagos', kind: 'Casual leave', dates: '11/12/2026', days: '1', daysLong: '1 day', branch: 'Lagos', status: 'Approved', tone: 'success', when: 'upcoming' },
-  { who: 'Aisha Lawal', role: 'Sales officer · Kano', kind: 'Maternity leave', dates: '04/01 – 25/04/2027', days: '16 weeks', daysLong: '16 weeks', branch: 'Kano', status: 'Approved', tone: 'success', when: 'upcoming' },
+  { who: 'Aisha Lawal', role: 'Sales officer · Kano', kind: 'Maternity leave', dates: '04/01 – 23/04/2027', days: '16 weeks', daysLong: '16 weeks', branch: 'Kano', status: 'Approved', tone: 'success', when: 'upcoming' },
 ]
 export const TEAM_LEAVE_TAKEN = [
   { who: 'Peace Uche', role: 'Sales officer · Lagos', kind: 'Annual leave', dates: '02/11 – 04/11/2026', days: '3', daysLong: '3 days', branch: 'Lagos', status: 'Taken', tone: '', when: 'taken' },

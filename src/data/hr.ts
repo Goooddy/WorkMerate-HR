@@ -95,7 +95,7 @@ export const HR_APPROVALS: HrItem[] = [
     at: '07/12/2026, 09:20', done: { approved: 'Annual · 22/12 – 31/12 · recorded' },
   },
   {
-    id: 'lv-aisha', group: 'Leave', who: 'Aisha Lawal', initials: 'AL', role: 'Sales officer · Sales, Kano',
+    id: 'lv-aisha', reqId: 'ML-0101', group: 'Leave', who: 'Aisha Lawal', initials: 'AL', role: 'Sales officer · Sales, Kano',
     line: 'Maternity · 16 weeks from 04/01/2027', date: '03/12', topTitle: 'Leave to record', status: 'To record', bulk: 'Aisha Lawal (maternity, from 04/01/2027)',
     blocks: [
       { t: 'head', label: 'Maternity leave', value: '04/01/2027 – 23/04/2027', sub: '16 weeks on full pay · back Mon 26/04/2027' },

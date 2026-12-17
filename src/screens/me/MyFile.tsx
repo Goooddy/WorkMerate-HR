@@ -115,6 +115,7 @@ function useMemos(): MemoItem[] {
   const k = s.persona === 'kunle'
   const out = (x: string) => !!pflag('outcome-' + x)
   const replied = pflag<string>('queryReplied')
+  const cq = s.requests.find((r) => r.id === 'CQ-0208' && r.persona === s.persona && r.status === 'done')
   const items: (MemoItem | false)[] = [
     k && { title: 'Query: absent without permission on 24/11 and 25/11', meta: 'MCG/HRM/2026/402 · query', mobileSub: replied ? 'Replied · from HR' : 'Reply by 04/12, 17:00 · from HR', ...HR, date: '02/12/2026', status: replied ? 'Replied' : 'Reply by 04/12', tone: replied ? 'success' : 'warning', to: replied ? '/memos/query/sent' : '/memos/query', act: !replied, icon: <FileTextIcon />, box: 'inbox' },
     ...(['warning', 'suspension', 'demotion'] as const).map((x) => k && {
@@ -123,6 +124,8 @@ function useMemos(): MemoItem[] {
       status: out(x) ? 'Confirmed' : 'Confirm', tone: out(x) ? 'success' : 'warning', to: `/memos/outcome/${x}`, act: !out(x), icon: <FileTextIcon />, box: 'inbox' as const,
     }),
     kano && { title: 'New closing time for the Kano branch from 04/01/2027', meta: 'MCG/ADM/2026/208 · circular', mobileSub: conf ? `Confirmed · ${conf.slice(0, 5)} · from the MD` : 'Confirm by 11/12 · from the MD', ...MD, date: '01/12/2026', status: conf ? 'Confirmed' : 'Confirm by 11/12', tone: conf ? 'success' : 'warning', to: `/memos/${CIRCULAR.id}`, act: !conf, icon: <MegaphoneIcon />, box: 'inbox' },
+    // E17 · 04: HR's reply to her question about the Kano circular (Figma 17/12).
+    !!cq && { title: 'Reply from HR: new closing time for the Kano branch', meta: 'About circular MCG/ADM/2026/208 · reply', mobileSub: conf ? 'Read · from HR' : 'Confirm the circular · from HR', ...HR, date: '04/12/2026', status: conf ? 'Read' : 'Confirm the circular', tone: conf ? '' : 'warning', to: '/memos/MCG-ADM-2026-208/reply', act: !conf, icon: <FileTextIcon />, box: 'inbox' as const },
     { title: 'Staff engagement survey · December 2026', meta: 'Anonymous · closes 11/12/2026', mobileSub: survey ? 'Answered · anonymous' : 'Answer by 11/12 · from HR · anonymous', ...HR, date: '01/12/2026', status: survey ? 'Answered' : 'Answer by 11/12', tone: survey ? 'success' : 'warning', to: '/notifications/survey', act: !survey, icon: <FileTextIcon />, box: 'inbox' },
     { title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'MCG/ADM/2026/044 · circular', mobileSub: 'Confirmed · 25/11 · from the MD', ...MD, date: '25/11/2026', status: 'Confirmed', tone: 'success', to: '/memos/old/christmas-closure', act: false, icon: <MegaphoneIcon />, box: 'inbox' },
     { title: 'Overtime policy from 01/12/2026', meta: 'MCG/HR/2026/0158 · circular', mobileSub: 'Read · 19/11 · from HR', ...HR, date: '19/11/2026', status: 'Read', tone: '', to: '/memos/old/overtime-policy', act: false, icon: <FileTextIcon />, box: 'inbox' },
