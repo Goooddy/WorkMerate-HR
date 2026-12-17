@@ -453,7 +453,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
         </>
       )
     case 'personal':
-      return <><Alert tone="info">Medical details are shown only to HR staff McGeorge names (you and Tolulope Ade). Heads of department and payroll can’t see them.</Alert>{plain}</>
+      return <><Alert tone="info">Medical details are shown only to HR staff McGeorge names (you and Hauwa Sani). Heads of department and payroll can’t see them.</Alert>{plain}</>
     case 'bank':
       return <>{plain?.[0]}<Alert tone="info">Every Show is logged with your reason, and the value hides again after 60 seconds.</Alert>{plain?.[1]}</>
     case 'people':

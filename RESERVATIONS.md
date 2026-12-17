@@ -230,3 +230,10 @@
 | 221 | MD · M5 · 08 | No frame for the "Remind Chidi Nwosu" dialog (M5 · 09) | Dialog with "Your note" prefilled from M5 · 10 | nice to have |
 | 222 | MD · M1 · 23 | Olumide's Home says "3 things" but lists 4 | Counts what is really waiting | nice to have |
 | 223 | MD · M30 · 02 | "Last pay · tap to show" has no figure for the MD | The tile opens Payslips instead of showing an amount | should fix |
+| 224 | Employee · E8 · 07 (page 1 copy 316:164037) | The Home › To do › bank change copy of E8 · 07 still has the old HR wording; the page 3 copy (317:131999) has the MD’s reason | Built from the page 3 copy; update the page 1 copy | should fix |
+| 225 | Employee · E20 · 01 | Peace Uche’s login (peace.uche@) has no Figma for anything but the probation letter; her payslips, leave and loans reuse the sample data | Stand-in; design Peace’s other screens or keep the login to E20 only | nice to have |
+| 226 | Employee · E12 · 21 | "Plan extended" alert tone not obvious from the frame | Built as info (blue), not error | nice to have |
+| 227 | HR · H18 · 01 | No frame shows where Funke finds Halima’s circular question | Info alert on Employee relations › Circulars with Reply | should fix |
+| 228 | HR · H19 · 01 | No frame shows how Funke reaches Aisha’s April details from her onboarding page | Link "Check the details she sent" under Payroll checks | nice to have |
+| 229 | Payroll · PAYE Kano schedule | Fatima Bako showed MCG-0222 here too; her staff ID everywhere else is MCG-0203 | Changed to MCG-0203 with the NHF register | nice to have |
+| 230 | HR · H1 · 17 – 21 | Khadija’s offer memo shows in HR Approvals from the start, before Ngozi approves it in the recruiter story | Funke’s decision moves Tolulope’s offer on only when it is with her | nice to have |

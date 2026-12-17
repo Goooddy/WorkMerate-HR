@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  CheckCircleIcon, WarningCircleIcon, ChatTextIcon, UserPlusIcon, CaretRightIcon, LinkIcon, PlusIcon, BriefcaseIcon, UsersThreeIcon, CalendarCheckIcon, EnvelopeSimpleIcon,
+  CheckCircleIcon, WarningCircleIcon, ChatTextIcon, UserPlusIcon, CaretRightIcon, LinkIcon, PlusIcon, BriefcaseIcon, UserListIcon, UserFocusIcon, CertificateIcon,
   FileTextIcon, ShieldCheckIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -11,7 +11,7 @@ import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Field, Kpi, Selec
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import {
-  AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS, JOB_POST, OFFER_LETTER, OFFER_PAY, ONBOARDING, REC_KPIS, REQUISITIONS, TALENT,
+  AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS as JOBS0, JOB_029_LIVE, JOB_POST, OFFER_LETTER, OFFER_PAY, ONBOARDING, REC_KPIS as REC_KPIS0, REQUISITIONS, TALENT,
 } from '../../data/hrStaff'
 import { InfoCard, RouteTabs, Who } from './parts'
 import { useHr } from './state'
@@ -90,7 +90,7 @@ export function AishaOnboarding() {
         <div className="stack glg">
           <section className="card pad-xl stack gmd">
             <div className="row gsm"><h2 className="h3 grow">Payroll checks</h2><Badge tone={passed ? 'success' : 'error'}>{passed ? '4 passed · 1 exception' : '4 of 5 passed'}</Badge></div>
-            <p className="small c2">Checked automatically when she submitted her details on 27/04/2026.</p>
+            <p className="small c2">Checked automatically when she submitted her details on 27/04/2026. <button className="link small" onClick={() => nav('/hr/onboarding/aisha/details')}>Check the details she sent</button></p>
             <ul className="check-list" role="list">
               {AISHA_CHECKS.map(([t, s]) => <li key={t} className="check-result ok"><CheckCircleIcon weight="fill" aria-label="Passed" /><span className="stack g2xs"><span className="label">{t}</span><span className="small c2">{s}</span></span></li>)}
               <li className={cx('check-result', passed ? 'warn' : 'bad')}>
@@ -201,7 +201,7 @@ export function AssetDone() {
 
 /* ---------------- Recruitment (H1 · 01, 08, 09) ---------------- */
 type RecTab = 'jobs' | 'requisitions' | 'talent'
-const KPI_IC = [<BriefcaseIcon />, <UsersThreeIcon />, <CalendarCheckIcon />, <EnvelopeSimpleIcon />]
+const KPI_IC = [<BriefcaseIcon />, <UserListIcon />, <UserFocusIcon />, <CertificateIcon />]
 export function RecruitmentPage() {
   const h = useHr()
   const nav = useNavigate()
@@ -209,15 +209,18 @@ export function RecruitmentPage() {
   const loading = useLoading()
   const [q] = useSearchParams()
   const tab = (q.get('tab') as RecTab) || 'jobs'
+  const posted = !!h.get('job:posted')
+  const JOBS = JOBS0.map((j) => (posted && j.post ? { ...j, ...JOB_029_LIVE } : j))
+  const REC_KPIS = REC_KPIS0.map((k, i) => (i === 0 && posted ? [k[0], '3', k[2]] : k))
   const copy = () => { navigator.clipboard?.writeText('careers.workmerate.com/mcgeorge-consulting').catch(() => {}); h.toast('Careers page link copied: careers.workmerate.com/mcgeorge-consulting') }
   const tabs = <RouteTabs value={tab} base="/hr/recruitment" tabs={[{ value: 'jobs', label: 'Jobs', count: 4 }, { value: 'requisitions', label: 'Requisitions', count: 2 }, { value: 'talent', label: 'Talent pool', count: 86 }]} />
   let body: ReactNode
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'jobs') {
-    const open = (j: (typeof JOBS)[number]) => (j.post ? nav('/hr/recruitment/post') : j.offer ? nav('/hr/recruitment/offer') : undefined)
+    const open = (j: (typeof JOBS)[number]) => (j.post ? nav('/hr/recruitment/post') : j.offer ? nav('/hr/approvals/offer-khadija') : undefined)
     body = mobile ? (
       <div className="list">{JOBS.map((j) => (
-        <div key={j.title} className={cx('lrow', (j.post || j.offer) && 'click')} onClick={() => open(j)} role={j.post || j.offer ? 'button' : undefined} tabIndex={j.post || j.offer ? 0 : undefined}>
+        <div key={j.where} className={cx('lrow', (j.post || j.offer) && 'click')} onClick={() => open(j)} role={j.post || j.offer ? 'button' : undefined} tabIndex={j.post || j.offer ? 0 : undefined}>
           <span className="t"><span className="n">{j.title}</span><span className="s num">{j.where} · {j.apps} applicants · closes {j.closes} · {j.mgr[1]}</span></span>
           <Badge tone={j.tone}>{j.status}</Badge>
         </div>))}
@@ -228,7 +231,7 @@ export function RecruitmentPage() {
           <colgroup><col style={{ width: '26%' }} /><col style={{ width: '18%' }} /><col style={{ width: '11%' }} /><col style={{ width: '12%' }} /><col style={{ width: '20%' }} /><col /></colgroup>
           <thead><tr><th>Job</th><th>Status</th><th>Applicants</th><th>Closes</th><th>Hiring manager</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{JOBS.map((j) => (
-            <tr key={j.title} className={j.offer ? 'click' : undefined} tabIndex={j.offer ? 0 : undefined} onClick={() => j.offer && open(j)} onKeyDown={(e) => { if (e.key === 'Enter' && j.offer) open(j) }}>
+            <tr key={j.where} className={j.offer ? 'click' : undefined} tabIndex={j.offer ? 0 : undefined} onClick={() => j.offer && open(j)} onKeyDown={(e) => { if (e.key === 'Enter' && j.offer) open(j) }}>
               <td><div className="stack"><span className="label">{j.title}</span><span className="small c2">{j.where}</span></div></td>
               <td><Badge tone={j.tone}>{j.status}</Badge></td><td className="num">{j.apps}</td><td className="num">{j.closes}</td>
               <td><Who initials={j.mgr[0]} name={j.mgr[1]} sub={j.mgr[2]} /></td>
@@ -290,7 +293,7 @@ export function PostJob() {
   const [loc, setLoc] = useState('Kano')
   const [type, setType] = useState('Full-time')
   const [pay, setPay] = useState('₦180,000 – ₦230,000 a month')
-  const [closes, setCloses] = useState('30/04/2026')
+  const [closes, setCloses] = useState('23/12/2026')
   const [showPay, setShowPay] = useState(true)
   const [about, setAbout] = useState(JOB_POST.about)
   const [need, setNeed] = useState(JOB_POST.need)
@@ -417,6 +420,76 @@ export function MakeOffer() {
           </div>
         </section>
       </div>
+    </Page>
+  )
+}
+
+/* ---------------- Check Aisha's new starter details, send one thing back (H19 · 01 – 03, April 2026) ---------------- */
+const AISHA_SENT_CHECKS: [string, string, boolean][] = [
+  ['About you', 'Name, address in Kano and next of kin, Musa Lawal (father)', true],
+  ['IDs for payroll', 'Bank Verification Number (BVN) and National Identification Number (NIN) checked · tax ID to follow', true],
+  ['Pension', 'Retirement savings account (RSA) PIN and pension fund administrator added', true],
+  ['Bank account', 'Account name AISHA LAWAL matches her record', true],
+  ['Passport photo', 'Passport photo.jpg · face not clear', false],
+  ['Signed', 'Contract, non-disclosure agreement (NDA) and staff handbook · 26/04/2026', true],
+]
+const PHOTO_NOTE = 'Your face isn’t clear in this photo. Please upload a new one with a plain background.'
+interface DetailsBack { status: 'returned' | 'accepted'; note?: string }
+
+export function AishaDetailsCheck() {
+  const h = useHr()
+  const nav = useNavigate()
+  const done = h.get<DetailsBack>('onb:aishaDetails')
+  const [back, setBack] = useState(false)
+  const [note, setNote] = useState(PHOTO_NOTE)
+  const [tried, setTried] = useState(false)
+  if (done?.status === 'returned') return <AishaDetailsSent note={done.note ?? PHOTO_NOTE} />
+  const send = () => {
+    setTried(true)
+    if (!note.trim()) return
+    h.put('onb:aishaDetails', { status: 'returned', note: note.trim() } satisfies DetailsBack)
+    // Aisha's own new-starter form (E18 · 13) shows the same note, on her device too.
+    const onb = h.s.flags['onb'] as { sent?: string } | undefined
+    if (onb?.sent === 'sent') h.setFlag('onb', { ...onb, sent: 'returned' })
+    setBack(false)
+  }
+  return (
+    <Page title="Aisha Lawal · new starter details" back="/hr/onboarding/aisha" backLabel="Onboarding" width="form"
+      sub="Aisha Lawal · Sales officer · Kano · starts Mon 04/05/2026. She sent her details on 26/04/2026 at 19:40.">
+      <ul className="check-list card pad-xl" role="list">
+        {AISHA_SENT_CHECKS.map(([t, s, ok]) => (
+          <li key={t} className={cx('check-result', ok ? 'ok' : 'warn')}>
+            {ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningCircleIcon weight="fill" aria-label="Needs a look" />}
+            <span className="stack g2xs grow"><span className="label">{t}</span><span className="small c2 num">{s}</span></span>
+            <button className="link small" onClick={() => h.toast(`${t}: ${s}.`)}>Review</button>
+          </li>
+        ))}
+      </ul>
+      <Alert tone="info">Still to add by Fri 01/05/2026: guarantor forms and medical fitness certificate.</Alert>
+      <div className="row gsm wrap-row">
+        <Btn onClick={() => setBack(true)}>Send one thing back</Btn>
+        <Btn v="secondary" onClick={() => { h.put('onb:aishaDetails', { status: 'accepted' } satisfies DetailsBack); h.toast('All of Aisha’s details accepted. She gets an email and a text.'); nav('/hr/onboarding/aisha') }}>Accept all</Btn>
+      </div>
+      {back && (
+        <Sheet title="Send one thing back" onClose={() => setBack(false)}
+          footer={<div className="row gsm"><Btn onClick={send}>Send back</Btn><Btn v="secondary" onClick={() => setBack(false)}>Cancel</Btn></div>}>
+          <div className="stack gmd">
+            <Details variant="stacked" rows={[['What to fix', 'Passport photo']]} />
+            <Field label="Your note (Aisha sees this)" required multiline maxLength={200} count value={note} onChange={setNote} error={tried && !note.trim() ? 'Tell Aisha what to fix.' : undefined} />
+            <p className="small c2">Everything else is accepted. Aisha gets an email and a text.</p>
+          </div>
+        </Sheet>
+      )}
+    </Page>
+  )
+}
+
+function AishaDetailsSent({ note }: { note: string }) {
+  return (
+    <Page title="Sent back" back="/hr/onboarding/aisha" backLabel="Onboarding" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sent back to Aisha">Everything else is accepted. Her checklist waits for the new photo.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['What to fix', 'Passport photo'], ['Your note', note], ['Sent', <span className="num">27/04/2026, 10:15</span>]]} />
+      <Btn block to="/hr/onboarding/aisha">Back to Aisha’s onboarding</Btn>
     </Page>
   )
 }

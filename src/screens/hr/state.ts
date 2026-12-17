@@ -6,6 +6,7 @@ import { ACCOUNTS } from '../../data/people'
 import { usePresence } from '../../store/sync'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import type { Note } from '../../data/notifications'
+import { FUNKE_BACK } from '../../data/rec'
 
 export interface HrDecision {
   status: 'approved' | 'rejected' | 'returned'
@@ -57,6 +58,13 @@ export function useHr() {
       const d: HrDecision = { status, text, at: it.at, data }
       if (status === 'approved' && it.toMd) { if (mdHere) d.mdWait = true; else { d.mdAt = Date.now() + MD_DECIDE_AFTER; d.md = md } }
       setFlag('hr:dec:' + it.id, d)
+      // Khadija's offer memo (H1 · 17–21): Funke's decision moves the recruiter's offer on.
+      if (it.id === 'offer-khadija') {
+        const o = s.flags['rec:offer:khadija'] as { stage?: string; t?: Record<string, string> } | undefined
+        if (o && o.stage === 'funke') setFlag('rec:offer:khadija', status === 'approved'
+          ? { ...o, stage: 'md', due: Date.now() + MD_DECIDE_AFTER, t: { ...o.t, funke: it.at } }
+          : { ...o, stage: 'back-funke', due: undefined, backText: text || FUNKE_BACK, t: { ...o.t, back: it.at } })
+      }
       const r = it.reqId ? s.requests.find((x) => x.id === it.reqId) : FIND[it.id] && s.requests.find(FIND[it.id])
       if (!r || !['waiting', 'returned'].includes(r.status)) return
       const base = { ...r.data, decideOnView: false, autoDecide: undefined, decideAt: undefined, managerApproved: true, hr: { status, text, at: it.at } }
@@ -72,6 +80,7 @@ export function useHr() {
 /** Requests Halima makes in this demo that match a seeded HR approval (no fixed request id). */
 const FIND: Record<string, (r: AppState['requests'][number]) => boolean> = {
   'car-halima': (r) => r.persona === 'halima' && r.type === 'loan' && r.data?.kind === 'car' && r.data?.stage !== 'guarantor' && r.status === 'waiting',
+  'lv-tolulope': (r) => r.persona === 'tolulope' && r.type === 'leave' && r.status === 'waiting',
   'hmo-halima': (r) => r.persona === 'halima' && r.data?.kind === 'hmo' && r.status === 'waiting',
 }
 

@@ -56,6 +56,8 @@ function FakeApprovers() {
       // A head of department's or the HR manager's own leave waits for the MD when a super admin is signed in elsewhere;
       // the MD's own leave waits for Olumide Bankole (M30).
       if (r.type === 'leave' && ['ngozi', 'bala', 'funke'].includes(r.persona) && present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) return true
+      // Tolulope's own leave waits for Funke Adeyemi when she is signed in elsewhere (H4 · 16–20).
+      if (r.type === 'leave' && r.persona === 'tolulope' && present.some((p) => p.persona === 'funke')) return true
       if (r.type === 'leave' && r.persona === 'adebayo' && present.some((p) => p.persona === 'olumide')) return true
       // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
       if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true

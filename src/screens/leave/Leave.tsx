@@ -256,7 +256,7 @@ function useLeaveForm() {
   // D8 · 02: a head of department's own leave goes to the MD, and their team's approvals need an acting officer.
   const hrNote = hr && (
     <>
-      <p className="small c2">You’re the HR manager, so this goes to {m.name} ({m.title}), not to you. Tolulope Ade (HR officer) records it once he approves.</p>
+      <p className="small c2">You’re the HR manager, so this goes to {m.name} ({m.title}), not to you. Hauwa Sani (HR officer) records it once he approves.</p>
       {s.plan === 'full' && (
         <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/hr/delegate')}>Choose an acting officer</Btn>}>
           Approvals waiting for HR will wait while you’re away. Hand them over to an acting officer{from && to ? ` for ${short(from)} – ${short(to)}` : ''}.
@@ -393,7 +393,7 @@ export function LeaveStatus({ r }: { r: Req }) {
   )
 }
 
-/** H17 · 07 – 09: the HR manager's own leave goes to the MD, and Tolulope Ade (HR officer) records it. */
+/** H17 · 07 – 09: the HR manager's own leave goes to the MD, and Hauwa Sani (HR officer) records it. */
 function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -406,7 +406,7 @@ function HrOwnLeave({ r, cancel }: { r: Req; cancel: () => void }) {
     ? { name: 'Chidi Nwosu', role: 'finance manager', title: 'Finance manager', rec: 'Tolulope Ade', her: 'Chidi’s', at: String(d.decidedAt ?? '21/12/2026, 17:45'), recAt: '21/12/2026, 18:00', cover: String(d.minute ?? 'Ifeoma covers the bank confirmations.') }
     : rec
     ? { name: 'Funke Adeyemi', role: 'HR manager', title: 'HR manager', rec: 'Hauwa Sani', her: 'Her', at: '10/12/2026, 08:30', recAt: '10/12/2026, 08:45', cover: 'Hauwa runs your interviews while you’re away.' }
-    : { name: 'Adebayo Okafor', role: 'MD', title: 'Managing Director', rec: 'Tolulope Ade', her: 'His', at: '08/12/2026, 09:00', recAt: '08/12/2026, 09:20', cover: 'Tolulope covers your approvals while you’re away.' }
+    : { name: 'Adebayo Okafor', role: 'MD', title: 'Managing Director', rec: 'Hauwa Sani', her: 'His', at: '08/12/2026, 09:00', recAt: '08/12/2026, 09:20', cover: 'Tolulope covers your approvals while you’re away.' }
   if (r.status === 'approved') {
     return (
       <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>

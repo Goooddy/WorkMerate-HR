@@ -154,14 +154,15 @@ export const ACC_DECLINED = [
   ['N', 'Not on our records', '+234 812 ••• 7730', '—', 'Date of birth didn’t match 3 times', 'Declined 21/11/2026'],
 ]
 export const ACC_INVITED = [
-  ['IC', 'Ifeoma Chukwu', 'Sales officer · Lagos', 'Invited 02/12/2026'],
+  ['IC', 'Ifeoma Chukwu', 'Accountant · Lagos HQ', 'Invited 02/12/2026'],
   ['BS', 'Bello Sule', 'Driver · Lagos HQ', 'Invited 01/12/2026'],
 ]
 export const ACC_DECLINE_REASON = 'Your date of birth didn’t match. Please visit HR with your ID so we can check your record.'
 
 /* ---------------- Onboarding (H17 · 01 – 05, H1 · 05 – 07) ---------------- */
 export const ONBOARDING = [
-  { group: 'Starting soon', name: 'Ifeoma Chukwu', sub: 'Sales officer, Lagos · starts 04/01/2027 · 0 of 7 tasks', status: 'Not started', tone: 'neutral' as Tone, to: '' },
+  { group: 'Starting soon', name: 'Ifeoma Chukwu', sub: 'Accountant, Lagos HQ · starts 04/01/2027 · 0 of 7 tasks', status: 'Not started', tone: 'neutral' as Tone, to: '' },
+  { group: 'Starting soon', name: 'Khadija Umar', sub: 'Sales officer, Kano · starts 04/01/2027 · 0 of 7 tasks', status: 'Not started', tone: 'neutral' as Tone, to: '' },
   { group: 'In progress', name: 'Hauwa Sani', sub: 'HR officer, Kano · started 01/12/2026 · 5 of 7 tasks', status: '5/7', tone: 'warning' as Tone, to: '' },
   { group: 'Done this year', name: 'Aisha Lawal', sub: 'Sales officer, Kano · started 04/05/2026 · added to payroll 28/04/2026', status: 'Done', tone: 'success' as Tone, to: '/hr/onboarding/aisha' },
 ]
@@ -189,13 +190,16 @@ export const AISHA_DOCS = {
 export const ASSET_ITEMS = ['Laptop · HP ProBook 450', 'Staff ID card', 'Phone · Tecno Spark 20', 'Uniform · 2 sets', 'Headset · Jabra Evolve2']
 
 /* ---------------- Recruitment (H1 · 01, 02, 04, 08 – 11) ---------------- */
-export const REC_KPIS = [['Open jobs', '3', ''], ['Applicants in April', '118', '+34 on March'], ['Interviews this week', '7', ''], ['Offers awaiting reply', '1', '']]
+// H1 · 01, 08, 10 (Figma 17/12): recruitment as it stands in December 2026.
+export const REC_KPIS = [['Open jobs', '2', ''], ['Applicants since 01/11', '47', ''], ['Interviews this week', '5', ''], ['Offers awaiting reply', '0', '']]
 export const JOBS = [
-  { title: 'Store keeper', where: 'Operations · Kano · Grade 3', status: 'Approved · not posted', tone: 'warning' as Tone, apps: '—', closes: '—', mgr: ['BU', 'Bala Usman', 'Operations manager'], post: true },
-  { title: 'Accountant', where: 'Finance · Lagos · Grade 6', status: 'Live', tone: 'success' as Tone, apps: '46', closes: '15/05/2026', mgr: ['CN', 'Chidi Nwosu', 'Finance manager'] },
-  { title: 'Sales officer', where: 'Sales · Kano · Grade 4', status: 'Live', tone: 'success' as Tone, apps: '57', closes: '30/04/2026', mgr: ['NE', 'Ngozi Eze', 'Head of Sales'], offer: true },
-  { title: 'Driver', where: 'Admin · Abuja · Grade 2', status: 'Live', tone: 'success' as Tone, apps: '15', closes: '08/05/2026', mgr: ['YG', 'Yusuf Garba', 'Admin manager'] },
+  { title: 'Store keeper', where: 'Operations · Kano · Grade 3', status: 'Live', tone: 'success' as Tone, apps: '9', closes: '31/12/2026', mgr: ['BU', 'Bala Usman', 'Head of Operations'] },
+  { title: 'Sales officer', where: 'Sales · Kano · Grade 4 · MCG/SAL/2026/029', status: 'Approved · not posted', tone: 'warning' as Tone, apps: '—', closes: '—', mgr: ['NE', 'Ngozi Eze', 'Head of Sales'], post: true },
+  { title: 'Sales officer', where: 'Sales · Kano · Grade 4 · MCG/SAL/2026/021', status: 'Interviewing', tone: 'info' as Tone, apps: '38', closes: '30/11/2026', mgr: ['NE', 'Ngozi Eze', 'Head of Sales'], offer: true },
+  { title: 'Accountant', where: 'Finance · Lagos HQ · Grade 6', status: 'Filled', tone: 'neutral' as Tone, apps: '46', closes: '15/10/2026', mgr: ['CN', 'Chidi Nwosu', 'Finance manager'] },
 ]
+/** H1 · 10: once posted, requisition 029 is live until 23/12. */
+export const JOB_029_LIVE = { status: 'Live', tone: 'success' as Tone, apps: '0', closes: '23/12/2026', post: false }
 export const REQUISITIONS = [
   { role: 'Store assistant', where: 'Kano · Grade 2', by: ['BU', 'Bala Usman', 'Head of Operations'], places: '1', raised: '25/11/2026', status: 'Waiting for you', tone: 'warning' as Tone, to: '/hr/approvals/req-029' },
   { role: 'Sales supervisor', where: 'Lagos HQ · Grade 6', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '1', raised: '02/12/2026', status: 'With the MD', tone: 'info' as Tone },
@@ -208,7 +212,7 @@ export const TALENT = [
   ['FL', 'Femi Lawal', '+234 705 ••• 6604', 'Sales officer, Kano', 'Screened', '12/02/2027', 'Agreed'],
   ['AG', 'Amina Garba', '+234 903 ••• 1187', 'HR officer, Kano', 'Interview', '01/06/2027', 'Ends in 6 months'],
 ]
-export const CAREERS_LINK = 'careers.workmerate.com/mcgeorge-consulting/sales-officer-kano'
+export const CAREERS_LINK = 'careers.workmerate.com/mcgeorge-consulting/sales-officer-kano-2'
 export const JOB_POST = {
   about: 'You’ll grow our sales to shops and distributors across Kano, working with a team of 12.',
   need: 'OND or degree in any field. 2 years in field sales, ideally FMCG. Speak Hausa and English. Live in or near Kano.',

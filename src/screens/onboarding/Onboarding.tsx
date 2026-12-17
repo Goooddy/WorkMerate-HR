@@ -1,3 +1,4 @@
+import { usePresence } from '../../store/sync'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, CheckIcon, FileTextIcon, DownloadSimpleIcon, XIcon, InfoIcon } from '@phosphor-icons/react'
@@ -384,11 +385,13 @@ function UploadBtn({ label, onFile }: { label: string; onFile: (n: string) => vo
 
 export function OnboardingSent() {
   const { o, save } = useOnb()
+  const present = usePresence()
   const { toast } = useApp()
   const nav = useNavigate()
   // stands in for HR: the first time, HR sends the passport photo back after about 20 seconds
   useEffect(() => {
-    if (o.sent !== 'sent') return
+    // Funke signed in on another device sends it back herself (H19 · 01 – 03).
+    if (o.sent !== 'sent' || present.some((p) => p.persona === 'funke')) return
     const t = setTimeout(() => { save({ sent: 'returned' }); toast({ text: 'HR has returned one item for correction: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
     return () => clearTimeout(t)
   })

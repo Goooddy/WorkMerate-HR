@@ -9,7 +9,7 @@ import { DelegatePage, DelegateDone } from '../hod/Approvals'
 import { HR_MD_ITEMS } from '../../data/hr'
 import { HrHome, HrTasks, HrMe } from './Home'
 import { HrApprovalsPage, HrApprovalPage, HrApprovalDone, HrApprovalEmail } from './Approvals'
-import { AishaDocuments, AishaOnboarding, AssetDone, MakeOffer, OnboardingPage, PostJob, RecordAsset, RecruitmentPage } from './People'
+import { AishaDocuments, AishaDetailsCheck, AishaOnboarding, AssetDone, MakeOffer, OnboardingPage, PostJob, RecordAsset, RecruitmentPage } from './People'
 import { AttImportPage, HrAttendancePage, HrLeavePage } from './Work'
 import { AddCourse, AppraisalPage, BalancePage, KunlePlan, KunlePlanDone, OutcomesMemo, OutcomesSent, PerformanceHub, ProbationPage, RatingChanged, SkillsPage, SurveyPage, TrainingPlan } from './Growth'
 import { LetterPage, LetterReturned, LettersPage, TransferLetter } from './Letters'
@@ -49,6 +49,7 @@ export const hrRoutes = [
   R('/hr/onboarding', <OnboardingPage />),
   R('/hr/onboarding/aisha', <AishaOnboarding />),
   R('/hr/onboarding/aisha/documents', <AishaDocuments />),
+  R('/hr/onboarding/aisha/details', <AishaDetailsCheck />),
   R('/hr/onboarding/aisha/asset', <RecordAsset />),
   R('/hr/onboarding/aisha/asset/done', <AssetDone />),
   R('/hr/recruitment', <RecruitmentPage />),
