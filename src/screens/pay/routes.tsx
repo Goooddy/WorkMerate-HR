@@ -15,6 +15,7 @@ import {
   PayLoans, LoanPage, OwnAdvance, PayoutApproval, PayoutNo, PayoutDone, PayCooperative, PaySociety, SocietySent, SocietyRecord, SocietyDone, CoopDecember,
   RentCheck, RentNo, RentDone, NhfNote, PayExpenses, KunleExpense,
 } from './Money'
+import { PayMapping, MappingChange, MappingSaved, PayJournals, JournalDec, JournalQueued, PayReconciliation, ExplainDifference, ClosePeriod, PeriodClosed, PayAudit, AuditNov } from './Accounting'
 import { PayStatutory, NhfPage, NhfSent, PensionPage, PayeKano, WhtPage, OverduePage, FileReturn } from './Statutory'
 
 function PayOnly({ children }: { children: ReactNode }) {
@@ -92,6 +93,18 @@ export const payRoutes = [
   R('/payroll/statutory/overdue', <OverduePage />),
   R('/payroll/statutory/returns', <Navigate to="/payroll/statutory?tab=returns" replace />),
   R('/payroll/statutory/returns/lagos', <FileReturn />),
+  R('/payroll/mapping', <PayMapping />),
+  R('/payroll/mapping/advances', <MappingChange />),
+  R('/payroll/mapping/saved', <MappingSaved />),
+  R('/payroll/journals', <PayJournals />),
+  R('/payroll/journals/0347', <JournalDec />),
+  R('/payroll/journals/0331', <JournalQueued />),
+  R('/payroll/reconciliation', <PayReconciliation />),
+  R('/payroll/reconciliation/explain', <ExplainDifference />),
+  R('/payroll/reconciliation/close', <ClosePeriod />),
+  R('/payroll/reconciliation/closed', <PeriodClosed />),
+  R('/payroll/audit', <PayAudit />),
+  R('/payroll/audit/nov', <AuditNov />),
   R('/payroll/accounting', <PayAccounting />),
   R('/payroll/me', <PayMe />),
   R('/payroll/*', <PayComingSoon />),
