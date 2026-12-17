@@ -35,7 +35,7 @@ export function Notifications() {
   const notes = useNotes()
   const space = useSpace()
   const hod = space !== 'me'
-  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : space === 'rec' ? '/rec' : '/'
+  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : space === 'rec' ? '/rec' : space === 'payroll' ? '/payroll' : '/'
   const switchTo = useSwitchSpace()
   const unread = notes.filter((n) => n.unread)
   const [tab, setTab] = useState<'all' | 'unread' | Cat>('all')
@@ -103,6 +103,11 @@ const HR_GROUPS = [
   { key: 'pay', label: 'Payslips', sub: '', def: [true, true, true] },
 ]
 // R15 · 03: the recruiter's three cards
+const PAY_GROUPS = [
+  { key: 'approvals', label: 'Approvals and second approvals', sub: 'Pay runs, payouts, remittances and corrections', def: [true, true, false] },
+  { key: 'deadlines', label: 'Statutory deadlines', sub: 'Reminders before PAYE, pension, NHF and NSITF are due', def: [true, true, true] },
+  { key: 'changes', label: 'Changes that affect pay', sub: 'Bank changes, new staff, leavers, rent relief and NHF', def: [true, false, false] },
+]
 const REC_GROUPS = [
   { key: 'applicants', label: 'New applicants', sub: '', def: [true, true, false] },
   { key: 'interviews', label: 'Interviews and scorecards', sub: '', def: [true, true, true] },
@@ -114,8 +119,8 @@ export function NotificationSettings({ back = '/notifications', backLabel = 'Not
   const { flag, setFlag, toast, person } = useApp()
   const space = useSpace()
   // H17 · 03: the HR manager's settings are three cards with switches on phone and computer, saved as you go.
-  const cards = space === 'hr' || space === 'rec'
-  const GROUPS = space === 'hr' ? HR_GROUPS : space === 'rec' ? REC_GROUPS : space === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
+  const cards = space === 'hr' || space === 'rec' || space === 'payroll'
+  const GROUPS = space === 'hr' ? HR_GROUPS : space === 'rec' ? REC_GROUPS : space === 'payroll' ? PAY_GROUPS : space === 'hod' ? [HOD_GROUP, ...BASE_GROUPS] : BASE_GROUPS
   const nav = useNavigate()
   const stored = flag<Record<string, boolean[]>>('notifPrefs') ?? {}
   const saved = Object.fromEntries(GROUPS.map((g) => [g.key, stored[g.key] ?? g.def]))

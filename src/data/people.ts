@@ -5,7 +5,7 @@
 
 export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop'
 
-export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope'
+export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -117,6 +117,35 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     story: 'Runs recruitment: jobs, candidates, interviews and offers',
     coopMember: false, newStarter: false, leaving: false,
   },
+  // Payroll and finance (Figma: Role · Payroll and finance). Ibrahim runs payroll; Chidi gives the finance review and
+  // second approvals; the MD signs pay runs, final settlements and grade changes.
+  ibrahim: {
+    id: 'ibrahim', first: 'Ibrahim', last: 'Musa', initials: 'IM', staffId: 'MCG-0048',
+    title: 'Payroll officer', dept: 'Finance', location: 'Lagos HQ',
+    manager: 'Chidi Nwosu', managerTitle: 'Finance manager',
+    email: 'ibrahim.musa@mcgeorgeconsulting.com', personalEmail: 'ibrahim.musa@gmail.com',
+    phone: '+234 805 317 2148', phoneMasked: '+234 805 ••• 2148',
+    story: 'Payroll officer · runs pay for 207 staff',
+    coopMember: true, newStarter: false, leaving: false,
+  },
+  chidi: {
+    id: 'chidi', first: 'Chidi', last: 'Nwosu', initials: 'CN', staffId: 'MCG-0019',
+    title: 'Finance manager', dept: 'Finance', location: 'Lagos HQ',
+    manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
+    email: 'chidi.nwosu@mcgeorgeconsulting.com', personalEmail: 'chidi.nwosu@gmail.com',
+    phone: '+234 803 550 9172', phoneMasked: '+234 803 ••• 9172',
+    story: 'Finance manager and finance controller · second approvals',
+    coopMember: false, newStarter: false, leaving: false,
+  },
+  adebayo: {
+    id: 'adebayo', first: 'Adebayo', last: 'Okafor', initials: 'AO', staffId: 'MCG-0001',
+    title: 'Managing Director', dept: 'Management', location: 'Lagos HQ',
+    manager: 'Board of directors', managerTitle: 'Board',
+    email: 'adebayo.okafor@mcgeorgeconsulting.com', personalEmail: 'adebayo.okafor@gmail.com',
+    phone: '+234 802 110 4400', phoneMasked: '+234 802 ••• 4400',
+    story: 'Managing Director · signs pay runs, settlements and grade changes',
+    coopMember: false, newStarter: false, leaving: false,
+  },
 }
 
 export interface Account {
@@ -145,9 +174,22 @@ export interface Account {
   recOut?: import('../screens/rec/story').RecOut
   /** Recruitment: the AI recruitment add-on is turned on */
   ai?: boolean
+  /** Payroll: how Chidi (finance review, second approvals) and the MD decide what Ibrahim sends, when they aren't signed in elsewhere */
+  payOut?: { chidi?: 'approved' | 'rejected'; md?: 'approved' | 'rejected' }
+  /** Payroll: a client with no pay runs yet (F7 · 22) */
+  payNew?: boolean
 }
 
 export const DEMO_PASSWORD = 'Demo@2026'
+
+/** Chidi and the MD signing in on their own find Ibrahim's December run already with them (F7 · 06, M2 · 06). */
+const PAY_RUN_SENT = { 'pay:started': true, 'pay:fix:bello': true, 'pay:fix:hauwa': true, 'pay:sent:run': { round: 1, t: 0, at: '21/12/2026, 16:10' } }
+const PAY_SEED_CHIDI: Record<string, unknown> = { ...PAY_RUN_SENT }
+const PAY_SEED_MD: Record<string, unknown> = {
+  ...PAY_RUN_SENT,
+  'pay:dec:run:chidi': { status: 'approved', text: 'Checked against the accounts and the timesheet. Leave allowance and overtime agree to HR’s lists.', at: '21/12/2026, 17:20', round: 1, t: 0 },
+  'pay:sent:settle': { round: 1, t: 0, at: '22/12/2026, 10:15' },
+}
 
 export const ACCOUNTS: Account[] = [
   { email: PEOPLE.halima.email, password: DEMO_PASSWORD, role: 'employee', persona: 'halima', label: 'Confirmed staff, cooperative member, staff loan' },
@@ -180,6 +222,14 @@ export const ACCOUNTS: Account[] = [
   { email: 'rec.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, recOut: { md: 'reject', leave: 'rejected' }, label: 'Starts on 10/12: the MD doesn’t approve Khadija’s offer; Funke doesn’t approve her own leave', start: '/rec/offers' },
   { email: 'rec.ai@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '10/12', recForce: true, ai: true, plan: 'growth', label: 'Growth plan with the AI recruitment add-on turned on (suggested order, CVs read into fields, tests, summaries)', start: '/rec/jobs/029' },
   { email: 'rec.essentials@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', plan: 'essentials', label: 'Essentials plan: recruitment is locked; requisitions still work', start: '/rec' },
+  // Payroll and finance (Figma: Role · Payroll and finance). Story day Monday 21/12/2026. A texted code on every new device, like HR.
+  { email: PEOPLE.ibrahim.email, password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', label: 'Payroll officer: December pay run, loans, cooperative, expenses, remittances, journals. Chidi and the MD approve', start: '/payroll' },
+  { email: 'payroll.chidino@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payOut: { chidi: 'rejected' }, label: 'Payroll officer whose first sending Chidi sends back or doesn’t approve (pay run, correction, one-off, payouts, remittance, expense, leave)', start: '/payroll' },
+  { email: 'payroll.mdno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payOut: { md: 'rejected' }, label: 'Payroll officer whose second approvals the MD rejects once (pay run, Tunde’s settlement, the grade change)', start: '/payroll' },
+  { email: PEOPLE.chidi.email, password: DEMO_PASSWORD, role: 'payroll', persona: 'chidi', seed: PAY_SEED_CHIDI, label: 'Finance manager: finance review, second approvals, reconciliation and closing the period', start: '/payroll' },
+  { email: PEOPLE.adebayo.email, password: DEMO_PASSWORD, role: 'payroll', persona: 'adebayo', seed: PAY_SEED_MD, label: 'Managing Director: second approval of the pay run, Tunde’s final settlement and the grade change', start: '/payroll/approvals' },
+  { email: 'payroll.essentials@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', plan: 'essentials', label: 'Essentials plan: loans and advances are locked', start: '/payroll/loans' },
+  { email: 'payroll.new@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'payroll', persona: 'ibrahim', payNew: true, label: 'A new client with no pay runs yet', start: '/payroll/runs' },
   { email: 'hod.hiring@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', recDay: '02/12s', recForce: true, label: 'Head of Sales as hiring manager: agree the shortlist, score Khadija, agree the hire choice and approve the offer memo', start: '/hod/approvals' },
 ]
 

@@ -10,7 +10,7 @@ import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
 import { Badge, Row } from './ui'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
 import { hrDecision } from '../screens/hr/state'
-import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon } from '@phosphor-icons/react'
+import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon } from '@phosphor-icons/react'
 import { CANDS, REC_JOBS_SEARCH, STAGE_TONE, STAGE_WORD } from '../data/rec'
 import { offerOf, stageOf, timeOf } from '../screens/rec/state'
 
@@ -97,6 +97,36 @@ function recHits(s: AppState, has: (h: string) => boolean): Hit[] {
   return out
 }
 
+/** Payroll and finance (S9 · 03): staff pay records, loans, bank and pay changes, and payroll pages. */
+const PAY_PAGES: [string, string, string, string][] = [
+  ['Pay runs', '/payroll/runs', 'Payroll', 'december run payroll'],
+  ['One-off payments', '/payroll/runs/oneoff', 'Payroll', 'acting allowance bonus'],
+  ['Leavers', '/payroll/runs/leavers', 'Payroll', 'final settlement tunde'],
+  ['Salary structures', '/payroll/structures', 'Payroll', 'grade step'],
+  ['Loans and advances', '/payroll/loans', 'Payroll', 'loan salary advance'],
+  ['Cooperative', '/payroll/cooperative', 'Payroll', 'society savings'],
+  ['Expenses', '/payroll/expenses', 'Payroll', 'claims'],
+  ['Statutory', '/payroll/statutory', 'Company', 'PAYE pension NHF remittance'],
+  ['Reports', '/payroll/reports', 'Company', 'payroll cost'],
+  ['Journals', '/payroll/journals', 'Accounting', 'export ledger'],
+  ['Reconciliation', '/payroll/reconciliation', 'Accounting', 'bank close period'],
+]
+function payHits(has: (h: string) => boolean): Hit[] {
+  const out: Hit[] = []
+  if (has('Halima Bello Customer service officer Operations Kano MCG-0187')) {
+    out.push({ group: 'Staff', title: 'Halima Bello', sub: 'Customer service officer · Operations, Kano · MCG-0187', to: '/payroll/runs/dec/register', icon: <UserIcon /> })
+    out.push(
+      { group: 'Pay and loans', title: 'December 2026 payslip (draft)', sub: 'Net ₦390,484.53 · leave allowance and overtime', to: '/payroll/runs/dec/register', icon: <ReceiptIcon /> },
+      { group: 'Pay and loans', title: 'Staff loan · ₦600,000.00', sub: 'Repayments from January 2027', to: '/payroll/loans/halima', icon: <HandCoinsIcon />, status: 'Paid 09/12/2026', tone: 'success' },
+      { group: 'Pay and loans', title: 'Bank account · Access Bank ••••7781', sub: 'Approved 04/12 · used from December pay', to: '/payroll/runs/dec', icon: <BankIcon />, status: 'Applied', tone: 'success' },
+      { group: 'Changes that affect pay', title: 'Rent relief · tenancy agreement', sub: 'From January 2027 · checked 08/12/2026', to: '/payroll/changes/rent-halima', icon: <PercentIcon />, status: 'Applied', tone: 'success' },
+      { group: 'Changes that affect pay', title: 'National Housing Fund (NHF) stopped', sub: 'From January 2027 · recorded 05/12, 18:55', to: '/payroll/changes/nhf-halima', icon: <PercentIcon /> },
+    )
+  }
+  PAY_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
+  return out
+}
+
 export function hitsFor(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
@@ -104,6 +134,7 @@ export function hitsFor(s: AppState, q: string): Hit[] {
   const has = (hay: string) => { const h = hay.toLowerCase(); return words.every((w) => h.includes(w)) }
   if (s.flags.space === 'hr') return hrHits(s, has)
   if (s.flags.space === 'rec') return recHits(s, has)
+  if (s.flags.space === 'payroll') return payHits(has)
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
@@ -134,7 +165,8 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
   }
   const hr = s.flags.space === 'hr'
   const rec = s.flags.space === 'rec'
-  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
+  const pay = s.flags.space === 'payroll'
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
     <div className="stack glg" aria-label="Search results">
@@ -207,7 +239,7 @@ export function TopbarSearch() {
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input ref={input} placeholder={s.flags.space === 'hr' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder={s.flags.space === 'hr' || s.flags.space === 'payroll' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}

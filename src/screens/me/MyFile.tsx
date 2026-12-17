@@ -41,6 +41,9 @@ const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: st
   bala: { tin: '2290010455', nin: '49981221034', bvn: '22100512876', office: 'Kano State Internal Revenue Service' },
   funke: { tin: '2290061183', nin: '50013448210', bvn: '22100733519', office: 'Lagos State Internal Revenue Service' },
   tolulope: { tin: '2318840276', nin: '61205539812', bvn: '22388104526', office: 'Lagos State Internal Revenue Service' },
+  ibrahim: { tin: '2318807731', nin: '61205582214', bvn: '22388190375', office: 'Lagos State Internal Revenue Service' },
+  chidi: { tin: '2318811402', nin: '61205501973', bvn: '22388120944', office: 'Lagos State Internal Revenue Service' },
+  adebayo: { tin: '2318800215', nin: '61205500118', bvn: '22388100027', office: 'Lagos State Internal Revenue Service' },
 }
 function Secret({ v, label }: { v: string; label: string }) {
   const [show, setShow] = useState(false)
@@ -72,6 +75,9 @@ export const JOB: Record<PersonaId, { branch: string; state: string; grade: stri
   bala: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 10 · Step 1', started: '03/06/2017', contract: 'Permanent · 3 months’ notice' },
   funke: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 11 · Step 2', started: '01/06/2019', contract: 'Permanent · 3 months’ notice' },
   tolulope: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 1', started: '02/05/2022', contract: 'Permanent · 1 month’s notice' },
+  ibrahim: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 3', started: '01/06/2021', contract: 'Permanent · 1 month’s notice' },
+  chidi: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '15/01/2018', contract: 'Permanent · 3 months’ notice' },
+  adebayo: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
 }
 export function JobPage() {
   const { s, person } = useApp()

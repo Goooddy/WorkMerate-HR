@@ -47,13 +47,14 @@ export function NoAccess() {
   const [contact, setContact] = useState(false)
   const { account, toast } = useApp()
   const hr = account?.role === 'hr' || account?.role === 'rec'
-  const home = account?.role === 'hr' || account?.role === 'rec' || account?.role === 'hod' ? '/' + account.role : '/'
+  const pay = account?.role === 'payroll'
+  const home = account?.role === 'hr' || account?.role === 'rec' || account?.role === 'hod' || pay ? '/' + account!.role : '/'
   return (
     <Page title="No access" back={home} backLabel="Home" width="narrow" noHeading>
       <div className="hero" style={{ paddingTop: 24 }}>
         <span className="ring error"><XCircleIcon /></span>
         <h1 className="h2">You can’t open this page</h1>
-        <p className="body c2">{hr ? 'This page is for payroll and finance. If you need something from it, ask Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, ask HR.'}</p>
+        <p className="body c2">{pay ? 'This page is for HR. If you need something from it, ask Funke Adeyemi (HR manager).' : hr ? 'This page is for payroll and finance. If you need something from it, ask Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, ask HR.'}</p>
       </div>
       <div className="stack gsm">
         <Btn block to={home}>Back to Home</Btn>

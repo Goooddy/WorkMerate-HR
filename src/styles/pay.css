@@ -1,0 +1,55 @@
+/* Payroll and finance portal (Ibrahim Musa, Chidi Nwosu, the MD). */
+
+/* Pay run stepper: Checks · Review · Second approval · Pay out · Locked */
+.pay-steps { list-style: none; margin: 0; padding: var(--inset-lg); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap-sm); background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: 8px; }
+.pay-step { display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0; }
+.pay-step .label, .pay-step .small { overflow-wrap: anywhere; }
+.pay-step-top { display: flex; align-items: center; gap: var(--gap-xs); }
+.pay-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; background: var(--color-bg-surface-subtle); color: var(--color-text-secondary); border: 1px solid var(--color-border-default); }
+.pay-dot svg { width: 14px; height: 14px; }
+.pay-line { flex: 1; height: 2px; background: var(--color-border-subtle); border-radius: 1px; }
+.pay-step.done .pay-dot { background: var(--color-bg-brand); border-color: var(--color-bg-brand); color: var(--color-text-on-brand); }
+.pay-step.done .pay-line { background: var(--color-bg-brand); }
+.pay-step.now .pay-dot { background: var(--color-bg-brand-subtle); border-color: var(--color-border-brand); color: var(--color-text-brand); }
+.pay-step.now .label { color: var(--color-text-brand); }
+.pay-step.bad .pay-dot { background: var(--color-bg-error-subtle); border-color: var(--color-border-error); color: var(--color-text-error); }
+.pay-step.todo .label { color: var(--color-text-secondary); }
+@media (max-width: 959px) {
+  .pay-steps { grid-auto-flow: row; grid-auto-columns: auto; padding: var(--inset-md); }
+  .pay-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--gap-sm); }
+  .pay-step-top { grid-row: span 2; }
+  .pay-line { display: none; }
+}
+
+/* Main column with a side column (run summary, totals, journal) */
+.pay-two { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--gap-lg); align-items: start; }
+.pay-main, .pay-aside { min-width: 0; }
+@media (max-width: 1279px) { .pay-two { grid-template-columns: minmax(0, 1fr) 320px; } }
+
+/* Small figure tiles (gross, deductions, net) */
+.pay-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-md); }
+.pay-mini { min-width: 0; }
+.pay-mini > * { overflow-wrap: anywhere; }
+@media (max-width: 959px) { .pay-minis { grid-template-columns: 1fr; gap: var(--gap-sm); } }
+
+/* Home: waiting on you | deadlines and notes */
+.pay-home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
+.pay-home-grid > * { min-width: 0; }
+@media (max-width: 959px) { .pay-home-grid { grid-template-columns: 1fr; gap: var(--gap-xl); } }
+
+/* Issue rows in the pre-run checks */
+.pay-issue .ring.sm, .ring.sm { width: 40px; height: 40px; margin-bottom: 0; flex: none; }
+.ring.sm svg { width: 20px; height: 20px; }
+.pay-issue .end { flex: none; }
+
+/* Two-line table cell */
+.pay-two-line { display: flex; flex-direction: column; min-width: 0; }
+.pay-two-line > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay-table td { overflow: hidden; text-overflow: ellipsis; }
+.pay-table tr.total td { font-weight: 600; background: var(--color-bg-surface-subtle); }
+
+.pay-totals .total { font-weight: 600; }
+
+/* The MD's signature on file */
+.pay-sig { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 22px; color: var(--color-text-primary); }
+@media (max-width: 959px) { .kpi-grid.four.pay-kpis { grid-template-columns: 1fr; } }

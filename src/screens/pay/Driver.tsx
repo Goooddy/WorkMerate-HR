@@ -1,0 +1,73 @@
+// Stands in for Chidi Nwosu (finance review, second approvals) and the MD when they aren't signed in on another
+// device: about 20 seconds after Ibrahim sends something, the next approver decides by the sender's login
+// (account.payOut). Everything is written to shared flags, so all devices in the demo room see the same outcome.
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useApp } from '../../store/app'
+import { usePresence } from '../../store/sync'
+import { DECIDE_TEXT, FLOWS, PAY_DECIDE_AFTER, decOf, pget, sentOf, standInOutcome, type Dec, type Sent } from './state'
+
+const WORD: Record<string, string> = { run: 'December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'NHF remittance', society: 'Society payment', expense: 'Kunle Adebisi’s expense transfer', leave: 'Your leave', grade: 'Grade 5 change' }
+const TO: Record<string, string> = { run: '/payroll/runs/dec', corr: '/payroll/runs/dec/reverse/sent', oneoff: '/payroll/runs/oneoff/sent', settle: '/payroll/runs/leavers/tunde/sent', emeka: '/payroll/loans/emeka/sent', loan: '/payroll/loans/halima/sent', nhf: '/payroll/statutory/nhf/sent', society: '/payroll/cooperative/pay/sent', expense: '/payroll/expenses/kunle/sent', leave: '/leave', grade: '/payroll/structures/grade5/sent' }
+
+export function PayDriver() {
+  const { s, set, toast } = useApp()
+  const nav = useNavigate()
+  const present = usePresence()
+  const st = useRef(s); st.current = s
+  const pres = useRef(present); pres.current = present
+  const [, tick] = useState(0)
+  const seen = useRef<Set<string>>(new Set())
+  const on = s.signedIn
+
+  useEffect(() => {
+    if (!on) return
+    const run = () => {
+      const cur = st.current
+      const f = cur.flags
+      const now = Date.now()
+      const w: Record<string, unknown> = {}
+      for (const key of Object.keys(FLOWS)) {
+        const sent = sentOf(f, key)
+        if (!sent) continue
+        let prevT = sent.t
+        for (const who of FLOWS[key]) {
+          const d = decOf(f, key, who)
+          if (d) { if (d.status !== 'approved') break; prevT = d.t; continue }
+          const persona = who === 'md' ? 'adebayo' : 'chidi'
+          const elsewhere = pres.current.some((p) => p.persona === persona)
+          if (cur.persona === persona || elsewhere) break
+          if (now < prevT + PAY_DECIDE_AFTER) break
+          const out = standInOutcome(sent as Sent, who)
+          const txt = DECIDE_TEXT[key]?.[who]
+          const status: Dec['status'] = out === 'approved' ? 'approved' : key === 'run' && who === 'chidi' ? 'returned' : 'rejected'
+          w[`pay:dec:${key}:${who}`] = { status, text: status === 'approved' ? (txt?.[0] || undefined) : txt?.[1], at: txt?.[2] ?? '21/12/2026, 17:20', round: sent.round, t: now } satisfies Dec
+          break
+        }
+      }
+      if (Object.keys(w).length) set((p) => ({ flags: { ...p.flags, ...w } }))
+      // Ibrahim's device tells him when something he sent is decided.
+      if (cur.persona === 'ibrahim') {
+        for (const key of Object.keys(FLOWS)) {
+          for (const who of FLOWS[key]) {
+            const d = decOf({ ...f, ...w }, key, who)
+            if (!d) continue
+            const id = `${key}:${who}:${d.round}:${d.status}`
+            if (seen.current.has(id)) continue
+            seen.current.add(id)
+            if (now - d.t > 15000) continue
+            const name = who === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu'
+            const word = d.status === 'approved' ? (key === 'run' && who === 'chidi' ? 'finance review done; it’s with the MD' : `approved by ${name}`) : d.status === 'returned' ? `sent back by ${name}` : `not approved by ${name}`
+            toast({ text: `${WORD[key]}: ${word}.`, tone: d.status === 'approved' ? 'success' : undefined, action: { label: 'View', onClick: () => nav(TO[key]) } })
+          }
+        }
+      }
+      // Re-render while the pre-run checks are running.
+      const chk = pget<number>(f, 'checking')
+      if (chk && now < chk + 1500) tick((n) => n + 1)
+    }
+    const id = setInterval(run, 1000)
+    return () => clearInterval(id)
+  }, [on, set, toast, nav])
+  return null
+}

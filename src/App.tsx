@@ -17,6 +17,8 @@ import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/
 import { hrRoutes, HrFakeMd } from './screens/hr/routes'
 import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
+import { payRoutes } from './screens/pay/routes'
+import { PayDriver } from './screens/pay/Driver'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { s } = useApp()
@@ -103,6 +105,7 @@ function Root() {
         <HodFakeApprovers />
         <HrFakeMd />
         <RecDriver />
+        <PayDriver />
         <HodRouting />
         <InactivityGuard />
         <Routes>
@@ -131,12 +134,12 @@ function Root() {
           {hrRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {recHodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {recRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {payRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />
           <Route path="/no-access" element={<RequireAuth><NoAccess /></RequireAuth>} />
           {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth><MySpaceGate path={r.path}>{r.element}</MySpaceGate></RequireAuth>} />)}
-          <Route path="/payroll/*" element={<RequireAuth><NoAccess /></RequireAuth>} />
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
         </Routes>
         <Toasts />

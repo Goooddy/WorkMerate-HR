@@ -1,0 +1,64 @@
+// Payroll and finance routes (Ibrahim Musa, Chidi Nwosu and the MD sign in to the /payroll workspace).
+import type { ReactNode } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useApp } from '../../store/app'
+import { PayHome, PayAccounting, PayMe, PayComingSoon } from './Home'
+import {
+  PayApprovals, ReviewRun, ReviewRunApprove, ReviewRunBack, ReviewRunDone, CorrectionApproval, CorrectionNo, CorrectionDone,
+  OneOffApproval, OneOffNo, OneOffDone, MdRun, MdRunSign, MdRunReject, MdRunDone, MdSettle, MdSettleReject, MdSettleDone,
+} from './Approvals'
+import {
+  PayRuns, StartRun, RunPage, FixBello, FixHauwa, Register, SubmitRun, MarkPaid, RunComplete, Reverse, ReverseSent, NovRun, JanRun,
+  OneOffs, NewOneOff, OneOffSent, Leavers, TundeSettlement, TundeSent,
+} from './Runs'
+
+function PayOnly({ children }: { children: ReactNode }) {
+  const { account } = useApp()
+  if (account?.role !== 'payroll') return <Navigate to="/no-access" replace />
+  return <>{children}</>
+}
+
+const R = (path: string, element: ReactNode) => ({ path, element: <PayOnly>{element}</PayOnly> })
+export const payRoutes = [
+  R('/payroll', <PayHome />),
+  R('/payroll/approvals', <PayApprovals />),
+  R('/payroll/approvals/run', <ReviewRun />),
+  R('/payroll/approvals/run/approve', <ReviewRunApprove />),
+  R('/payroll/approvals/run/back', <ReviewRunBack />),
+  R('/payroll/approvals/run/done', <ReviewRunDone />),
+  R('/payroll/approvals/corr', <CorrectionApproval />),
+  R('/payroll/approvals/corr/no', <CorrectionNo />),
+  R('/payroll/approvals/corr/done', <CorrectionDone />),
+  R('/payroll/approvals/oneoff', <OneOffApproval />),
+  R('/payroll/approvals/oneoff/no', <OneOffNo />),
+  R('/payroll/approvals/oneoff/done', <OneOffDone />),
+  R('/payroll/approvals/md-run', <MdRun />),
+  R('/payroll/approvals/md-run/sign', <MdRunSign />),
+  R('/payroll/approvals/md-run/reject', <MdRunReject />),
+  R('/payroll/approvals/md-run/done', <MdRunDone />),
+  R('/payroll/approvals/md-settle', <MdSettle />),
+  R('/payroll/approvals/md-settle/reject', <MdSettleReject />),
+  R('/payroll/approvals/md-settle/done', <MdSettleDone />),
+  R('/payroll/runs', <PayRuns />),
+  R('/payroll/runs/start', <StartRun />),
+  R('/payroll/runs/dec', <RunPage />),
+  R('/payroll/runs/dec/fix/bello', <FixBello />),
+  R('/payroll/runs/dec/fix/hauwa', <FixHauwa />),
+  R('/payroll/runs/dec/register', <Register />),
+  R('/payroll/runs/dec/submit', <SubmitRun />),
+  R('/payroll/runs/dec/paid', <MarkPaid />),
+  R('/payroll/runs/dec/complete', <RunComplete />),
+  R('/payroll/runs/dec/reverse', <Reverse />),
+  R('/payroll/runs/dec/reverse/sent', <ReverseSent />),
+  R('/payroll/runs/nov', <NovRun />),
+  R('/payroll/runs/jan', <JanRun />),
+  R('/payroll/runs/oneoff', <OneOffs />),
+  R('/payroll/runs/oneoff/new', <NewOneOff />),
+  R('/payroll/runs/oneoff/sent', <OneOffSent />),
+  R('/payroll/runs/leavers', <Leavers />),
+  R('/payroll/runs/leavers/tunde', <TundeSettlement />),
+  R('/payroll/runs/leavers/tunde/sent', <TundeSent />),
+  R('/payroll/accounting', <PayAccounting />),
+  R('/payroll/me', <PayMe />),
+  R('/payroll/*', <PayComingSoon />),
+]

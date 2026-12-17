@@ -13,8 +13,8 @@ function useInvitee() {
   const { flag } = useApp()
   const who = flag('invitee')
   // Funke (HR manager) and Tolulope (HR officer) are approved by the MD.
-  const hr = who === 'funke' || who === 'tolulope'
-  return { P: who === 'tolulope' ? PEOPLE.tolulope : hr ? PEOPLE.funke : PEOPLE.halima, hr, dob: who === 'tolulope' ? '11/09/1992' : hr ? '22/03/1985' : '14/06/1994' }
+  const hr = who === 'funke' || who === 'tolulope' || who === 'ibrahim'
+  return { P: who === 'ibrahim' ? PEOPLE.ibrahim : who === 'tolulope' ? PEOPLE.tolulope : hr ? PEOPLE.funke : PEOPLE.halima, hr, dob: who === 'ibrahim' ? '14/03/1990' : who === 'tolulope' ? '11/09/1992' : hr ? '22/03/1985' : '14/06/1994' }
 }
 
 export function ContactHrSheet({ onClose }: { onClose: () => void }) {
@@ -34,9 +34,9 @@ export function ContactHrSheet({ onClose }: { onClose: () => void }) {
 export function InviteEmail() {
   const { who } = useParams()
   const { setFlag } = useApp()
-  const hr = who === 'hr' || who === 'rec'
-  const name = who === 'rec' ? 'Tolulope' : 'Funke'
-  useEffect(() => { setFlag('invitee', who === 'rec' ? 'tolulope' : hr ? 'funke' : 'halima') }, [who, hr, setFlag])
+  const hr = who === 'hr' || who === 'rec' || who === 'payroll'
+  const name = who === 'payroll' ? 'Ibrahim' : who === 'rec' ? 'Tolulope' : 'Funke'
+  useEffect(() => { setFlag('invitee', who === 'payroll' ? 'ibrahim' : who === 'rec' ? 'tolulope' : hr ? 'funke' : 'halima') }, [who, hr, setFlag])
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg-canvas)', display: 'flex', justifyContent: 'center', padding: 'var(--inset-xl) var(--grid-margin)' }}>
       <div className="stack gxl" style={{ width: '100%', maxWidth: 560 }}>
@@ -47,7 +47,7 @@ export function InviteEmail() {
             <span>Subject: Activate your WorkMerate HR account</span>
           </div>
           <hr className="divider" />
-          <p className="body">{hr ? `${who === 'rec' ? 'Hi' : 'Dear'} ${name}, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run HR for 207 staff, sign memos and see your own payslips.` : 'Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.'}</p>
+          <p className="body">{who === 'payroll' ? 'Hi Ibrahim, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run payroll for 207 staff, pay loans and remittances, and see your own payslips.' : hr ? `${who === 'rec' ? 'Hi' : 'Dear'} ${name}, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run HR for 207 staff, sign memos and see your own payslips.` : 'Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.'}</p>
           <Btn block to="/activate">Activate my account</Btn>
           <p className="small c2">This link works for 7 days. If you weren’t expecting it, ignore this email or tell HR.</p>
         </div>

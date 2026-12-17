@@ -7,6 +7,7 @@ import './styles/shell.css'
 import './styles/hod.css'
 import './styles/hr.css'
 import './styles/rec.css'
+import './styles/pay.css'
 import App from './App'
 import { registerSW } from 'virtual:pwa-register'
 

@@ -68,6 +68,16 @@ const BASE: Record<PersonaId, LeaveBase> = {
       { kind: 'Annual leave', dates: '06/04 – 08/04/2026', days: '3 days' },
     ],
   },
+  // Payroll and finance (F13 · 15): Ibrahim's own leave goes to Chidi Nwosu
+  ibrahim: {
+    annualTotal: 20, annualLeft: 9, sick: [12, 12], casual: [5, 5],
+    taken: [
+      { kind: 'Annual leave', dates: '13/07 – 24/07/2026', days: '10 days' },
+      { kind: 'Casual leave', dates: '02/03/2026', days: '1 day' },
+    ],
+  },
+  chidi: { annualTotal: 24, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 21/08/2026', days: '14 days' }] },
+  adebayo: { annualTotal: 30, annualLeft: 18, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 22/07/2026', days: '12 days' }] },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [

@@ -53,11 +53,11 @@ function SearchResults() {
   const groups = [...new Set(hits.map((h) => h.group))]
   const shown = tab === 'all' ? groups : groups.filter((g) => g === tab)
   const rec = s.flags.space === 'rec'
-  const hr = s.flags.space === 'hr' || rec
+  const hr = s.flags.space === 'hr' || s.flags.space === 'payroll' || rec
   const second = (h: Hit) => hr && h.group !== 'Pages' ? h.sub : h.group === 'Requests' ? (h.date ?? '') : h.group === 'Payslips' ? h.sub.replace(/^.*Net pay /, '') : h.group === 'Memos' ? h.sub.split(' · ')[1] ?? h.sub : h.sub
   const first = (h: Hit) => hr ? '' : h.group === 'Memos' ? h.sub.split(' · ')[0] : h.group === 'Requests' ? h.sub.split(' · ')[1] : h.group === 'Payslips' && h.sub.startsWith('Preview') ? 'Preview' : ''
   return (
-    <Page title={q ? (hr ? `Search results for “${q}”` : `Results for “${q}”`) : 'Search'} sub={q ? (rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr ? 'HR sees everyone at McGeorge. Pay and bank details stay hidden here.' : `${hits.length} result${hits.length === 1 ? '' : 's'}. Only things you’re allowed to see are shown.`) : 'Type in the search bar at the top and press Enter.'}>
+    <Page title={q ? (hr ? `Search results for “${q}”` : `Results for “${q}”`) : 'Search'} sub={q ? (rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr && s.flags.space !== 'payroll' ? 'HR sees everyone at McGeorge. Pay and bank details stay hidden here.' : `${hits.length} result${hits.length === 1 ? '' : 's'}. Only things you’re allowed to see are shown.`) : 'Type in the search bar at the top and press Enter.'}>
       {q && hits.length > 0 && (
         <Tabs value={tab} onChange={setTab} tabs={[
           { value: 'all', label: <span className="row gsm">All<span className="count-pill num">{hits.length}</span></span> },

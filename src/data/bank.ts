@@ -12,6 +12,9 @@ export const START_BANK: Record<PersonaId, string> = {
   bala: 'Access Bank ••••3307',
   funke: 'Zenith Bank ••••6620',
   tolulope: 'First Bank ••••3307',
+  ibrahim: 'Zenith Bank ••••5521',
+  chidi: 'Access Bank ••••0913',
+  adebayo: 'GTBank ••••7700',
 }
 
 export function currentBank(s: AppState) {
