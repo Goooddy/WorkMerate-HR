@@ -232,16 +232,26 @@ function BankStatus({ r }: { r: Req }) {
       </Page>
     )
   }
+  // HR turned it down (bank name check failed) rather than the MD.
+  const byHr = (r.data?.hr as { status?: string } | undefined)?.status === 'rejected' || /doesn’t match/.test(r.rejectReason ?? '')
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Bank change not approved">Your salary keeps going to {from}.</ResultHead>
-        {/* E8 · 07 (Figma 17/12): the MD turns it down; the name-mismatch reason is gone. */}
-        <Details variant="stacked-boxed" rows={[
-          ['The MD’s reason', r.rejectReason && !/doesn’t match/.test(r.rejectReason) ? r.rejectReason : 'Please call Halima on the number in her record to confirm this change, then send it again.'],
-          ['What to do', <span className="num">Funke Adeyemi (HR) will call you on +234 803 ••• 4521. Once you confirm, HR sends the change again. Decided by Adebayo Okafor (MD) on {r.decidedAt && /\d{2}\/\d{2}\/\d{4}/.test(r.decidedAt) ? r.decidedAt : '04/12/2026, 08:30'}.</span>],
-        ]} />
-        <Btn block to="/me">Back to Me</Btn>
+        {/* E8 · 07 (Figma 17/12): the MD turns it down. When HR turns it down because the bank's name check failed (H2 · 21),
+            the earlier name-mismatch screen stays (no Figma frame for that case any more: RESERVATIONS #231). */}
+        {byHr ? (
+          <Details variant="stacked-boxed" rows={[
+            ['Why', `The account name at ${toBank} is “${String(d.wrongName)}”. It doesn’t match your HR record, “${person.first} ${person.last}”.`],
+            ['What to do', 'Bring your ID to HR to update your name, or use an account in your record name.'],
+          ]} />
+        ) : (
+          <Details variant="stacked-boxed" rows={[
+            ['The MD’s reason', r.rejectReason && !/doesn’t match/.test(r.rejectReason) && !/didn’t give the second approval/.test(r.rejectReason) ? r.rejectReason : `Please call ${person.first} on the number in ${person.first === 'Kunle' || person.first === 'Tunde' ? 'his' : 'her'} record to confirm this change, then send it again.`],
+            ['What to do', <span className="num">Funke Adeyemi (HR) will call you on {person.phoneMasked}. Once you confirm, HR sends the change again. Decided by Adebayo Okafor (MD) on {r.decidedAt && /\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/.test(r.decidedAt) ? r.decidedAt : '04/12/2026, 08:30'}.</span>],
+          ]} />
+        )}
+        {byHr ? <div className="stack gsm"><Btn block to="/me/bank">Try another account</Btn><Btn block v="secondary" to="/me">Back to Me</Btn></div> : <Btn block to="/me">Back to Me</Btn>}
       </Page>
     )
   }

@@ -237,3 +237,5 @@
 | 228 | HR · H19 · 01 | No frame shows how Funke reaches Aisha’s April details from her onboarding page | Link "Check the details she sent" under Payroll checks | nice to have |
 | 229 | Payroll · PAYE Kano schedule | Fatima Bako showed MCG-0222 here too; her staff ID everywhere else is MCG-0203 | Changed to MCG-0203 with the NHF register | nice to have |
 | 230 | HR · H1 · 17 – 21 | Khadija’s offer memo shows in HR Approvals from the start, before Ngozi approves it in the recruiter story | Funke’s decision moves Tolulope’s offer on only when it is with her | nice to have |
+| 231 | Employee · E8 · 07 / HR · H2 · 21 | E8 · 07 now shows only the MD turning the bank change down, but HR can still turn it down when the bank’s name check fails (H2 · 21). That employee screen has no frame any more | Kept the earlier name-mismatch screen for HR’s refusal (with Try another account); the MD’s refusal uses the new E8 · 07 | should fix |
+| 232 | Employee · E4 · 33 | With the car loan approve removed for Bala (D4 · 07) and HR (H15 · 07 – 08), E4 · 33 (not approved by HR) can no longer be reached | Kept the screen; decide whether E4 · 33 stays in Figma | nice to have |
