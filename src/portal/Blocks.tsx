@@ -62,11 +62,18 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
     return <Select label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={has ? o.find((x) => norm(x.value) === norm(v))!.value : v} options={has || !v ? o : [{ value: v, label: v }, ...o]} onChange={(x) => c.pick(b.l, x)} />
   }
   if (b.k === 'field' && DATE.test(b.v)) return <DateField label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={v} onChange={(x) => c.setVal(b.l, x)} />
+  const span = b.k === 'field' && /^(\d{2}\/\d{2}\/\d{4}) – (\d{2}\/\d{2}\/\d{4})$/.exec(v)
+  if (span) return (
+    <div className="portal-span" role="group" aria-label={b.l}>
+      <DateField label="From" value={span[1]} onChange={(x) => c.setVal(b.l, `${x || span[1]} – ${span[2]}`)} />
+      <DateField label="To" value={span[2]} onChange={(x) => c.setVal(b.l, `${span[1]} – ${x || span[2]}`)} />
+    </div>
+  )
   if (b.k === 'field' && isFile(b.l, b.v)) {
     return (
       <div className={cx('field', err && 'error')}>
-        <Upload label={b.l} required={!!b.req} hint="PDF, JPG or PNG · up to 5 MB" file={gone && c.vals[b.l] === undefined ? undefined : v || undefined}
-          onFile={(f) => { setGone(!f); c.setVal(b.l, f ?? '') }} />
+        <Upload label={b.l} required={!!b.req} hint="PDF, JPG or PNG · up to 10 MB" file={gone && c.vals[b.l] === undefined ? undefined : v || undefined}
+          onFile={(f, size) => { if (f && (size ?? 0) > 10_000_000 && c.can('File too large')) c.act('File too large'); else { setGone(!f); c.setVal(b.l, f ?? '') } }} />
         {(err?.trim() || b.help) && <span className="field-help">{err?.trim() || b.help}</span>}
       </div>
     )
@@ -77,7 +84,7 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
 
 /** Leading spaces in a frame's table mark a row that sits under the one above. */
 const indent = (x: string) => (x.startsWith('  ') ? { paddingLeft: 'var(--inset-lg)' } : undefined)
-const cell = (x: Cell): ReactNode => typeof x === 'string' ? <span className="num pre" style={indent(x)}>{x.trim()}</span> : Array.isArray(x) ? <span className="stack"><span className="label num">{x[0]}</span>{x[1] && <span className="small c2 num">{x[1]}</span>}</span> : <Badge tone={toneOf(x.b)}>{x.b}</Badge>
+const cell = (x: Cell): ReactNode => typeof x === 'string' ? <span className={cx('num pre', /^\d{2}\/\d{2}\/\d{4}$|^₦[\d,.]+$/.test(x) && 'nowrap')} style={indent(x)}>{x.trim()}</span> : Array.isArray(x) ? <span className="stack"><span className="label num">{x[0]}</span>{x[1] && <span className="small c2 num">{x[1]}</span>}</span> : <Badge tone={toneOf(x.b)}>{x.b}</Badge>
 const match = (hay: string, fs: string[]) => { const h = hay.toLowerCase(); return fs.every((f) => h.includes(f.toLowerCase())) }
 const NoMatch = () => { const c = useB(); return <div className="card"><Empty icon={<MagnifyingGlassIcon />} title="Nothing matches" action={<Btn v="secondary" onClick={c.clear}>Clear filters</Btn>}>Try another word, or clear the filters.</Empty></div> }
 

@@ -24,3 +24,4 @@
 }
 @media (max-width: 959px) { .portal-cols { grid-template-columns: minmax(0, 1fr) !important; } .portal-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); } .portal-kpis .kpi { padding: var(--inset-md); } .portal-kpis .kpi .val { font-size: var(--font-size-h3); line-height: var(--line-height-h3); } .portal-kpis .kpi:only-child { grid-column: 1 / -1; } }
 .lrow .t .s:has(.portal-under) { display: block; }
+.portal-span { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-sm); min-width: 0; }

@@ -79,6 +79,8 @@ export interface PageDef {
   top?: boolean
   /** where the page starts, when a decision made elsewhere changes it */
   start?: (api: Api) => string | undefined
+  /** `start` decides every time, not only until the page has moved on */
+  live?: boolean
   /** the request this page is showing: its own wording and figures in place of the sample ones. A new key starts the page again. */
   item?: (api: Pick<Api, 'app'>) => { key: string; sub: Record<string, string> } | undefined
 }

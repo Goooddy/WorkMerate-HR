@@ -524,7 +524,7 @@ export function Skeleton({ lines = 4, card = true, kind, kpis = 0 }: { lines?: n
 }
 
 /* ---------- Upload (fake) ---------- */
-export function Upload({ label, hint, file, onFile, required }: { label: ReactNode; hint?: string; file?: string; onFile: (name: string | undefined) => void; required?: boolean }) {
+export function Upload({ label, hint, file, onFile, required }: { label: ReactNode; hint?: string; file?: string; onFile: (name: string | undefined, size?: number) => void; required?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <div className="field">
@@ -541,7 +541,7 @@ export function Upload({ label, hint, file, onFile, required }: { label: ReactNo
           <span className="stack g2xs"><span className="label cb">Choose a file or take a photo</span>{hint && <span className="small c2">{hint}</span>}</span>
         </button>
       )}
-      <input ref={ref} type="file" hidden onChange={(e) => onFile(e.target.files?.[0]?.name)} />
+      <input ref={ref} type="file" hidden onChange={(e) => onFile(e.target.files?.[0]?.name, e.target.files?.[0]?.size)} />
     </div>
   )
 }

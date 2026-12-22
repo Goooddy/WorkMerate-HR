@@ -2,6 +2,8 @@
 import { useApp, type AppState } from '../store/app'
 import type { Note } from '../data/notifications'
 import { coopQueue } from './coopState'
+import { kano, tenderAt } from './defs/compliance'
+import { supportAt, taxAt } from './defs/platform'
 import type { PortalRole } from './registry'
 
 type N = Omit<Note, 'personas'> & { unread: boolean }
@@ -16,6 +18,26 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
       push('cn-dec', { icon: 'FileText', title: 'December deductions: payroll pays on 24/12', sub: 'From Ibrahim Musa (payroll) · confirm you’ve read it', time: '03/12', to: '/coop-officer/memos/december' }, !s.flags['coop:at:/coop-officer/memos'])
       push('cn-nov', { icon: 'CheckCircle', title: 'November month-end closed', sub: '102 member statements sent', time: '30/11', to: '/coop-officer/month-end' }, false)
     }
+  }
+  const a = { app: { s } } as never
+  if (role === 'compliance') {
+    const T = tenderAt(a), d = s.flags['md:tender'] as { at: string } | undefined
+    if (T === 'K5.07') push('kn-ok', { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
+    if (T === 'K5.09') push('kn-no', { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
+    push('kn-kano', { icon: 'Bank', title: 'Kano PAYE is paid: check the receipt', sub: 'From Ibrahim Musa · ₦2,148,750.00', time: '09:40', to: '/compliance/remittances/kano' }, !kano(a))
+    push('kn-nhf', { icon: 'FileText', title: 'NHF for November is due on 25/12', sub: 'Memo from Ibrahim Musa (payroll)', time: '08/12', to: '/compliance/memos/nhf' }, !s.flags['compliance:memoRead'])
+    push('kn-life', { icon: 'FileText', title: 'New starters on 04/01/2027: add to group life', sub: 'Memo from Funke Adeyemi (HR)', time: '07/12', to: '/compliance/memos/starters' }, false)
+  }
+  if (role === 'auditor') {
+    push('un-pack', { icon: 'Package', title: 'The November audit pack is ready', sub: 'Chidi Nwosu closed November', time: '23/12', to: '/auditor/pack/november' })
+    push('un-in', { icon: 'CheckCircle', title: 'Your read-only access is open until 31/03/2027', sub: 'Approved by Adebayo Okafor (MD)', time: '04/12', to: '/auditor/me' }, false)
+  }
+  if (role === 'platform') {
+    const v = supportAt(a), tax = taxAt(a), E = s.persona === 'emekan'
+    if (!E && v !== 'P-SUP' && v !== 'P4.07') push('pn-ans', { icon: v === 'P4.13' ? 'XCircle' : 'CheckCircle', title: v === 'P4.13' ? 'McGeorge declined access' : 'McGeorge let you in', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: '09:25', to: '/platform/support' }, v !== 'P4.15')
+    if (!E && tax) push('pn-tax', { icon: tax === 'ok' ? 'CheckCircle' : 'XCircle', title: tax === 'ok' ? 'Tax tables 2027.1 are published' : 'Tax tables 2027.1 were sent back', sub: 'Checked by Emeka Nnaji', time: '10:15', to: '/platform/tax-tables/check' })
+    if (!E) push('pn-tkt', { icon: 'Headset', title: 'WM-SUP-20418 needs access to McGeorge', sub: 'Ibrahim Musa: the Kano PAYE Excel file is missing two columns', time: '08:40', to: '/platform/tickets/20418' }, v === 'P-SUP')
+    if (E) push('pn-chk', { icon: 'Percent', title: 'Tax tables 2027.1 are ready to check', sub: 'From Tolu Adewale', time: '21/12', to: '/platform/tax-tables/check' }, !tax)
   }
   return out
 }

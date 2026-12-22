@@ -333,6 +333,17 @@ export const ACCOUNTS: Account[] = [
   { email: 'coop.more@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'coop', persona: 'yetunde', coopMore: true, label: 'Cooperative secretary with the other requests waiting: a join, a withdrawal, two people leaving the society, Tunde leaving McGeorge, and a loan whose guarantor declined', start: '/coop-officer/requests' },
   { email: 'coop.monthend@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'coop', persona: 'yetunde', coopMonthEnd: true, label: 'Cooperative secretary with November still open: send the schedule, fix it when finance sends it back, reconcile and close', start: '/coop-officer/month-end' },
   { email: PEOPLE.chiamaka.email, password: DEMO_PASSWORD, role: 'coop', persona: 'chiamaka', label: 'Cooperative treasurer: pays Halima’s loan and Tunde’s savings, and decides Yetunde’s own saving change', start: '/coop-officer' },
+  // Compliance officer (Figma: Role · Compliance officer). Story day Wednesday 09/12/2026.
+  { email: PEOPLE.amaka.email, password: DEMO_PASSWORD, role: 'compliance', persona: 'amaka', label: 'Compliance officer: remittances, certificates, the vault, the FCT Water Board tender pack (the MD approves), work injuries and insurance', start: '/compliance' },
+  { email: 'compliance.mdno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'compliance', persona: 'amaka', packNo: true, label: 'Compliance officer whose tender pack the MD rejects the first time: fix the accounts file and send it again', start: '/compliance/tender-packs/fct' },
+  // External auditor (Figma: Role · Auditor). Story day Tuesday 29/12/2026. Read only.
+  { email: PEOPLE.oluwaseun.email, password: DEMO_PASSWORD, role: 'auditor', persona: 'oluwaseun', label: 'External auditor (PKF), read only: the audit log, staff records, pay runs, receipts and audit packs', start: '/auditor' },
+  { email: 'auditor.soon@auditor.example', password: DEMO_PASSWORD, role: 'auditor', persona: 'oluwaseun', access: 'soon', label: 'External auditor with 7 days of access left', start: '/auditor/log' },
+  { email: 'auditor.ended@auditor.example', password: DEMO_PASSWORD, role: 'auditor', persona: 'oluwaseun', access: 'ended', label: 'External auditor whose access has ended', start: '/auditor' },
+  // The WorkMerate platform team (Figma: Role · WorkMerate platform). Story day Tuesday 22/12/2026.
+  { email: PEOPLE.platform.email, password: DEMO_PASSWORD, role: 'platform', persona: 'platform', label: 'WorkMerate support: client companies, setting up a client, tickets, and asking McGeorge for read-only access (the MD allows it)', start: '/platform' },
+  { email: 'support.declined@workmerate.com', password: DEMO_PASSWORD, role: 'platform', persona: 'platform', accessNo: true, label: 'WorkMerate support whose request for access McGeorge declines', start: '/platform/tickets/20418' },
+  { email: PEOPLE.emekan.email, password: DEMO_PASSWORD, role: 'platform', persona: 'emekan', label: 'WorkMerate tax tables: checks version 2027.1, then publishes it or sends it back', start: '/platform/tax-tables/check' },
 ]
 
 export const COMPANY = {

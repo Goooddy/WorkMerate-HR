@@ -257,3 +257,27 @@
 | 311 | HR admin · Create a role, New template, Add branch | Buttons with no screens of their own | They reuse the edit screens, blank | nice to have |
 | 312 | HR admin · A6 · 13, A6 · 17, A5 · 19 | After saving, Figma shows only the new row | The full list stays, with the new row marked | nice to have |
 | 313 | HR admin / employee · staff IDs | Peter Okon MCG-0174, Tunde MCG-0166 (0096 elsewhere), Emeka MCG-0211 (0214 in the cooperative; 0211 is also Chiamaka Okeke), Ibrahim MCG-0112 (0048 elsewhere) | Built as each screen shows; pick one ID per person | should fix |
+| 314 | Compliance · K1 · 01, all portals · Reports | The Reports item in the compliance and auditor menus has no screen | Stand-in list of reports to download | should fix |
+| 315 | Compliance · K2 · 01 | October and September are in the month list with no figures; Lagos, pension and NSITF rows have an arrow but no screen | Used sample figures for both months and one simple record page | should fix |
+| 316 | Compliance · K2 · 19, K2 · 25 | No row or button leads to Reminders and escalation or to Annual returns | Added both as rows under the remittance list | should fix |
+| 317 | Compliance · K3 · 11 | Only the pension certificate has a renewal screen, but K3 · 13 shows the tax clearance as Renewing too | The same screen, reworded for Lagos State IRS | nice to have |
+| 318 | Compliance · K4 · 03 | No screen shows the vault after a document is uploaded | The document is added to the list, with a toast | nice to have |
+| 319 | Compliance · K6 · 07 | Shared links shows the FCT link as Active while Home says the pack is still to build | The link only shows once the MD approves the pack | nice to have |
+| 320 | Compliance · K10 · 01 | The two memos have no screens, and Sent and Archived don’t apply to someone who only receives memos | Short memo pages from the subject lines; one list with no tabs. Wording needs approval | should fix |
+| 321 | Compliance · K2 · 25, K9 · 01 | Requirement numbers (STA-08, STA-10, PSP-03) show in the text people read | Kept as drawn; suggest removing them | should fix |
+| 322 | Compliance · K7 · 05 | Emeka Obi is MCG-0214 here and MCG-0211 in HR admin | Pick one (see #313) | should fix |
+| 323 | Auditor · menu | Leave and attendance, Compliance and Reports have no screens | Small read-only stand-ins from the same figures | should fix |
+| 324 | Auditor · phone | Journals, remittances, leave, compliance and reports can’t be reached from the phone’s five tabs | Listed under Other records on the Records tab | should fix |
+| 325 | Auditor · U1 · 09 | Nothing on Pay runs leads to a month outside the audit period | Added a Period field with December 2025 | nice to have |
+| 326 | Auditor · U3 · 05 | Only Overview and Bank and IDs are drawn; Pay, Leave and attendance and History are not | Filled with Halima’s known figures, read only | should fix |
+| 327 | Auditor · U1 · 07 | “Ask Chidi Nwosu for more time” has no form | A small form with a reason, then a toast | nice to have |
+| 328 | Auditor · U3 · 09 | Staff paid in November is 207; payroll’s run list says 205 | Kept as drawn; pick one | should fix |
+| 329 | Platform · P4 | No ticket page, though “Back to the ticket” leads to one; Support access and Audit log have no first screen | Small stand-ins | should fix |
+| 330 | Platform · phone | Plans and billing, Support access and Audit log can’t be reached from the phone’s tabs | Listed under More on Home | should fix |
+| 331 | Platform · P3 · 01 | New version has no form | Opens the versions list, where 2027.1 is the draft | should fix |
+| 332 | Platform · P3 · 05 | The screen is Emeka Nnaji’s, but it is drawn in Tolu Adewale’s portal | Emeka has his own login; Tolu sees the same page without the buttons | nice to have |
+| 333 | Platform · P4 · 15 | Access ended says 13:25 even when Tolu leaves early | Kept as drawn | nice to have |
+| 334 | Candidate · X4 · 01 | The computer’s side card says ₦180,000 – ₦220,000 and closes 30/04/2026; the page says ₦230k and 30/11/2026 | Kept ₦230,000 and 30/11/2026 | should fix |
+| 335 | Verifier · V1 · 05 | The check of Khadija’s offer letter shows Halima’s employment letter details | Built with Khadija’s own letter (MCG/HR/2026/0188) | should fix |
+| 336 | Verifier · V3 · 05 | The “not genuine” card has mixed-up rows: a check line as a label and a second, older check date | Shows the code entered and that there is no record | should fix |
+| 337 | Verifier · V3 · 07 | No code is given for the withdrawn letter | Demo code H2W9LD | nice to have |

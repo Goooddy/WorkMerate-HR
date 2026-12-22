@@ -12,7 +12,9 @@ import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } fr
 import { HireChoice, HireSent, InterviewsPage, InvitesSent, JoyPage, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
 import { StartOnboarding } from './Onboarding'
 import { AiOrder, AiPage, AiSetup, AiSummary, TestResult } from './Ai'
-import { AcceptOffer, CandidateOffer, CareersApply, CareersApplyAi, CareersSentAi, CareersHub, CareersJob, CareersSent, DeclineOffer, JoyMove, JoyStatus, VerifyDoc, VerifyStart } from './Careers'
+import { AcceptOffer, CandidateOffer, CareersApply, CareersApplyAi, CareersSentAi, CareersHub, CareersJob, CareersSent, DeclineOffer, JoyMove, JoyStatus, VerifyDoc } from './Careers'
+import { AccountInvite, KhadijaStatus, OfferLetter, PoolQuestion, TrackSent, TrackStart } from './Candidate'
+import { SharedPack, VerifyStart } from './Verify'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
 
 function RecOnly({ children }: { children: ReactNode }) {
@@ -82,7 +84,14 @@ export const careersRoutes = [
   { path: '/careers/offer/:who', element: <CandidateOffer /> },
   { path: '/careers/offer/:who/accept', element: <AcceptOffer /> },
   { path: '/careers/offer/:who/decline', element: <DeclineOffer /> },
+  { path: '/careers/track', element: <TrackStart /> },
+  { path: '/careers/track/sent', element: <TrackSent /> },
+  { path: '/careers/status/khadija', element: <KhadijaStatus /> },
+  { path: '/careers/status/ibrahim', element: <PoolQuestion /> },
+  { path: '/careers/offer/:who/letter', element: <OfferLetter /> },
+  { path: '/careers/offer/:who/account', element: <AccountInvite /> },
   { path: '/verify', element: <VerifyStart /> },
+  { path: '/shared/:id', element: <SharedPack /> },
   { path: '/verify/:code', element: <VerifyDoc /> },
 ]
 

@@ -4,41 +4,44 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
-  MapPinIcon, ClockIcon, MoneyIcon, CalendarBlankIcon, FileTextIcon, ImageIcon, DownloadSimpleIcon, TrashIcon, XIcon, UploadSimpleIcon, CheckCircleIcon,
+  MapPinIcon, ClockIcon, MoneyIcon, CalendarBlankIcon, FileTextIcon, ImageIcon, DownloadSimpleIcon, TrashIcon, CaretRightIcon, XIcon, UploadSimpleIcon, CheckCircleIcon,
   QrCodeIcon, ShieldCheckIcon, ScanIcon, InfoIcon, XCircleIcon, HourglassMediumIcon, CertificateIcon,
 } from '@phosphor-icons/react'
-import { Alert, Badge, Btn, Check, DateField, Details, Field, Progress, RadioCards, Select, Sheet, TextLink } from '../../components/ui'
+import { Alert, Badge, Btn, Check, DateField, Details, Field, Hero, Progress, RadioCards, Select, TextLink, cx } from '../../components/ui'
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
+import { COMPANY } from '../../data/people'
 import { OFFER_REF } from '../../data/rec'
+import { LetterResult } from './Verify'
 import { useRec } from './state'
 import type { Offer } from './story'
 
-type Who = 'khadija' | 'aminu'
-const NAME: Record<Who, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
+export type Who = 'khadija' | 'aminu'
+export const NAME: Record<Who, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
 /** Stages a candidate can see: only after the MD approves (brief section 5). */
-const VISIBLE: Offer['stage'][] = ['sent', 'accepted', 'declined', 'noreply', 'closed']
+export const VISIBLE: Offer['stage'][] = ['sent', 'accepted', 'declined', 'noreply', 'closed']
 
 /* ---------------- Layout ---------------- */
-function CareersShell({ children, bar, careers = true, wide }: { children: ReactNode; bar?: ReactNode; careers?: boolean; wide?: boolean }) {
+/** `page` is the later, wider layout (X5 and V4), with buttons at their own width on a computer. */
+export function CareersShell({ children, bar, careers = true, wide, page, pack }: { children: ReactNode; bar?: ReactNode; careers?: boolean; wide?: boolean; page?: boolean; pack?: boolean }) {
   const mobile = useIsMobile()
   return (
     <div className="careers">
       <header className="careers-top">
         <Link to="/careers" className="careers-brand"><span className="careers-mark" aria-hidden>M</span><span className="label">McGeorge Consulting Ltd</span></Link>
-        {careers && <Link to="/careers/jobs/021" className="link">Careers</Link>}
+        {pack ? <span className="label c2">Documents</span> : careers && <Link to="/careers/jobs/021" className="link">Careers</Link>}
       </header>
-      <main className={wide ? 'careers-main wide' : 'careers-main'}>
+      <main className={cx('careers-main', wide && 'wide', page && 'page')}>
         {children}
-        {bar && !mobile && <div className="stack gsm">{bar}</div>}
-        <p className="small c2 center careers-foot">Hiring with WorkMerate HR</p>
+        {bar && !mobile && <div className={page ? 'row gsm' : 'stack gsm'}>{bar}</div>}
+        <p className="small c2 center careers-foot">{pack ? 'Shared securely with WorkMerate HR' : 'Hiring with WorkMerate HR'}</p>
       </main>
       {bar && mobile && <div className="careers-bar stack gsm">{bar}</div>}
     </div>
   )
 }
-const Head = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
+export const Head = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
   <div className="stack g2xs"><h1 className="h2">{title}</h1>{sub && <p className="body c2 num">{sub}</p>}</div>
 )
 
@@ -52,14 +55,20 @@ export function CareersHub() {
       <div className="stack gxl" style={{ width: '100%', maxWidth: 560 }}>
         <Logo width={190} version="auto" />
         <div className="card stack glg">
-          <div className="stack g2xs"><h1 className="h3">Candidate and verifier pages</h1><p className="small c2">For the prototype: what candidates and a bank see, with no sign-in. They share the demo room with Tolulope and Ngozi.</p></div>
+          <div className="stack g2xs"><h1 className="h3">Candidate and verifier pages</h1><p className="small c2">For the prototype: what candidates and a bank see, with no sign-in. They share the demo room with Tolulope, Ngozi and Amaka.</p></div>
           <div className="list">
             <Hub to="/careers/jobs/021" title="Sales officer · Kano (job page)" sub="Khadija applies from Yusuf Garba’s WhatsApp link" />
+            <Hub to="/careers/track" title="Track your application" sub="Khadija asks for a sign-in link by email" />
+            <Hub to="/careers/status/ibrahim" title="Ibrahim Yakubu: not hired" sub="He says yes or no to the talent pool" />
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={see(k) ? 'Accept the offer' : 'Shows once the MD approves it'} />
             <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={see(a) ? 'Decline the offer' : 'Shows once the MD approves it'} />
+            <Hub to="/careers/offer/expired" title="An offer with no reply by the date" sub="The offer has expired" />
             <Hub to="/careers/jobs/029/apply" title="Apply when AI recruitment is on" sub="Hadiza Bello agrees, or not, to a computer suggesting a score" />
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
+            <Hub to="/verify" title="Check a letter" sub="Halima’s employment letter: code K7Q4PX. Withdrawn: H2W9LD. Any other code isn’t genuine" />
+            <Hub to="/shared/fct" title="Open the FCT Water Board tender pack" sub="procurement@fctwaterboard.gov.ng opens it; any other email is stopped" />
+            <Hub to="/shared/fct-late" title="Open the pack after 18/12/2026" sub="The link has expired" />
           </div>
         </div>
         <TextLink to="/sign-in">← Back to sign in (prototype)</TextLink>
@@ -95,7 +104,8 @@ export function CareersJob() {
       {mobile && <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>}
     </div>
   )
-  if (mobile) return <CareersShell bar={apply}>{body}</CareersShell>
+  const track = <TextLink to="/careers/track" className="center">Already applied? Track your application</TextLink>
+  if (mobile) return <CareersShell bar={apply}>{body}{track}</CareersShell>
   return (
     <CareersShell wide>
       <div className="careers-job">
@@ -104,6 +114,7 @@ export function CareersJob() {
           <Details variant="stacked" rows={[['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">₦180,000 – ₦230,000 a month</span>], ['Closes', <span className="num">30/11/2026</span>]]} />
           {apply}
           <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>
+          {track}
         </aside>
       </div>
     </CareersShell>
@@ -124,14 +135,17 @@ export function CareersApply() {
   const [start, setStart] = useState('yes')
   const [keep, setKeep] = useState(true)
   const [tried, setTried] = useState(false)
+  const [big, setBig] = useState<{ what: string; name: string; mb: number } | null>(null)
+  const [waiting, setWaiting] = useState(false)
+  const { s: { online }, toast } = useApp()
   useEffect(() => {
     if (!cert || pct >= 100) return
     const t = setTimeout(() => setPct((p) => Math.min(100, p + 20)), 500)
     return () => clearTimeout(t)
   }, [cert, pct])
-  const pick = (set: (f: string) => void, after?: () => void) => {
+  const pick = (what: string, set: (f: string) => void, after?: () => void) => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.pdf,.jpg,.jpeg,.png'
-    i.onchange = () => { const f = i.files?.[0]; if (f) { set(f.name); after?.() } }
+    i.onchange = () => { const f = i.files?.[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { setBig({ what, name: f.name, mb: Math.round(f.size / 1048576) }); return } setBig(null); set(f.name); after?.() }
     i.click()
   }
   const err = {
@@ -143,11 +157,17 @@ export function CareersApply() {
   const send = () => {
     setTried(true)
     if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g, '').length !== 10 || !cv || (cert && pct < 100)) return
+    if (!online) { setWaiting(true); return }
     nav('/careers/jobs/021/sent', { state: { first: name.trim().split(' ')[0], keep } })
   }
+  // An application written offline goes by itself once there is a connection.
+  useEffect(() => { if (waiting && online) nav('/careers/jobs/021/sent', { state: { first: name.trim().split(' ')[0], keep } }) }, [waiting, online, nav, name, keep])
   return (
     <CareersShell>
       <Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" />
+      {!online && <Alert tone="warning" title="You’re offline">Your answers are saved on this device. {waiting ? 'We’ll send your application as soon as you’re back online.' : 'Send your application when you’re back online.'}</Alert>}
+      {big && <Alert tone="error" title={`Couldn’t upload your ${big.what}`}><span className="num">{big.name} is {big.mb} MB. Files must be under 5 MB. Try a smaller scan, or take photos of each page.</span></Alert>}
+      {big && <Btn block onClick={() => (big.what === 'CV' ? pick('CV', setCv) : pick('certificate', setCert, () => setPct(20)))}>Choose another file</Btn>}
       <div className="form-grid one">
         <Field label="Full name" required value={name} onChange={setName} error={err.name} autoComplete="name" />
         <Field label="Email" required type="email" value={email} onChange={setEmail} help="We’ll send updates here." error={err.email} autoComplete="email" />
@@ -160,11 +180,11 @@ export function CareersApply() {
             <div className="careers-file">
               <span className="careers-file-ic"><FileTextIcon /></span>
               <span className="t"><span className="n ellipsis">{cv}</span><span className="small c2">PDF · 180 KB</span></span>
-              <button type="button" className="icon-btn" aria-label={`Download ${cv}`}><DownloadSimpleIcon /></button>
+              <button type="button" className="icon-btn" aria-label={`Download ${cv}`} onClick={() => toast(`${cv} downloaded.`)}><DownloadSimpleIcon /></button>
               <button type="button" className="icon-btn" aria-label={`Remove ${cv}`} onClick={() => setCv(undefined)}><TrashIcon /></button>
             </div>
           ) : (
-            <button type="button" className="upload" onClick={() => pick(setCv)}>
+            <button type="button" className="upload" onClick={() => pick('CV', setCv)}>
               <UploadSimpleIcon /><span className="stack g2xs"><span className="label cb">Choose your CV</span><span className="small c2">PDF, JPG or PNG · up to 5 MB</span></span>
             </button>
           )}
@@ -182,7 +202,7 @@ export function CareersApply() {
               <button type="button" className="icon-btn" aria-label={`Remove ${cert}`} onClick={() => setCert(undefined)}><XIcon /></button>
             </div>
           )}
-          <button type="button" className="upload careers-drop" onClick={() => pick(setCert, () => setPct(20))}>
+          <button type="button" className="upload careers-drop" onClick={() => pick('certificate', setCert, () => setPct(20))}>
             <UploadSimpleIcon />
             <span className="stack g2xs center"><span className="body">Drag a file here or <span className="link">browse</span></span><span className="small c2">PDF, JPG or PNG · up to 5 MB</span></span>
           </button>
@@ -194,7 +214,7 @@ export function CareersApply() {
         <Check checked={keep} onChange={setKeep}>Keep my details on file for 6 months</Check>
       </div>
       {tried && cert && pct < 100 && <Alert tone="warning">Wait for your certificate to finish uploading.</Alert>}
-      <Btn block onClick={send}>Submit application</Btn>
+      <Btn block onClick={send} disabled={waiting}>{online ? 'Submit application' : waiting ? 'Waiting for a connection' : 'Send when online'}</Btn>
     </CareersShell>
   )
 }
@@ -319,21 +339,14 @@ function NoOffer({ first }: { first: string }) {
   )
 }
 export function CandidateOffer() {
-  const { r, w, o, name, first, seen } = useCandOffer()
+  const { w, o, first, seen } = useCandOffer()
+  const { who } = useParams()
   const mobile = useIsMobile()
-  const [letter, setLetter] = useState(false)
+  if (who === 'expired') return <OfferExpired reply="18/12/2026" />
   if (!o || !seen) return <NoOffer first={first} />
-  if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} />
+  if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} />
   if (o.stage === 'declined') return <OfferDeclined o={o} w={w} />
-  if (o.stage === 'noreply' || o.stage === 'closed') {
-    return (
-      <CareersShell>
-        <Head title="This offer has ended" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-        <Alert tone="warning">The reply-by date ({o.terms.reply}) passed, so this link stopped working. Call Tolulope Ade (HR) on +234 700 626 4367 if you still want the job.</Alert>
-      </CareersShell>
-    )
-  }
-  const ref = OFFER_REF[w]
+  if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} />
   const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
     <CareersShell careers={false} bar={btns}>
@@ -342,21 +355,21 @@ export function CandidateOffer() {
         ['Start date', <span className="num">Mon {o.terms.start}</span>], ['Pay', <span className="num">₦200,000 a month (gross)</span>],
         ['Reports to', 'Ngozi Eze, Head of Sales'], ['Probation', o.terms.probation], ['Where', 'Kano sales team, Bompai Road'],
       ]} />
-      <button type="button" className="careers-file" onClick={() => setLetter(true)} aria-label="Open Offer letter.pdf">
+      <Link className="careers-file" to={`/careers/offer/${w}/letter`} aria-label="Open Offer letter.pdf">
         <span className="careers-file-ic"><FileTextIcon /></span>
         <span className="t"><span className="n ellipsis">Offer letter.pdf</span><span className="small c2">PDF · 2 pages</span></span>
-        <DownloadSimpleIcon className="c2" />
-      </button>
+        <CaretRightIcon className="c2" />
+      </Link>
       <div className="careers-qr"><QrCodeIcon size={mobile ? 48 : 40} aria-hidden /><p className="small c2">The QR on the letter proves it’s genuine. Anyone can scan it to check.</p></div>
       <p className="small c2 center num">Questions? Call Tolulope Ade (HR) on +234 700 626 4367.</p>
-      {letter && (
-        <Sheet title={`Offer letter · ${name}`} onClose={() => setLetter(false)}>
-          <Details variant="stacked-boxed" rows={[['Reference', <span className="num">{ref.letter}</span>], ['Signed by', 'Adebayo Okafor, Managing Director (MD)'], ['Start', <span className="num">Monday {o.terms.start}</span>], ['Pay', <span className="num">₦200,000.00 a month · {o.terms.grade}</span>], o.terms.route ? ['Sales route', o.terms.route] : null]} />
-          <div className="row gsm"><QrCodeIcon size={40} aria-hidden /><p className="small c2 num">Check it at verify.workmerate.com with code {ref.code}.</p></div>
-          <Btn block v="secondary" to={`/verify/${ref.code}`}>Scan the QR (as a bank would)</Btn>
-          <Btn block v="tertiary" onClick={() => setLetter(false)}>Close</Btn>
-        </Sheet>
-      )}
+    </CareersShell>
+  )
+}
+/** X5 · 19 No reply by the date. */
+function OfferExpired({ reply }: { reply: string }) {
+  return (
+    <CareersShell page>
+      <Hero tone="error" icon={<XCircleIcon weight="fill" />} title="This offer has expired"><span className="num">The reply date was {reply}. If you still want the job, call HR on {COMPANY.hrPhone}.</span></Hero>
     </CareersShell>
   )
 }
@@ -388,11 +401,10 @@ export function AcceptOffer() {
     </CareersShell>
   )
 }
-function OfferAccepted({ o, first }: { o: Offer; first: string }) {
-  const [how, setHow] = useState(false)
+function OfferAccepted({ o, first, w }: { o: Offer; first: string; w: Who }) {
   const [d, t] = (o.t.accepted ?? '11/12/2026, 08:45').split(', ')
   return (
-    <CareersShell bar={<Btn block onClick={() => setHow(true)}>Set up my account</Btn>}>
+    <CareersShell bar={<Btn block to={`/careers/offer/${w}/account`}>Set up my account</Btn>}>
       <Head title={`Welcome to McGeorge, ${first}`} sub={`Sales officer · Kano · starts Monday ${o.terms.start}`} />
       <Alert tone="success" icon={<CheckCircleIcon />}><span className="num">You accepted on {d} at {t}. A signed copy is in your email.</span></Alert>
       <h2 className="body c2">What happens next</h2>
@@ -401,13 +413,6 @@ function OfferAccepted({ o, first }: { o: Offer; first: string }) {
           <div className="lrow" key={a}><span className="t"><span className="n">{a}</span><span className="s num">{b}</span></span></div>
         ))}
       </div>
-      {how && (
-        <Sheet title="Set up my account" onClose={() => setHow(false)}>
-          <p className="body">In the real app, this opens the new starter steps (E18 · 01). In this prototype, try them as Aisha Lawal: sign in with aisha.lawal@mcgeorgeconsulting.com and the demo password.</p>
-          <Btn block to="/sign-in">Go to sign in</Btn>
-          <Btn block v="tertiary" onClick={() => setHow(false)}>Close</Btn>
-        </Sheet>
-      )}
     </CareersShell>
   )
 }
@@ -453,7 +458,7 @@ function OfferDeclined({ o, w }: { o: Offer; w: Who }) {
 }
 
 /* ---------------- V1 · 05 The verifier ---------------- */
-function VerifyShell({ children }: { children: ReactNode }) {
+export function VerifyShell({ children }: { children: ReactNode }) {
   return (
     <div className="careers">
       <header className="careers-top"><Logo width={150} version="auto" /><span className="label c2">Verify a document</span></header>
@@ -467,18 +472,7 @@ export function VerifyDoc() {
   const w = (Object.keys(OFFER_REF) as Who[]).find((k) => OFFER_REF[k].code === (code ?? '').toUpperCase())
   const o = w ? r.offer(w) : undefined
   const again = <Btn block v="secondary" icon={<ScanIcon />} to="/verify">Check another document</Btn>
-  if (!w || !o || !VISIBLE.includes(o.stage)) {
-    return (
-      <VerifyShell>
-        <div className="card stack gmd center careers-done">
-          <span className="ring error"><XCircleIcon weight="fill" /></span>
-          <h1 className="h3">We can’t find this document</h1>
-          <p className="body c2">No letter with code {code} has been issued through WorkMerate HR. Check the code on the paper, or call the issuer.</p>
-        </div>
-        {again}
-      </VerifyShell>
-    )
-  }
+  if (!w || !o || !VISIBLE.includes(o.stage)) return <LetterResult code={(code ?? '').toUpperCase()} />
   const withdrawn = o.stage === 'declined' || o.stage === 'closed'
   const [first, last] = NAME[w].split(' ')
   return (
@@ -497,19 +491,6 @@ export function VerifyDoc() {
       </div>
       <Alert tone="info">This page confirms the letter is real. It doesn’t show what it says. Compare the reference and date with the paper, and call the issuer to confirm figures such as salary.</Alert>
       {again}
-    </VerifyShell>
-  )
-}
-export function VerifyStart() {
-  const nav = useNavigate()
-  const { toast } = useApp()
-  const [code, setCode] = useState('')
-  return (
-    <VerifyShell>
-      <div className="stack g2xs"><h1 className="h2">Check a document</h1><p className="body c2">Scan the QR on the letter, or type the 6-character code printed under it.</p></div>
-      <Field label="Code" required value={code} onChange={(v) => setCode(v.toUpperCase().slice(0, 6))} placeholder="For example R8K2QM" />
-      <Btn block disabled={code.length !== 6} onClick={() => nav(`/verify/${code}`)}>Check</Btn>
-      <Btn block v="secondary" icon={<ScanIcon />} onClick={() => toast('Point your camera at the QR on the letter.')}>Scan the QR</Btn>
     </VerifyShell>
   )
 }

@@ -56,7 +56,7 @@ export const admin: PortalDef = {
     { p: '', fs: ['A0.02'], offline: 'A0.10', top: true },
     { p: '/search', fs: ['A0.04'] },
     { p: '/users', fs: ['A1.10'], tabs: ['A1.11', 'A1.22', 'A1.23', 'A1.29'] },
-    { p: '/users/hauwa', fs: ['A1.12', 'A1.16', 'A1.18', 'A1.20'], start: (api) => (dec(api, 'hauwa') ? (dec(api, 'hauwa')!.status === 'approved' ? 'A1.18' : 'A1.20') : start(api) && !sent(api, 'hauwa') ? 'A1.12' : 'A1.16') },
+    { p: '/users/hauwa', fs: ['A1.12', 'A1.16', 'A1.18', 'A1.20'], live: true, start: (api) => (dec(api, 'hauwa') ? (dec(api, 'hauwa')!.status === 'approved' ? 'A1.18' : 'A1.20') : start(api) && !sent(api, 'hauwa') ? 'A1.12' : 'A1.16') },
     { p: '/users/hauwa/role', fs: ['A1.14'] },
     { p: '/users/peter', fs: ['A1.26', 'A1.27', 'A1.25'] },
     { p: '/users/ngozi', fs: ['A1.30'] },

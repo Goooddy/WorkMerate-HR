@@ -68,7 +68,7 @@ export const PORTALS: Record<PortalRole, Portal> = {
 }
 export const portalOf = (role?: string): Portal | undefined => PORTALS[role as PortalRole]
 /** The office someone holds in a workspace, when it isn't their job title. */
-export const officeOf = (space: string, persona: string) => space === 'coop' ? (persona === 'chiamaka' ? 'Cooperative treasurer' : 'Cooperative secretary') : undefined
+export const officeOf = (space: string, persona: string) => space === 'coop' ? (persona === 'chiamaka' ? 'Cooperative treasurer' : 'Cooperative secretary') : space === 'auditor' ? 'External auditor · PKF' : undefined
 /** The portal a path belongs to. */
 export const portalAt = (path: string): Portal | undefined => Object.values(PORTALS).find((x) => path === x.base || path.startsWith(x.base + '/'))
 export const PORTAL_TOPS = Object.values(PORTALS).flatMap((x) => [...x.nav.flatMap((g) => g.items.map((i) => i.to)), x.base + '/me', x.base + '/settings'])

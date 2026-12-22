@@ -1,4 +1,4 @@
-# WorkMerate HR · Employee and head of department prototype
+# WorkMerate HR · clickable prototype, all roles
 
 A clickable prototype of the WorkMerate HR employee portal, built from the five **Role · Employee** pages in Figma, with sample data and no backend. It is for the team to test and give feedback; it is not the production build. See `CLAUDE.md` for the full brief.
 
@@ -70,6 +70,41 @@ Story day Monday 07/12/2026. A texted code on every new device (any six digits).
 ### Company settings (HR admin)
 
 Funke Adeyemi's login opens these from **Settings** in the side menu, or **Me › Company settings** on a phone. `hr.access@mcgeorgeconsulting.com` starts before Hauwa Sani's admin access and the auditor's invite were asked for (the MD approves); `hr.mdnotapproved@…` is the same with the MD declining. An HR officer (Tolulope) who opens `/hr/settings` is told it is closed to her.
+
+### Compliance officer
+
+Story day Wednesday 09/12/2026.
+
+| Who | Email | What it shows |
+| --- | --- | --- |
+| Amaka Obi | amaka.obi@mcgeorgeconsulting.com | Remittances, certificates, the vault, the FCT Water Board tender pack (the MD approves about 20 seconds later, or from his own login), shared links, work injuries, insurance |
+| Amaka, pack rejected | compliance.mdno@mcgeorgeconsulting.com | The MD rejects the pack the first time: change the accounts file and send it again |
+
+In **Vault › Upload**, choosing a file over 10 MB shows the "too large" message.
+
+### Auditor (read only)
+
+Story day Tuesday 29/12/2026.
+
+| Who | Email | What it shows |
+| --- | --- | --- |
+| Oluwaseun Adebayo, PKF | oluwaseun.adebayo@auditor.example | The audit log, staff records, pay runs, journals, receipts and audit packs |
+| 7 days left | auditor.soon@auditor.example | The warning on the audit log, and asking for more time |
+| Access ended | auditor.ended@auditor.example | What an auditor sees after 31/03/2027 |
+
+### WorkMerate platform team
+
+Story day Tuesday 22/12/2026.
+
+| Who | Email | What it shows |
+| --- | --- | --- |
+| Tolu Adewale, support | tolu.adewale@workmerate.com | Client companies, setting up a client, plans, tax tables, tickets, and asking McGeorge for read-only access (the MD allows it) |
+| Tolu, access declined | support.declined@workmerate.com | McGeorge declines the request |
+| Emeka Nnaji, tax tables | emeka.nnaji@workmerate.com | Checks tax tables 2027.1: publish or send back |
+
+### Candidate and verifier (no sign-in)
+
+`/careers` lists every candidate and verifier page: applying (a file over 5 MB, no network), tracking by email link, the offer letter, accepting and the account invitation, an expired offer, the talent pool question, checking a letter (`/verify`) and opening a shared tender pack (`/shared/fct`). Withdraw the link as Amaka or the MD, and the pack stops opening.
 
 ## Two devices at once (live demo rooms)
 

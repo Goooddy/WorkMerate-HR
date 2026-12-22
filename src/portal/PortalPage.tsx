@@ -88,7 +88,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   const probe = usePortalApi(def, w, page, vals, { open: setOv, close: () => setOv(null), sub: () => ({}), view, frame: '' })
   // A list left on another tab opens on its first one again; coming straight from saving something, it stays there.
   const stay = at && data.frames[at.f] && (fresh === at.f || activeTab(data.frames[at.f]) === first)
-  const frame = tabFrame ?? (stay ? at.f : undefined) ?? page.start?.(probe) ?? page.fs[0]
+  const frame = tabFrame ?? (page.live ? page.start?.(probe) : undefined) ?? (stay ? at.f : undefined) ?? page.start?.(probe) ?? page.fs[0]
   const F = data.frames[frame]
 
   // New page state: forget what was typed.

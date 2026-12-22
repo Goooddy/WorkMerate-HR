@@ -44,3 +44,12 @@ button.careers-file { cursor: pointer; }
 .careers-done { align-items: center; text-align: center; }
 @media (max-width: 767px) { .careers-job { grid-template-columns: minmax(0, 1fr); } }
 .sec-gap { margin-top: var(--gap-sm); } /* 16 px column gap + 8 = a full 24 px section gap above a label */
+
+.careers-steps { list-style: none; margin: 0; display: grid; gap: var(--gap-md); }
+.careers-steps .careers-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--gap-sm); align-items: start; }
+.careers-pair { display: grid; gap: var(--gap-sm); }
+@media (min-width: 960px) {
+  .careers-main.page { max-width: 720px; }
+  .careers-main.page .btn.block { width: auto; align-self: flex-start; }
+  .careers-pair { display: flex; }
+}

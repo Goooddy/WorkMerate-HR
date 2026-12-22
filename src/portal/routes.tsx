@@ -4,7 +4,10 @@ import { Navigate } from 'react-router-dom'
 import type { Role } from '../data/people'
 import { useApp } from '../store/app'
 import { admin } from './defs/admin'
+import { auditor } from './defs/auditor'
+import { compliance, complianceMine } from './defs/compliance'
 import { coop, coopMine } from './defs/coop'
+import { platform } from './defs/platform'
 import { PortalPage, TAB_PATHS } from './PortalPage'
 import { PORTAL_TABS, type Portal, type PortalRole } from './registry'
 import type { PortalDef } from './types'
@@ -19,9 +22,9 @@ function Only({ role, closed, children }: { role: Role; closed?: ReactNode; chil
 }
 const pages = (def: PortalDef, role: Role, closed?: ReactNode) => def.pages.map((p) => ({ path: def.base + p.p, element: <Only role={role} closed={closed}><PortalPage def={def} page={p} /></Only> }))
 
-const MINE: Partial<Record<PortalRole, PortalDef>> = { coop: coopMine }
+const MINE: Partial<Record<PortalRole, PortalDef>> = { coop: coopMine, compliance: complianceMine }
 export const portalRoutes = [
-  ...pages(coop, 'coop'), ...pages(coopMine, 'coop'),
+  ...pages(coop, 'coop'), ...pages(coopMine, 'coop'), ...pages(compliance, 'compliance'), ...pages(auditor, 'auditor'), ...pages(platform, 'platform'),
   ...pages(admin, 'hr', <PortalPage def={admin} page={{ p: '/closed', fs: ['A0.06'], back: '/rec' }} />),
 ]
 /** My space home for the people whose workspace is one of these portals. */
