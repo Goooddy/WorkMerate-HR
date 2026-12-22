@@ -8,6 +8,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Kpi, Select, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { DEC_JOURNAL_TOTAL } from '../../data/pay'
+import { repaymentJournals } from '../../data/loans'
 import { usePay } from './state'
 import { PayTable, ResultPage, Section, Two } from './parts'
 
@@ -103,12 +104,14 @@ export function PayJournals() {
   const runOk = p.stage === 'payout' || p.stage === 'complete'
   const queued = !p.get('jv331')
   const list = [
+    ...repaymentJournals(p.f),
+    ...(p.state('emeka') === 'approved' ? [['JV-2026-0351', '21/12/2026', '₦150,000.00', 'Salary advance paid · Emeka Obi', '/payroll/loans/emeka']] : []),
     ...(p.stage === 'complete' ? [['JV-2026-0352', '23/12/2026', '₦59,062,476.89', 'Payment entry · December salaries', '']] : []),
     ...(p.get('nhf:paid') ? [['JV-2026-0349', '22/12/2026', '₦640,500.00', 'NHF for November paid', '']] : []),
     ...(runOk ? [['JV-2026-0347', '22/12/2026', DEC_JOURNAL_TOTAL, 'December 2026 pay run', '/payroll/journals/0347']] : []),
     ['JV-2026-0331', '08/12/2026', '₦80,000.00', 'One-off payment · Musa Danjuma', '/payroll/journals/0331'],
     ['JV-2026-0329', '08/12/2026', '₦120,000.00', 'Expense · Kunle Adebisi · hotel', ''],
-    ['JV-2026-0327', '09/12/2026', '₦600,000.00', 'Staff loan paid · Halima Bello', ''],
+    ...(p.state('loan') === 'approved' ? [['JV-2026-0327', '09/12/2026', '₦600,000.00', 'Staff loan paid · Halima Bello', '/payroll/loans/halima']] : []),
     ['JV-2026-0322', '27/11/2026', '₦1,335,000.00', 'Cooperative paid · November', ''],
   ]
   const exp = (name: string, file: string) => { setOpen(false); p.toast(`Downloaded ${file} for ${name}.`) }

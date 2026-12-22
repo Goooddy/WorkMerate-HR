@@ -67,6 +67,7 @@ export const ONE_OFFS = [
 /** Leavers (F7 · 03). */
 export const LEAVERS = [
   { name: 'Chika Nnamdi', role: 'Contract driver · Lagos', last: '30/11/2026', settle: '₦96,400.00', loan: '₦60,000.00', status: 'Paid 04/12/2026' },
+  { name: 'Sunday Okon', role: 'Driver · Lagos', last: '30/11/2026', settle: '₦0.00', loan: '₦120,000.00', status: 'Refund due' },
   { name: 'Joy Etim', role: 'Sales officer · Lagos', last: '30/09/2026', settle: '₦204,150.00', loan: 'None', status: 'Paid 06/10/2026' },
 ]
 

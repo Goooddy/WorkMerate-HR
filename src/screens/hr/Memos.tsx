@@ -237,7 +237,7 @@ export function WriteMemo() {
     </div>
   )
   return (
-    <Page title="Write an HR memo" back={P} backLabel="Memos" width="form">
+    <Page title="Write an HR memo" back={P} backLabel="Memos">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <div className="form-grid">

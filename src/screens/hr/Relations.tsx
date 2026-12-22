@@ -158,7 +158,7 @@ export function IssueQuery() {
     </div>
   )
   return (
-    <Page title="Issue a query" back={P} backLabel="Employee relations" width="form" sub="The staff member replies in the app. The query and the reply are filed in their staff file.">
+    <Page title="Issue a query" back={P} backLabel="Employee relations" sub="The staff member replies in the app. The query and the reply are filed in their staff file.">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales officer · Lagos HQ' }]} />
@@ -472,7 +472,7 @@ export function SendCircular() {
     </div>
   )
   return (
-    <Page title="Send a circular" back={`${P}?tab=circulars`} backLabel="Employee relations" width="form" sub="Staff get it in the app and by email. You can ask them to confirm they’ve read it.">
+    <Page title="Send a circular" back={`${P}?tab=circulars`} backLabel="Employee relations" sub="Staff get it in the app and by email. You can ask them to confirm they’ve read it.">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <Field label="Title" required value={title} onChange={setTitle} error={tried && !title.trim() ? 'Enter a title.' : undefined} />

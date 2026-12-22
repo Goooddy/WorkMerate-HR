@@ -8,6 +8,8 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { DECIDE_TEXT, usePay } from './state'
+import { Instalments, RunningLoan, isLoan, loanLedger, paidOutLoans } from './LoanBook'
+import { LOAN_TONE, earlyPays } from '../../data/loans'
 import { DecisionPage, Issue, PayTable, ResultPage, Section, Totals, Two, TwoCol } from './parts'
 
 const naira = (n: number) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -57,12 +59,6 @@ const EMEKA_ADV: LoanCfg = {
 }
 const LOANS: Record<string, LoanCfg> = { halima: HALIMA_LOAN, emeka: EMEKA_ADV }
 
-const RUNNING = [
-  ['Musa Danjuma', 'Operations · Kano', 'Staff loan', '₦250,000.00', '₦50,000.00', '05/2027'],
-  ['Fatima Bako', 'Customer service officer', 'Staff loan', '₦250,000.00', '₦25,000.00', '09/2027'],
-  ['Ibrahim Musa', 'Payroll officer', 'Salary advance', '₦75,000.00', '₦37,500.00', '01/2027'],
-  ['Tunde Bakare', 'Sales officer · leaving 31/12', 'Staff loan', '₦60,000.00', 'In final settlement', '31/12/2026'],
-]
 const CLOSED = [
   ['Bisi Alade', 'Sales supervisor', 'Staff loan', '₦400,000.00', '25/10/2026', 'Last payroll deduction'],
   ['Chika Nnamdi', 'Contract driver', 'Salary advance', '₦60,000.00', '30/11/2026', 'Final settlement'],
@@ -80,16 +76,21 @@ export function PayLoans() {
   const toPay = [HALIMA_LOAN, EMEKA_ADV].filter((c) => stOf(c) !== 'approved')
   const total = toPay.reduce((a, c) => a + Number(c.amount.replace(/[₦,]/g, '')), 0)
   const emekaNo = stOf(EMEKA_ADV) === 'rejected'
-  const halimaPaid = stOf(HALIMA_LOAN) === 'approved'
-  const running = [...(halimaPaid ? [['Halima Bello', 'Customer service officer', 'Staff loan', '₦600,000.00', '₦50,000.00', '12/2027']] : []), ...RUNNING]
+  const book = paidOutLoans(p.f)
+  const running = book.filter(({ l }) => l.status !== 'Completed' && l.status !== 'Refund due')
+  const late = book.filter(({ l }) => l.status === 'Overdue' || l.status === 'Refund due')
+  const done = book.filter(({ l }) => l.status === 'Completed')
+  // Five of the 34 running loans have their own page. The count moves with what happens to them and with new payouts.
+  const runningN = 34 + running.length - 5
   const statusOf = (c: LoanCfg) => {
     const st = stOf(c)
     return st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'rejected' ? <Badge tone="error">Not approved</Badge> : <Badge tone="warning">Pay out</Badge>
   }
   const tabs = [
     { value: 'pay', label: `To pay out · ${toPay.length}` },
-    { value: 'running', label: `Running · ${33 + running.length - RUNNING.length + 1}` },
-    { value: 'closed', label: 'Closed · 118' },
+    { value: 'running', label: `Running · ${runningN}` },
+    { value: 'overdue', label: `Overdue and refunds · ${late.length}` },
+    { value: 'closed', label: `Closed · ${118 + done.length}` },
     { value: 'no', label: `Not approved · ${emekaNo ? 2 : 1}` },
   ]
   return (
@@ -108,15 +109,25 @@ export function PayLoans() {
             cells: [<Two a={c.name} b={c.job} />, <Two a={c.kind} b={c.terms.replace(`${c.amount} over `, '')} />, c.amount, c.approvedMd, statusOf(c)],
           }))} />
       ) : tab === 'running' ? (
-        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Left to pay', right: true }, { label: 'Monthly', right: true }, { label: 'Ends' }]}
-          rows={running.map((r) => ({
-            key: r[0] + r[2], to: r[0] === 'Ibrahim Musa' ? '/payroll/loans/ibrahim' : r[0] === 'Halima Bello' ? '/payroll/loans/halima' : r[0] === 'Tunde Bakare' ? '/payroll/runs/leavers/tunde' : undefined,
-            title: r[0], sub: `${r[2]} · ${r[3]} left · ends ${r[5]}`, end: r[0] === 'Ibrahim Musa' ? <Badge tone="info">Your own</Badge> : undefined,
-            cells: [<Two a={<span className="row gsm">{r[0]}{r[0] === 'Ibrahim Musa' && <Badge tone="info">Your own</Badge>}</span>} b={r[1]} />, r[2], r[3], r[4], r[5]],
+        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '14%' }, { label: 'Left to pay', right: true }, { label: 'Monthly', right: true }, { label: 'Ends' }, { label: 'Status', w: '20%' }]}
+          rows={running.map(({ r, l }) => ({
+            key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(l.left)} left · ends ${r.leaver ? r.leaver.last : l.ends.slice(3)}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>,
+            cells: [<Two a={<span className="row gsm">{r.name}{r.id === 'ibrahim' && <Badge tone="info">Your own</Badge>}</span>} b={r.job} />, r.kind, naira(l.left), r.leaver ? '—' : naira(r.monthly), r.leaver ? r.leaver.last : l.ends.slice(3), <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>],
           }))} />
+      ) : tab === 'overdue' ? (
+        <>
+          <p className="small c2">Deductions a pay run couldn’t take, and people who left owing more than their final pay.</p>
+          <PayTable cols={[{ label: 'Staff', w: '28%' }, { label: 'Why', w: '34%' }, { label: 'Owed now', right: true }, { label: 'Status', w: '18%' }]}
+            empty={<Empty icon={<HandCoinsIcon />} title="Nothing is overdue">Missed deductions and refunds from leavers appear here.</Empty>}
+            rows={late.map(({ r, l }) => {
+              const owed = r.refund ? l.left : l.overdue.reduce((a, x) => a + x.amount, 0)
+              const why = r.refund ? `Final pay didn’t cover the loan · due by ${r.refund.by}` : `${l.overdue[0].month} deduction not taken`
+              return { key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${naira(owed)} · ${why}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>, cells: [<Two a={r.name} b={r.job} />, why, naira(owed), <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>] }
+            })} />
+        </>
       ) : tab === 'closed' ? (
         <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Amount', right: true }, { label: 'Closed' }, { label: 'How' }]}
-          rows={CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))} />
+          rows={[...done.map(({ r }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · completed`, end: <Badge tone="success">Completed</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone="success">Completed</Badge>] })), ...CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
       ) : (
         <>
           <p className="small c2">Shown so you know why nothing came to payroll. The reasons are the approvers’ own words.</p>
@@ -137,10 +148,13 @@ export function LoanPage() {
   const { who = '' } = useParams()
   const c = LOANS[who]
   const p = usePay()
+  if (!c && isLoan(who)) return p.locked ? <Locked title="Loans and advances" /> : <RunningLoan id={who} />
   if (!c) return <Navigate to="/payroll/loans" replace />
   if (p.locked) return <Locked title="Loans and advances" />
   const st = p.state(c.flow)
   if (st === 'chidi') return <LoanSent c={c} />
+  // After a repayment or a transfer to check, the running page takes over from the payout confirmation.
+  if (st === 'approved' && (loanLedger(p.f, c.who).made > 0 || earlyPays(p.f, c.who).length > 0)) return <RunningLoan id={c.who} />
   if (st === 'approved') return <LoanPaid c={c} />
   if (st === 'rejected' && c.who === 'emeka') return <LoanNotApproved c={c} />
   return <LoanPrepare c={c} />
@@ -186,6 +200,8 @@ function LoanPaid({ c }: { c: LoanCfg }) {
   const p = usePay()
   const d = p.dec(c.flow, 'chidi')
   const halima = c.who === 'halima'
+  const l = loanLedger(p.f, c.who)
+  const settle = !p.chidi && !p.md && l.status !== 'Completed'
   return (
     <Page title={`${c.kind} · ${c.name}`} back="/payroll/loans" backLabel="Loans and advances" sub={<span className="num">Paid out · {c.terms}</span>}>
       <Alert tone="success" title={`Paid ${halima ? '09/12/2026, 10:22' : '21/12/2026, 17:55'} · second approval by Chidi Nwosu`}>
@@ -194,9 +210,12 @@ function LoanPaid({ c }: { c: LoanCfg }) {
       <Details variant="stacked-boxed" rows={[
         ['Amount', <span className="num">{c.amount} into {c.bank}</span>],
         ['Bank reference', <span className="num">{halima ? 'NIP 000013261209102245' : 'NIP 000044261221175530'}</span>],
-        ['Registry number', <span className="num">{halima ? 'MCG/FIN/2026/433' : 'MCG/FIN/2026/478'}</span>],
-        ['Journal', <span className="num">{halima ? 'JV-2026-0327' : 'JV-2026-0352'} · staff loans receivable against the salaries bank account</span>],
+        ['Registry number', <span className="num">{halima ? 'MCG/FIN/2026/433' : 'MCG/FIN/2026/479'}</span>],
+        ['Journal', <span className="num">{halima ? 'JV-2026-0327' : 'JV-2026-0351'} · staff loans receivable against the salaries bank account</span>],
+        ['Left to pay', <span className="num label">{naira(l.left)}</span>],
       ]} />
+      <Instalments l={l} />
+      <div className="row gsm wrap-row">{settle && <Btn to={`/payroll/loans/${c.who}/settle?what=${l.next?.i ?? 'all'}`}>Settle one instalment</Btn>}{settle && <Btn v="secondary" to={`/payroll/loans/${c.who}/settle?what=all`}>Settle the balance</Btn>}</div>
       <Section title="Approvals"><Details variant="stacked-boxed" rows={[...c.approvals, ['Chidi Nwosu · payout', d?.at ?? '']].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
     </Page>
   )
@@ -217,6 +236,7 @@ function LoanNotApproved({ c }: { c: LoanCfg }) {
 
 /** Ibrahim's own salary advance (F4 · 36): Chidi prepared it and the MD gave the second approval. */
 export function OwnAdvance() {
+  const p = usePay()
   return (
     <Page title="Salary advance · Ibrahim Musa" back="/payroll/loans?tab=running" backLabel="Loans and advances" sub={<span className="num">₦112,500.00 · 3 months · ₦37,500.00 a month · MD approved 16/10</span>}>
       <Alert tone="info" title="This one is yours">You can’t prepare or approve your own payout. Chidi Nwosu prepares it and Adebayo Okafor (Managing Director) gives the second approval.</Alert>
@@ -226,6 +246,7 @@ export function OwnAdvance() {
         ['Prepared by', 'Chidi Nwosu · finance controller'],
         ['Registry number', <span className="num">MCG/FIN/2026/366</span>],
       ]} />
+      <Instalments l={loanLedger(p.f, 'ibrahim')} />
       <Section title="Approvals"><Details variant="stacked-boxed" rows={[['Chidi Nwosu · his manager', '14/10/2026, 09:10'], ['Funke Adeyemi · HR manager', '15/10/2026, 11:30'], ['Adebayo Okafor · Managing Director', '16/10/2026, 15:05'], ['Adebayo Okafor · payout', '20/10/2026, 12:15']].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
     </Page>
   )
@@ -255,7 +276,7 @@ const PAYOUTS: Record<string, PayoutCfg> = {
     already: EMEKA_ADV.approvals,
     approve: 'Approve payout', noTitle: 'Don’t approve the payout', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa and Adebayo Okafor (Managing Director) see your reason. Nothing is paid.',
     yesHead: 'Payout approved', yesText: 'Ibrahim Musa can send the money now. Repayments start with the January 2027 pay run.',
-    yesRows: (at) => [['Staff', 'Emeka Obi'], ['Amount', '₦150,000.00'], ['Registry number', 'MCG/FIN/2026/478'], ['Approved', at]],
+    yesRows: (at) => [['Staff', 'Emeka Obi'], ['Amount', '₦150,000.00'], ['Registry number', 'MCG/FIN/2026/479'], ['Approved', at]],
     noHead: 'Payout not approved', noDone: 'Nothing was paid. Ibrahim Musa and Adebayo Okafor (Managing Director) have your reason.',
   },
   society: {

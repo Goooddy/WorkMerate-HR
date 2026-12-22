@@ -281,3 +281,23 @@
 | 335 | Verifier · V1 · 05 | The check of Khadija’s offer letter shows Halima’s employment letter details | Built with Khadija’s own letter (MCG/HR/2026/0188) | should fix |
 | 336 | Verifier · V3 · 05 | The “not genuine” card has mixed-up rows: a check line as a label and a second, older check date | Shows the code entered and that there is no record | should fix |
 | 337 | Verifier · V3 · 07 | No code is given for the withdrawn letter | Demo code H2W9LD | nice to have |
+| 338 | Memos · HR, heads, MD, employee | The memo about temporary staff had a different status for each person and no page of its own after a decision | One shared memo page for everyone with a “Where this memo is” list and “Print or save as PDF” (stand-in page) | should fix |
+| 339 | HR · Memos | Figma has no drafts list, though the form has “Save draft” | Drafts tab with Continue and delete (stand-in) | should fix |
+| 340 | HR · Memos and circulars | No screen for HR to read and answer a question about a memo | Questions and Reply on the “who has confirmed” page (stand-in) | should fix |
+| 341 | Employee, head of department · Memos | No page for a memo HR writes in the prototype | Same layout as the circular page: confirm, ask HR a question (stand-in) | should fix |
+| 342 | HR, MD · Memo approval | Figma draws Forward and Add minute for heads of department only | Added for HR and the MD, same dialog. Forwarding no longer passes on the decision (stand-in) | should fix |
+| 343 | Zainab · Memo returned | No screen for the writer to answer a returned memo | “Send again” with a note on the memo page. It goes round for approval again (stand-in) | should fix |
+| 344 | HR · Staff record | Signed memos had nowhere to be filed | “Memos on file” card (stand-in) | nice to have |
+| 345 | HR · Send a circular | Figma’s circular is from the MD, who approved that exact wording | If HR changes the wording it goes out from HR, with its own number | should fix |
+| 346 | Head of department · Memos | Bala (Operations) was shown Ngozi’s Sales memos | Each head sees only their own | should fix |
+| 347 | HR admin · Templates | “General memo” template, though general memos stay in E-Memo | Removed: 4 memo templates, 13 in all | nice to have |
+| 348 | MD · Memo 087 | The MD’s version says two temporary staff, the memo asks for one | The memo’s wording is used everywhere | should fix |
+| 349 | Payroll · Running loans | Figma lists running loans but draws no page for one | Page with every instalment as Paid, Settled early, Next deduction, Pending or Overdue, as in the existing WorkMerate (stand-in) | should fix |
+| 350 | Payroll · Settle early | Not in Figma | Form for one instalment or the whole balance: date, bank reference, receipt. No second approval, because no money leaves McGeorge (stand-in, to confirm) | should fix |
+| 351 | Payroll · Overdue and refunds | Not in Figma. No sample person had a missed deduction or left owing money | New tab. Sample people added: Yusuf Garba (missed November deduction) and Sunday Okon (driver, left 30/11, owes ₦35,500.00) | should fix |
+| 352 | Employee · Loan statement | Figma shows the first six months and one early repayment only | All months with a status; a transfer waits until payroll records it; a finished loan moves to Past | should fix |
+| 353 | Employee · Repay early by transfer | “We’ll show McGeorge’s account and a reference” has no screen | Stand-in page with a sample account and reference | should fix |
+| 354 | Payroll · Emeka’s advance | MCG/FIN/2026/478 and JV-2026-0352 were each used twice | Emeka now has 479 and JV-2026-0351. Halima’s journal appears only once her loan is paid | nice to have |
+| 355 | Payroll · Musa Danjuma | Figma’s ₦250,000.00 left and 05/2027 end only fit if one instalment was already settled | December shown as settled early on 30/11/2026 | nice to have |
+| 356 | Live sync | A device joining a room could send its old copy over everyone else’s work | Fixed: data and sync notes are saved together, and a device that is behind fetches the room again | should fix |
+| 357 | HR · Write a memo, Send a circular, and one more Employee relations page on the computer | The side panel was squeezed to one letter a line | These pages now use the full width | should fix |

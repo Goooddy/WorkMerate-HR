@@ -2,6 +2,7 @@
 // run (F1 · 01), pre-run checks and fixes (F1 · 02–24), the register (F1 · 26), submitting (F1 · 04), the run's status
 // while Chidi and the MD decide (F1 · 05, 42, 44), paying out (F1 · 06, 47, 07), the locked run and corrections
 // (F7 · 19, F1 · 50–62), November and January (F1 · 66, 64), one-off payments (F3) and leavers (F7 · 03, F4).
+import { loanLedger } from './LoanBook'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { MoneyIcon, DownloadSimpleIcon, ArrowCounterClockwiseIcon, WarningCircleIcon, CheckCircleIcon, PaperclipIcon, LockIcon, UserMinusIcon } from '@phosphor-icons/react'
@@ -612,7 +613,13 @@ export function Leavers() {
         <PayTable cols={[{ label: 'Leaver', w: '24%' }, { label: 'Last day' }, { label: 'Final settlement', right: true }, { label: 'Loan taken', right: true }, { label: 'Status', w: '24%' }]}
           rows={[
             { key: 'tunde', to: st === 'none' ? '/payroll/runs/leavers/tunde' : '/payroll/runs/leavers/tunde/sent', title: 'Tunde Bakare', sub: `Last day 31/12/2026 · ₦212,290.91`, end: <Badge tone={tone}>{tunde}</Badge>, cells: [<Two a="Tunde Bakare" b="Sales officer · Kano" />, '31/12/2026', '₦212,290.91', '₦60,000.00', <Badge tone={tone}>{tunde}</Badge>] },
-            ...LEAVERS.map((x) => ({ key: x.name, title: x.name, sub: `Last day ${x.last} · ${x.settle}`, end: <Badge tone="success">{x.status}</Badge>, cells: [<Two a={x.name} b={x.role} />, x.last, x.settle, x.loan, <Badge tone="success">{x.status}</Badge>] })),
+            ...LEAVERS.map((x) => {
+              // Sunday Okon left owing more than his final pay: the loan page has the refund.
+              const owes = x.name === 'Sunday Okon'
+              const back = owes && loanLedger(p.f, 'sunday').status === 'Completed'
+              const badge = owes && !back ? <Badge tone="warning">Refund due</Badge> : <Badge tone="success">{owes ? 'Refund received' : x.status}</Badge>
+              return { key: x.name, to: owes ? '/payroll/loans/sunday' : undefined, title: x.name, sub: `Last day ${x.last} · ${x.settle}`, end: badge, cells: [<Two a={x.name} b={x.role} />, x.last, x.settle, x.loan, badge] }
+            }),
           ]} />
       )}
     </Page>

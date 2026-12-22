@@ -13,9 +13,11 @@ const POLL_HIDDEN_MS = 10000
 const WHO_MS = 15000
 
 /** Flags that belong to this device, never shared. */
-const LOCAL_FLAG = /^(space|pwTries|recentSearches|justSignedOut|justActivated|invitee|e19|resetEmail|pwEmail|pendingAccount|notifPrefs|firstDone:.*|trusted:.*|hod:.*:tick)$/
+const LOCAL_FLAG = /^(syncStamp|space|pwTries|recentSearches|justSignedOut|justActivated|invitee|e19|resetEmail|pwEmail|pendingAccount|notifPrefs|firstDone:.*|trusted:.*|hod:.*:tick)$/
 
 export interface Present { email: string; persona: string }
+/** Which copy of the room this device's data matches. It is saved with the data itself, so the two can't disagree. */
+interface Stamp { room: string; since: number }
 interface Meta { room: string; since: number; base: Record<string, string>; fresh?: boolean }
 
 type Snap = Record<string, string>
@@ -82,11 +84,15 @@ export function LiveSync({ children }: { children: ReactNode }) {
   const toastRef = useRef(toast); toastRef.current = toast
 
   // Joining a room for the first time on this device starts from the room's copy, not old local changes.
+  // So does a device whose page closed after the sync notes were saved but before the data was: its data is older
+  // than its notes say, and sending it would undo everyone else's work.
   useEffect(() => {
     const m = loadMeta()
-    if (!m || m.fresh) {
+    const stamp = st.current.flags.syncStamp as Stamp | undefined
+    if (!m || m.fresh || (m.since > 0 && (stamp?.room !== m.room || stamp.since < m.since))) {
       set((p) => freshData(p))
-      meta.current = { room: m?.room ?? 'main', since: 0, base: seedSnap() }
+      // Stays marked as fresh until the room's copy has arrived.
+      meta.current = { room: m?.room ?? 'main', since: 0, base: seedSnap(), fresh: true }
       saveMeta(meta.current)
     }
   }, [set])
@@ -141,6 +147,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         else if (!me) setPresent((p) => (p.list.length || p.known ? { list: [], known: false } : p))
 
         const nextBase = { ...base }
+        const stamp: Stamp = { room: m.room, since: out.rev }
         for (const [k, v] of Object.entries(items)) nextBase[k] = enc(v)
         if (out.lost) {
           // The room was emptied on the server: send everything this device has on the next round.
@@ -152,7 +159,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         if (out.reset) {
           const fresh = seedSnap()
           meta.current = { room: m.room, since: out.rev, base: fresh }
-          set((p) => ({ ...freshData(p), ...applyItems({ ...p, ...freshData(p) }, out.items) }))
+          set((p) => { const d = applyItems({ ...p, ...freshData(p) }, out.items); return { ...d, flags: { ...d.flags, syncStamp: stamp } } })
           for (const [k, v] of Object.entries(out.items)) meta.current.base[k] = enc(v)
           saveMeta(meta.current)
           if (st.current.signedIn) toastRef.current('The demo was reset on another device.')
@@ -167,10 +174,8 @@ export function LiveSync({ children }: { children: ReactNode }) {
         }
         meta.current = { room: m.room, since: out.rev, base: nextBase }
         saveMeta(meta.current)
-        if (Object.keys(incoming).length) {
-          tellChanges(st.current, incoming)
-          set((p) => applyItems(p, incoming))
-        }
+        if (Object.keys(incoming).length) tellChanges(st.current, incoming)
+        if (Object.keys(incoming).length || out.rev !== m.since) set((p) => { const d = applyItems(p, incoming); return { ...d, flags: { ...d.flags, syncStamp: stamp } } })
       } catch {
         // Offline or the sync service is down: the prototype carries on locally, deciding on its own.
         setPresent((p) => (p.known && !p.list.length ? p : { list: [], known: true }))

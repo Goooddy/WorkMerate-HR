@@ -1,5 +1,6 @@
 // Payroll and finance routes (Ibrahim Musa, Chidi Nwosu and the MD sign in to the /payroll workspace).
 import type { ReactNode } from 'react'
+import { SettleLoan } from './LoanBook'
 import { Navigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { PayHome, PayAccounting, PayMe } from './Home'
@@ -80,6 +81,7 @@ export const payRoutes = [
   R('/payroll/approvals/:flow/done', <PayoutDone />),
   R('/payroll/loans', <PayLoans />),
   R('/payroll/loans/ibrahim', <OwnAdvance />),
+  R('/payroll/loans/:who/settle', <SettleLoan />),
   R('/payroll/loans/:who', <LoanPage />),
   R('/payroll/loans/:who/sent', <LoanPage />),
   R('/payroll/cooperative', <PayCooperative />),
