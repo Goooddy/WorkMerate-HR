@@ -1,5 +1,7 @@
 // Search. Figma has no design for search results yet (RESERVATIONS #38), so this is a modest stand-in:
 // a list under the bar on a computer, a full-screen page on the phone. Searches pages, memos, payslips and her requests.
+import { portalOf } from '../portal/registry'
+import { portalHits } from '../portal/find'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MagnifyingGlassIcon, XIcon, ClockCounterClockwiseIcon, ArrowRightIcon, FileTextIcon, ReceiptIcon, ClipboardTextIcon, MegaphoneIcon } from '@phosphor-icons/react'
@@ -164,6 +166,8 @@ export function hitsFor(s: AppState, q: string): Hit[] {
   if (s.flags.space === 'rec') return recHits(s, has)
   if (s.flags.space === 'payroll') return payHits(has)
   if (s.flags.space === 'md') return mdHits(s, has)
+  const portal = portalOf(s.flags.space as string)
+  if (portal) return portalHits(portal.id, has).map((h) => ({ ...h, icon: <ArrowRightIcon /> }))
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
@@ -184,7 +188,7 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
   const { s } = useApp()
   const hits = hitsFor(s, q)
   if (!q.trim()) {
-    if (!recent.length) return <p className="small c2 search-note">Search pages, memos, payslips and your requests.</p>
+    if (!recent.length) return <p className="small c2 search-note">{portalOf(s.flags.space as string) ? portalOf(s.flags.space as string)!.search + '.' : 'Search pages, memos, payslips and your requests.'}</p>
     return (
       <div className="stack gxs">
         <div className="row search-head"><span className="label c2 grow">Recent searches</span><button className="link small" onClick={onClear}>Clear</button></div>
@@ -268,7 +272,7 @@ export function TopbarSearch() {
   return (
     <div className="search-wrap" ref={box}>
       <label className="topbar-search"><MagnifyingGlassIcon size={16} />
-        <input ref={input} placeholder={s.flags.space === 'hr' || s.flags.space === 'payroll' || s.flags.space === 'md' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips'} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
+        <input ref={input} placeholder={portalOf(s.flags.space as string)?.search ?? (s.flags.space === 'hr' || s.flags.space === 'payroll' || s.flags.space === 'md' ? 'Search staff, memos, payslips' : s.flags.space === 'rec' ? 'Search candidates, jobs, offers' : 'Search pages, memos, payslips')} aria-label="Search" aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'} value={q} onFocus={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); if (e.key === 'Enter' && q.trim()) { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) } }} />
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}

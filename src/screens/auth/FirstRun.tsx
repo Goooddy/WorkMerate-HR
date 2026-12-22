@@ -5,6 +5,7 @@ import { AuthLayout, Page } from '../../components/Shell'
 import { Alert, Btn, Check, Details, Sheet } from '../../components/ui'
 import { ACCOUNTS } from '../../data/people'
 import { useApp } from '../../store/app'
+import { portalOf, type PortalRole } from '../../portal/registry'
 import { ContactHrSheet } from './Activate'
 
 /** E14 · 01 Privacy notice: shown on the first sign-in, before Home. */
@@ -42,6 +43,13 @@ export function PrivacyNotice() {
   )
 }
 
+const NO_ACCESS: Record<PortalRole, string> = {
+  coop: 'The cooperative officer sees what payroll takes for the society, not anyone’s pay. Ask Ibrahim Musa (payroll) if you need something.',
+  compliance: 'You see what was remitted and the receipts, not anyone’s pay. Ask Ibrahim Musa (payroll) if you need a figure.',
+  auditor: 'Your access is read only: payroll, accounting, compliance and staff records for January – December 2026. Ask Chidi Nwosu if PKF needs more.',
+  platform: 'Client data is closed to you unless the client lets you in. Ask for support access on the ticket.',
+}
+
 /** S8 · 09 No permission */
 export function NoAccess() {
   const [contact, setContact] = useState(false)
@@ -49,13 +57,14 @@ export function NoAccess() {
   const hr = account?.role === 'hr' || account?.role === 'rec'
   const pay = account?.role === 'payroll'
   const md = account?.role === 'md'
-  const home = account?.role === 'hr' || account?.role === 'rec' || account?.role === 'hod' || pay || md ? '/' + account!.role : '/'
+  const portal = portalOf(account?.role)
+  const home = account?.role === 'hr' || account?.role === 'rec' || account?.role === 'hod' || pay || md ? '/' + account!.role : portal ? portal.nav[0].items[0].to : '/'
   return (
     <Page title="No access" back={home} backLabel="Home" width="narrow" noHeading>
       <div className="hero" style={{ paddingTop: 24 }}>
         <span className="ring error"><XCircleIcon /></span>
         <h1 className="h2">You can’t open this page</h1>
-        <p className="body c2">{md ? 'Medical details are for HR only, even for super admins. If you need something from it, ask Funke Adeyemi (HR manager).' : pay ? 'This page is for HR. If you need something from it, ask Funke Adeyemi (HR manager).' : hr ? 'This page is for payroll and finance. If you need something from it, ask Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, ask HR.'}</p>
+        <p className="body c2">{portal ? NO_ACCESS[portal.id] : md ? 'Medical details are for HR only, even for super admins. If you need something from it, ask Funke Adeyemi (HR manager).' : pay ? 'This page is for HR. If you need something from it, ask Funke Adeyemi (HR manager).' : hr ? 'This page is for payroll and finance. If you need something from it, ask Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, ask HR.'}</p>
       </div>
       <div className="stack gsm">
         <Btn block to={home}>Back to Home</Btn>

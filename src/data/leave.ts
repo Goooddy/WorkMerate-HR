@@ -80,6 +80,12 @@ const BASE: Record<PersonaId, LeaveBase> = {
   chidi: { annualTotal: 24, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 21/08/2026', days: '14 days' }] },
   adebayo: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
   olumide: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
+  yetunde: { annualTotal: 20, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 14/08/2026', days: '10 days' }] },
+  chiamaka: { annualTotal: 20, annualLeft: 9, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 17/08/2026', days: '11 days' }] },
+  amaka: { annualTotal: 20, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 14/08/2026', days: '10 days' }] },
+  oluwaseun: { annualTotal: 0, annualLeft: 0, sick: [0, 0], casual: [0, 0], taken: [] },
+  platform: { annualTotal: 0, annualLeft: 0, sick: [0, 0], casual: [0, 0], taken: [] },
+  emekan: { annualTotal: 0, annualLeft: 0, sick: [0, 0], casual: [0, 0], taken: [] },
   zainab: {
     annualTotal: 20, annualLeft: 15, sick: [12, 12], casual: [4, 5],
     taken: [

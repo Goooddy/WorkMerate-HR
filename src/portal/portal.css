@@ -1,0 +1,26 @@
+/* Portals drawn from their Figma frames (cooperative officer, HR admin, compliance, auditor, platform, verifier, candidate) */
+.pre { white-space: pre-line; }
+.portal-kpis { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.portal-cols { display: grid; gap: var(--gap-xl); align-items: start; }
+.portal-cols > * { min-width: 0; }
+.portal-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-lg); }
+.portal-form > * { min-width: 0; }
+.portal-form textarea { field-sizing: content; min-height: 96px; }
+.portal-table { table-layout: fixed; }
+.portal-table td, .portal-table th { overflow-wrap: anywhere; }
+.portal-check { display: flex; flex: none; }
+.portal-check svg { width: 20px; height: 20px; }
+.portal-check.ok { color: var(--color-icon-success); }
+.portal-check.bad { color: var(--color-icon-error); }
+.portal-step-link { text-align: left; font-weight: 500; }
+.portal-paper { max-width: 760px; }
+.portal-qr { flex: none; border-radius: var(--radius-sm); background: #fff; color: #121212; fill: currentColor; }
+.portal-verified .hero { padding-top: var(--inset-sm); }
+@media (min-width: 960px) {
+  .portal-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-xl); }
+  .portal-form > .full { grid-column: 1 / -1; }
+  .portal-form.four { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .portal-steps { grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 959px) { .portal-cols { grid-template-columns: minmax(0, 1fr) !important; } .portal-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-sm); } .portal-kpis .kpi { padding: var(--inset-md); } .portal-kpis .kpi .val { font-size: var(--font-size-h3); line-height: var(--line-height-h3); } .portal-kpis .kpi:only-child { grid-column: 1 / -1; } }
+.lrow .t .s:has(.portal-under) { display: block; }

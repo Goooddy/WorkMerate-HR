@@ -46,6 +46,12 @@ const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: st
   chidi: { tin: '2318811402', nin: '61205501973', bvn: '22388120944', office: 'Lagos State Internal Revenue Service' },
   adebayo: { tin: '2318800215', nin: '61205500118', bvn: '22388100027', office: 'Lagos State Internal Revenue Service' },
   olumide: { tin: '2318800215', nin: '61205500118', bvn: '22388100027', office: 'Lagos State Internal Revenue Service' },
+  yetunde: { tin: '2318815526', nin: '61205583307', bvn: '22388194416', office: 'Kano State Internal Revenue Service' },
+  chiamaka: { tin: '2318816640', nin: '61205584125', bvn: '22388195508', office: 'Lagos State Internal Revenue Service' },
+  amaka: { tin: '2318812973', nin: '61205582960', bvn: '22388191132', office: 'Lagos State Internal Revenue Service' },
+  oluwaseun: { tin: '—', nin: '—', bvn: '—', office: '—' },
+  platform: { tin: '—', nin: '—', bvn: '—', office: '—' },
+  emekan: { tin: '—', nin: '—', bvn: '—', office: '—' },
 }
 function Secret({ v, label }: { v: string; label: string }) {
   const [show, setShow] = useState(false)
@@ -82,6 +88,12 @@ export const JOB: Record<PersonaId, { branch: string; state: string; grade: stri
   chidi: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '15/01/2018', contract: 'Permanent · 3 months’ notice' },
   adebayo: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
   olumide: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
+  yetunde: { branch: 'Operations · Kano', state: 'Kano', grade: 'Grade 5 · Step 1', started: '14/09/2020', contract: 'Permanent · 1 month’s notice' },
+  chiamaka: { branch: 'Sales · Lagos HQ', state: 'Lagos', grade: 'Grade 5 · Step 2', started: '07/07/2022', contract: 'Permanent · 1 month’s notice' },
+  amaka: { branch: 'HR · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 3', started: '02/03/2020', contract: 'Permanent · 1 month’s notice' },
+  oluwaseun: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
+  platform: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
+  emekan: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
 }
 export function JobPage() {
   const { s, person } = useApp()

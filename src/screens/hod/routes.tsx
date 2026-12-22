@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { ApprovalsPage, ApprovalPage, MaternityApproved, ApprovalEmail, DelegatePage, DelegateDone } from './Approvals'
-import { HodHome, MySpaceHome, HodMe, CoopOfficer, NotInMySpace } from './Home'
+import { HodHome, MySpaceHome, HodMe, NotInMySpace } from './Home'
 import { TeamPage, MemberPage, TeamLeave, TeamLeaveCalendar, Attendance, ImprovementPlan, PlanNote, ProbationReview, ProbationSent, ProbationOutcome, Leaving } from './Team'
 import { HiringPage, Requisition, RequisitionOutcome, Scorecard, ScorecardSent } from './Hiring'
 import { PerformancePage, Appraisal, AppraisalOutcome, Transfer, TransferOutcome } from './Performance'
@@ -13,6 +13,8 @@ import { HrMySpaceHome } from '../hr/Home'
 import { RecMySpaceHome } from '../rec/Home'
 import { PayMySpaceHome } from '../pay/Home'
 import { MdMySpaceHome } from '../md/Me'
+import { portalOf, portalAt } from '../../portal/registry'
+import { PortalMySpace } from '../../portal/routes'
 
 function HodOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -53,7 +55,6 @@ export const hodRoutes = [
   R('/hod/performance/transfer', <Transfer />),
   R('/hod/performance/transfer/outcome', <TransferOutcome />),
   R('/hod/me', <HodMe />),
-  R('/coop-officer', <CoopOfficer />),
 ]
 
 /** My space pages a head of department can open in this prototype (D8 · 01 – 03 plus their own file). */
@@ -64,7 +65,11 @@ const NAMES: Record<string, string> = { payslips: 'Payslips', letters: 'Letters'
 export function MySpaceGate({ path, children }: { path: string; children: ReactNode }) {
   const { account, s } = useApp()
   const role = account?.role
-  if (role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll' && role !== 'md') return <>{children}</>
+  const portal = portalOf(role)
+  if (portal) {
+    if (path === '/') return portal.mySpace && s.flags.space === 'me' ? <PortalMySpace portal={portal} /> : <Navigate to={portal.nav[0].items[0].to} replace />
+    if (!portal.mySpace && !isShared(path)) return <Navigate to="/no-access" replace />
+  } else if (role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll' && role !== 'md') return <>{children}</>
   if (path === '/') return s.flags.space === 'me' ? (role === 'hr' ? <HrMySpaceHome /> : role === 'rec' ? <RecMySpaceHome /> : role === 'payroll' ? <PayMySpaceHome /> : role === 'md' ? <MdMySpaceHome /> : <MySpaceHome />) : <Navigate to={'/' + role} replace />
   if (MY_SPACE.includes(path) || isShared(path)) return <>{children}</>
   const seg = path.split('/')[1]
@@ -81,10 +86,17 @@ export function HodRouting() {
     if (last.current === pathname) return
     last.current = pathname
     const role = account?.role
+    const portal = portalOf(role)
+    if (portal && s.signedIn) {
+      const own = portalAt(pathname) === portal
+      if (own && s.flags.space !== role) setFlag('space', role)
+      else if (portal.mySpace && !own && pathname !== '/' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')
+      return
+    }
     if ((role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll' && role !== 'md') || !s.signedIn) return
     const own = pathname === '/' + role || pathname.startsWith('/' + role + '/')
     if (own && s.flags.space !== role) setFlag('space', role)
-    else if (!own && pathname !== '/' && pathname !== '/coop-officer' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')
+    else if (!own && pathname !== '/' && !isShared(pathname) && !pathname.startsWith('/sign-in') && s.flags.space !== 'me') setFlag('space', 'me')
   }, [pathname, account, s.signedIn, s.flags.space, setFlag])
   return null
 }

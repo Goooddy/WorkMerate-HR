@@ -37,6 +37,12 @@ export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: strin
   chidi: { pfa: 'ARM Pension', pin: 'PEN100219038465', since: '15/01/2018', grade: 'Grade 10 · Step 2' },
   adebayo: { pfa: 'Leadway Pensure', pin: 'PEN100004417720', since: '01/02/2012', grade: 'Executive' },
   olumide: { pfa: 'Leadway Pensure', pin: 'PEN100004418831', since: '01/03/2014', grade: 'Executive' },
+  yetunde: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100661204418', since: '14/09/2020', grade: 'Grade 5 · Step 1' },
+  chiamaka: { pfa: 'ARM Pension', pin: 'PEN100713390825', since: '07/07/2022', grade: 'Grade 5 · Step 2' },
+  amaka: { pfa: 'Leadway Pensure', pin: 'PEN100640118203', since: '02/03/2020', grade: 'Grade 7 · Step 3' },
+  oluwaseun: { pfa: '—', pin: '—', since: '—', grade: '—' },
+  platform: { pfa: '—', pin: '—', since: '—', grade: '—' },
+  emekan: { pfa: '—', pin: '—', since: '—', grade: '—' },
 }
 const maskPin = (p: string) => `PEN••••••${p.slice(-4)}`
 
@@ -218,6 +224,12 @@ const BENS: Record<PersonaId, Ben[]> = {
   chidi: [{ name: 'Ngozi Nwosu', rel: 'Spouse', phone: '+234 809 310 6612', share: '100' }],
   adebayo: [{ name: 'Folake Okafor', rel: 'Spouse', phone: '+234 802 555 1180', share: '100' }],
   olumide: [{ name: 'Titi Bankole', rel: 'Spouse', phone: '+234 802 555 3307', share: '100' }],
+  yetunde: [{ name: 'Segun Bakare', rel: 'Spouse', phone: '+234 803 118 7140', share: '100' }],
+  chiamaka: [{ name: 'Obinna Okeke', rel: 'Brother', phone: '+234 806 240 3315', share: '100' }],
+  amaka: [{ name: 'Uche Obi', rel: 'Spouse', phone: '+234 805 772 8821', share: '100' }],
+  oluwaseun: [],
+  platform: [],
+  emekan: [],
 }
 const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 const maskPhone = (p: string) => (p ? p.replace(/(\+234 \d{3}) \d{3} (\d{4})/, '$1 ••• $2') : '')

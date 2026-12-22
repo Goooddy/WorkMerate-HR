@@ -29,6 +29,12 @@ const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; 
   chidi: { pay: 980000, other: 0, bank: 'Access Bank ••••0913', since: '15/01/2018' },
   adebayo: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
   olumide: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
+  yetunde: { pay: 280000, other: 15000, otherLabel: 'cooperative', bank: 'First Bank ••••3380', since: '14/09/2020' },
+  chiamaka: { pay: 310000, other: 20000, otherLabel: 'cooperative', bank: 'GTBank ••••6612', since: '07/07/2022' },
+  amaka: { pay: 420000, other: 0, bank: 'Zenith Bank ••••1904', since: '02/03/2020' },
+  oluwaseun: { pay: 0, other: 0, bank: '—', since: '—' },
+  platform: { pay: 0, other: 0, bank: '—', since: '—' },
+  emekan: { pay: 0, other: 0, bank: '—', since: '—' },
 }
 
 export function useLimits() {

@@ -150,6 +150,10 @@ export function HrMe() {
         <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{h.person.first} {h.person.last}</span><span className="small c2">{h.person.title} · {h.person.location}</span></div>
       </div>
       <section className="stack gsm">
+        <h2 className="label c2">Company settings</h2>
+        <div className="list"><Row lead={<GearIcon />} title="Company settings" sub="Users, roles, approval rules, templates, employer profile and more" to="/hr/settings" /></div>
+      </section>
+      <section className="stack gsm">
         <h2 className="label c2">My work</h2>
         <div className="list">{work.map((w) => <Row key={w.title} lead={w.icon} title={w.title} sub={w.sub} onClick={() => go('me', w.to)} />)}</div>
       </section>

@@ -4,7 +4,7 @@ import {
   HouseIcon, FileTextIcon, CalendarBlankIcon, FingerprintIcon, ClipboardTextIcon, ReceiptIcon, HandCoinsIcon,
   CurrencyNgnIcon, ListChecksIcon, StarIcon, GraduationCapIcon, CertificateIcon, UserCircleIcon, GearIcon,
   SidebarSimpleIcon, BellIcon, CaretDownIcon, CaretLeftIcon, ArrowLeftIcon, SignOutIcon,
-  WifiSlashIcon, CheckIcon, StampIcon, UsersThreeIcon, ClockIcon, BriefcaseIcon, HandCoinsIcon as CoopIcon, type Icon,
+  WifiSlashIcon, CheckIcon, StampIcon, UsersThreeIcon, ClockIcon, BriefcaseIcon, type Icon,
   SquaresFourIcon, UsersIcon, UserPlusIcon, GavelIcon, UserMinusIcon, ChartBarIcon,
   FilePlusIcon, UserListIcon, UserFocusIcon, BookmarkSimpleIcon,
   MoneyIcon, StackIcon, PiggyBankIcon, FlowArrowIcon, BookOpenTextIcon, ScalesIcon, PackageIcon, BankIcon,
@@ -24,8 +24,10 @@ import { useRecHodItems } from '../screens/rec/Hod'
 import { usePay, PAY_SPACE_SUB } from '../screens/pay/state'
 import { NoteRow } from './NoteRow'
 import { useMd } from '../screens/md/state'
+import { navOn, officeOf, portalOf, PORTAL_TOPS } from '../portal/registry'
+import { usePortalCounts } from '../portal/notes'
 
-interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean | 'memos' | 'leave' | 'reqs' | 'interviews' | 'pay' | 'payMemos' | 'payLoans' | 'payExp' | 'payStat' | 'md' | 'mdMemos' | 'mdComp' }
+interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean | 'memos' | 'leave' | 'reqs' | 'interviews' | 'pay' | 'payMemos' | 'payLoans' | 'payExp' | 'payStat' | 'md' | 'mdMemos' | 'mdComp' | 'requests' }
 const NAV: { group?: string; items: NavItem[] }[] = [
   { items: [{ to: '/', label: 'Home', icon: HouseIcon }, { to: '/memos', label: 'Memos', icon: FileTextIcon }] },
   { group: 'My time', items: [
@@ -153,7 +155,7 @@ const MD_NAV: { group?: string; items: NavItem[] }[] = [
 ]
 
 /** Pages reached straight from the side menu: no "← parent" link on the computer. */
-const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), ...HOD_NAV.flatMap((g) => g.items.map((i) => i.to)), ...HR_NAV.flatMap((g) => g.items.map((i) => i.to)), ...REC_NAV.flatMap((g) => g.items.map((i) => i.to)), ...PAY_NAV.flatMap((g) => g.items.map((i) => i.to)), ...MD_NAV.flatMap((g) => g.items.map((i) => i.to)), '/md/me', '/payroll/me', '/payroll/accounting', '/hod/me', '/hr/me', '/rec/me', '/cooperative', '/me/settings', '/notifications', '/search'])
+const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), ...HOD_NAV.flatMap((g) => g.items.map((i) => i.to)), ...HR_NAV.flatMap((g) => g.items.map((i) => i.to)), ...REC_NAV.flatMap((g) => g.items.map((i) => i.to)), ...PAY_NAV.flatMap((g) => g.items.map((i) => i.to)), ...MD_NAV.flatMap((g) => g.items.map((i) => i.to)), '/md/me', '/payroll/me', '/payroll/accounting', '/hod/me', '/hr/me', '/hr/settings', '/rec/me', ...PORTAL_TOPS, '/cooperative', '/me/settings', '/notifications', '/search'])
 
 const TABS: NavItem[] = [
   { to: '/', label: 'Home', icon: HouseIcon },
@@ -225,10 +227,13 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
   const pay = usePay()
   const md = useMd()
   const base = { pay: pay.waiting.length, payMemos: pay.memoCount, payLoans: pay.loanCount, payExp: pay.expCount, payStat: pay.statCount, md: md.waiting.length, mdMemos: md.memoCount, mdComp: md.complianceCount }
-  const counts = space === 'rec' ? { ...base, memos: 4, leave: 0, reqs: rec.reqCount, interviews: rec.interviewCount } : { ...base, memos: hr.memoCount, leave: hr.leaveCount, reqs: 0, interviews: 0 }
+  const counts: Record<string, number> = space === 'rec' ? { ...base, memos: 4, leave: 0, reqs: rec.reqCount, interviews: rec.interviewCount } : { ...base, memos: hr.memoCount, leave: hr.leaveCount, reqs: 0, interviews: 0 }
   const here = useLocation().pathname
   const pathname = here.startsWith('/requests/') && at ? at : here
-  const nav = hod ? HOD_NAV : space === 'hr' ? HR_NAV : space === 'rec' ? REC_NAV : space === 'payroll' ? PAY_NAV : space === 'md' ? MD_NAV : NAV
+  const portal = portalOf(space)
+  const portalCounts = usePortalCounts()
+  const nav = portal ? portal.nav as { group?: string; items: NavItem[] }[] : hod ? HOD_NAV : space === 'hr' ? HR_NAV : space === 'rec' ? REC_NAV : space === 'payroll' ? PAY_NAV : space === 'md' ? MD_NAV : NAV
+  const settingsOn = inSettings(pathname) || pathname.startsWith('/hr/settings') || (!!portal && pathname.startsWith(portal.base + '/settings'))
   const body = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = body.current
@@ -244,20 +249,21 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
     navScroll = el.scrollTop
   }, [pathname])
   return (
-    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={hod ? 'Head of department' : space === 'hr' ? 'HR manager' : space === 'rec' ? 'Recruitment' : space === 'payroll' ? 'Payroll and finance' : space === 'md' ? 'Managing Director' : 'My space'}>
+    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={portal ? portal.label : hod ? 'Head of department' : space === 'hr' ? 'HR manager' : space === 'rec' ? 'Recruitment' : space === 'payroll' ? 'Payroll and finance' : space === 'md' ? 'Managing Director' : 'My space'}>
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
       <div className="sidenav-body" ref={body} onScroll={(e) => { navScroll = e.currentTarget.scrollTop }}>
         {nav.map((g, i) => (
           <div key={i} className="sidenav-group">
             {g.group && !collapsed && <span className="overline sidenav-label">{g.group}</span>}
             {g.items.filter((it) => full || !it.full).map((it) => {
-              const on = isActive(pathname, it)
+              const on = portal ? navOn(pathname, portal.nav.flatMap((x) => x.items), it as never) : isActive(pathname, it)
               const I = it.icon
               return (
                 <Link key={it.to} to={it.to} className={cx('sidenav-item', on && 'on')} aria-current={on ? 'page' : undefined} title={collapsed ? it.label : undefined}>
                   <I weight={on ? 'fill' : 'regular'} />{!collapsed && <span className="grow">{it.label}</span>}
                   {it.count === true && (() => { const n = waiting.length + (hod ? recHod.length : 0); return n > 0 && !collapsed && <span className="nav-count num" aria-label={`${n} waiting`}>{n}</span> })()}
-                  {typeof it.count === 'string' && counts[it.count] > 0 && !collapsed && <span className="nav-count num" aria-label={`${counts[it.count]} to act on`}>{counts[it.count]}</span>}
+                  {portal && it.count && !collapsed && portalCounts[it.count as string] > 0 && <span className="nav-count num" aria-label={`${portalCounts[it.count as string]} to act on`}>{portalCounts[it.count as string]}</span>}
+                  {!portal && typeof it.count === 'string' && counts[it.count] > 0 && !collapsed && <span className="nav-count num" aria-label={`${counts[it.count]} to act on`}>{counts[it.count]}</span>}
                 </Link>
               )
             })}
@@ -265,8 +271,8 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
         ))}
       </div>
       <div className="sidenav-foot">
-        <Link to="/me/settings" className={cx('sidenav-item', inSettings(pathname) && 'on')} title={collapsed ? 'Settings' : undefined}>
-          <GearIcon weight={inSettings(pathname) ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
+        <Link to={space === 'hr' ? '/hr/settings' : portal ? portal.base + '/settings' : '/me/settings'} className={cx('sidenav-item', settingsOn && 'on')} title={collapsed ? 'Settings' : undefined}>
+          <GearIcon weight={settingsOn ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
         </Link>
         <button className="sidenav-item" onClick={onCollapse} title={collapsed ? 'Expand menu' : undefined}>
           <SidebarSimpleIcon />{!collapsed && <span>Collapse menu</span>}
@@ -277,10 +283,18 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
 }
 
 /** Workspaces a person can switch between (S6 · 01). Employees have only My space, so the section stays hidden.
- *  Heads of department have Head of department and My space; Ngozi is also the cooperative officer (portal not built yet). */
+ *  Heads of department have Head of department and My space. */
 export interface Workspace { id: string; label: string; sub: string; icon: ReactNode; to: string }
 function useWorkspaces(): Workspace[] {
   const { account, person } = useApp()
+  const portal = portalOf(account?.role)
+  if (portal) {
+    if (!portal.mySpace) return []
+    return [
+      { id: portal.id, label: portal.label, sub: portal.sub, icon: <portal.icon />, to: portal.base },
+      { id: 'me', label: 'My space', sub: portal.id === 'coop' ? 'Your own pay, leave and savings' : 'Your own pay, leave and requests', icon: <UserCircleIcon />, to: '/' },
+    ]
+  }
   if (account?.role === 'md') {
     if (person.id !== 'adebayo') return []
     return [
@@ -311,7 +325,6 @@ function useWorkspaces(): Workspace[] {
   return [
     { id: 'hod', label: 'Head of department', sub: `${person.dept} · ${staff}`, icon: <UsersThreeIcon />, to: '/hod' },
     { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
-    ...(person.id === 'ngozi' ? [{ id: 'coop', label: 'Cooperative officer', sub: 'McGeorge Staff Cooperative', icon: <CoopIcon />, to: '/coop-officer' }] : []),
   ]
 }
 
@@ -321,11 +334,13 @@ export function useSwitchSpace() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const go = (id: string, to?: string) => {
-    if (id === 'coop') { nav('/coop-officer'); return }
     setFlag('space', id)
     if (id === 'me') {
       nav(to ?? '/')
-      toast({ text: `You’re now in My space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' ? account.role : 'hod') } })
+      toast({ text: `You’re now in My space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role) ? account!.role : 'hod') } })
+    } else if (portalOf(id)) {
+      nav(portalOf(id)!.base)
+      toast({ text: portalOf(id)!.back })
     } else if (id === 'md') {
       nav('/md')
       toast({ text: 'You’re back in MD.' })
@@ -386,7 +401,7 @@ function AccountMenu() {
         <Avatar initials={person.initials} />
         <span className="stack" style={{ textAlign: 'left' }}>
           <span className="label">{person.first} {person.last}</span>
-          <span className="small c2">{spaces.length && space === 'me' ? 'My space' : person.title.replace(' (recruitment)', '')}</span>
+          <span className="small c2">{spaces.length && space === 'me' ? 'My space' : officeOf(space, person.id) ?? person.title.replace(' (recruitment)', '')}</span>
         </span>
         <CaretDownIcon size={16} />
       </button>
@@ -467,6 +482,7 @@ export function OfflineBanner() {
   const { s } = useApp()
   const space = useSpace()
   if (s.online) return null
+  if (portalOf(space)) return <div className="banner" role="status"><WifiSlashIcon /><span>{portalOf(space)!.offline}</span></div>
   if (space === 'md') return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. Showing what was saved at 08:45. You can read, but approving needs a connection.</span></div>
   if (space === 'payroll') return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. Showing Home as it was at 08:10. Pay runs, payments and journals need a connection.</span></div>
   return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. You can see saved payslips and clock in; we’ll send it when you’re back online.</span></div>
@@ -513,9 +529,9 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
   const [switching, setSwitching] = useState(false)
   if (mobile) {
     // Phone avatar: Me tab in Head of department; in a head of department's My space it opens Switch workspace (D8 · 04).
-    const avatar = (account?.role === 'hod' || account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md') && space === 'me'
+    const avatar = (account?.role === 'hod' || account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role)) && space === 'me'
       ? <button className="icon-btn" aria-label="Switch workspace" aria-haspopup="dialog" onClick={() => setSwitching(true)}><Avatar initials={person.initials} /></button>
-      : <Link to={space === 'hod' ? '/hod/me' : space === 'hr' ? '/hr/me' : space === 'rec' ? '/rec/me' : space === 'payroll' ? '/payroll/me' : space === 'md' ? '/md/me' : '/me'} className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
+      : <Link to={portalOf(space) ? portalOf(space)!.base + '/me' : space === 'hod' ? '/hod/me' : space === 'hr' ? '/hr/me' : space === 'rec' ? '/rec/me' : space === 'payroll' ? '/payroll/me' : space === 'md' ? '/md/me' : '/me'} className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
     return (
       <div className={cx('m-shell', tab && 'with-tabs', bar && 'with-bar')}>
         <header className="topbar">
@@ -536,7 +552,7 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
       </div>
     )
   }
-  const toSettings = (back === '/me' || back === '/hod/me' || back === '/hr/me' || back === '/rec/me' || back === '/payroll/me' || back === '/md/me') && inSettings(here) && here !== '/me/settings'
+  const toSettings = (back === '/me' || back === '/hod/me' || back === '/hr/me' || back === '/rec/me' || back === '/payroll/me' || back === '/md/me' || (!!back && portalOf(space)?.base + '/me' === back)) && inSettings(here) && here !== '/me/settings'
   const dBack = top || TOP_PATHS.has(here) ? undefined : toSettings ? '/me/settings' : back
   // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
@@ -588,10 +604,11 @@ export function BottomNav() {
   const { pathname } = useLocation()
   const space = useSpace()
   const { person } = useApp()
+  const portal = portalOf(space)
   return (
     <nav className="bottomnav" aria-label="Main">
-      {(space === 'hod' ? HOD_TABS : space === 'hr' ? HR_TABS : space === 'rec' ? REC_TABS : space === 'payroll' ? PAY_TABS : space === 'md' ? MD_TABS : TABS).map((t) => {
-        const on = t.to === '/' || t.to === '/hod' || t.to === '/hr' || t.to === '/rec' || t.to === '/payroll' || t.to === '/md' ? pathname === t.to || (t.to === '/hr' && pathname.startsWith('/hr/tasks')) : pathname.startsWith(t.to) || !!t.match?.some((m) => pathname.startsWith(m))
+      {(portal ? portal.tabs as NavItem[] : space === 'hod' ? HOD_TABS : space === 'hr' ? HR_TABS : space === 'rec' ? REC_TABS : space === 'payroll' ? PAY_TABS : space === 'md' ? MD_TABS : TABS).map((t) => {
+        const on = portal ? navOn(pathname, portal.tabs, t as never) : t.to === '/' || t.to === '/hod' || t.to === '/hr' || t.to === '/rec' || t.to === '/payroll' || t.to === '/md' ? pathname === t.to || (t.to === '/hr' && pathname.startsWith('/hr/tasks')) : pathname.startsWith(t.to) || !!t.match?.some((m) => pathname.startsWith(m))
         const I = t.icon
         return (
           <NavLink key={t.to} to={t.to} className={cx('bn-item', on && 'on')} aria-current={on ? 'page' : undefined}>

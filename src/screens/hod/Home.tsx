@@ -1,5 +1,5 @@
 // Head of department · Home (D1 · 03 computer, D1 · 09 phone), Me (D1 · 12), My space Home (D8 · 01)
-// and the Cooperative officer stand-in.
+
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -203,22 +203,11 @@ export function HodMe() {
   )
 }
 
-/* ---------------- Cooperative officer (not designed yet) ---------------- */
-export function CoopOfficer() {
-  const go = useSwitchSpace()
-  return (
-    <Page title="Cooperative officer" back="/hod" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet" icon={<PiggyBankIcon />}>The Cooperative officer workspace (McGeorge Staff Cooperative) is designed in a later round.</Alert>
-      <Btn onClick={() => go('hod')}>Back to Head of department</Btn>
-    </Page>
-  )
-}
-
 /* ---------------- My space pages not designed for heads of department ---------------- */
 export function NotInMySpace({ title }: { title: string }) {
   return (
     <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">For heads of department, My space covers Home, Leave and Requests in this prototype. The rest of My space works the same as the employee portal.</Alert>
+      <Alert tone="info" title="Not available in this prototype yet">In this workspace, My space covers Home, Leave and Requests in this prototype. The rest of My space works the same as the employee portal.</Alert>
       <Btn to="/">Back to Home</Btn>
     </Page>
   )

@@ -56,6 +56,21 @@ Built from the six **Role · MD** pages in Figma. The MD and the Executive Direc
 - **Offline:** turn the device's connection off to see the offline banner, saved payslips and offline clock-in.
 - Five wrong passwords pause sign-in. Data is kept in the browser; signing out keeps it.
 
+### Cooperative officer
+
+Story day Monday 07/12/2026. A texted code on every new device (any six digits).
+
+| Who | Email | What it shows |
+| --- | --- | --- |
+| Yetunde Bakare, cooperative secretary | yetunde.bakare@mcgeorgeconsulting.com | Halima's society loan and saving change, Musa Lawal's withdrawal, members, books, statements, setup. Requests an employee sends from their own login arrive here, and her answer goes back to them |
+| Yetunde, the other requests | coop.more@mcgeorgeconsulting.com | A join, a withdrawal, two people leaving the society, Tunde leaving McGeorge, and a loan whose guarantor declined |
+| Yetunde, November still open | coop.monthend@mcgeorgeconsulting.com | Send the schedule; finance sends it back about 20 seconds later; fix it, reconcile and close November |
+| Chiamaka Okeke, treasurer | chiamaka.okeke@mcgeorgeconsulting.com | Pays Halima's loan and Tunde's savings, and decides Yetunde's own saving change |
+
+### Company settings (HR admin)
+
+Funke Adeyemi's login opens these from **Settings** in the side menu, or **Me › Company settings** on a phone. `hr.access@mcgeorgeconsulting.com` starts before Hauwa Sani's admin access and the auditor's invite were asked for (the MD approves); `hr.mdnotapproved@…` is the same with the MD declining. An HR officer (Tolulope) who opens `/hr/settings` is told it is closed to her.
+
 ## Two devices at once (live demo rooms)
 
 Signed-in devices share the demo story, so a head of department on a laptop and an employee on a phone see each other's actions within about 2 seconds. For example, Ngozi approves Kunle's hotel claim and Kunle's phone shows "approved by Ngozi Eze" straight away.

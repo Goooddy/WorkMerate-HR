@@ -241,3 +241,17 @@
 | 232 | Employee · E4 · 33 | With the car loan approve removed for Bala (D4 · 07) and HR (H15 · 07 – 08), E4 · 33 (not approved by HR) can no longer be reached | Kept the screen; decide whether E4 · 33 stays in Figma | nice to have |
 | 233 | Shared · calendar picker | The 09/12 note asks for 44 px Cancel/Apply buttons on the phone; the brief’s rule is 48 px touch targets, and the prototype calendar closes when a day is picked (Clear/Apply only in the date filter, 48 px on the phone) | Kept 48 px; make Figma’s phone buttons 48 px | should fix |
 | 234 | Employee · E4 · 32 | The 09/12 list adds E4 · 32 (car loan approved); the 17/12 list removes it | Followed the later list: removed | nice to have |
+| 300 | Cooperative · C2 · 01 / C2 · 27 | The list shows Musa Lawal’s withdrawal (₦80,000 of ₦310,000), but the withdrawal screens are Halima’s (₦100,000 of ₦260,000) | Musa’s request opens the same screens with his figures; Halima’s is in the coop.more login | should fix |
+| 301 | Cooperative · C2 · 45 and C2 · 47 | Two pairs of screens share the same IDs (guarantor can’t leave; Tunde leaves McGeorge) | Renumber one pair | nice to have |
+| 302 | Cooperative · Home and Requests for the treasurer | No frame shows Chiamaka Okeke’s own Home or list, only the pages she decides on | Her list reuses Yetunde’s with the three things that wait for her | should fix |
+| 303 | Cooperative · C3 · 01 Month-end | October is in the month list but has no screen | October uses November’s layout with the figures from Statements | nice to have |
+| 304 | Cooperative · C6 · 01 phone | No way to reach Members who left on the phone | Added a “Members who left · 3” row under the list | should fix |
+| 305 | Cooperative · C9 · 07 Settings | Password, devices and notification rows have no pages of their own | They open the shared security and notification settings | nice to have |
+| 306 | HR admin · A1 · 10 phone | Long statuses (“Waiting for the MD”) squeeze the names to one letter a line in Figma | On phones a long status sits under the name, in all new portals | should fix |
+| 307 | HR admin · A1 · 30 | Ngozi Eze’s roles page has no row in the Users list | Added her row | should fix |
+| 308 | HR admin · A2 · 13, A1 · 26 – 27 | No button leads to deleting a role, or to reactivating Peter after he is suspended | Added “Delete role” on the role and “Reactivate account” on the suspended page | should fix |
+| 309 | HR admin · A3 · 13 | No control removes a step from a chain | Clicking a step removes it, with Undo; saving with no steps shows A3 · 13 | should fix |
+| 310 | HR admin · A0 · 02 Statutory | The row says it opens payroll settings, view only, but there is no such page for HR | Added a small view-only page with the live rates | nice to have |
+| 311 | HR admin · Create a role, New template, Add branch | Buttons with no screens of their own | They reuse the edit screens, blank | nice to have |
+| 312 | HR admin · A6 · 13, A6 · 17, A5 · 19 | After saving, Figma shows only the new row | The full list stays, with the new row marked | nice to have |
+| 313 | HR admin / employee · staff IDs | Peter Okon MCG-0174, Tunde MCG-0166 (0096 elsewhere), Emeka MCG-0211 (0214 in the cooperative; 0211 is also Chiamaka Okeke), Ibrahim MCG-0112 (0048 elsewhere) | Built as each screen shows; pick one ID per person | should fix |

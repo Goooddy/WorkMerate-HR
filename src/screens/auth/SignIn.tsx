@@ -12,7 +12,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
     <div className="card subtle stack gsm" style={{ textAlign: 'left' }}>
       <div className="row gsm"><KeyIcon size={18} /><span className="label grow">Demo accounts (prototype only)</span></div>
       <p className="small c2">Every account uses the password <b className="num">{DEMO_PASSWORD}</b>. Tap one to fill the form.</p>
-      {([['employee', 'Employees'], ['hod', 'Heads of department'], ['hr', 'HR manager'], ['rec', 'Recruitment (HR officer)'], ['payroll', 'Payroll and finance'], ['md', 'Managing Director (MD)']] as const).map(([role, heading]) => (
+      {([['employee', 'Employees'], ['hod', 'Heads of department'], ['hr', 'HR manager'], ['rec', 'Recruitment (HR officer)'], ['payroll', 'Payroll and finance'], ['md', 'Managing Director (MD)'], ['coop', 'Cooperative officer'], ['compliance', 'Compliance officer'], ['auditor', 'Auditor (read only)'], ['platform', 'WorkMerate platform team']] as const).map(([role, heading]) => (
       <div key={role} className="stack">
         <span className="overline c2" style={{ padding: '8px 0 4px' }}>{heading}</span>
         {ACCOUNTS.filter((a) => a.role === role).map((a) => (
@@ -67,7 +67,7 @@ export function SignIn() {
     const firstKey = 'firstDone:' + acc.email
     if (s.flags.justActivated === acc.email && !s.flags[firstKey]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
     // HR confirms a texted code on every new device (ACC-07), unless she trusted this one.
-    if ((acc.role === 'hr' || acc.role === 'rec' || acc.role === 'payroll' || acc.role === 'md') && !s.flags['trusted:' + acc.email]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
+    if (acc.role !== 'employee' && acc.role !== 'hod' && !s.flags['trusted:' + acc.email]) { setFlag('pendingAccount', acc.email); set({ persona: acc.persona, plan: acc.plan ?? 'full' }); nav('/sign-in/code'); return }
     signIn(acc)
     nav(acc.start ?? '/')
   }
@@ -135,7 +135,7 @@ export function TwoFactor() {
         if (code.length < 6) { setErr(true); return }
         if (acc && trust) setFlag('trusted:' + acc.email, true)
         // First sign-in after activation shows the privacy notice; an HR manager's new-device code goes straight in.
-        if (acc && (acc.role === 'hr' || acc.role === 'rec' || acc.role === 'payroll' || acc.role === 'md') && (flag('justActivated') !== acc.email || flag('firstDone:' + acc.email))) { signIn(acc); nav(acc.start ?? '/' + acc.role); return }
+        if (acc && acc.role !== 'employee' && acc.role !== 'hod' && (flag('justActivated') !== acc.email || flag('firstDone:' + acc.email))) { signIn(acc); nav(acc.start ?? '/' + acc.role); return }
         nav('/sign-in/privacy')
       }}>Verify and sign in</Btn>
       <div className="stack gsm" style={{ alignItems: 'center' }}>

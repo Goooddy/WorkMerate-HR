@@ -18,6 +18,7 @@ import { hrRoutes, HrFakeMd } from './screens/hr/routes'
 import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 import { payRoutes } from './screens/pay/routes'
+import { portalRoutes } from './portal/routes'
 import { mdRoutes } from './screens/md/routes'
 import { PayDriver } from './screens/pay/Driver'
 
@@ -58,6 +59,8 @@ function FakeApprovers() {
       if (r.type === 'leave' && ['ngozi', 'bala', 'funke'].includes(r.persona) && present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) return true
       // Tolulope's own leave waits for Funke Adeyemi when she is signed in elsewhere (H4 · 16–20).
       if (r.type === 'leave' && r.persona === 'tolulope' && present.some((p) => p.persona === 'funke')) return true
+      // Cooperative requests wait for Yetunde Bakare when she is signed in elsewhere (C2, C4).
+      if ((r.type === 'cooperative' || r.type === 'withdrawal') && present.some((p) => p.persona === 'yetunde')) return true
       if (r.type === 'leave' && r.persona === 'adebayo' && present.some((p) => p.persona === 'olumide')) return true
       // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
       if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true
@@ -145,6 +148,7 @@ function Root() {
           {recRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {payRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           {mdRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
+          {portalRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
           <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
           <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />

@@ -1,0 +1,204 @@
+// Cooperative officer (Figma: Role · Cooperative officer, C1–C9): Yetunde Bakare (secretary) and Chiamaka Okeke (treasurer).
+import { coopQueue, kindOf, LIVE_PATH, liveReq, liveSub, type CoopKind, type CoopRow } from '../coopState'
+import { dropBlock, mapBlocks, norm, setCounts, setGroup, setRows } from '../lib'
+import type { Api, Block, Cell, PageDef, PortalDef, Side } from '../types'
+
+const load = () => import('../data/coop.json')
+const treasurer = (api: Pick<Api, 'app'>) => api.app.s.persona === 'chiamaka'
+const row = (r: CoopRow): Cell[] => [r.what, [r.who, r.role], r.detail, r.received, { b: r.badge }]
+const homeRow = (r: CoopRow) => ({ t: `${r.what} · ${r.who}`, s: `${r.detail} · ${r.received}`, icon: r.icon, badge: [r.tone, r.badge] as [string, string] })
+const title = (r: CoopRow) => `${r.what} · ${r.who}`
+
+const liveItem = (k: CoopKind) => ({ app }: Pick<Api, 'app'>) => { const r = liveReq(app.s, k); return r ? { key: r.id, sub: liveSub(r, k) } : undefined }
+const FRAMES: Record<CoopKind, string[]> = { join: ['C2.07', 'C2.11', 'C2.15'], saving: ['C2.17', 'C2.21', 'C2.25'], withdraw: ['C2.27', 'C2.31', 'C2.35'], leave: ['C2.37', 'C2.41', 'C2.47'], loan: ['C4.05', 'C4.09', 'C4.13', 'C4.17'] }
+const live: PageDef[] = (Object.keys(FRAMES) as CoopKind[]).map((k) => ({ p: LIVE_PATH[k], fs: FRAMES[k], item: liveItem(k), start: ({ app }) => (k === 'loan' && liveReq(app.s, k)?.data?.autoDecide === 'returned' ? 'C4.17' : undefined) }))
+
+const MUSA = { 'Halima Bello': 'Musa Lawal', Halima: 'Musa', 'Customer service officer · Kano': 'Operations · Kano', '₦260,000.00': '₦310,000.00', '₦100,000.00': '₦80,000.00', '₦100,000': '₦80,000', '₦160,000.00': '₦230,000.00', 'Asked 07/12/2026 · she stays a member': 'Asked 30/11/2026 · he stays a member', 'GTBank ••••4412': 'his salary account', 'her account with the society': 'the account on his staff record', '₦20,000 a month': '₦25,000 a month', '₦60,000': '₦30,000' }
+const ZAINAB = { 'Halima Bello': 'Zainab Ibrahim', Halima: 'Zainab' }
+
+/** November's month-end, when it is still to do: open → sent → not approved → corrected → payment short → asked → matched → closed. */
+type Month = { st: 'open' | 'sent' | 'no' | 'again' | 'short' | 'asked' | 'match' | 'closed'; t: number }
+const NEXT: Partial<Record<Month['st'], Month['st']>> = { sent: 'no', again: 'short', asked: 'match' }
+const TELL: Partial<Record<Month['st'], string>> = { no: 'Chidi Nwosu didn’t approve the payment to the society.', short: 'Payroll has paid the society. Reconcile November next.', match: 'Ibrahim Musa sent the missing ₦5,000. November matches now.' }
+const month = (api: Pick<Api, 'app'>): Month => {
+  if (!api.app.account?.coopMonthEnd) return { st: 'closed', t: 0 }
+  return (api.app.s.flags['coop:month'] as Month) ?? { st: 'open', t: 0 }
+}
+const to = (st: Month['st']) => (api: Api) => { api.put('month', { st, t: Date.now() }) }
+
+const steps = (side: Side, st: Month['st']): Side => {
+  if (st === 'closed') return side
+  const i = st === 'open' ? 1 : ['sent', 'no', 'again'].includes(st) ? 2 : 3
+  const say = ['', st === 'open' ? 'Check it, then send it to payroll' : undefined, st === 'no' ? 'Not approved by finance · send a corrected schedule' : i === 2 ? 'With Ibrahim Musa (payroll) and Chidi Nwosu' : undefined, st === 'match' ? 'Everything matches · close the month' : i === 3 ? (st === 'asked' ? 'Asked payroll about ₦5,000' : 'The payment doesn’t match payroll') : 'After the payment', 'When the month closes']
+  return { ...side, body: mapBlocks(side.body, (b) => b.k === 'steps' ? { ...b, items: b.items.map((x, j) => ({ ...x, st: (j < i ? 'done' : j === i ? 'now' : 'todo') as 'done' | 'now' | 'todo', s: j < i ? x.s : say[j] ?? x.s })) }
+    : b.k === 'alert' ? { k: 'buttons', items: [{ l: st === 'open' ? 'Open the schedule' : st === 'no' ? 'See why' : i === 2 ? 'See the schedule' : 'Reconcile', v: 'primary' }] } : b) }
+}
+const OCT: Record<string, [string, string]> = { Savings: ['₦990,000.00', 'Closed 31/10/2026'], 'Loan repayments': ['₦320,000.00', '24 members'] }
+
+const LISTS = ['C2.01', 'C2.03']
+export const coop: PortalDef = {
+  id: 'coop', base: '/coop-officer', load,
+  pages: [
+    { p: '', fs: ['C1.01'], offline: 'C1.05', top: true },
+    { p: '/requests', fs: ['C2.01'], tabs: ['C2.03'], empty: 'C2.05', top: true },
+    { p: '/requests/join', fs: FRAMES.join },
+    { p: '/requests/saving', fs: FRAMES.saving },
+    { p: '/requests/withdraw', fs: FRAMES.withdraw, item: () => ({ key: 'musa', sub: MUSA }) },
+    { p: '/requests/withdraw-halima', fs: FRAMES.withdraw },
+    { p: '/requests/leave', fs: ['C2.37', 'C2.41'] },
+    { p: '/requests/leave-guarantor', fs: ['C2.43', 'C2.47'], item: () => ({ key: 'zainab', sub: ZAINAB }) },
+    { p: '/requests/tunde', fs: ['C2.45b', 'C2.47b'] },
+    { p: '/requests/tunde-sent', fs: ['C2.47b'] },
+    { p: '/requests/payout', fs: ['C2.49', 'C2.53', 'C2.57'] },
+    { p: '/requests/yetunde', fs: ['C2.63', 'C2.67', 'C2.71'] },
+    { p: '/loans', fs: ['C4.01'], tabs: ['C4.03'], top: true },
+    { p: '/loans/request', fs: FRAMES.loan },
+    { p: '/loans/declined', fs: ['C4.17'] },
+    { p: '/loans/pay', fs: ['C4.19', 'C4.23'] },
+    ...live,
+    { p: '/members', fs: ['C6.01'], tabs: ['C6.07'], top: true },
+    { p: '/members/halima', fs: ['C6.05'] },
+    { p: '/statements', fs: ['C6.09', 'C6.11'], top: true },
+    { p: '/month-end', fs: ['C3.01', 'C3.05'], top: true },
+    { p: '/month-end/schedule', fs: ['C3.07', 'C3.09', 'C3.13'], start: (api) => { const st = month(api).st; return st === 'open' ? 'C3.07' : 'C3.09' } },
+    { p: '/month-end/not-approved', fs: ['C3.11'] },
+    { p: '/month-end/reconcile', fs: ['C3.15', 'C3.19', 'C3.21'], start: (api) => (['short', 'asked'].includes(month(api).st) ? 'C3.21' : undefined) },
+    { p: '/books', fs: ['C7.01', 'C7.05'], top: true },
+    { p: '/setup', fs: ['C8.01', 'C8.05'], top: true },
+    { p: '/setup/dividends', fs: ['C8.07'] },
+    { p: '/memos', fs: ['C9.01', 'C9.05'], top: true },
+    { p: '/memos/december', fs: ['C9.03'] },
+    { p: '/me', fs: ['C1.11'], top: true },
+    { p: '/settings', fs: ['C9.07'], back: '/coop-officer/me' },
+    { p: '/pay-runs', fs: ['C1.09'], back: '/coop-officer' },
+  ],
+  acts: {
+    'C2.05|See done requests': (api) => api.nav('/coop-officer/requests?tab=Done'),
+    'C2.45b|Save for later': (api) => { api.toast('Saved for later. It stays in your requests.'); api.nav('/coop-officer/requests') },
+    '*|Society loans': '~/loans', '*|Society books': '~/books', '*|Statements': '~/statements', '*|Society setup': '~/setup', '*|Memos': '~/memos',
+    '*|December deductions': '~/month-end', 'C1.01|Annual general meeting': '~/setup/dividends',
+    'C1.09|Back to Home': '~',
+    'C3.01|Remittance schedule': '~/month-end/schedule', 'C3.01|Open the schedule': '~/month-end/schedule', 'C3.01|See the schedule': '~/month-end/schedule', 'C3.01|See why': '~/month-end/not-approved',
+    'C3.01|Reconcile': '~/month-end/reconcile', 'C3.01|Member statements': '~/statements', 'C3.01|Payment to the society': '~/books',
+    'C3.01|Month=December 2026': '@C3.05', 'C3.05|Month=November 2026': (api) => { api.reset('/month-end') }, 'C3.05|Month=October 2026': (api) => api.show('C3.01', { 'November 2026': 'October 2026' }),
+    'C3.01|Month=November 2026': (api) => api.reset('/month-end'), 'C3.01|Month=October 2026': (api) => api.show('C3.01', { 'November 2026': 'October 2026' }),
+    'C3.07|Send to payroll for payment': (api) => { to('sent')(api); api.show('C3.09') },
+    '*|Download (Excel)': (api) => (api.frame.startsWith('C6') ? api.show('C6.11') : api.toast('Remittance schedule downloaded (Excel).')),
+    'C3.11|Fix the schedule': (api) => { to('again')(api); api.show('C3.13') },
+    'C3.21|Ask payroll about ₦5,000': (api) => { to('asked')(api); api.toast('Sent to Ibrahim Musa (payroll). You can close November once he has answered.'); api.nav('/coop-officer/month-end') },
+    'C3.17|Close November': (api) => { to('closed')(api); api.show('C3.19') },
+    'C4.19|Mark as paid': '@C4.23', '*|Members who left': '~/members?tab=Left', 'C6.01|Halima Bello': '~/members/halima',
+    '*|Download statement (PDF)': 'toast:Halima Bello’s statement downloaded (PDF).',
+    '*|Export for the society’s auditor': '@C7.05',
+    '*|Save changes': '@C8.05', '*|Past dividends': '~/setup/dividends', '*|Dividends and joining fees': '~/setup/dividends',
+    '*|December deductions: payroll pays on 24/12': '~/memos/december', 'C9.03|Confirm I’ve read it': '@C9.05',
+    'C1.11|Switch to My space': (api) => { api.app.setFlag('space', 'me'); api.toast('You’re now in My space. Switch back any time from your initials at the top.'); api.nav('/') },
+    'C1.11|Settings': '~/settings', '*|Sign out': (api) => { api.app.signOut(); api.nav('/sign-in') },
+    'C9.07|Password': '/me/security', 'C9.07|Devices': '/me/security', 'C9.07|New requests': '/me/notifications', 'C9.07|Month-end reminders': '/me/notifications', 'C9.07|When payroll pays the society': '/me/notifications',
+  },
+  opts: { Secretary: ['Yetunde Bakare', 'Grace Adamu', 'Fatima Bako'], Treasurer: ['Chiamaka Okeke', 'Musa Danjuma'], President: ['Bala Usman', 'Musa Lawal'], 'Members can change their saving': ['Once a quarter · January, April, July, October', 'Any month', 'Once a year · January'], 'Payroll cut-off': ['10th of the month', '15th of the month', '20th of the month'] },
+  noFilter: ['Month', 'Period'],
+  go: (label, api) => {
+    const q = coopQueue(api.app.s)
+    const hit = [...q.waiting, ...q.treasurer, ...q.done].find((r) => title(r) === label || (api.frame.startsWith('C4.0') && r.to.includes('/loans/') && r.who === label && r.what !== 'x'))
+    if (hit) return hit.to
+    if (api.frame === 'C1.01' && label === 'Tunde Bakare leaves McGeorge') return q.treasurer[0]?.to ?? '~/requests?tab=Done'
+    return undefined
+  },
+  reach: (f, api, sub) => {
+    // An employee's own request gets the officer's answer.
+    const k = (Object.keys(FRAMES) as CoopKind[]).find((x) => window.location.pathname === '/coop-officer' + LIVE_PATH[x])
+    const r = k && liveReq(api.app.s, k)
+    if (!r || r.status !== 'waiting' || kindOf(r) !== k) return
+    const i = FRAMES[k!].indexOf(f)
+    if (i === 1) api.app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
+    else if (i === 2) {
+      const typed = Object.entries(sub).find(([from]) => /[.!?]$/.test(from) && from.length > 30)?.[1]
+      api.app.updateRequest(r.id, { status: 'rejected', decidedAt: 'Just now', ...(typed ? { rejectReason: typed } : {}), data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
+    }
+  },
+  tweak: (side0, api) => {
+    let side = side0
+    const s = api.app.s, q = coopQueue(s), T = treasurer(api), f = api.frame
+    const first = T ? 'Chiamaka' : 'Yetunde'
+    if (side.h1?.startsWith('Good morning')) side = { ...side, h1: `Good morning, ${first}` }
+    if (f === 'C1.01') {
+      const has = side
+      side = setGroup(side, 'Waiting on you', () => q.waiting.map(homeRow))
+      side = setGroup(side, 'With the treasurer', (rows) => (T ? [] : q.treasurer.map((r) => ({ ...rows[0], t: r.key === 'tunde' ? 'Tunde Bakare leaves McGeorge' : title(r), s: r.key === 'tunde' ? rows[0].s : r.detail }))))
+      side = setGroup(side, 'More for the society', (rows) => rows.map((r) => r.t === 'Society loans' ? { ...r, s: `24 running · ${q.waiting.filter((x) => x.to.includes('/loans/')).length} waiting for you`.replace(' · 0 waiting for you', '') } : r.t === 'Memos' && api.at('/memos') ? { ...r, s: 'All read' } : r))
+      if (!q.waiting.length) side = { ...side, body: mapBlocks(has === side ? has.body : side.body, (b): Block | Block[] => b.k === 'kpis' ? [b, { k: 'alert', tone: 'success', x: 'Nothing is waiting on you. We’ll tell you when a request arrives.' }] : b) }
+      if (month(api).st !== 'closed') side = { ...side, sub: side.sub?.replace('November month-end closed on 30/11/2026', 'November month-end is still open'), body: mapBlocks(side.body, (b) => b.k === 'body2' ? { ...b, x: b.x.replace('November month-end closed on 30/11/2026', 'November month-end is still open') } : b) }
+    }
+    if (LISTS.includes(f)) {
+      const v = norm(api.view ?? 'Waiting for you')
+      const done = v === 'Done', tr = v === 'With the treasurer'
+      if (done) {
+        const own = q.done.map((r) => [r.what, [r.who, r.role], r.detail, { b: r.badge }] as Cell[])
+        const seen = new Set(q.done.map(title))
+        const old = f === 'C2.03' ? [['Join', ['Aminat Yusuf', 'Customer service · Kano'], '₦15,000 a month from January 2027 · approved by Yetunde Bakare 04/12/2026', { b: 'Approved' }], ...(T ? [] : [['Change saving · your own', ['Yetunde Bakare', 'you'], '₦15,000 → ₦25,000 · approved by Chiamaka Okeke 04/12/2026', { b: 'Approved' }]])] as Cell[][] : []
+        side = setRows(side, [...own, ...(api.app.account?.coopMore ? [] : old).filter((r) => !seen.has(`${r[0]} · ${(r[1] as string[])[0]}`))], 0, (t) => (/Join/.test(t) ? 'UserPlus' : /Leav|leaver/.test(t) ? 'UserMinus' : /loan/i.test(t) ? 'Coins' : 'PiggyBank'))
+      } else {
+        const rows = tr ? q.treasurer : q.waiting
+        if (!rows.length) side = { ...side, body: side.body.map((b): Block => (b.k === 'table' || b.k === 'list') ? { k: 'state', type: 'empty', icon: 'ClipboardText', t: tr ? 'Nothing with the treasurer' : 'Nothing waiting for you', x: tr ? 'Requests you send to Chiamaka Okeke to pay show here.' : 'New joins, saving changes and loans show here. We’ll tell you when one arrives.', l: tr ? null : 'See done requests' } : b) }
+        else side = setRows(side, rows.map(row), 0, (t) => rows.find((r) => title(r) === t)?.icon)
+      }
+      side = setCounts(side, { 'Waiting for you': q.waiting.length, 'With the treasurer': q.treasurer.length })
+      if (T) side = { ...side, sub: side.sub?.replace('Joins, saving changes, withdrawals, society loans and leavers.', 'Payments to make, and Yetunde Bakare’s own requests.'), body: mapBlocks(side.body, (b) => b.k === 'tabs' ? { ...b, items: b.items.filter((x) => !x.startsWith('With the treasurer')) } : b.k === 'body2' ? { ...b, x: b.x.replace('Joins, saving changes, withdrawals, society loans and leavers.', 'Payments to make, and Yetunde Bakare’s own requests.') } : b) }
+    }
+    if (f === 'C4.01') {
+      const v = norm(api.view ?? 'Waiting for you'), loans = q.waiting.filter((r) => r.to.includes('/loans/'))
+      if (v === 'Running') side = api.mobile ? { ...side, body: side.body.filter((b, i, a) => !(b.k === 'list' && a[i - 1]?.k === 'select')) } : { ...side, body: side.body.filter((b, i, a) => !(b.k === 'table' && a[i - 1]?.k === 'tabs')) }
+      else if (loans.length) side = setRows(side, loans.map((r) => [[r.who, r.role], r.detail.split(' · ')[0], r.what === 'Pay a loan' ? 'Approved by Yetunde Bakare' : r.key === 'loan-declined' ? 'Fatima Bako declined' : r.key === 'loan' ? 'Zainab Ibrahim, Fatima Bako · both accepted' : 'Both accepted', r.received, { b: r.badge }]))
+      else side = { ...side, body: side.body.filter((b, i, a) => !((b.k === 'table' || b.k === 'list') && (a[i - 1]?.k === 'tabs' || a[i - 1]?.k === 'select'))).flatMap((b): Block[] => (b.k === 'tabs' || b.k === 'select' ? [b, { k: 'small', x: 'Nothing waiting for you.' }] : [b])) }
+      side = setCounts(side, { 'Waiting for you': loans.length })
+    }
+    if (f === 'C3.01') {
+      const oct = side.body.some((b) => b.k === 'select' && b.v === 'October 2026')
+      if (oct) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => ({ ...x, v: OCT[x.l]?.[0] ?? x.v, m: OCT[x.l]?.[1] ?? x.m })) } : b.k === 'steps' ? { ...b, items: b.items.map((x, i) => ({ ...x, s: ['₦1,310,000.00 taken in October pay', 'Sent to payroll', 'Paid in full', 'Every naira against member records', 'Sent to every member and the society file'][i] })) } : b.k === 'alert' ? { ...b, title: 'October closed', x: 'Closed by Yetunde Bakare on 31/10/2026.' } : b) }
+      else side = steps(side, month(api).st)
+    }
+    if (f === 'C3.09' && month(api).st === 'closed') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'alert' ? { ...b, tone: 'success', x: 'Sent 26/11/2026, 16:05. Payroll paid ₦1,335,000.00 on 27/11/2026 · ZEN/TRF/27112026/4471.' } : b) }
+    if (f === 'C3.15' && !api.app.account?.coopMonthEnd) side = { ...dropBlock(side, (b) => b.k === 'buttons'), body: [...dropBlock(side, (b) => b.k === 'buttons').body, { k: 'alert', tone: 'success', x: 'Closed by Yetunde Bakare on 30/11/2026, 15:12. A closed month can’t be changed.' }] }
+    if (f === 'C3.21' && month(api).st === 'asked') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'buttons' ? { k: 'alert', tone: 'info', x: 'Sent to Ibrahim Musa (payroll). We’ll tell you when he answers.' } : b) }
+    if (f === 'C7.01' || f === 'C7.05') {
+      const p = api.vals.Period
+      if (p === 'November 2026') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => String(r[0]).includes('/11/')) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => `${r.t} ${r.s}`.includes('/11/')) } : b) }
+    }
+    if (f === 'C8.01') side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Dividends and joining fees', s: '2026 surplus so far ₦1,762,400.00 · declared at the annual general meeting (AGM)', icon: 'PiggyBank' }] }] }
+    if (f === 'C6.01' && api.mobile) side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Members who left · 3', s: 'Records are kept for 6 years', icon: 'UserMinus' }] }] }
+    if (f === 'C1.11' && T) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'list' ? { ...b, rows: b.rows.map((r) => r.t === 'Yetunde Bakare' ? { ...r, t: 'Chiamaka Okeke', s: 'Cooperative treasurer · McGeorge Staff Cooperative' } : r) } : b) }
+    if (f.startsWith('C9.0') && T && f !== 'C9.07') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: b.rows.map((r) => r.map((x) => typeof x === 'string' ? x.replace('You sent this', 'Yetunde Bakare sent this') : x)) } : b.k === 'list' ? { ...b, rows: b.rows.map((r) => ({ ...r, s: r.s?.replace('You sent this', 'Yetunde Bakare sent this') })) } : b) }
+    return side
+  },
+  onPage: (api) => {
+    const m = month(api), next = NEXT[m.st]
+    if (!next) return
+    const t = setTimeout(() => {
+      api.put('month', { st: next, t: Date.now() })
+      if (next === 'no') api.reset('/month-end/schedule')
+      api.app.toast({ text: TELL[next]!, tone: next === 'no' ? 'error' : 'success', action: { label: 'View', onClick: () => api.nav(next === 'no' ? '/coop-officer/month-end/not-approved' : next === 'match' || next === 'short' ? '/coop-officer/month-end/reconcile' : '/coop-officer/month-end') } })
+    }, Math.max(0, m.t + 20000 - Date.now()))
+    return () => clearTimeout(t)
+  },
+}
+
+/** Yetunde's and Chiamaka's My space: their own saving goes to the other officer (C1.13, C2.61). */
+export const coopMine: PortalDef = {
+  id: 'coopme', base: '/my-cooperative', load,
+  pages: [{ p: '', fs: ['C1.13'], top: true }, { p: '/saving', fs: ['C2.61'], back: '/' }],
+  acts: {
+    'C1.13|Your savings': '~/saving', 'C1.13|Your requests': '/requests', 'C1.13|Last payslip': '/payslips', 'C1.13|Leave': '/leave',
+    'C2.61|Send to the treasurer': (api) => { api.put('sent', Date.now()); api.app.setFlag('coop:at:/coop-officer/requests/yetunde', undefined); api.toast(`Sent to ${treasurer(api) ? 'Yetunde Bakare' : 'Chiamaka Okeke'}. Your saving stays the same until they approve.`); api.nav('/') },
+  },
+  tweak: (side, api) => {
+    const T = treasurer(api), dec = (api.app.s.flags['coop:at:/coop-officer/requests/yetunde'] as { f: string } | undefined)?.f, sent = api.get<number>('sent')
+    const done = dec === 'C2.67' || (!dec && (!sent || Date.now() - sent > 20000))
+    const o = T ? 'Yetunde Bakare' : 'Chiamaka Okeke', role = T ? 'secretary' : 'treasurer', now = T ? '₦20,000 a month' : '₦15,000 a month'
+    return { ...side, body: mapBlocks(side.body, (b): Block => b.k === 'list' ? { ...b, rows: b.rows.map((r) => r.t === 'Your savings' ? { ...r, s: T && !sent ? now : `${now} · ${dec === 'C2.71' ? `the change to ₦25,000 was not approved by ${o}` : done ? `₦25,000 from January 2027, approved by ${o}` : `₦25,000 from January 2027, waiting for ${o}`}` } : r.t === 'Your requests' ? { ...r, s: `Your own cooperative requests go to ${o} (${role}), never to you` } : r) }
+      : b.k === 'details' ? { ...b, rows: b.rows.map(([k, v]): [string, string] => [k, k === 'Now' ? now : v]) }
+      : b.k === 'alert' && !api.frame.startsWith('C1') ? { ...b, x: b.x.replace('Chiamaka Okeke, the treasurer', `${o}, the ${role}`) }
+      : b.k === 'buttons' ? { ...b, items: b.items.map((x) => ({ ...x, l: x.l.replace('treasurer', role) })) } : b) }
+  },
+}
+coopMine.acts['C2.61|Send to the secretary'] = coopMine.acts['C2.61|Send to the treasurer']

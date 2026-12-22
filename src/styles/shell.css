@@ -44,7 +44,7 @@
 .m-shell.with-bar .m-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .m-shell.with-tabs.with-bar .m-content { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 .bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(64px + env(safe-area-inset-bottom)); padding: 0 var(--inset-xs) env(safe-area-inset-bottom); display: flex; align-items: center; background: var(--color-bg-surface); border-top: 1px solid var(--color-border-subtle); }
-.bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: var(--inset-xs); color: var(--color-text-secondary); font-size: 13px; line-height: 16px; font-weight: 500; }
+.bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: var(--inset-xs); color: var(--color-text-secondary); font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .bn-item .ind { display: flex; padding: var(--inset-xs) var(--inset-lg); border-radius: 999px; }
 .bn-item .ind svg { width: 24px; height: 24px; color: var(--color-icon-secondary); }
 .bn-item.on { color: var(--color-text-brand); }

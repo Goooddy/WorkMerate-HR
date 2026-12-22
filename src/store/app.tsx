@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
+import { portalOf } from '../portal/registry'
 import { recBaseline } from '../screens/rec/story'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -116,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Recruitment logins start the story on their own day (the brief's "jump in time").
         const rec = a.recDay && (a.recForce || !('rec:day' in s.flags)) ? { ...recBaseline(a.recDay, a.recOut), ...(a.ai ? { 'rec:apps029': true } : {}) } : {}
         const base = Object.keys(rec).length ? Object.fromEntries(Object.entries(s.flags).filter(([k]) => !k.startsWith('rec:'))) : s.flags
-        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...base, ...seed, ...rec, space: a.role === 'hod' || a.role === 'hr' || a.role === 'rec' || a.role === 'payroll' || a.role === 'md' ? a.role : 'me' } })
+        set({ signedIn: true, accountEmail: a.email, persona: a.persona, plan: a.plan ?? 'full', flags: { ...base, ...seed, ...rec, space: a.role === 'hod' || a.role === 'hr' || a.role === 'rec' || a.role === 'payroll' || a.role === 'md' || portalOf(a.role) ? a.role : 'me' } })
       },
       signOut: () => set({ signedIn: false }),
       reset: () => { const keep = { signedIn: s.signedIn, accountEmail: s.accountEmail, persona: s.persona, theme: s.theme }; setS({ ...initialState(), ...keep }) },

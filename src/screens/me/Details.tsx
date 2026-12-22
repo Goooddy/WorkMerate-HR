@@ -25,6 +25,12 @@ export const INFO: Record<PersonaId, Info> = {
   chidi: { dob: '02/10/1982', street: '5 Bourdillon Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '5 Bourdillon Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Ngozi Nwosu · spouse', kinPhone: '+234 809 ••• 6612', kinPhoneFull: '+234 809 310 6612' },
   adebayo: { dob: '19/06/1970', street: '12 Glover Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '12 Glover Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Folake Okafor · spouse', kinPhone: '+234 802 ••• 1180', kinPhoneFull: '+234 802 555 1180' },
   olumide: { dob: '19/06/1970', street: '12 Glover Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '12 Glover Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Folake Okafor · spouse', kinPhone: '+234 802 ••• 1180', kinPhoneFull: '+234 802 555 1180' },
+  yetunde: { dob: '11/05/1988', street: '6 Maiduguri Road, Tarauni, Kano', lga: 'Tarauni', state: 'Kano', address: '6 Maiduguri Road, Tarauni Local Government Area (LGA), Kano State', kin: 'Segun Bakare · spouse', kinPhone: '+234 803 ••• 7140', kinPhoneFull: '+234 803 118 7140' },
+  chiamaka: { dob: '23/01/1994', street: '19 Allen Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '19 Allen Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Obinna Okeke · brother', kinPhone: '+234 806 ••• 3315', kinPhoneFull: '+234 806 240 3315' },
+  amaka: { dob: '30/08/1987', street: '4 Bode Thomas Street, Surulere, Lagos', lga: 'Surulere', state: 'Lagos', address: '4 Bode Thomas Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Uche Obi · spouse', kinPhone: '+234 805 ••• 8821', kinPhoneFull: '+234 805 772 8821' },
+  oluwaseun: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
+  platform: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
+  emekan: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
   zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
 }
 

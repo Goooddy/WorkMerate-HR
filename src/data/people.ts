@@ -3,9 +3,10 @@
 // add an account with that role and a home route; employee flows read and write the
 // shared request store, so approver screens can act on the same requests.
 
-export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop'
+export type Role = 'employee' | 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'coop' | 'compliance' | 'auditor' | 'platform'
 
 export type PersonaId = 'halima' | 'kunle' | 'tunde' | 'aisha' | 'peace' | 'zainab' | 'ngozi' | 'bala' | 'funke' | 'tolulope' | 'ibrahim' | 'chidi' | 'adebayo' | 'olumide'
+  | 'yetunde' | 'chiamaka' | 'amaka' | 'oluwaseun' | 'platform' | 'emekan'
 /** Heads of department (HOD portal). They also have My space for their own leave and requests. */
 export const HOD_PERSONAS: PersonaId[] = ['ngozi', 'bala']
 
@@ -165,6 +166,60 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     story: 'Executive Director · the second client super admin',
     coopMember: false, newStarter: false, leaving: false,
   },
+  yetunde: {
+    id: 'yetunde', first: 'Yetunde', last: 'Bakare', initials: 'YB', staffId: 'MCG-0071',
+    title: 'Administrative officer', dept: 'Operations', location: 'Kano branch',
+    manager: 'Bala Usman', managerTitle: 'Head of Operations',
+    email: 'yetunde.bakare@mcgeorgeconsulting.com', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'Cooperative secretary',
+    coopMember: true, newStarter: false, leaving: false,
+  },
+  chiamaka: {
+    id: 'chiamaka', first: 'Chiamaka', last: 'Okeke', initials: 'CO', staffId: 'MCG-0211',
+    title: 'Sales officer', dept: 'Sales', location: 'Lagos HQ',
+    manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
+    email: 'chiamaka.okeke@mcgeorgeconsulting.com', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'Cooperative treasurer',
+    coopMember: true, newStarter: false, leaving: false,
+  },
+  amaka: {
+    id: 'amaka', first: 'Amaka', last: 'Obi', initials: 'AO', staffId: 'MCG-0058',
+    title: 'Compliance officer', dept: 'HR', location: 'Lagos HQ',
+    manager: 'Funke Adeyemi', managerTitle: 'HR manager',
+    email: 'amaka.obi@mcgeorgeconsulting.com', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'Compliance officer',
+    coopMember: false, newStarter: false, leaving: false,
+  },
+  oluwaseun: {
+    id: 'oluwaseun', first: 'Oluwaseun', last: 'Adebayo', initials: 'OA', staffId: 'PKF',
+    title: 'External auditor', dept: 'PKF', location: 'PKF',
+    manager: 'Chidi Nwosu', managerTitle: 'Finance manager',
+    email: 'oluwaseun.adebayo@auditor.example', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'External auditor · read only',
+    coopMember: false, newStarter: false, leaving: false,
+  },
+  platform: {
+    id: 'platform', first: 'Tolu', last: 'Adewale', initials: 'TA', staffId: 'WorkMerate',
+    title: 'WorkMerate support', dept: 'WorkMerate', location: 'WorkMerate',
+    manager: '', managerTitle: '',
+    email: 'tolu.adewale@workmerate.com', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'WorkMerate support · platform super admin',
+    coopMember: false, newStarter: false, leaving: false,
+  },
+  emekan: {
+    id: 'emekan', first: 'Emeka', last: 'Nnaji', initials: 'EN', staffId: 'WorkMerate',
+    title: 'WorkMerate tax tables', dept: 'WorkMerate', location: 'WorkMerate',
+    manager: '', managerTitle: '',
+    email: 'emeka.nnaji@workmerate.com', personalEmail: '',
+    phone: '+234 803 000 0000', phoneMasked: '+234 803 ••• 0000',
+    story: 'Checks tax table changes',
+    coopMember: false, newStarter: false, leaving: false,
+  },
 }
 
 export interface Account {
@@ -200,6 +255,17 @@ export interface Account {
   /** MD: how Olumide Bankole decides the MD's own leave, and the story day (26/12: NHF overdue) */
   mdOut?: { leave?: 'approved' | 'rejected' }
   mdDay?: '22/12' | '26/12'
+  /** Cooperative officer: the requests Figma tells as separate stories, or November's month-end still to do */
+  coopMore?: boolean
+  coopMonthEnd?: boolean
+  /** HR admin: the day before Hauwa's admin access and the auditor's invite were asked for */
+  accessStart?: boolean
+  /** Compliance: how the MD decides a tender pack */
+  packNo?: boolean
+  /** Auditor: what's left of the read-only access */
+  access?: 'soon' | 'ended'
+  /** WorkMerate support: how the client answers a request for access */
+  accessNo?: boolean
 }
 
 export const DEMO_PASSWORD = 'Demo@2026'
@@ -234,7 +300,8 @@ export const ACCOUNTS: Account[] = [
   { email: 'hod.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'bala', plan: 'growth', label: 'Head of Operations on the Growth plan (no acting officer)', start: '/hod/approvals' },
   // HR manager (Figma: Role · HR manager). She confirms a texted code on every new device (ACC-07).
   { email: PEOPLE.funke.email, password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', label: 'HR manager: approvals, staff, hiring, leave, relations, exits, HR memos. The MD approves what she sends on', start: '/hr' },
-  { email: 'hr.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'rejected', label: 'HR manager whose second approvals the MD turns down (car loan, bank change, transfer, settlement, appeal, her own leave)', start: '/hr' },
+  { email: 'hr.mdnotapproved@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'rejected', accessStart: true, label: 'HR manager whose second approvals the MD turns down (car loan, bank change, transfer, settlement, appeal, her own leave)', start: '/hr' },
+  { email: 'hr.access@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', accessStart: true, label: 'Company settings before admin access was asked for: give Hauwa Sani her role and invite the outside auditor; the MD answers', start: '/hr/settings/users' },
   { email: 'hr.growth@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hr', persona: 'funke', md: 'approved', plan: 'growth', label: 'HR manager on the Growth plan (no acting officer)', start: '/hr/approvals' },
   // HR officer (recruitment) (Figma: Role · Recruiter and hiring manager). A texted code on every new device, like HR.
   { email: PEOPLE.tolulope.email, password: DEMO_PASSWORD, role: 'rec', persona: 'tolulope', recDay: '09/12', label: 'HR officer (recruitment): jobs, pipeline, interviews and offers on Wednesday 09/12. Ngozi, Funke and the MD approve', start: '/rec' },
@@ -261,6 +328,11 @@ export const ACCOUNTS: Account[] = [
   { email: 'md.leaveno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', mdOut: { leave: 'rejected' }, seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Managing Director whose own leave Olumide Bankole doesn’t approve (My space)', start: '/md' },
   { email: PEOPLE.olumide.email, password: DEMO_PASSWORD, role: 'md', persona: 'olumide', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Executive Director, the second super admin: the same second approvals, and the MD’s own leave', start: '/md' },
   { email: 'hod.hiring@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', recDay: '02/12s', recForce: true, label: 'Head of Sales as hiring manager: agree the shortlist, score Khadija, agree the hire choice and approve the offer memo', start: '/hod/approvals' },
+  // Cooperative officers (Figma: Role · Cooperative officer). Story day Monday 07/12/2026. A texted code on every new device.
+  { email: PEOPLE.yetunde.email, password: DEMO_PASSWORD, role: 'coop', persona: 'yetunde', label: 'Cooperative secretary: Halima’s society loan and saving change, Musa Lawal’s withdrawal, members, books and setup', start: '/coop-officer' },
+  { email: 'coop.more@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'coop', persona: 'yetunde', coopMore: true, label: 'Cooperative secretary with the other requests waiting: a join, a withdrawal, two people leaving the society, Tunde leaving McGeorge, and a loan whose guarantor declined', start: '/coop-officer/requests' },
+  { email: 'coop.monthend@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'coop', persona: 'yetunde', coopMonthEnd: true, label: 'Cooperative secretary with November still open: send the schedule, fix it when finance sends it back, reconcile and close', start: '/coop-officer/month-end' },
+  { email: PEOPLE.chiamaka.email, password: DEMO_PASSWORD, role: 'coop', persona: 'chiamaka', label: 'Cooperative treasurer: pays Halima’s loan and Tunde’s savings, and decides Yetunde’s own saving change', start: '/coop-officer' },
 ]
 
 export const COMPANY = {
