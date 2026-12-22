@@ -1,6 +1,9 @@
 // Bell notifications. Figma S3 · 04 (Home › Bell). Items with `to` open the matching flow.
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
+import { contractOf } from './contracts'
+import { MONTHS, paidSlips, slipState } from './payroll'
+import { naira } from './dates'
 
 export interface Note {
   id: string
@@ -49,7 +52,16 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
       unread: !s.readNotes.includes('req-' + r.id + '-' + r.status),
     }))
   const base = NOTES.filter((n) => !n.personas || n.personas.includes(s.persona)).map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
-  return [...decided, ...base]
+  // A contract to sign, and payslips payroll paid outside the monthly run.
+  const live: (Note & { unread: boolean })[] = []
+  const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })
+  const c = contractOf(s.flags, s.persona)
+  if (c?.pending) push({ id: `ct-${c.id}-${c.pending.t}`, icon: 'FileText', title: 'Your contract is ready to sign', sub: `From Funke Adeyemi (HR) · ${c.pending.type}, from ${c.pending.start}`, time: 'Today', to: '/me/contract' })
+  for (const x of paidSlips(s.flags, s.persona)) {
+    const back = slipState(s.flags, x) === 'Reversed'
+    push({ id: `slip-${x.id}${back ? '-back' : ''}`, icon: 'Receipt', title: back ? `Your ${MONTHS[x.month].label} payslip was reversed` : `Your ${MONTHS[x.month].label} payslip is ready`, sub: back ? 'Payroll will tell you what happens next' : `Net pay ${naira(x.calc.net)} · pay day ${x.payOn}`, time: 'Today', to: `/payslips/slip-${x.id}` })
+  }
+  return [...live, ...decided, ...base]
 }
 
 export const unreadCount = (s: AppState) => notesFor(s).filter((n) => n.unread).length

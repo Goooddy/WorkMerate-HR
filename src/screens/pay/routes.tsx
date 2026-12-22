@@ -1,5 +1,8 @@
 // Payroll and finance routes (Ibrahim Musa, Chidi Nwosu and the MD sign in to the /payroll workspace).
 import type { ReactNode } from 'react'
+import { LiveApproval, NewRule, RulePage, SalaryRules } from './Rules'
+import { NewSlip, SinglePayslips, SlipPage } from './Slips'
+import { ReliefCheck, ReliefDone, ReliefNo } from './Reliefs'
 import { SettleLoan } from './LoanBook'
 import { Navigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
@@ -60,12 +63,24 @@ export const payRoutes = [
   R('/payroll/runs/dec/reverse/sent', <ReverseSent />),
   R('/payroll/runs/nov', <NovRun />),
   R('/payroll/runs/jan', <JanRun />),
+  R('/payroll/runs/payslips', <SinglePayslips />),
+  R('/payroll/runs/payslips/new', <NewSlip />),
+  R('/payroll/runs/payslips/:id', <SlipPage />),
   R('/payroll/runs/oneoff', <OneOffs />),
   R('/payroll/runs/oneoff/new', <NewOneOff />),
   R('/payroll/runs/oneoff/sent', <OneOffSent />),
   R('/payroll/runs/leavers', <Leavers />),
   R('/payroll/runs/leavers/tunde', <TundeSettlement />),
   R('/payroll/runs/leavers/tunde/sent', <TundeSent />),
+  R('/payroll/approvals/live/:key', <LiveApproval who="chidi" />),
+  R('/payroll/approvals/live/:key/no', <LiveApproval who="chidi" step="no" />),
+  R('/payroll/approvals/live/:key/done', <LiveApproval who="chidi" step="done" />),
+  R('/md/approvals/live/:key', <LiveApproval who="md" />),
+  R('/md/approvals/live/:key/no', <LiveApproval who="md" step="no" />),
+  R('/md/approvals/live/:key/done', <LiveApproval who="md" step="done" />),
+  R('/payroll/approvals/relief/:id', <ReliefCheck />),
+  R('/payroll/approvals/relief/:id/no', <ReliefNo />),
+  R('/payroll/approvals/relief/:id/done', <ReliefDone />),
   R('/payroll/approvals/rent/:who', <RentCheck />),
   R('/payroll/approvals/rent/:who/no', <RentNo />),
   R('/payroll/approvals/rent/:who/done', <RentDone />),
@@ -119,6 +134,9 @@ export const payRoutes = [
   R('/payroll/structures/grade5/sent', <Grade5Sent />),
   R('/payroll/structures/new', <AddGrade />),
   R('/payroll/structures/tax', <TaxRules />),
+  R('/payroll/structures/rules', <SalaryRules />),
+  R('/payroll/structures/rules/new', <NewRule />),
+  R('/payroll/structures/rules/:id', <RulePage />),
   R('/payroll/reports', <PayReports />),
   R('/payroll/reports/cost', <CostReport />),
   R('/payroll/memos', <PayMemos />),

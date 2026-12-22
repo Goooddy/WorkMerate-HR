@@ -34,3 +34,12 @@ export function holidaysBetween(a?: Date, b?: Date) {
 export const naira = (n: number, dp = 2) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: dp, maximumFractionDigits: dp })
 export const parseNaira = (s: string) => Number(String(s).replace(/[^\d.]/g, '')) || 0
 export const groupDigits = (s: string) => { const n = s.replace(/[^\d]/g, ''); return n ? Number(n).toLocaleString('en-NG') : '' }
+/** "21/12/2026, 14:05": a story day with the real time, for things people do in the prototype. */
+export const stampOn = (day = '21/12/2026') => { const d = new Date(); return `${day}, ${pad(d.getHours())}:${pad(d.getMinutes())}` }
+/** Same day some months later (a contract or probation end date). */
+export function addMonths(s: string, n: number): string {
+  const d = parseDate(s)
+  if (!d) return ''
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
+  return fmtDate(new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last)))
+}

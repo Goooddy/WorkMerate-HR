@@ -465,8 +465,8 @@ export const NGOZI_APPRAISALS = [
 /** Transfer form for Ngozi's team (no Figma of its own; follows Bala's D5 · 02). */
 export const TRANSFER_STAFF_SALES = [
   { value: 'chiamaka', label: 'Chiamaka Okeke', sub: 'MCG-0211 · Sales officer · Lagos HQ' },
-  { value: 'kunle', label: 'Kunle Adebisi', sub: 'MCG-0142 · Sales officer · Lagos HQ' },
-  { value: 'aisha', label: 'Aisha Lawal', sub: 'MCG-0263 · Sales officer · Kano' },
+  { value: 'kunle', label: 'Kunle Adebisi', sub: 'MCG-0149 · Sales officer · Lagos HQ' },
+  { value: 'aisha', label: 'Aisha Lawal', sub: 'MCG-0231 · Sales officer · Kano' },
   { value: 'yusuf', label: 'Yusuf Garba', sub: 'MCG-0119 · Sales officer · Kano' },
 ]
 export const MOVE_TO_SALES = [

@@ -5,11 +5,15 @@ import { useApp } from '../../store/app'
 import { useMemo087 } from '../memos/Memo087'
 import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
+import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
+import { addMonths, parseDate, stampOn } from '../../data/dates'
+import { STATE_OPTIONS } from '../../data/places'
+import { ContractCard } from './Contracts'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   MagnifyingGlassIcon, DownloadSimpleIcon, PlusIcon, UsersThreeIcon, CertificateIcon, DotsThreeIcon, CaretRightIcon, TreeStructureIcon,
-  FileArrowUpIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, InfoIcon, UserCheckIcon, UploadSimpleIcon, WarningCircleIcon,
+  FileArrowUpIcon, FileTextIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, InfoIcon, UserCheckIcon, UploadSimpleIcon, WarningCircleIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Select, Skeleton, TextLink, Upload, cx, useLoading, Row } from '../../components/ui'
@@ -18,7 +22,7 @@ import { ResultHead } from '../common'
 import { Checks } from '../hod/parts'
 import {
   ACC_APPROVED, ACC_DECLINED, ACC_DECLINE_REASON, ACC_INVITED, ACC_WAITING, BANK_REJECT_REASON, BANK_WRONG_NAME, CHANGE_REQS, HALIMA_ATTENDANCE, HALIMA_DOCS,
-  HALIMA_GUARANTORS, HALIMA_HISTORY, HALIMA_LEAVE, HALIMA_OVERVIEW, HALIMA_PAY_HISTORY, HALIMA_PROFILE, ORG, PROFILE_TABS, STAFF, STAFF_LEAVING, STAFF_NEW,
+  HALIMA_GUARANTORS, HALIMA_HISTORY, HALIMA_LEAVE, HALIMA_OVERVIEW, HALIMA_PAY_HISTORY, HALIMA_PROFILE, ORG, PROFILE_TABS, STAFF, STAFF_LEAVING,
   type ChangeReq, type ProfileTab, type StaffRow,
 } from '../../data/hrStaff'
 import { HR_BANK_ITEM, type HrItem } from '../../data/hr'
@@ -37,9 +41,10 @@ function useChangeCount() {
 
 function StaffTabs({ tab }: { tab: StaffTab }) {
   const changes = useChangeCount()
-  return <RouteTabs value={tab} base="/hr/staff" tabs={[{ value: 'all', label: 'All staff' }, { value: 'changes', label: 'Change requests', count: changes }, { value: 'new', label: 'New this month', count: 2 }, { value: 'leaving', label: 'Leaving', count: 1 }]} />
+  const h = useHr()
+  return <RouteTabs value={tab} base="/hr/staff" tabs={[{ value: 'all', label: 'All staff' }, { value: 'changes', label: 'Change requests', count: changes }, { value: 'new', label: 'New this month', count: newStaff(h.s.flags).length }, { value: 'leaving', label: 'Leaving', count: 1 }]} />
 }
-const SUB = '207 people at McGeorge Consulting Ltd · 205 were paid in November, 2 joined on 01/12'
+const subLine = (more: number) => `${207 + more} people at McGeorge Consulting Ltd · 205 were paid in November, ${more ? `${2 + more} joined in December` : '2 joined on 01/12'}`
 
 /* ---------------- Directory (H2 · 01, 05, 06, 07) ---------------- */
 export function StaffPage() {
@@ -76,16 +81,20 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   const [branch, setBranch] = useState('all')
   const [status, setStatus] = useState('Active')
   const [grade, setGrade] = useState('all')
-  const added = !!h.get('added:bello')
+  const [params] = useSearchParams()
+  const added = params.get('added')
+  const more = addedStaff(h.s.flags).filter((a) => a.id !== 'bello').map(addedRow)
+  const SUB = subLine(more.length)
+  const total = 214 + more.length
   const term = q.trim().toLowerCase()
   const anyFilter = dept !== 'all' || branch !== 'all' || status !== 'Active' || grade !== 'all' || !!term
   // The first page of the A to Z list ends before Zainab Ibrahim. Searching or filtering looks through everyone here.
-  const base: StaffRow[] = tab === 'new' ? STAFF_NEW : anyFilter ? STAFF : STAFF.filter((m) => m.id !== 'zainab')
+  const base: StaffRow[] = tab === 'new' ? newStaff(h.s.flags) : anyFilter ? [...STAFF, ...newStaff(h.s.flags)] : STAFF.filter((m) => m.id !== 'zainab')
   const rows = base
     .filter((m) => !term || `${m.name} ${m.staffId} ${m.title}`.toLowerCase().includes(term))
     .filter((m) => dept === 'all' || m.dept === dept)
     .filter((m) => branch === 'all' || m.branch === branch)
-    .filter((m) => status === 'all' || (status === 'Active' ? m.status !== 'Left' : status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
+    .filter((m) => status === 'all' || (status === 'Active' ? tab === 'new' || (m.status !== 'Left' && m.status !== 'Starting soon') : status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
     .filter((m) => grade === 'all' || m.grade.startsWith(grade + ' ·'))
   const clear = () => { setQ(''); setDept('all'); setBranch('all'); setStatus('Active'); setGrade('all') }
   const go = (id: string) => nav(`/hr/staff/${id}`)
@@ -94,8 +103,8 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search by name or staff ID" aria-label="Search staff" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       <FilterChip label="Department" value={dept} onChange={setDept} options={[{ value: 'all', label: 'All departments' }, ...['Sales', 'Operations', 'Finance', 'Human resources', 'Management'].map((d) => ({ value: d, label: d }))]} />
       <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches' }, { value: 'Lagos HQ', label: 'Lagos HQ' }, { value: 'Kano', label: 'Kano' }]} />
-      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'Active', label: 'Active' }, { value: 'On probation', label: 'On probation' }, { value: 'Leaving', label: 'Leaving' }, { value: 'Left', label: 'Left' }]} />
-      <FilterChip label="Grade" value={grade} onChange={setGrade} options={[{ value: 'all', label: 'All grades' }, ...['Grade 2', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 9', 'Grade 12'].map((g) => ({ value: g, label: g }))]} />
+      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'Active', label: 'Active' }, { value: 'On probation', label: 'On probation' }, { value: 'Starting soon', label: 'Starting soon' }, { value: 'Leaving', label: 'Leaving' }, { value: 'Left', label: 'Left' }]} />
+      <FilterChip label="Grade" value={grade} onChange={setGrade} options={[{ value: 'all', label: 'All grades' }, ...['Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 9', 'Grade 12'].map((g) => ({ value: g, label: g }))]} />
       {anyFilter && <button className="link" onClick={clear}>Clear all</button>}
     </div>
   )
@@ -109,11 +118,12 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
     <div className="card"><Empty icon={<UsersThreeIcon />} title={`No one called “${q.trim() || 'that'}”${branch !== 'all' ? ` in ${branch}` : ''}`}
       action={<Btn v="secondary" onClick={clear}>Clear filters</Btn>}>Try the {branch === 'Kano' ? 'Lagos HQ' : 'other'} branch, check the spelling, or search by staff ID. People who have left are under Status: Left.</Empty></div>
   )
-  const more = (
+  const links = (
     <div className="row gsm wrap-row">
       <Btn v="secondary" size="sm" icon={<TreeStructureIcon />} onClick={() => nav('/hr/staff/org')}>Org chart</Btn>
       <Btn v="secondary" size="sm" icon={<FileArrowUpIcon />} onClick={() => nav('/hr/staff/import')}>Import from a spreadsheet</Btn>
       <Btn v="secondary" size="sm" icon={<UserCheckIcon />} onClick={() => nav('/hr/staff/accounts')}>Account requests</Btn>
+      <Btn v="secondary" size="sm" icon={<FileTextIcon />} onClick={() => nav('/hr/staff/contracts')}>Contracts</Btn>
     </div>
   )
 
@@ -144,7 +154,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
             <Badge tone={m.tone}>{m.status}</Badge>
           </button>
         ))}
-        <div className="lrow"><span className="small c2 num">{tab === 'new' ? `${rows.length} joined this month` : 'Showing 1–11 of 214 · Page 1 of 20'}</span></div>
+        <div className="lrow"><span className="small c2 num">{tab === 'new' ? `${rows.length} joined this month` : anyFilter ? `${rows.length} found` : `Showing 1–11 of ${total} · Page 1 of 20`}</span></div>
       </div>
     )
   } else {
@@ -155,7 +165,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
           <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Branch</th><th>Grade</th><th>Joined</th><th>Status</th></tr></thead>
           <tbody>
             {rows.map((m) => (
-              <tr key={m.id} className={cx('click', tab === 'new' && m.id === 'bello' && added && 'sel')} tabIndex={0} onClick={() => go(m.id)} onKeyDown={(e) => { if (e.key === 'Enter') go(m.id) }}>
+              <tr key={m.id} className={cx('click', tab === 'new' && m.id === added && 'sel')} tabIndex={0} onClick={() => go(m.id)} onKeyDown={(e) => { if (e.key === 'Enter') go(m.id) }}>
                 <td><Who initials={m.initials} name={m.name} sub={m.title} /></td>
                 <td className="num">{m.staffId}</td><td>{m.dept}</td><td>{m.branch}</td><td className="num nowrap">{m.grade}</td><td className="num">{m.joined}</td>
                 <td><Badge tone={m.tone}>{m.status}</Badge></td>
@@ -163,7 +173,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
             ))}
           </tbody>
         </table>
-        {tab === 'all' && !anyFilter && <TableFoot left="Showing 1–11 of 214" page="Page 1 of 20" onPage={() => h.toast('This prototype shows the first page of staff, A to Z.')} />}
+        {tab === 'all' && !anyFilter && <TableFoot left={`Showing 1–11 of ${total}`} page="Page 1 of 20" onPage={() => h.toast('This prototype shows the first page of staff, A to Z.')} />}
       </div>
     )
   }
@@ -177,7 +187,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
           <p className="small c2">{SUB}</p>
           <StaffTabs tab={tab} />
           {filters}
-          {more}
+          {links}
           {body}
           <Btn block icon={<PlusIcon />} onClick={() => nav('/hr/staff/add')}>Add staff</Btn>
         </section>
@@ -189,7 +199,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
       <StaffTabs tab={tab} />
       {tab !== 'leaving' && <div className="row gsm hr-toolbar"><div className="grow">{filters}</div>{actions}</div>}
       {body}
-      {tab === 'all' && more}
+      {tab === 'all' && links}
     </Page>
   )
 }
@@ -204,6 +214,8 @@ function useChg(c: ChangeReq | undefined) {
 }
 
 function ChangesPage({ selected }: { selected?: string }) {
+  const h0 = useHr()
+  const more = addedStaff(h0.s.flags).filter((x) => x.id !== 'bello').length
   const mobile = useIsMobile()
   const nav = useNavigate()
   const loading = useLoading()
@@ -229,7 +241,7 @@ function ChangesPage({ selected }: { selected?: string }) {
     )
   }
   return (
-    <Page title="Staff" sub={SUB}>
+    <Page title="Staff" sub={subLine(more)}>
       <StaffTabs tab="changes" />
       <div className="ap-grid">
         {loading ? <Skeleton lines={3} kind="list" /> : list}
@@ -368,8 +380,9 @@ export function StaffProfile() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [menu, setMenu] = useState(false)
-  const row = [...STAFF, ...STAFF_NEW].find((x) => x.id === id)
+  const row = [...STAFF, ...newStaff(h.s.flags)].find((x) => x.id === id)
   if (!row) return <Navigate to="/hr/staff" replace />
+  const rec = h.get<AddedStaff>(`staff:${id}`)
   const halima = id === 'halima'
   const tab = (halima ? (q.get('tab') as ProfileTab) : 'overview') || 'overview'
   const bankDec = h.dec('bank-halima')
@@ -405,10 +418,13 @@ export function StaffProfile() {
     body = (
       <div className="hr-profile-grid">
         <div className="stack glg">
-          <InfoCard title="Job" rows={[['Position', row.title], ['Department · branch', `${row.dept} · ${row.branch}`], ['Grade', row.grade], ['Joined', row.joined]]} />
+          <InfoCard title="Job" rows={[['Position', row.title], ['Department · branch', `${row.dept} · ${row.branch}`], ['Grade', row.grade], ...(rec ? [['Line manager', rec.manager] as [ReactNode, ReactNode]] : []), [row.status === 'Starting soon' ? 'Starts' : 'Joined', row.joined]]} />
+          {rec && <InfoCard title="Personal" rows={[['Phone', rec.phone.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')], ...(rec.email ? [['Personal email', rec.email.replace(/^(.).*@/, '$1•••••@')] as [ReactNode, ReactNode]] : []), ['Date of birth', <ShowValue key="dob" masked={`••/••/${rec.dob.slice(6)}`} value={rec.dob} what={`${rec.first}’s date of birth`} />], ['State of origin', rec.state]]} />}
+          <ContractCard id={row.id} />
           <MemosOnFile id={row.id} />
         </div>
-        <Alert tone="info">This prototype shows Halima Bello’s full record. Open her profile to see every tab.</Alert>
+        {rec ? <InfoCard title="Record complete?"><TickList items={[[true, `Record added ${rec.at}`], [false, 'Account not activated yet'], [false, 'BVN and NIN'], [false, 'Bank account'], [false, 'Pension and tax ID'], [false, '2 guarantor forms']]} /></InfoCard>
+          : <Alert tone="info">This prototype shows Halima Bello’s full record. Open her profile to see every tab.</Alert>}
       </div>
     )
   } else if (tab === 'overview') {
@@ -423,6 +439,7 @@ export function StaffProfile() {
         <div className="stack glg">
           <InfoCard title="Right now" rows={rowsOf(o.now)} />
           <InfoCard title="Record complete?"><TickList items={o.complete} /></InfoCard>
+          <ContractCard id="halima" />
           <MemosOnFile id="halima" />
         </div>
       </div>
@@ -583,21 +600,37 @@ function History() {
 }
 
 /* ---------------- Add staff (H2 · 13 – 14) ---------------- */
+const BELLO = { first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', where: 'Operations · Lagos HQ', manager: 'Bala Usman', grade: 'Grade 3 · Step 2', start: '01/12/2026', probation: '6' }
+const BLANK = { first: '', last: '', phone: '+234 ', email: '', dob: '', state: '', position: '', where: '', manager: '', grade: '', start: '', probation: '6' }
+const DEPTS = ['Operations', 'Sales', 'Finance', 'Human resources', 'Management']
 export function AddStaff() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [f, setF] = useState({ first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', where: 'Operations · Lagos HQ', manager: 'Bala Usman', grade: 'Grade 2 · Step 1', start: '01/12/2026', probation: '6 months' })
+  const bello = !h.get('staff:bello')
+  // The designed example (Bello Sule) fills the form the first time. After that it opens empty.
+  const [f, setF] = useState(bello ? BELLO : BLANK)
   const [tried, setTried] = useState(false)
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v })
-  const req = (k: keyof typeof f) => (tried && !f[k].trim() ? 'This is needed.' : undefined)
+  const phoneOk = /^\+234\d{10}$/.test(f.phone.replace(/\s/g, ''))
+  const mailOk = !f.email.trim() || /^\S+@\S+\.\S+$/.test(f.email.trim())
+  const born = parseDate(f.dob)
+  const old = !!born && born <= new Date(2008, 11, 21)
+  const err = (k: keyof typeof f, msg: string) => (tried && !f[k].trim() ? msg : undefined)
+  const isBello = bello && `${f.first} ${f.last}`.trim().toLowerCase() === 'bello sule'
+  const staffId = isBello ? 'MCG-0265' : nextStaffId(h.s.flags)
+  const first = f.first.trim() || 'They'
   const save = () => {
     setTried(true)
-    if (Object.values(f).some((v) => !v.trim())) return
-    h.put('added:bello', true)
-    h.toast({ text: `${f.first} ${f.last} added as MCG-0265. His invite has gone out by SMS.`, action: { label: 'Open profile', onClick: () => nav('/hr/staff/bello') } })
-    nav('/hr/staff?tab=new')
+    if (Object.entries(f).some(([k, v]) => k !== 'email' && !v.trim()) || !phoneOk || !mailOk || !old) return
+    const id = isBello ? 'bello' : `n${staffId.slice(4)}`
+    const [dept, branch] = f.where.split(' · ')
+    const rec: AddedStaff = { id, staffId, first: f.first.trim(), last: f.last.trim(), phone: f.phone.trim(), email: f.email.trim(), dob: f.dob, state: f.state, position: f.position.trim(), dept, branch, manager: f.manager, grade: f.grade, start: f.start, probation: f.probation, at: stampOn(CONTRACT_TODAY), t: Date.now() }
+    h.put(`staff:${id}`, rec)
+    h.toast({ text: `${rec.first} ${rec.last} added as ${staffId}. The invite has gone out by SMS.`, action: { label: 'Open profile', onClick: () => nav(`/hr/staff/${id}`) } })
+    nav(`/hr/staff?tab=new&added=${id}`)
   }
+  const end = (n: number) => (f.start ? ` · ends ${addMonths(f.start, n)}` : '')
   const buttons = <><Btn v="secondary" onClick={() => nav('/hr/staff')}>Cancel</Btn><Btn onClick={save}>Save and send invite</Btn></>
   return (
     <Page title="Add staff" back="/hr/staff" backLabel="Staff" width="form" sub="For someone joining without going through Recruitment. Onboarding and payroll checks start as soon as you save."
@@ -605,29 +638,29 @@ export function AddStaff() {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">About them</h2>
         <div className="form-grid">
-          <Field label="First name" required value={f.first} onChange={set('first')} error={req('first')} />
-          <Field label="Last name" required value={f.last} onChange={set('last')} error={req('last')} />
-          <Field label="Phone" required value={f.phone} onChange={set('phone')} inputMode="tel" error={req('phone')} />
-          <Field label="Personal email" optional value={f.email} onChange={set('email')} type="email" />
-          <DateField label="Date of birth" required dob value={f.dob} onChange={set('dob')} error={req('dob')} />
-          <Select label="State of origin" required value={f.state} onChange={set('state')} options={['Kano', 'Lagos', 'Oyo', 'Kaduna', 'Enugu', 'Rivers'].map((x) => ({ value: x, label: x }))} />
+          <Field label="First name" required value={f.first} onChange={set('first')} error={err('first', 'Enter their first name.')} />
+          <Field label="Last name" required value={f.last} onChange={set('last')} error={err('last', 'Enter their last name.')} />
+          <Field label="Phone" required value={f.phone} onChange={set('phone')} inputMode="tel" help="They get their invite here" error={tried && !phoneOk ? 'Enter +234 and the 10 digits after it.' : undefined} />
+          <Field label="Personal email" optional value={f.email} onChange={set('email')} type="email" error={tried && !mailOk ? 'Enter an email like name@example.com.' : undefined} />
+          <DateField label="Date of birth" required dob value={f.dob} onChange={set('dob')} error={err('dob', 'Select their date of birth.') ?? (tried && !old ? 'They must be 18 or older.' : undefined)} />
+          <Select label="State of origin" required value={f.state} onChange={set('state')} options={STATE_OPTIONS} error={err('state', 'Select a state.')} />
         </div>
       </section>
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Job</h2>
         <div className="form-grid">
-          <Field label="Position" required value={f.position} onChange={set('position')} error={req('position')} />
-          <Select label="Department · branch" required value={f.where} onChange={set('where')} options={['Operations · Lagos HQ', 'Operations · Kano', 'Sales · Lagos HQ', 'Sales · Kano', 'Finance · Lagos HQ', 'Human resources · Lagos HQ'].map((x) => ({ value: x, label: x }))} />
-          <Select label="Line manager" required value={f.manager} onChange={set('manager')} options={['Bala Usman', 'Ngozi Eze', 'Chidi Nwosu', 'Funke Adeyemi'].map((x) => ({ value: x, label: x }))} />
-          <Select label="Grade" required value={f.grade} onChange={set('grade')} help="Pay comes from the grade" options={['Grade 2 · Step 1', 'Grade 3 · Step 1', 'Grade 4 · Step 1', 'Grade 5 · Step 1'].map((x) => ({ value: x, label: x }))} />
-          <DateField label="Start date" required value={f.start} onChange={set('start')} error={req('start')} />
-          <Select label="Probation" required value={f.probation} onChange={set('probation')} options={[{ value: '6 months', label: '6 months · ends 01/06/2027' }, { value: '3 months', label: '3 months · ends 01/03/2027' }]} />
+          <Field label="Position" required value={f.position} onChange={set('position')} error={err('position', 'Enter their position.')} />
+          <Select label="Department · branch" required value={f.where} onChange={set('where')} options={DEPTS.flatMap((d) => ['Lagos HQ', 'Kano'].map((b) => `${d} · ${b}`)).map((x) => ({ value: x, label: x }))} error={err('where', 'Select a department.')} />
+          <Select label="Line manager" required value={f.manager} onChange={set('manager')} options={['Bala Usman', 'Ngozi Eze', 'Chidi Nwosu', 'Funke Adeyemi', 'Adebayo Okafor'].map((x) => ({ value: x, label: x }))} error={err('manager', 'Select a line manager.')} />
+          <Select label="Grade" required value={f.grade} onChange={set('grade')} help="Pay comes from the grade" options={Object.entries(GRADE_STEPS).flatMap(([g, st]) => st.map((_, i) => ({ value: `${g} · Step ${i + 1}`, label: `${g} · Step ${i + 1}` })))} error={err('grade', 'Select a grade.')} />
+          <DateField label="Start date" required value={f.start} onChange={set('start')} error={err('start', 'Select their start date.')} />
+          <Select label="Probation" required value={f.probation} onChange={set('probation')} options={[{ value: '6', label: `6 months${end(6)}` }, { value: '3', label: `3 months${end(3)}` }, { value: 'none', label: 'No probation' }]} />
         </div>
       </section>
       <Alert tone="info" title="When you save">
         <ul className="bullets">
-          <li>Staff ID MCG-0265 is given</li><li>He gets an invite by SMS to activate his account</li>
-          <li>Onboarding checklist starts: BVN, NIN, bank, pension, tax ID, guarantors</li><li>He can’t be paid until the payroll checks pass</li>
+          <li>Staff ID {staffId} is given</li><li>{first} {f.first.trim() ? 'gets' : 'get'} an invite by SMS to activate their account</li>
+          <li>Onboarding checklist starts: BVN, NIN, bank, pension, tax ID, guarantors</li><li>A contract is made for you to send or record as signed</li><li>They can’t be paid until the contract is signed and the payroll checks pass</li>
         </ul>
       </Alert>
     </Page>
@@ -723,6 +756,7 @@ export function AccountRequests() {
   const [decline, setDecline] = useState<(typeof ACC_WAITING)[number] | null>(null)
   const decOf = (id: string) => h.get<AccDecision>(`acc:${id}`)
   const waiting = ACC_WAITING.filter((a) => !decOf(a.id))
+  const invited = [...addedStaff(h.s.flags).filter((a) => a.id !== 'bello').reverse().map((a) => { const r = addedRow(a); return [r.initials, r.name, `${r.title} · ${r.branch}`, `Invited ${a.at.slice(0, 10)}`] }), ...ACC_INVITED]
   const newlyApproved = ACC_WAITING.filter((a) => decOf(a.id)?.status === 'approved')
   const newlyDeclined = ACC_WAITING.filter((a) => decOf(a.id)?.status === 'declined')
   const approve = (a: (typeof ACC_WAITING)[number]) => {
@@ -737,7 +771,7 @@ export function AccountRequests() {
     h.toast(`${decline.name}’s account was declined. ${decline.name.split(' ')[0]} gets an email with your reason.`)
     setDecline(null)
   }
-  const tabs = <RouteTabs value={tab} base="/hr/staff/accounts" tabs={[{ value: 'waiting', label: 'Waiting', count: waiting.length }, { value: 'approved', label: 'Approved' }, { value: 'declined', label: 'Declined' }, { value: 'invited', label: 'Invited, not started', count: 2 }]} />
+  const tabs = <RouteTabs value={tab} base="/hr/staff/accounts" tabs={[{ value: 'waiting', label: 'Waiting', count: waiting.length }, { value: 'approved', label: 'Approved' }, { value: 'declined', label: 'Declined' }, { value: 'invited', label: 'Invited, not started', count: invited.length }]} />
   const sub = 'People who activated their invite and are waiting for you. Check the details match before you approve.'
   let body: ReactNode
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
@@ -790,7 +824,7 @@ export function AccountRequests() {
     )
   } else {
     body = (
-      <div className="list card flush">{ACC_INVITED.map((r) => (
+      <div className="list card flush">{invited.map((r) => (
         <div key={r[1]} className="lrow"><Avatar initials={r[0]} size="sm" /><span className="t"><span className="n">{r[1]}</span><span className="s num">{r[2]} · {r[3]}</span></span>
           <Btn v="secondary" size="sm" onClick={() => h.toast(`Invite sent to ${r[1]} again by SMS and email.`)}>Send again</Btn></div>
       ))}</div>

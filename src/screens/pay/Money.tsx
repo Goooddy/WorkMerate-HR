@@ -7,7 +7,8 @@ import { HandCoinsIcon, PiggyBankIcon, LockIcon, MoneyIcon } from '@phosphor-ico
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { DECIDE_TEXT, usePay } from './state'
+import { DECIDE_TEXT, halimaRent, usePay } from './state'
+import { payeWith } from './Reliefs'
 import { Instalments, RunningLoan, isLoan, loanLedger, paidOutLoans } from './LoanBook'
 import { LOAN_TONE, earlyPays } from '../../data/loans'
 import { DecisionPage, Issue, PayTable, ResultPage, Section, Totals, Two, TwoCol } from './parts'
@@ -473,29 +474,47 @@ export function CoopDecember() {
 }
 
 /* ================= Staff changes that affect pay (F11) ================= */
-interface RentCfg { name: string; first: string; staff: string; sent: string; rent: string; relief: string; paye?: [string, string]; landlord: string; address: string; stateNote: string; proof: string }
+interface RentCfg { name: string; first: string; staff: string; sent: string; rent: string; relief: string; paye?: [string, string]; landlord: string; address: string; stateNote: string; proof: string; dates?: string }
 const RENT: Record<string, RentCfg> = {
   halima: { name: 'Halima Bello', first: 'Halima', staff: 'Halima Bello · MCG-0187 · Operations, Kano', sent: '05/12/2026, 18:52', rent: '₦900,000.00', relief: '₦180,000.00', paye: ['₦31,554.50', '₦34,254.50'], landlord: 'Alhaji Musa Danladi', address: '14 Zoo Road, Nassarawa, Kano', stateNote: 'Kano State, so her PAYE stays with Kano', proof: 'Tenancy agreement 2027.pdf · PDF · 840 KB' },
   kemi: { name: 'Kemi Adebayo', first: 'Kemi', staff: 'Kemi Adebayo · MCG-0233 · Operations, Lagos HQ', sent: '17/12/2026, 14:05', rent: '₦1,800,000.00', relief: '₦360,000.00', landlord: 'Mrs Funmi Adeleke', address: '7 Bode Thomas Street, Surulere, Lagos', stateNote: 'Lagos State, so her PAYE stays with Lagos', proof: 'Tenancy agreement 2027.pdf · PDF · 1.1 MB' },
 }
 type RentDec = { status: 'approved' | 'rejected'; text: string; at: string }
+/** Halima's own claim in this demo replaces the story's figures, and payroll's answer lands on it. */
+function useRent(who: string) {
+  const p = usePay()
+  const req = who === 'halima' ? halimaRent(p.s) : undefined
+  const base = RENT[who]
+  const d = req?.data ?? {}
+  const tax = req && payeWith(p.s, 'halima', req)
+  const c: RentCfg | undefined = base && req ? { ...base, sent: String(d.sentAt ?? base.sent), rent: naira(Number(d.rent)), relief: naira(Number(d.relief)), paye: tax ? [naira(tax.now), naira(tax.was)] : base.paye, landlord: String(d.landlord ?? base.landlord), address: String(d.addr ?? base.address), proof: String(d.proof ?? base.proof), dates: d.from ? `${d.from} – ${d.to}` : undefined } : base
+  const flag = base ? p.get<RentDec>(rentFlag(who)) : undefined
+  const dec: RentDec | undefined = req ? (req.status === 'waiting' ? undefined : flag?.status === req.status ? flag : { status: req.status === 'approved' ? 'approved' : 'rejected', text: req.status === 'approved' ? 'Tenancy agreement checked. Applied for 2027.' : req.rejectReason ?? '', at: '08/12/2026, 10:40' }) : flag
+  const decide = (status: RentDec['status'], text: string) => {
+    p.put(rentFlag(who), { status, text, at: who === 'halima' ? '08/12/2026, 10:40' : '21/12/2026, 10:40' } satisfies RentDec)
+    if (who !== 'halima') return
+    const data = { ...d, minute: text || undefined, autoDecide: undefined, decideAt: undefined }
+    if (req) p.updateRequest(req.id, { status, rejectReason: status === 'rejected' ? text : req.rejectReason, decidedAt: '08/12/2026', data })
+    else p.addRequest({ id: 'RR-0512', persona: 'halima', type: 'rent', title: 'Rent relief', sub: 'Yearly rent ₦900,000 · sent 05/12', status, created: '05/12/2026', decidedAt: '08/12/2026', to: '/requests/RR-0512', rejectReason: status === 'rejected' ? text : undefined, data: { rent: 900000, relief: 180000, landlord: RENT.halima.landlord, addr: RENT.halima.address, from: '01/01/2027', to: '31/12/2027', proof: 'Tenancy agreement 2027.pdf', sentAt: RENT.halima.sent, minute: text || undefined } })
+  }
+  return { p, c, dec, decide }
+}
 const rentFlag = (who: string) => (who === 'kemi' ? 'rent:kemi' : 'rent:halima')
 
 export function RentCheck() {
   const { who = '' } = useParams()
-  const c = RENT[who]
-  const p = usePay()
+  const { p, c, dec, decide } = useRent(who)
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [minute, setMinute] = useState('Tenancy agreement checked. Applied for 2027.')
   if (!c || p.chidi || p.md) return <Navigate to="/payroll/approvals" replace />
-  if (p.get(rentFlag(who))) return <Navigate to={`/payroll/approvals/rent/${who}/done`} replace />
-  const accept = () => { p.put(rentFlag(who), { status: 'approved', text: minute.trim(), at: who === 'halima' ? '08/12/2026, 10:40' : '21/12/2026, 10:40' } satisfies RentDec); nav(`/payroll/approvals/rent/${who}/done`, { replace: true }) }
+  if (dec) return <Navigate to={`/payroll/approvals/rent/${who}/done`} replace />
+  const accept = () => { decide('approved', minute.trim()); nav(`/payroll/approvals/rent/${who}/done`, { replace: true }) }
   const btns = <><Btn v="secondary" block={mobile} onClick={() => nav(`/payroll/approvals/rent/${who}/no`)}>Not accepted</Btn><Btn block={mobile} onClick={accept}>Accept and apply</Btn></>
   return (
     <Page title={`Rent relief · ${c.name}`} back="/payroll/approvals" backLabel="Approvals" sub={<span className="num">Sent {c.sent} · counts only after payroll checks the document</span>} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <div className="pay-minis">
-        <div className="card stack g2xs pay-mini"><span className="small c2">Yearly rent</span><span className="h3 num">{c.rent}</span><span className="small c2 num">01/01/2027 – 31/12/2027</span></div>
+        <div className="card stack g2xs pay-mini"><span className="small c2">Yearly rent</span><span className="h3 num">{c.rent}</span><span className="small c2 num">{c.dates ?? '01/01/2027 – 31/12/2027'}</span></div>
         <div className="card stack g2xs pay-mini"><span className="small c2">Rent relief</span><span className="h3 num">{c.relief} a year</span><span className="small c2">20% of rent · the most is ₦500,000.00</span></div>
         <div className="card stack g2xs pay-mini"><span className="small c2">Her PAYE (income tax) a month</span><span className="h3 num">{c.paye ? c.paye[0] : 'Worked out in January'}</span><span className="small c2 num">{c.paye ? `Was ${c.paye[1]} · from her January 2027 pay` : 'From her January 2027 pay run'}</span></div>
       </div>
@@ -503,7 +522,7 @@ export function RentCheck() {
         <div className="list card flush">
           <Issue tone="success" title="Her name is on the agreement" sub="Matches her HR record" count="Checked" />
           <Issue tone="success" title="The address is where she lives" sub={c.stateNote} count="Checked" />
-          <Issue tone="success" title="The dates cover 2027" sub="01/01/2027 – 31/12/2027" count="Checked" />
+          <Issue tone="success" title="The dates cover 2027" sub={c.dates ?? '01/01/2027 – 31/12/2027'} count="Checked" />
         </div>
       } aside={<Details variant="stacked-boxed" rows={[['Staff', c.staff], ['Landlord or agent', c.landlord], ['Address', c.address], ['Proof', c.proof]]} />} />
       <Field label="Minute (she sees it)" multiline value={minute} onChange={setMinute} maxLength={500} />
@@ -513,22 +532,19 @@ export function RentCheck() {
 }
 export function RentNo() {
   const { who = '' } = useParams()
-  const c = RENT[who]
-  const p = usePay()
+  const { c, decide } = useRent(who)
   const nav = useNavigate()
   if (!c) return <Navigate to="/payroll/approvals" replace />
   return <DecisionPage title="Rent relief not accepted" back={`/payroll/approvals/rent/${who}`} backLabel={`Rent relief · ${c.name}`} label="Why can’t you accept it?" required
     text={`${c.first} sees your reason word for word and can upload again. Her tax stays the same until a document is accepted.`} value="The receipt doesn’t show your name or the rent period." button="Not accepted" danger
-    onDone={(t) => { p.put(rentFlag(who), { status: 'rejected', text: t, at: who === 'halima' ? '08/12/2026, 10:40' : '21/12/2026, 10:40' } satisfies RentDec); nav(`/payroll/approvals/rent/${who}/done`, { replace: true }) }} />
+    onDone={(t) => { decide('rejected', t); nav(`/payroll/approvals/rent/${who}/done`, { replace: true }) }} />
 }
 export function RentDone() {
   const { who = '' } = useParams()
-  const c = RENT[who]
-  const p = usePay()
-  const d = c ? p.get<RentDec>(rentFlag(who)) : undefined
+  const { p, c, dec: d } = useRent(who)
   if (!c || !d) return <Navigate to="/payroll/approvals" replace />
   if (d.status === 'approved') return <ResultPage title="Rent relief applied" head="Rent relief applied" text={`${c.relief} a year comes off ${c.first}’s taxable pay from her January 2027 pay. She has been told.`}
-    rows={[...(c.paye ? [['Her PAYE a month', `${c.paye[0]} (was ${c.paye[1]}) while she pays NHF`] as [string, string]] : []), ['Your minute', d.text || 'No minute'], ['Checked', d.at], ['Next year', 'She uploads proof of her 2028 rent by 31/12/2027']]}
+    rows={[...(c.paye ? [['Her PAYE a month', `${c.paye[0]} (was ${c.paye[1]})${p.f['halima:nhf'] === 'stopped' ? '' : ' while she pays NHF'}`] as [string, string]] : []), ['Your minute', d.text || 'No minute'], ['Checked', d.at], ['Next year', 'She uploads proof of her 2028 rent by 31/12/2027']]}
     back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not applied" tone="error" head="Rent relief not applied" text={`${c.first}’s tax stays the same for now. She has your reason and can upload again.`}
     rows={[['Your reason', d.text], ['Decided', d.at]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />

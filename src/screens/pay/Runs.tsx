@@ -12,13 +12,14 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { BANKS, LEAVERS, LOOK_AT, ONE_OFFS, PAST_RUNS, PFAS, REGISTER, RUN_NOTE, RUN_TOTALS } from '../../data/pay'
 import { usePay } from './state'
+import { slipName, slipState, slipsOf } from '../../data/payroll'
 import { Issue, PayTable, ResultPage, Section, Stepper, Totals, Two, TwoCol, runSteps } from './parts'
 import { CORR_ROWS, SettleRows } from './Approvals'
 
 /* ---------------- Tabs shared by the three lists ---------------- */
-function RunTabs({ value }: { value: 'runs' | 'oneoff' | 'leavers' }) {
+export function RunTabs({ value }: { value: 'runs' | 'payslips' | 'oneoff' | 'leavers' }) {
   const nav = useNavigate()
-  return <Tabs value={value} onChange={(v) => nav(v === 'runs' ? '/payroll/runs' : `/payroll/runs/${v}`)} tabs={[{ value: 'runs', label: 'Pay runs' }, { value: 'oneoff', label: 'One-off payments' }, { value: 'leavers', label: 'Leavers' }]} />
+  return <Tabs value={value} onChange={(v) => nav(v === 'runs' ? '/payroll/runs' : `/payroll/runs/${v}`)} tabs={[{ value: 'runs', label: 'Pay runs' }, { value: 'payslips', label: 'Single payslips' }, { value: 'oneoff', label: 'One-off payments' }, { value: 'leavers', label: 'Leavers' }]} />
 }
 
 const STATUS: Record<string, [string, string]> = {
@@ -497,6 +498,8 @@ export function NovRun() {
 }
 
 export function JanRun() {
+  const p = usePay()
+  const out = slipsOf(p.f).filter((x) => x.month === '2027-01' && ['Done', 'Waiting', 'Reversal waiting'].includes(slipState(p.f, x)))
   const look: [string, string][] = [
     ['Rent relief starts · Halima Bello', 'Rent ₦900,000.00 a year, tenancy agreement checked 08/12/2026. Relief ₦180,000.00 a year.'],
     ['National Housing Fund (NHF) stopped · Halima Bello', 'She chose to stop from January (recorded 05/12/2026). −₦3,875.00 a month.'],
@@ -508,6 +511,7 @@ export function JanRun() {
   return (
     <Page title="Pay run · January 2027" back="/payroll/runs" backLabel="Pay runs">
       <p className="body c2 num">Checked 21/01/2027, 08:05 · 0 to fix · 6 to look at</p>
+      {out.length > 0 && <Alert tone="info" title="Paid by a single payslip">{out.map((x) => slipName(p.f, x)).join(', ')} {out.length === 1 ? 'isn’t' : 'aren’t'} paid again in this run.</Alert>}
       <Alert tone="success" title="No issues to fix"><span className="num">207 staff checked on 21/01/2027, 08:05. Pay date Monday 25/01/2027.</span></Alert>
       <TwoCol
         main={<Section title="Look at these · 6"><div className="stack gxs">{look.map(([t, s]) => <Issue key={t} tone="warning" title={t} sub={s} count="1 staff" />)}</div></Section>}

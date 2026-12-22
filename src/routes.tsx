@@ -11,6 +11,8 @@ import { CooperativePage } from './screens/coop/Cooperative'
 import { PayslipsPage, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
 import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
 import { PersonalDetails, ChangeDetails, PhoneOutcome } from './screens/me/Details'
+import { ClaimRelief, TaxReliefs } from './screens/pay/Reliefs'
+import { MyContract } from './screens/hr/Contracts'
 import { MeRentRelief, TaxIds, JobPage, MemosPage, OldMemo, Documents, UploadMedical } from './screens/me/MyFile'
 import { AssetsPage, ReportAsset, InsurancePage, AddFamily, FamilySent, FamilyOutcome, ExpensesPage, PassportPage, PassportMonth, ReferPage, ReferralsPage, ResignPage, LeavingPage, ExitSurvey, ExitSurveyDone, FinalSettlement, PensionAfter } from './screens/me/MoreMe'
 import { SettingsPage, SecurityPage, ChangePassword, PrivacyPage, LocationConsent, AskQuestion, AskAnswer, AskSent, SignOutNow } from './screens/me/Settings'
@@ -77,8 +79,11 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/me/pension/extra', element: <ExtraPension /> },
   { path: '/me/nhf', element: <NhfPage /> },
   { path: '/me/rent-relief', element: <MeRentRelief /> },
+  { path: '/me/tax-reliefs', element: <TaxReliefs /> },
+  { path: '/me/tax-reliefs/:kind', element: <ClaimRelief /> },
   { path: '/me/tax-id', element: <TaxIds /> },
   { path: '/me/job', element: <JobPage /> },
+  { path: '/me/contract', element: <MyContract /> },
   { path: '/memos', element: <MemosPage /> },
   { path: '/memos/old/:id', element: <OldMemo /> },
   { path: '/me/documents', element: <Documents /> },

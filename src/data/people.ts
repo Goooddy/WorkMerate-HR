@@ -43,7 +43,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: true, newStarter: false, leaving: false,
   },
   kunle: {
-    id: 'kunle', first: 'Kunle', last: 'Adebisi', initials: 'KA', staffId: 'MCG-0142',
+    id: 'kunle', first: 'Kunle', last: 'Adebisi', initials: 'KA', staffId: 'MCG-0149',
     title: 'Sales officer', dept: 'Sales', location: 'Head office, Lagos',
     manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'kunle.adebisi@mcgeorgeconsulting.com', personalEmail: 'kunle.adebisi@gmail.com',
@@ -52,7 +52,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: false, newStarter: false, leaving: false,
   },
   tunde: {
-    id: 'tunde', first: 'Tunde', last: 'Bakare', initials: 'TB', staffId: 'MCG-0096',
+    id: 'tunde', first: 'Tunde', last: 'Bakare', initials: 'TB', staffId: 'MCG-0166',
     title: 'Sales officer', dept: 'Sales', location: 'Kano branch',
     manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'tunde.bakare@mcgeorgeconsulting.com', personalEmail: 'tunde.bakare@gmail.com',
@@ -71,7 +71,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   // E20 · 01 (Figma 17/12): Peace Uche, whose probation Ngozi and HR confirmed.
   peace: {
-    id: 'peace', first: 'Peace', last: 'Uche', initials: 'PU', staffId: 'MCG-0246',
+    id: 'peace', first: 'Peace', last: 'Uche', initials: 'PU', staffId: 'MCG-0262',
     title: 'Sales officer', dept: 'Sales', location: 'Head office, Lagos',
     manager: 'Ngozi Eze', managerTitle: 'Head of Sales',
     email: 'peace.uche@mcgeorgeconsulting.com', personalEmail: 'peace.uche@gmail.com',
@@ -91,7 +91,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   // Heads of department (Figma: Role · Head of department). Ngozi carries Home, Team, Hiring and Memos;
   // Bala (Halima's manager) carries Approvals and Performance.
   ngozi: {
-    id: 'ngozi', first: 'Ngozi', last: 'Eze', initials: 'NE', staffId: 'MCG-0021',
+    id: 'ngozi', first: 'Ngozi', last: 'Eze', initials: 'NE', staffId: 'MCG-0062',
     title: 'Head of Sales', dept: 'Sales', location: 'Lagos HQ',
     manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
     email: 'ngozi.eze@mcgeorgeconsulting.com', personalEmail: 'ngozi.eze@gmail.com',
@@ -100,7 +100,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: true, newStarter: false, leaving: false,
   },
   bala: {
-    id: 'bala', first: 'Bala', last: 'Usman', initials: 'BU', staffId: 'MCG-0034',
+    id: 'bala', first: 'Bala', last: 'Usman', initials: 'BU', staffId: 'MCG-0044',
     title: 'Head of Operations', dept: 'Operations', location: 'Kano branch',
     manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
     email: 'bala.usman@mcgeorgeconsulting.com', personalEmail: 'bala.usman@gmail.com',
@@ -120,7 +120,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   },
   // HR officer (recruitment) (Figma: Role · Recruiter and hiring manager). Her manager is Funke, who approves her leave.
   tolulope: {
-    id: 'tolulope', first: 'Tolulope', last: 'Ade', initials: 'TA', staffId: 'MCG-0158',
+    id: 'tolulope', first: 'Tolulope', last: 'Ade', initials: 'TA', staffId: 'MCG-0138',
     title: 'HR officer (recruitment)', dept: 'Human resources', location: 'Lagos HQ',
     manager: 'Funke Adeyemi', managerTitle: 'HR manager',
     email: 'tolulope.ade@mcgeorgeconsulting.com', personalEmail: 'tolulope.ade@gmail.com',
@@ -131,7 +131,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
   // Payroll and finance (Figma: Role · Payroll and finance). Ibrahim runs payroll; Chidi gives the finance review and
   // second approvals; the MD signs pay runs, final settlements and grade changes.
   ibrahim: {
-    id: 'ibrahim', first: 'Ibrahim', last: 'Musa', initials: 'IM', staffId: 'MCG-0048',
+    id: 'ibrahim', first: 'Ibrahim', last: 'Musa', initials: 'IM', staffId: 'MCG-0112',
     title: 'Payroll officer', dept: 'Finance', location: 'Lagos HQ',
     manager: 'Chidi Nwosu', managerTitle: 'Finance manager',
     email: 'ibrahim.musa@mcgeorgeconsulting.com', personalEmail: 'ibrahim.musa@gmail.com',
@@ -140,7 +140,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: true, newStarter: false, leaving: false,
   },
   chidi: {
-    id: 'chidi', first: 'Chidi', last: 'Nwosu', initials: 'CN', staffId: 'MCG-0019',
+    id: 'chidi', first: 'Chidi', last: 'Nwosu', initials: 'CN', staffId: 'MCG-0058',
     title: 'Finance manager', dept: 'Finance', location: 'Lagos HQ',
     manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
     email: 'chidi.nwosu@mcgeorgeconsulting.com', personalEmail: 'chidi.nwosu@gmail.com',
@@ -167,7 +167,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: false, newStarter: false, leaving: false,
   },
   yetunde: {
-    id: 'yetunde', first: 'Yetunde', last: 'Bakare', initials: 'YB', staffId: 'MCG-0071',
+    id: 'yetunde', first: 'Yetunde', last: 'Bakare', initials: 'YB', staffId: 'MCG-0097',
     title: 'Administrative officer', dept: 'Operations', location: 'Kano branch',
     manager: 'Bala Usman', managerTitle: 'Head of Operations',
     email: 'yetunde.bakare@mcgeorgeconsulting.com', personalEmail: '',
@@ -185,7 +185,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     coopMember: true, newStarter: false, leaving: false,
   },
   amaka: {
-    id: 'amaka', first: 'Amaka', last: 'Obi', initials: 'AO', staffId: 'MCG-0058',
+    id: 'amaka', first: 'Amaka', last: 'Obi', initials: 'AO', staffId: 'MCG-0089',
     title: 'Compliance officer', dept: 'HR', location: 'Lagos HQ',
     manager: 'Funke Adeyemi', managerTitle: 'HR manager',
     email: 'amaka.obi@mcgeorgeconsulting.com', personalEmail: '',

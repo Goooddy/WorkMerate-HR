@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   ClipboardTextIcon, CalendarBlankIcon, HandCoinsIcon, CertificateIcon, CurrencyNgnIcon, GraduationCapIcon, UserCircleIcon, HandPalmIcon, PencilSimpleIcon,
-  PiggyBankIcon, PlusIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, BankIcon,
+  PercentIcon, PiggyBankIcon, PlusIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, BankIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, Tabs, TextLink, useLoading } from '../../components/ui'
@@ -19,11 +19,12 @@ import { LoanStatus, PartnerStatus } from '../loans/Loans'
 import { CoopRequestStatus } from '../coop/CoopMore'
 import { WithdrawalStatus } from '../coop/Cooperative'
 import { RentStatus } from '../pay/Payslips'
+import { ReliefStatus } from '../pay/Reliefs'
 import { TrainingStatus, ExpenseStatus, ConcernStatus } from './NewRequests'
 
 const TYPE_ICON: Record<string, typeof ClipboardTextIcon> = {
   leave: CalendarBlankIcon, loan: HandCoinsIcon, advance: HandCoinsIcon, partner: HandCoinsIcon, letter: CertificateIcon, expense: CurrencyNgnIcon,
-  training: GraduationCapIcon, details: UserCircleIcon, bank: BankIcon, concern: HandPalmIcon, cooperative: PiggyBankIcon, withdrawal: PiggyBankIcon,
+  training: GraduationCapIcon, details: UserCircleIcon, bank: BankIcon, concern: HandPalmIcon, cooperative: PiggyBankIcon, withdrawal: PiggyBankIcon, rent: PercentIcon, relief: PercentIcon,
 }
 
 export function NewRequestSheet({ onClose }: { onClose: () => void }) {
@@ -189,6 +190,7 @@ export function RequestDetail() {
     case 'partner': return <PartnerStatus r={r} />
     case 'withdrawal': return <WithdrawalStatus r={r} />
     case 'rent': return <RentStatus r={r} />
+    case 'relief': return <ReliefStatus r={r} />
     case 'training': return <TrainingStatus r={r} />
     case 'expense': return <ExpenseStatus r={r} />
     case 'concern': return <ConcernStatus r={r} />

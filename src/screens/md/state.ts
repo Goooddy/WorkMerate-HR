@@ -8,7 +8,7 @@ import { MD_ITEMS, MD_NOTES_BASE, MD_DONE_ORDER, MD_DONE_EXTRA, type MdChoice, t
 import { HR_MD_ITEMS } from '../../data/hr'
 import { hrDecision, linkedRequest, mdState, type HrDecision } from '../hr/state'
 import { memoLog, stepOf } from '../../data/memos'
-import { decOf, flowState } from '../pay/state'
+import { decOf, flowState, liveApproval, liveInfo, liveKeys, sentOf } from '../pay/state'
 import { rget } from '../rec/state'
 import type { Offer } from '../rec/story'
 import type { Note } from '../../data/notifications'
@@ -80,6 +80,7 @@ export function waitingList(s: AppState): Wait[] {
   const f = s.flags
   const out: Wait[] = []
   for (const k of Object.keys(PAY_WAIT)) if (flowState(f, k) === 'md') out.push({ key: k, ...PAY_WAIT[k] })
+  for (const k of liveKeys(f)) if (flowState(f, k) === 'md') { const i = liveInfo(f, k)!; out.push({ key: k, group: 'Money', title: i.what, line: `${i.amount} · ${i.sub} · from Ibrahim Musa (payroll)`, badge: `Since ${sentOf(f, k)!.at.slice(0, 5)}`, tone: '', to: liveApproval(k, 'md'), icon: k.startsWith('rule-') ? 'grade' : 'run' }) }
   for (const it of MD_ITEMS) {
     if (it.section === 'Admin users' || !isWaiting(s, it)) continue
     out.push({ key: it.key, group: it.group, title: it.section === 'Memos' ? `Memo · ${it.title}` : it.title, line: it.line, badge: it.section === 'Memos' ? 'Sign' : it.since, tone: it.sinceTone ?? '', to: pathOf(it), icon: it.key })
@@ -109,6 +110,11 @@ export function doneList(s: AppState): DoneRow[] {
   for (const k of Object.keys(PAY_NAMES)) {
     const d = decOf(f, k, 'md')
     if (d) live.push({ key: k, title: PAY_NAMES[k][0], line: `${PAY_NAMES[k][1]} · ${d.status === 'approved' ? 'approved' : 'rejected'} ${d.at}`, badge: d.status === 'approved' ? 'Approved' : 'Rejected', tone: d.status === 'approved' ? 'success' : 'error', to: `/md/approvals/md-${k}/done` })
+  }
+  for (const k of liveKeys(f)) {
+    const d = decOf(f, k, 'md')
+    const i = liveInfo(f, k)
+    if (d && i) live.push({ key: k, title: i.what, line: `${i.amount} · ${d.status === 'approved' ? 'approved' : 'rejected'} ${d.at}`, badge: d.status === 'approved' ? 'Approved' : 'Rejected', tone: d.status === 'approved' ? 'success' : 'error', to: `${liveApproval(k, 'md')}/done` })
   }
   const decs = Object.keys(f).filter((k) => k.startsWith('md:dec:')).map((k) => [k.slice(7), f[k] as MdDec] as const).sort((a, b) => b[1].t - a[1].t)
   for (const [key, d] of decs) {

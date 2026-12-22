@@ -6,6 +6,7 @@ import {
   CheckCircleIcon, WarningCircleIcon, ChatTextIcon, UserPlusIcon, CaretRightIcon, LinkIcon, PlusIcon, BriefcaseIcon, UserListIcon, UserFocusIcon, CertificateIcon,
   FileTextIcon, ShieldCheckIcon,
 } from '@phosphor-icons/react'
+import { addedRow, addedStaff } from '../../data/contracts'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Field, Kpi, Select, Sheet, Skeleton, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -24,9 +25,12 @@ export function OnboardingPage() {
   const go: Record<string, string> = { 'Hauwa Sani': '/hr/staff/hauwa', 'Aisha Lawal': '/hr/onboarding/aisha' }
   // R12 · 02: once Tolulope hands Khadija over, she joins this list (shared recruitment flag).
   const h = useHr()
-  const rows = h.s.flags['rec:onb:khadija']
+  const added = addedStaff(h.s.flags).filter((a) => a.id !== 'bello').reverse()
+  added.forEach((a) => { go[`${a.first} ${a.last}`] = `/hr/staff/${a.id}` })
+  const mine = added.map((a) => { const r = addedRow(a), soon = r.status === 'Starting soon'; return { group: soon ? 'Starting soon' : 'In progress', name: r.name, sub: `${r.title}, ${r.branch} · ${soon ? 'starts' : 'started'} ${r.joined} · 1 of 7 tasks`, status: '1/7', tone: 'warning' as const } })
+  const rows = [...mine, ...(h.s.flags['rec:onb:khadija']
     ? [{ group: 'Starting soon', name: 'Khadija Umar', sub: 'Sales officer, Kano · starts 04/01/2027 · from Recruitment (Tolulope Ade)', status: 'New starter steps due 28/12', tone: 'warning' as const }, ...ONBOARDING]
-    : ONBOARDING
+    : ONBOARDING)]
   return (
     <Page title="Onboarding" sub="New starters, their checklists and the checks payroll needs." width="form">
       {loading ? <Skeleton lines={4} kind="list" /> : groups.map((g) => (

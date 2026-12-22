@@ -7,6 +7,9 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS, type Account } from '../../data/people'
 import type { Note } from '../../data/notifications'
+import { naira, stampOn } from '../../data/dates'
+import { addedStaff, contractOf } from '../../data/contracts'
+import { isRelief, reliefKind, RELIEF_NAME, rulesOf, ruleText, whoText, slipsOf, slipName, slipRef, MONTHS } from '../../data/payroll'
 
 export const PAY_SPACE_SUB = 'Pay runs, loans, remittances and journals'
 export const PAY_DECIDE_AFTER = 20000
@@ -30,6 +33,34 @@ export const FLOWS: Record<string, Who[]> = {
   leave: ['chidi'],
   grade: ['md'],
 }
+
+/** Flows people make in the prototype: salary rules (MD), single payslips and their reversals (Chidi, and the MD from
+ *  ₦250,000.00, like one-off payments). */
+export const MD_FROM = 250000
+const isLive = (key: string) => /^(rule|slip|slipback)-/.test(key)
+export const liveKeys = (f: Flags) => Object.keys(f).filter((k) => k.startsWith('pay:sent:') && isLive(k.slice(9))).map((k) => k.slice(9))
+export const flowKeys = (f: Flags) => [...Object.keys(FLOWS), ...liveKeys(f)]
+export function approversOf(f: Flags, key: string): Who[] {
+  if (FLOWS[key]) return FLOWS[key]
+  if (key.startsWith('rule-')) return ['md']
+  if (key.startsWith('slipback-')) return ['chidi']
+  if (key.startsWith('slip-')) return Number(sentOf(f, key)?.data?.net) >= MD_FROM ? ['chidi', 'md'] : ['chidi']
+  return []
+}
+/** What a live flow is about, for the approval lists, the bell and the stand-ins' messages. */
+export interface LiveInfo { what: string; sub: string; amount: string; word: string; to: string }
+export function liveInfo(f: Flags, key: string): LiveInfo | undefined {
+  const id = key.slice(key.indexOf('-') + 1)
+  if (key.startsWith('rule-')) {
+    const r = rulesOf(f).find((x) => x.id === id)
+    const stop = !!sentOf(f, key)?.data?.stop
+    return r && { what: `${stop ? 'Stop a salary rule' : 'Salary rule'} · ${r.name}`, sub: `${r.kind} · ${whoText(r.who)} · from ${stop ? 'the next pay run' : r.from}`, amount: ruleText(r), word: `${stop ? 'stopping ' : ''}the “${r.name}” rule`, to: `/payroll/structures/rules/${id}` }
+  }
+  const s = slipsOf(f).find((x) => x.id === id)
+  const back = key.startsWith('slipback-')
+  return s && { what: `${back ? 'Reverse a payslip' : 'Single payslip'} · ${slipName(f, s)}`, sub: `${MONTHS[s.month].label} · ${slipRef(id)}`, amount: naira(s.calc.net), word: `${back ? 'reversing ' : ''}${slipName(f, s)}’s single payslip`, to: `/payroll/runs/payslips/${id}` }
+}
+export const liveApproval = (key: string, who: Who) => `/${who === 'md' ? 'md' : 'payroll'}/approvals/live/${key}`
 
 /** What the stand-in decides and writes (Figma wording). */
 export const DECIDE_TEXT: Record<string, { chidi?: [string, string, string?]; md?: [string, string, string?] }> = {
@@ -63,7 +94,7 @@ export type FlowState = 'none' | 'chidi' | 'md' | 'approved' | 'rejected' | 'ret
 export function flowState(f: Flags, key: string): FlowState {
   const s = sentOf(f, key)
   if (!s) return 'none'
-  for (const who of FLOWS[key] ?? []) {
+  for (const who of approversOf(f, key)) {
     const d = decOf(f, key, who)
     if (!d) return who
     if (d.status !== 'approved') return d.status
@@ -115,7 +146,7 @@ export function usePay() {
   const decide = (key: string, who: Who, status: Dec['status'], text?: string) => {
     const sent = sentOf(f, key)
     if (!sent) return
-    put(`dec:${key}:${who}`, { status, text, at: DECIDE_TEXT[key]?.[who]?.[2] ?? '21/12/2026, 17:20', round: sent.round, t: Date.now() } satisfies Dec)
+    put(`dec:${key}:${who}`, { status, text, at: DECIDE_TEXT[key]?.[who]?.[2] ?? stampOn(), round: sent.round, t: Date.now() } satisfies Dec)
   }
   const waiting = waitingFor(s, md ? 'md' : chidi ? 'chidi' : 'ibrahim')
   const stage = runStage(f, account)
@@ -132,6 +163,20 @@ export function usePay() {
 }
 
 /* ---------------- What waits on whom ---------------- */
+/** The rent relief Halima claimed in this demo, if she has (her claim also waits here in the story). */
+export const halimaRent = (s: Pick<AppState, 'requests'>) => s.requests.find((r) => r.persona === 'halima' && r.type === 'rent' && r.status !== 'cancelled')
+/** Tax relief claims payroll checks. Ibrahim can't check his own, so Chidi does. */
+function reliefsWaiting(s: AppState, own: boolean): WaitItem[] {
+  return s.requests.filter((r) => isRelief(r) && r.status === 'waiting' && (r.persona === 'ibrahim') === own && !(r.persona === 'halima' && r.type === 'rent')).map((r) => {
+    const c = contractOf(s.flags, r.persona)
+    return { key: 'relief-' + r.id, what: `${RELIEF_NAME[reliefKind(r)!]} · ${c?.name ?? ''}`, sub: `${String(r.data?.proof)} · sent ${String(r.data?.sentAt)}`, from: c?.name ?? '', fromSub: c ? `${c.title} · ${c.branch}` : '', amount: naira(Number(r.data?.relief)), since: String(r.data?.sentAt).slice(0, 10), status: 'Check', to: `/payroll/approvals/relief/${r.id}`, homeSub: `${naira(Number(r.data?.relief))} a year · sent ${String(r.data?.sentAt).slice(0, 5)}` }
+  })
+}
+function liveWait(f: Flags, key: string, who: Who): Omit<WaitItem, 'key'> {
+  const i = liveInfo(f, key)
+  return { what: i?.what ?? '', sub: i?.sub ?? '', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: i?.amount ?? '', since: sentOf(f, key)!.at.slice(0, 10), status: 'Approve', to: liveApproval(key, who) }
+}
+
 export interface WaitItem { key: string; what: string; sub: string; from: string; fromSub: string; amount: string; since: string; status: string; to: string; home?: string; homeSub?: string }
 
 /** Ibrahim's "Waiting on you" (F7 · 08), Chidi's (F7 · 10) and the MD's. */
@@ -146,7 +191,9 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
     if (['none', 'rejected'].includes(flowState(f, 'emeka'))) out.push({ key: 'emeka', what: 'Salary advance · Emeka Obi', sub: 'Pay out · Chidi Nwosu gives second approval', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '₦150,000.00', since: '18/12/2026', status: 'Pay out', to: '/payroll/loans/emeka', homeSub: '₦150,000.00 · Managing Director (MD) approved 18/12' })
     if (['none', 'rejected'].includes(flowState(f, 'settle'))) out.push({ key: 'settle', what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · clearance done 18/12', from: 'Funke Adeyemi', fromSub: 'HR manager', amount: '₦212,290.91', since: '18/12/2026', status: 'Prepare', to: '/payroll/runs/leavers/tunde', homeSub: '₦212,290.91 · leaves 31/12/2026' })
     const rh = pget<{ status: string }>(f, 'rent:halima')
-    if (!rh) out.push({ key: 'rent-halima', what: 'Rent relief · Halima Bello', sub: 'Tenancy agreement · ₦900,000.00 a year · sent 05/12/2026, 18:52', from: 'Halima Bello', fromSub: 'Customer service · Kano', amount: '₦180,000.00', since: '05/12/2026', status: 'Check', to: '/payroll/approvals/rent/halima' })
+    const hr = halimaRent(s)
+    if (hr ? hr.status === 'waiting' : !rh) out.push({ key: 'rent-halima', what: 'Rent relief · Halima Bello', sub: hr ? `${String(hr.data?.proof)} · ${naira(Number(hr.data?.rent))} a year · sent ${String(hr.data?.sentAt)}` : 'Tenancy agreement · ₦900,000.00 a year · sent 05/12/2026, 18:52', from: 'Halima Bello', fromSub: 'Customer service · Kano', amount: hr ? naira(Number(hr.data?.relief)) : '₦180,000.00', since: String(hr?.data?.sentAt ?? '05/12/2026').slice(0, 10), status: 'Check', to: '/payroll/approvals/rent/halima' })
+    out.push(...reliefsWaiting(s, false))
     if (!pget(f, 'nhfnote:halima')) out.push({ key: 'nhf-halima', what: 'National Housing Fund (NHF) stopped · Halima Bello', sub: 'For you to note · from January 2027 pay · 05/12/2026, 18:55', from: 'Halima Bello', fromSub: 'Customer service · Kano', amount: '—', since: '05/12/2026', status: 'Note', to: '/payroll/approvals/nhf-halima' })
     if (['none', 'rejected'].includes(flowState(f, 'loan'))) out.push({ key: 'loan', what: 'Staff loan · Halima Bello', sub: 'Pay out · 12 months · ₦50,000.00 a month', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '₦600,000.00', since: '08/12/2026', status: 'Pay out', to: '/payroll/loans/halima' })
     if (flowState(f, 'society') === 'none' || (flowState(f, 'society') === 'approved' && !pget(f, 'society:paid'))) out.push({ key: 'society', what: 'Cooperative · November remittance', sub: 'McGeorge Staff Cooperative · 102 members', from: 'Yetunde Bakare', fromSub: 'Cooperative secretary', amount: '₦1,335,000.00', since: '26/11/2026', status: 'Pay', to: flowState(f, 'society') === 'approved' ? '/payroll/cooperative/pay/record' : '/payroll/cooperative/pay' })
@@ -169,11 +216,14 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
     if (flowState(f, 'oneoff') === 'chidi') push('oneoff', { what: 'One-off payment · Musa Danjuma', sub: 'Arrears · acting allowance October–November', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦80,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/oneoff' })
     if (flowState(f, 'loan') === 'chidi') push('loan', { what: 'Payout · Halima Bello’s staff loan', sub: 'Second approval · approved by the Managing Director 08/12', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦600,000.00', since: '09/12/2026', status: 'Approve', to: '/payroll/approvals/loan' })
     if (flowState(f, 'society') === 'chidi') push('society', { what: 'Cooperative · pay the society for November', sub: 'McGeorge Staff Cooperative', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦1,335,000.00', since: '01/12/2026', status: 'Approve', to: '/payroll/approvals/society' })
+    for (const k of liveKeys(f)) if (flowState(f, k) === 'chidi') push(k, liveWait(f, k, 'chidi'))
+    out.push(...reliefsWaiting(s, true))
     if (flowState(f, 'expense') === 'chidi') push('expense', { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel, Abuja client visit', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦120,000.00', since: '08/12/2026', status: 'Approve', to: '/payroll/approvals/expense' })
     return out
   }
   if (flowState(f, 'run') === 'md') push('run', { what: 'Pay run · December 2026', sub: '207 staff · finance review by Chidi Nwosu', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦59,062,476.89', since: '21/12/2026', status: 'Approve', to: '/md/approvals/md-run' })
   if (flowState(f, 'settle') === 'md') push('settle', { what: 'Final settlement · Tunde Bakare', sub: 'Leaves 31/12/2026 · paid through payroll', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦212,290.91', since: '21/12/2026', status: 'Approve', to: '/md/approvals/md-settle' })
+  for (const k of liveKeys(f)) if (flowState(f, k) === 'md') push(k, liveWait(f, k, 'md'))
   if (flowState(f, 'grade') === 'md') push('grade', { what: 'Grade change · Grade 5 from 01/04/2027', sub: 'Salary structure · 38 staff · 8% on every part of pay', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '+₦942,400.00 a month', since: '28/12/2026', status: 'Approve', to: '/md/approvals/md-grade' })
   return out
 }
@@ -193,6 +243,7 @@ export function sentWaiting(s: AppState): WaitItem[] {
     expense: { what: 'Expense transfer · Kunle Adebisi', sub: 'Hotel claim', from: 'Chidi Nwosu', fromSub: 'Second approval', amount: '₦120,000.00', since: '08/12/2026', to: '/payroll/expenses/kunle/sent' },
     grade: { what: 'Grade change · Grade 5', sub: 'From 01/04/2027', from: 'Adebayo Okafor', fromSub: 'Managing Director (MD)', amount: '+₦942,400.00 a month', since: '28/12/2026', to: '/payroll/structures/grade5/sent' },
   }
+  for (const k of liveKeys(f)) { const i = liveInfo(f, k); if (i) L[k] = { what: i.what, sub: i.sub, from: flowState(f, k) === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu', fromSub: 'Second approval', amount: i.amount, since: sentOf(f, k)!.at.slice(0, 10), to: i.to } }
   return Object.keys(L).filter((k) => { const st = flowState(f, k); return st === 'chidi' || st === 'md' }).map((k) => ({ key: k, ...L[k], status: flowState(f, k) === 'md' ? 'With the MD' : 'With Chidi Nwosu' }))
 }
 
@@ -205,11 +256,12 @@ export function doneItems(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): (WaitIt
     nhf: ['Remittance · NHF for November', '₦640,500.00'], society: ['Cooperative · pay the society', '₦1,335,000.00'], expense: ['Expense transfer · Kunle Adebisi', '₦120,000.00'],
     leave: ['Leave · Ibrahim Musa', '—'], grade: ['Grade change · Grade 5', '+₦942,400.00 a month'],
   }
+  for (const k of liveKeys(f)) { const i = liveInfo(f, k); if (i) NAMES[k] = [i.what, i.amount] }
   const out: (WaitItem & { tone: string })[] = []
   for (const k of Object.keys(NAMES)) {
     if (who === 'ibrahim' && k === 'leave') continue
     const st = flowState(f, k)
-    const mine = who === 'ibrahim' || FLOWS[k].includes(who as Who)
+    const mine = who === 'ibrahim' || approversOf(f, k).includes(who as Who)
     if (!mine || !['approved', 'rejected', 'returned'].includes(st)) continue
     if (who !== 'ibrahim' && !decOf(f, k, who as Who)) continue
     const d = who === 'ibrahim' ? (decOf(f, k, 'md') ?? decOf(f, k, 'chidi')) : decOf(f, k, who as Who)
@@ -238,13 +290,14 @@ export function payNotes(s: AppState): N[] {
   // Decisions on what Ibrahim sent
   const WORD: Record<string, string> = { run: 'the December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'the NHF remittance', society: 'the society payment', expense: 'Kunle Adebisi’s expense transfer', grade: 'the Grade 5 change' }
   const TO: Record<string, string> = { run: '/payroll/runs/dec', corr: '/payroll/runs/dec/reverse/sent', oneoff: '/payroll/runs/oneoff/sent', settle: '/payroll/runs/leavers/tunde/sent', emeka: '/payroll/loans/emeka/sent', loan: '/payroll/loans/halima/sent', nhf: '/payroll/statutory/nhf/sent', society: '/payroll/cooperative/pay/sent', expense: '/payroll/expenses/kunle/sent', grade: '/payroll/structures/grade5/sent' }
+  for (const k of liveKeys(f)) { const i = liveInfo(f, k); if (i) { WORD[k] = i.word; TO[k] = i.to } }
   for (const k of Object.keys(WORD)) {
-    for (const who of FLOWS[k]) {
+    for (const who of approversOf(f, k)) {
       const d = decOf(f, k, who)
       if (!d) continue
       const name = who === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu'
       const ok = d.status === 'approved'
-      push(`pn-${k}-${who}-${d.round}-${d.status}`, { icon: ok ? 'CheckCircle' : d.status === 'returned' ? 'ArrowUUpLeft' : 'XCircle', title: ok ? `${name} approved ${WORD[k]}` : d.status === 'returned' ? `${name} sent ${WORD[k]} back` : `${name} didn’t approve ${WORD[k]}`, sub: d.text ? `“${d.text}”` : (k === 'run' && who === 'chidi' ? 'Sent to the Managing Director for second approval' : 'Open it to see what’s next'), time: d.at.slice(0, 5), to: TO[k] })
+      push(`pn-${k}-${who}-${d.round}-${d.status}`, { icon: ok ? 'CheckCircle' : d.status === 'returned' ? 'ArrowUUpLeft' : 'XCircle', title: ok ? `${name} approved ${WORD[k]}` : d.status === 'returned' ? `${name} sent ${WORD[k]} back` : `${name} didn’t approve ${WORD[k]}`, sub: d.text ? `“${d.text}”` : (k.startsWith('slip-') && who === 'chidi' && approversOf(f, k).length > 1 ? 'Sent to the Managing Director for second approval' : k === 'run' && who === 'chidi' ? 'Sent to the Managing Director for second approval' : 'Open it to see what’s next'), time: d.at.slice(0, 5), to: TO[k] })
     }
   }
   const base: [string, Omit<Note, 'id'>][] = [
@@ -254,6 +307,11 @@ export function payNotes(s: AppState): N[] {
     ['pn-tunde', { icon: 'UserMinus', title: 'Funke Adeyemi sent you Tunde Bakare’s final settlement', sub: '₦212,290.91 · prepare it for second approval · 18/12', time: '18/12', to: '/payroll/runs/leavers/tunde' }],
   ]
   base.forEach(([id, n], i) => push(id, n, i < 3))
+  // Live from HR and from staff: new people, and tax relief claims to check.
+  for (const a of addedStaff(f)) { const c = contractOf(f, a.id); if (a.id !== 'bello' && c) push(`pn-new-${a.id}-${c.status}`, { icon: 'UserFocus', title: c.status === 'Running' ? `${c.name}’s contract is signed` : `${c.name} was added by HR`, sub: c.status === 'Running' ? `${c.grade} · you can pay them from ${c.start}` : `${c.title} · ${c.branch} · contract not signed yet`, time: 'Today', to: '/payroll/runs/payslips/new' }) }
+  for (const w of reliefsWaiting(s, false)) push('pn-' + w.key, { icon: 'Stamp', title: `${w.what} to check`, sub: `${w.amount} a year · ${w.sub}`, time: 'Today', to: w.to })
+  const rent = halimaRent(s)
+  if (rent?.status === 'waiting') push('pn-rent-' + rent.id, { icon: 'Stamp', title: 'Rent relief · Halima Bello to check', sub: `${naira(Number(rent.data?.relief))} a year · ${String(rent.data?.proof)}`, time: 'Today', to: '/payroll/approvals/rent/halima' })
   push('pn-pfa', { icon: 'CheckCircle', title: 'All 6 pension fund administrators (PFAs) confirmed November', sub: '₦9,240,300.00 · Compliance shows pension as confirmed · 09/12', time: '09/12', to: '/payroll/statutory/pension' }, false)
   push('pn-bank', { icon: 'Bank', title: 'Adebayo Okafor approved Halima’s bank change', sub: 'Access Bank ••••7781 from the December pay run · 04/12', time: '04/12', to: '/payroll/runs/dec/register' }, false)
   return out

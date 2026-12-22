@@ -8,6 +8,7 @@ import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import type { Note } from '../../data/notifications'
 import { memoLog, nameOf, roundOf, stepOf, hrDocs, peopleOf, questionOf } from '../../data/memos'
 import { FUNKE_BACK } from '../../data/rec'
+import { contractsOf, termsText } from '../../data/contracts'
 
 export interface HrDecision {
   status: 'approved' | 'rejected' | 'returned'
@@ -103,6 +104,11 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
         title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor didn’t approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }
+  }
+  // Contracts signed in the prototype (paper copies HR recorded aren't news to HR).
+  for (const c of contractsOf(s.flags)) if (s.flags['hr:contract:' + c.id] && c.status === 'Running' && !c.pending && c.log[0][2] === c.name) {
+    const id = `hr-ct-${c.id}-${c.signed}`
+    out.push({ id, icon: 'CheckCircle', title: `${c.name} signed their contract`, sub: termsText(c), time: 'Just now', to: `/hr/staff/contracts/${c.id}`, unread: !s.readNotes.includes(id) })
   }
   // Questions people asked about a memo or circular HR sent.
   for (const [n, title, people] of [['0170', 'Appraisal outcomes 2026: Sales', ['ngozi']] as const, ...hrDocs(s.flags).map((d) => [d.n, d.subject, peopleOf(d.to)] as const)]) for (const p of people) {

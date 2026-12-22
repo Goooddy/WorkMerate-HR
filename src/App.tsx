@@ -16,6 +16,7 @@ import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
 import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
 import { hrRoutes, HrFakeMd } from './screens/hr/routes'
+import { ContractDriver } from './screens/hr/Contracts'
 import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 import { payRoutes } from './screens/pay/routes'
@@ -117,6 +118,7 @@ function Root() {
         <FakeApprovers />
         <HodFakeApprovers />
         <HrFakeMd />
+        <ContractDriver />
         <RecDriver />
         <PayDriver />
         <MemoDriver />

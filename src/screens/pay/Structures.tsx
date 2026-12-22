@@ -29,7 +29,7 @@ export function PayStructures() {
   const g13 = !!p.get('grade13')
   const can = !p.chidi && !p.md
   const g5 = st === 'approved' ? ['Changes 01/04/2027 · approved', 'success'] : st === 'md' ? ['Change with the MD', 'info'] : st === 'rejected' ? ['Change not approved', 'error'] : p.get('grade5:draft') ? ['Draft change from 01/04/2027', 'warning'] : null
-  const actions = can ? <div className="row gsm"><Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn><Btn block={mobile} to="/payroll/structures/new">Add a grade</Btn></div> : <Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn>
+  const actions = can ? <div className={mobile ? 'stack gsm' : 'row gsm'}><Btn v="secondary" block={mobile} to="/payroll/structures/rules">Salary rules</Btn><Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn><Btn block={mobile} to="/payroll/structures/new">Add a grade</Btn></div> : <div className="row gsm"><Btn v="secondary" block={mobile} to="/payroll/structures/rules">Salary rules</Btn><Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn></div>
   return (
     <Page title="Salary structures" tab section="Payroll" sub="Pay for each grade and step. Changes start on a date you choose and need the Managing Director’s (MD’s) second approval." actions={!mobile ? actions : undefined}>
       {mobile && actions}
@@ -178,7 +178,7 @@ export function TaxRules() {
             rows={[['First ₦800,000 a year', '0%'], ['Next ₦2,200,000', '15%'], ['Next ₦9,000,000', '18%'], ['Next ₦13,000,000', '21%'], ['Next ₦25,000,000', '23%'], ['Above ₦50,000,000', '25%']].map((r) => ({ key: r[0], title: r[0], end: <span className="label num">{r[1]}</span>, cells: [r[0], r[1]] }))} />
         </Section>
       } aside={<Details variant="stacked-boxed" rows={[
-        ['Reliefs', 'Pension, NHF, health insurance, life premiums, mortgage interest, rent relief (20% of rent, up to ₦500,000)'],
+        ['Reliefs', 'Pension, NHF, health insurance, life insurance premiums (own life or spouse’s), interest on a loan for the home you own and live in, rent relief (20% of rent, up to ₦500,000)'],
         ['Rates', 'Pension 8% + 10% · NHF 2.5% of basic (by choice) · NSITF 1% · ITF 1% a year'],
         ['Earlier version', 'Personal Income Tax Act (PITA) · up to 31/12/2025'],
       ]} />} />
