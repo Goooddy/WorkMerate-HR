@@ -343,4 +343,4 @@
 | 397 | HR · Survey comments and MD · Audited accounts | No content in Figma | Made-up sample comments without names, and sample accounts for 2023 to 2025 | nice to have |
 | 398 | Cooperative · Statements | Figma takes the Download button away after one use | The button stays, so the file can be downloaded again | nice to have |
 | 399 | Phone pages with two or three buttons at the bottom | The last part of the page stayed hidden under the buttons | The page now ends above them, however many there are | nice to have |
-| 400 | MD · Tender packs · Preview the pack | Figma has a Preview button but no preview screen | Waiting for the design owner’s guidance. The pack itself downloads from the shared link | should fix |
+| 400 | MD · Tender packs · Preview the pack | Figma has a Preview button but no preview screen | First version built: the cover and 11 files as the client gets them, watermarked, with download, Approve and Reject. The MD can mark a file as wrong, and Amaka sees which one to fix. The layout is open for the design owner to change | should fix |
