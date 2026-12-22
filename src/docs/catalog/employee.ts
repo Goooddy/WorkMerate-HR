@@ -286,7 +286,7 @@ const nda = (a: DocCtx): PdfDoc => {
     kind: 'pdf', look: 'report', file: 'Non-disclosure agreement.pdf', title: 'Non-disclosure agreement (NDA)', sub: `${name(a)} · ${a.person.title}`, mark: 'Private and confidential', watermark: signed ? undefined : 'NOT SIGNED',
     blocks: [
       p(`This agreement is between McGeorge Consulting Ltd (RC 1184207), Victoria Island, Lagos (“McGeorge”) and ${name(a)} (“you”).`),
-      h('1. What is confidential'), p('Anything you learn at work that isn’t public, for example:'), { k: 'list', items: ['Customer names, contacts, orders and prices', 'Pay, health and personal details of staff', 'Sales plans, tenders and contracts', 'Passwords and how our systems work'] },
+      h('1. What is confidential'), p('Anything you learn at work that isn’t public. That includes customer names, orders and prices, the pay, health and personal details of staff, sales plans, tenders and contracts, and passwords.'),
       h('2. What you agree to'), { k: 'list', items: ['Use this information only to do your job.', 'Share it only with people who need it for their work.', 'Keep papers, phones and laptops safe, and report a loss the same day.', 'Give everything back on your last day, and keep no copies.'] },
       h('3. What you may still share'), p('You may share what is already public, and what a court or the law requires. Nothing here stops you from reporting a crime, a danger or a wrong, inside or outside McGeorge.'),
       h('4. How long it lasts'), p('From the day you sign until 2 years after you leave. Personal details of customers and staff stay private for good, under the Nigeria Data Protection Act 2023.'),
