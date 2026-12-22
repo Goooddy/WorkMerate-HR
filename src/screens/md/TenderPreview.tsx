@@ -71,7 +71,7 @@ export function MdTenderPreview() {
   const approve = <Btn block={mobile} onClick={() => setAsk('approve')} disabled={!md.s.online || files.length > 0}>Approve</Btn>
   const reject = <Btn block={mobile} v="danger" onClick={() => setAsk('reject')} disabled={!md.s.online}>Reject</Btn>
   const getAll = <Btn v="secondary" block={mobile} icon={<DownloadSimpleIcon />} onClick={save}>Download all (ZIP)</Btn>
-  const markBtn = <Btn v={bad ? 'secondary' : 'danger'} block={mobile} onClick={toggle}>{bad ? 'Remove the mark' : 'Mark as wrong'}</Btn>
+  const markBtn = <Btn v="secondary" block={mobile} onClick={toggle}>{bad ? 'Remove the mark' : 'Mark as wrong'}</Btn>
   const note = files.length > 0 && <Alert tone="warning" title={files.length === 1 ? '1 file marked as wrong' : `${files.length} files marked as wrong`}>Reject the pack so Amaka Obi can fix {files.length === 1 ? 'it' : 'them'}, or remove the {files.length === 1 ? 'mark' : 'marks'} to approve.</Alert>
   const sheet = ask && <TenderSheets open={ask} files={files} reason="" onClose={() => setAsk(null)} />
   const groups = [...new Set(pack.files.map((f) => f.path))]
