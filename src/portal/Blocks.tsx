@@ -4,7 +4,7 @@ import { CheckCircleIcon, CheckIcon, InfoIcon, MagnifyingGlassIcon, WarningCircl
 import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, Hero, Kpi, RadioCards, Row, Select, Skeleton, Tabs, Upload, cx, type Opt } from '../components/ui'
 import { useIsMobile } from '../components/useIsMobile'
 import { menuName } from '../components/menuNames'
-import { allText, cellText, norm, rowKeys, toneOf } from './lib'
+import { allText, cellText, isEmail, norm, rowKeys, toneOf } from './lib'
 import { ICONS } from './icons'
 import type { Block, BtnData, Cell } from './types'
 
@@ -81,7 +81,7 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
       </div>
     )
   }
-  return <Field label={b.l} required={!!b.req} multiline={b.k === 'area'} prefix={b.prefix} help={b.help} error={err} maxLength={b.count ?? (b.k === 'area' ? 1000 : undefined)} count={!!b.count}
+  return <Field label={b.l} type={isEmail(b.l) ? 'email' : undefined} required={!!b.req} multiline={b.k === 'area'} prefix={b.prefix} help={b.help} error={err} maxLength={b.count ?? (b.k === 'area' ? 1000 : undefined)} count={!!b.count}
     placeholder={isSearch(b.l) ? b.v : undefined} value={v} onChange={(x) => c.setVal(b.l, x)} icon={isSearch(b.l) ? <MagnifyingGlassIcon /> : undefined} />
 }
 

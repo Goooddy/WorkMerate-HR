@@ -20,6 +20,8 @@ export function toneOf(l: string): string | undefined {
   return undefined
 }
 
+/** A field that takes one email address, by its label. */
+export const isEmail = (label: string) => /\bemail$/i.test(label)
 export const isLeaf = (b: Block): b is Extract<Block, { k: 'field' | 'area' | 'select' }> => b.k === 'field' || b.k === 'area' || b.k === 'select'
 
 export function* walk(bs: Block[]): Generator<Block> {

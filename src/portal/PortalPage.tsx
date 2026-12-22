@@ -7,7 +7,7 @@ import { useIsMobile } from '../components/useIsMobile'
 import { useApp } from '../store/app'
 import { usePresence, usePresenceKnown } from '../store/sync'
 import { Blocks, BlocksProvider, Buttons, match as matches, isSearch, type BlockCtx } from './Blocks'
-import { activeTab, allText, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
+import { activeTab, allText, isEmail, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
 import { download, review } from '../docs'
 import type { DocKey } from '../docs/catalog'
 import type { PageIn } from '../docs/catalog/company'
@@ -199,6 +199,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     if (main) {
       const e: Record<string, string> = {}
       for (const b of leaves) if (b.req && !(vals[b.l] ?? b.v).trim()) e[b.l] = b.k === 'select' ? 'Choose one.' : b.k === 'area' && /why|reason/i.test(b.l) ? 'Enter a reason.' : 'Enter this before you carry on.'
+      for (const b of leaves) { const v = (vals[b.l] ?? b.v).trim(); if (isEmail(b.l) && v && !/^\S+@\S+\.\S+$/.test(v)) e[b.l] = 'Enter an email address like name@example.com.' }
       setErrs(e)
       if (Object.keys(e).length) return
     }
