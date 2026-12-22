@@ -294,7 +294,7 @@ function HearingMinutes() {
     warning: ['Stays on his file for', '12 months'],
     final: ['Stays on his file for', '12 months'],
     suspension: ['Suspension days', '5 working days · Mon 14/12 – Fri 18/12/2026'],
-    demotion: ['New grade and step from 01/01/2027', 'Grade 4 · Step 2 · ₦220,000 a month'],
+    demotion: ['New grade and step from 01/01/2027', 'Grade 4 · Step 2 · ₦220,000'],
     dismissal: ['Last working day', '11/12/2026'],
   }
   const sign = () => {
