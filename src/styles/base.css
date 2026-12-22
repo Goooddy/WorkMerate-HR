@@ -606,3 +606,4 @@ fieldset.plain > legend:not(.sr-only) { margin-bottom: var(--gap-sm); }
   /* the list keeps its tabs in view while it scrolls */
   .ap-grid > :first-child > .tabs { position: sticky; top: -4px; z-index: 2; background: var(--color-bg-canvas); }
 }
+@media (max-width: 959px) { .file-row .link { min-height: 48px; padding-inline: var(--inset-xs); } }

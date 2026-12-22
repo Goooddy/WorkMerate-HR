@@ -111,10 +111,10 @@ export const coop: PortalDef = {
     const r = k && liveReq(api.app.s, k)
     if (!r || r.status !== 'waiting' || kindOf(r) !== k) return
     const i = FRAMES[k!].indexOf(f)
-    if (i === 1) api.app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
+    if (i === 1) api.app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', sub: r.sub.replace(/waiting for Yetunde Bakare/, 'approved by Yetunde Bakare'), data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
     else if (i === 2) {
       const typed = Object.entries(sub).find(([from]) => /[.!?]$/.test(from) && from.length > 30)?.[1]
-      api.app.updateRequest(r.id, { status: 'rejected', decidedAt: 'Just now', ...(typed ? { rejectReason: typed } : {}), data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
+      api.app.updateRequest(r.id, { status: 'rejected', decidedAt: 'Just now', sub: r.sub.replace(/waiting for Yetunde Bakare/, 'not approved'), ...(typed ? { rejectReason: typed } : {}), data: { ...r.data, autoDecide: undefined, decideAt: undefined } })
     }
   },
   tweak: (side0, api) => {
