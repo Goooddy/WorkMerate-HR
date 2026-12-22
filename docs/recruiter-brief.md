@@ -222,7 +222,7 @@ Add to `src/data/story.ts`. **Where a screen shows a figure, the screen wins.** 
   - Posted 09/12/2026 at 09:30. Applications close 23/12/2026.
 - **MCG/OPS/2026/093: Store keeper · Kano.** Live until 31/12/2026, with 9 applicants.
 - **Sales supervisor · Lagos HQ · Grade 8.** With the MD.
-- **Grade 4 band (Officers):** ₦180,000 – ₦230,000 a month (Step 1 is ₦200,000).
+- **Grade 4 band (Officers):** ₦200,000 – ₦280,000 a month (Step 1 is ₦200,000).
 
 **Interviews on 09/12/2026, Kano office, Bompai Road**
 

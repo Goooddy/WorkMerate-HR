@@ -51,11 +51,11 @@ const HALIMA_LOAN: LoanCfg = {
   approvedMd: 'MD · 08/12/2026',
 }
 const EMEKA_ADV: LoanCfg = {
-  who: 'emeka', flow: 'emeka', name: 'Emeka Obi', kind: 'Salary advance', job: 'Sales · Lagos', amount: '₦150,000.00',
+  who: 'emeka', flow: 'emeka', name: 'Emeka Obi', kind: 'Salary advance', job: 'Operations · Kano', amount: '₦150,000.00',
   terms: '₦150,000.00 over 3 months · ₦50,000.00 a month · no interest', bank: 'First Bank ••••5521',
   months: [['January 2027', 50000, 100000], ['February 2027', 50000, 50000], ['March 2027', 50000, 0]],
   aside: [['Pay into', 'First Bank ••••5521 · EMEKA OBI'], ['Bank name check', 'The name matches his record · checked 21/12/2026'], ['Other advance', 'June 2026 advance · ₦50,000.00 still owed']],
-  approvals: [['Ngozi Eze · head of department', '15/12/2026, 10:05'], ['Funke Adeyemi · HR manager', '16/12/2026, 14:10'], ['Adebayo Okafor · Managing Director', '18/12/2026, 14:20']],
+  approvals: [['Bala Usman · head of department', '15/12/2026, 10:05'], ['Funke Adeyemi · HR manager', '16/12/2026, 14:10'], ['Adebayo Okafor · Managing Director', '18/12/2026, 14:20']],
   approvedMd: 'MD · 18/12/2026',
 }
 const LOANS: Record<string, LoanCfg> = { halima: HALIMA_LOAN, emeka: EMEKA_ADV }

@@ -279,9 +279,9 @@ export const HR_APPROVALS: HrItem[] = [
       { t: 'head', label: 'Job requisition · memo MCG/SAL/2026/029', value: 'Sales officer · Grade 4 · Kano', sub: 'Needed from 01/02/2027 · replacing Tunde Bakare (leaving)' },
       { t: 'checks', title: 'Checked against the plan and budget', items: [
         { ok: true, title: 'An approved place is vacant', sub: 'Sales · Kano: 14 approved, 12 filled, 2 vacant' },
-        { ok: true, title: 'Within the 2027 Sales salary budget', sub: 'Up to ₦2,760,000 a year for this role · ₦6,900,000 left' },
+        { ok: true, title: 'Within the 2027 Sales salary budget', sub: 'Up to ₦3,360,000 a year for this role · ₦6,900,000 left' },
       ] },
-      { t: 'section', title: 'From Ngozi', rows: [['Pay range', '₦180,000 – ₦230,000 a month · set by Grade 4'], ['Anything HR should know?', 'Must speak Hausa and have field sales experience in Kano markets.']] },
+      { t: 'section', title: 'From Ngozi', rows: [['Pay range', '₦200,000 – ₦280,000 a month · set by Grade 4'], ['Anything HR should know?', 'Must speak Hausa and have field sales experience in Kano markets.']] },
       { t: 'alert', text: 'After you, it goes to Adebayo Okafor (MD). The job can’t be posted until he approves.' },
     ],
     approveLabel: 'Approve', rejectLabel: 'Send back', rejectWord: 'returned',
@@ -303,7 +303,7 @@ export const HR_APPROVALS: HrItem[] = [
       { t: 'section', title: 'Memo', rows: [['Memo', 'MCG/HRM/2026/446 · 10/12/2026, 09:40'], ['From', 'Tolulope Ade, HR officer'], ['Through', 'Ngozi Eze, Head of Sales (approved 10:15) · Funke Adeyemi, HR manager (you)'], ['To', 'Adebayo Okafor, Managing Director (MD)'], ['Subject', 'Offer of employment: Khadija Umar, Sales officer, Kano']] },
       { t: 'section', title: 'The offer', rows: [['Start date', 'Monday 04/01/2027'], ['Grade and step', 'Grade 4 · Step 1'], ['Reports to', 'Ngozi Eze, Head of Sales'], ['Probation', '6 months'], ['Pay a month', 'Basic ₦100,000 · housing ₦50,000 · transport ₦30,000 · motorbike allowance ₦20,000 · gross ₦200,000.00'], ['Reply by', '18/12/2026']] },
       { t: 'checks', title: 'Checked', items: [
-        { ok: true, title: 'Inside the Grade 4 band (₦180,000 – ₦230,000)', sub: 'Matches what she asked for' },
+        { ok: true, title: 'Inside the Grade 4 band (₦200,000 – ₦280,000)', sub: 'Matches what she asked for' },
         { ok: true, title: 'Credential checks · 3 of 3 confirmed', sub: 'Degree, National Youth Service Corps (NYSC) certificate and reference' },
       ] },
       { t: 'section', title: 'Minutes and letter', rows: [['Ngozi’s minute', 'Agreed. Khadija starts on the Sabon Gari route.'], ['Offer letter', 'Khadija Umar.pdf · draft · gets its QR code when the MD approves']] },

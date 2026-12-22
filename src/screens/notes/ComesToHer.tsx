@@ -2,7 +2,7 @@
 // query reply (E10 · 01, 07), hearing outcomes (E10 · 02, 08, 19, 20) and appeal (E10 · 13 – 16) for Kunle,
 // guarantor requests for Zainab (E4 · 29, 30 car loan; E5 · 17, 18 cooperative loan),
 // appraisal result (E12 · 02, 06), staff survey (E12 · 04, 08) and transfer (E16 · 01, 02) for Halima.
-import { PEOPLE } from '../../data/people'
+import { PEOPLE, type PersonaId } from '../../data/people'
 import { decideStep, fullName, guaranteesFor } from '../../data/live'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -385,21 +385,26 @@ export function TransferLetter() {
   )
 }
 
-/** E20 · 01 Probation confirmed (Figma 17/12, shown for Peace Uche). */
+/** E20 · 01 for Peace Uche and E20 · 02 for Aisha Lawal: probation confirmed. */
+const PROBATION_OK: Partial<Record<PersonaId, { from: string; letter: string; comments: string; ratings: string; signed: string }>> = {
+  peace: { from: '18/12/2026', letter: 'MCG/HR/2026/0181', comments: 'Strong start; opened 14 new retail accounts in Lekki.', ratings: 'Does the job well 4 of 5 · Reliable 4 of 5 · Works well with others 5 of 5', signed: '07/12/2026, 09:50' },
+  aisha: { from: '04/11/2026', letter: 'MCG/HR/2026/0149', comments: 'Knows the Kano markets well and keeps her visit records up to date.', ratings: 'Does the job well 4 of 5 · Reliable 5 of 5 · Works well with others 4 of 5', signed: '04/11/2026, 10:20' },
+}
 export function ProbationConfirmed() {
   const { s, toast } = useApp()
-  if (s.persona !== 'peace') return <Navigate to="/" replace />
+  const c = PROBATION_OK[s.persona]
+  if (!c) return <Navigate to="/" replace />
   return (
     <Page title="Probation" back="/" backLabel="Home" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your probation is confirmed"><span className="num">You’re permanent from 18/12/2026. Your confirmation letter is in Me › Letters.</span></ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your probation is confirmed"><span className="num">You’re permanent from {c.from}. Your confirmation letter is in Me › Letters.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
-        ['Confirmation letter', <span className="num">MCG/HR/2026/0181 · with a QR code</span>],
-        ['Ngozi’s comments', 'Strong start; opened 14 new retail accounts in Lekki.'],
-        ['Ratings', <span className="num">Does the job well 4 of 5 · Reliable 4 of 5 · Works well with others 5 of 5</span>],
-        ['Signed by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:50</span>],
+        ['Confirmation letter', <span className="num">{c.letter} · with a QR code</span>],
+        ['Ngozi’s comments', c.comments],
+        ['Ratings', <span className="num">{c.ratings}</span>],
+        ['Signed by', <span className="num">Funke Adeyemi (HR) · {c.signed}</span>],
       ]} />
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Opening MCG-HR-2026-0181.pdf…')}>View the letter</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast(`Opening ${c.letter.replaceAll('/', '-')}.pdf…`)}>View the letter</Btn>
         <Btn block v="secondary" to="/">Back to Home</Btn>
       </div>
     </Page>

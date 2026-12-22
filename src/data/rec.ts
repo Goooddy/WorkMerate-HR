@@ -36,14 +36,14 @@ export const REQ_029 = {
     ['Raised by', 'Ngozi Eze, Head of Sales · sent 04/12/2026, 11:20'],
     ['Reason', 'Replacing Tunde Bakare, who leaves on 31/12/2026'],
     ['Needed from', '01/02/2027'],
-    ['Pay range', '₦180,000 – ₦230,000 a month (Grade 4)'],
+    ['Pay range', '₦200,000 – ₦280,000 a month (Grade 4)'],
     ['Ngozi’s note', 'Must speak Hausa and have field sales experience in Kano markets.'],
   ] as [string, string][],
   approvals: [['Funke Adeyemi (HR) approved', '07/12/2026, 10:10'], ['Adebayo Okafor (MD) approved', '08/12/2026']] as [string, string][],
   budget: [
     ['Sales · Kano', '14 approved · 12 filled · 2 vacant (both in the live job MCG/SAL/2026/021)'],
     ['This place', 'Opens when Tunde leaves on 31/12/2026'],
-    ['Budget', 'Up to ₦2,760,000 a year · ₦6,900,000 left in the 2027 Sales salary budget'],
+    ['Budget', 'Up to ₦3,360,000 a year · ₦6,900,000 left in the 2027 Sales salary budget'],
   ] as [string, string][],
 }
 export const REQ_SUPERVISOR = {
@@ -298,7 +298,8 @@ export const KHADIJA_SUMMARY = 'Strong on Kano markets: knows the Sabon Gari and
 export const GRADES = [
   { value: 'Grade 4 · Step 1', label: 'Grade 4 · Step 1', sub: '₦200,000 a month · where new staff start', pay: 200000 },
   { value: 'Grade 4 · Step 2', label: 'Grade 4 · Step 2', sub: '₦220,000 a month', pay: 220000 },
-  { value: 'Grade 4 · Step 3', label: 'Grade 4 · Step 3', sub: '₦230,000 a month · top of the band', pay: 230000 },
+  { value: 'Grade 4 · Step 3', label: 'Grade 4 · Step 3', sub: '₦260,000 a month', pay: 260000 },
+  { value: 'Grade 4 · Step 4', label: 'Grade 4 · Step 4', sub: '₦280,000 a month · top of the band', pay: 280000 },
 ]
 export const REPORTS_TO = [
   { value: 'Ngozi Eze · Head of Sales', label: 'Ngozi Eze · Head of Sales', sub: 'Hiring manager' },

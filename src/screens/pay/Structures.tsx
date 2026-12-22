@@ -14,10 +14,10 @@ import { DecisionPage, PayTable, ResultPage, Section, Two, TwoCol } from './part
 /* ================= Salary structures (F2 · 01, 11) ================= */
 const GRADES = [
   ['Grade 3', 'Support staff', '4', '₦120,000 – ₦150,000', '31', '01/01/2026'],
-  ['Grade 4', 'Officers', '4', '₦180,000 – ₦230,000', '46', '01/01/2026'],
+  ['Grade 4', 'Officers', '4', '₦200,000 – ₦280,000', '46', '01/01/2026'],
   ['Grade 5', 'Senior officers', '4', '₦295,000 – ₦340,000', '38', '01/01/2026'],
   ['Grade 6', 'Supervisors', '4', '₦380,000 – ₦450,000', '27', '01/01/2026'],
-  ['Grade 9', 'Heads of department', '3', '₦720,000 – ₦820,000', '9', '01/01/2026'],
+  ['Grade 9', 'Heads of department', '3', '₦760,000 – ₦780,000', '9', '01/01/2026'],
   ['Grade 12', 'Management', '2', 'Set per person', '2', '01/01/2026'],
 ]
 export function PayStructures() {

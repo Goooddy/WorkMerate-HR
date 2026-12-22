@@ -7,7 +7,7 @@ export interface StaffRow { id: string; initials: string; name: string; title: s
 
 /** H2 · 01: the first page of the directory, A to Z. */
 export const STAFF: StaffRow[] = [
-  { id: 'aisha', initials: 'AL', name: 'Aisha Lawal', title: 'Sales officer', staffId: 'MCG-0231', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 2', joined: '04/05/2026', status: 'On probation', tone: 'warning' },
+  { id: 'aisha', initials: 'AL', name: 'Aisha Lawal', title: 'Sales officer', staffId: 'MCG-0231', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 2', joined: '04/05/2026', status: 'Active', tone: 'success' },
   { id: 'adebayo', initials: 'AO', name: 'Adebayo Okafor', title: 'Managing Director', staffId: 'MCG-0001', dept: 'Management', branch: 'Lagos HQ', grade: 'Grade 12 · Step 1', joined: '02/01/2014', status: 'Active', tone: 'success' },
   { id: 'bala', initials: 'BU', name: 'Bala Usman', title: 'Head of Operations', staffId: 'MCG-0044', dept: 'Operations', branch: 'Kano', grade: 'Grade 9 · Step 3', joined: '15/08/2017', status: 'Active', tone: 'success' },
   { id: 'chidi', initials: 'CN', name: 'Chidi Nwosu', title: 'Finance manager', staffId: 'MCG-0058', dept: 'Finance', branch: 'Lagos HQ', grade: 'Grade 9 · Step 2', joined: '03/02/2018', status: 'Active', tone: 'success' },
@@ -16,9 +16,9 @@ export const STAFF: StaffRow[] = [
   { id: 'halima', initials: 'HB', name: 'Halima Bello', title: 'Customer service officer', staffId: 'MCG-0187', dept: 'Operations', branch: 'Kano', grade: 'Grade 5 · Step 2', joined: '06/03/2023', status: 'Active', tone: 'success' },
   { id: 'zainab', initials: 'ZI', name: 'Zainab Ibrahim', title: 'Customer service supervisor', staffId: 'MCG-0158', dept: 'Operations', branch: 'Kano', grade: 'Grade 5 · Step 1', joined: '11/09/2022', status: 'Active', tone: 'success' },
   { id: 'ibrahim', initials: 'IM', name: 'Ibrahim Musa', title: 'Payroll officer', staffId: 'MCG-0112', dept: 'Finance', branch: 'Lagos HQ', grade: 'Grade 6 · Step 2', joined: '14/09/2021', status: 'Active', tone: 'success' },
-  { id: 'kunle', initials: 'KA', name: 'Kunle Adebisi', title: 'Sales officer', staffId: 'MCG-0149', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 4 · Step 3', joined: '20/07/2022', status: 'Active', tone: 'success' },
+  { id: 'kunle', initials: 'KA', name: 'Kunle Adebisi', title: 'Sales officer', staffId: 'MCG-0149', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 4 · Step 4', joined: '20/07/2022', status: 'Active', tone: 'success' },
   { id: 'ngozi', initials: 'NE', name: 'Ngozi Eze', title: 'Head of Sales', staffId: 'MCG-0062', dept: 'Sales', branch: 'Kano', grade: 'Grade 9 · Step 1', joined: '11/04/2018', status: 'Active', tone: 'success' },
-  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0166', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 2', joined: '05/12/2022', status: 'Leaving 31/12', tone: 'neutral' },
+  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0166', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 3', joined: '05/12/2022', status: 'Leaving 31/12', tone: 'neutral' },
 ]
 
 /** H2 · 06: joined this month. Bello Sule is the person added in H2 · 13. */
@@ -143,7 +143,7 @@ export const ORG = {
 /** S2 · 10 – 13 */
 export const ACC_WAITING = [
   { id: 'hauwa', initials: 'HS', name: 'Hauwa Sani', email: 'hauwa.sani@gmail.com', job: 'HR officer', where: 'Human resources · Kano', check: 'Phone and birth date match', ok: true, at: '01/12/2026, 18:05', staffId: 'MCG-0264' },
-  { id: 'emeka', initials: 'EO', name: 'Emeka Obi', email: 'emeka.obi@yahoo.com', job: 'Driver', where: 'Operations · Port Harcourt', check: 'Phone and birth date match', ok: true, at: '02/12/2026, 18:05', staffId: 'MCG-0266' },
+  { id: 'emeka', initials: 'EO', name: 'Emeka Obi', email: 'emeka.obi@yahoo.com', job: 'Store assistant', where: 'Operations · Kano', check: 'Phone and birth date match', ok: true, at: '02/12/2026, 18:05', staffId: 'MCG-0266' },
   { id: 'kemi', initials: 'KO', name: 'Kemi Ojo', email: 'kemiojo88@gmail.com', job: 'Accounts officer', where: 'Finance · Lagos HQ', check: 'Birth date: 3rd try', ok: false, at: '01/12/2026, 10:12', staffId: 'MCG-0267' },
 ]
 export const ACC_APPROVED = [
@@ -226,7 +226,7 @@ export const OFFER_LETTER = 'We are pleased to offer you the role of Sales offic
 export const LETTER_KPIS = [['Waiting for you', '3', ''], ['Issued in November', '112', ''], ['Issued automatically', '71%', ''], ['Average time to issue', '22 min', 'Target under 5 min']]
 export const LETTER_REQS = [
   { id: 'kemi', initials: 'KO', who: 'Kemi Ojo', role: 'Accountant · Lagos HQ', letter: 'Employment letter', sub: 'With salary · visa application', at: '02/12/2026, 11:05', wait: '22 h' },
-  { id: 'emeka', initials: 'EO', who: 'Emeka Obi', role: 'Sales officer · Kano', letter: 'Reference letter', sub: 'For Lagos Business School', at: '02/12/2026, 16:40', wait: '17 h' },
+  { id: 'emeka', initials: 'EO', who: 'Emeka Obi', role: 'Store assistant · Kano', letter: 'Reference letter', sub: 'For Lagos Business School', at: '02/12/2026, 16:40', wait: '17 h' },
   { id: 'halima', initials: 'HB', who: 'Halima Bello', role: 'Customer service officer · Kano', letter: 'Employment letter', sub: 'With salary · bank loan', at: '20/11/2026, 09:14', wait: '6 min' },
 ]
 export const LETTERS_ISSUED = [
