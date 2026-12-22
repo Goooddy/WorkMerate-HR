@@ -1,41 +1,10 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { LockIcon, KeyIcon, EnvelopeIcon, CopyIcon } from '@phosphor-icons/react'
+import { LockIcon, EnvelopeIcon } from '@phosphor-icons/react'
 import { AuthLayout } from '../../components/Shell'
 import { Alert, Btn, Check, CodeInput, Field, ResendCode, TextLink } from '../../components/ui'
 import { ACCOUNTS, DEMO_PASSWORD, PEOPLE } from '../../data/people'
 import { useApp } from '../../store/app'
-
-/** Prototype-only card that lists the demo accounts and fills the form. */
-function DemoAccounts({ onPick }: { onPick: (email: string) => void }) {
-  return (
-    <div className="card subtle stack gsm" style={{ textAlign: 'left' }}>
-      <div className="row gsm"><KeyIcon size={18} /><span className="label grow">Demo accounts (prototype only)</span></div>
-      <p className="small c2">Every account uses the password <b className="num">{DEMO_PASSWORD}</b>. Tap one to fill the form.</p>
-      {([['employee', 'Employees'], ['hod', 'Heads of department'], ['hr', 'HR manager'], ['rec', 'Recruitment (HR officer)'], ['payroll', 'Payroll and finance'], ['md', 'Managing Director (MD)'], ['coop', 'Cooperative officer'], ['compliance', 'Compliance officer'], ['auditor', 'Auditor (read only)'], ['platform', 'WorkMerate platform team']] as const).map(([role, heading]) => (
-      <div key={role} className="stack">
-        <span className="overline c2" style={{ padding: '8px 0 4px' }}>{heading}</span>
-        {ACCOUNTS.filter((a) => a.role === role).map((a) => (
-          <button key={a.email} type="button" className="lrow dense" style={{ borderBottom: '1px solid var(--color-border-subtle)', background: 'none' }} onClick={() => onPick(a.email)}>
-            <span className="t">
-              <span className="n">{PEOPLE[a.persona].first} {PEOPLE[a.persona].last}{a.plan === 'essentials' ? ' · Essentials plan' : a.plan === 'growth' ? ' · Growth plan' : ''}</span>
-              <span className="s">{a.label}</span>
-              <span className="s ellipsis" style={{ display: 'block' }}>{a.email}</span>
-            </span>
-            <CopyIcon size={16} className="c3" />
-          </button>
-        ))}
-      </div>
-      ))}
-      <TextLink to="/invite">Open the invite email to try account activation</TextLink>
-      <TextLink to="/invite/hr">Open Funke’s invite email (HR manager: the MD approves her account)</TextLink>
-      <TextLink to="/invite/rec">Open Tolulope’s invite email (HR officer: the MD approves her account)</TextLink>
-      <TextLink to="/invite/md">Open the MD’s invite email (client super admin, set up by WorkMerate)</TextLink>
-      <TextLink to="/invite/payroll">Open Ibrahim’s invite email (payroll officer: the MD approves his account)</TextLink>
-      <TextLink to="/careers">Open the candidate and verifier pages (careers page, offers, letter check)</TextLink>
-    </div>
-  )
-}
 
 export function SignIn() {
   const { s, set, signIn, flag, setFlag } = useApp()
@@ -88,7 +57,6 @@ export function SignIn() {
         <button className="btn primary block" type="submit">Sign in</button>
         <p className="small c3 center">New here? Ask your HR team to send you an invite.</p>
       </form>
-      <DemoAccounts onPick={(e) => { setEmail(e); setPw(DEMO_PASSWORD); setErr(null) }} />
       {false && set}
     </AuthLayout>
   )
