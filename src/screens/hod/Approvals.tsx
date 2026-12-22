@@ -18,6 +18,7 @@ import { hrOn, hrWord, useHod } from './state'
 import { ResultHead } from '../common'
 import { RecHodList, useRecHodItems } from '../rec/Hod'
 import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
+import { review } from '../../docs'
 
 const groupsOf = (list: ApItem[]) => GROUP_ORDER.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
 
@@ -451,7 +452,7 @@ export function MemoPage() {
   const leave = (status: 'rejected' | 'returned', text: string, toast: string) => {
     m.act('bala', status, { text }); h.decide(it, status, text); h.toast(toast); nav('/hod/approvals', { replace: true })
   }
-  const download = () => h.toast('Downloading MCG-OPS-2026-087.pdf…')
+  const openPdf = () => review('memo-087')
   // Phone: after approving, a done screen (D1 · 25 phone)
   if (approved && mobile) {
     return (
@@ -503,7 +504,7 @@ export function MemoPage() {
             <button className="menu-item" role="menuitem" disabled={offline} onClick={() => setDlg('minute')}><ChatTextIcon />Add a minute</button>
             <button className="menu-item" role="menuitem" disabled={offline} onClick={() => setDlg('return')}><ArrowCounterClockwiseIcon />Return for correction</button>
             <button className="menu-item" role="menuitem" disabled={offline} onClick={() => setDlg('forward')}><PaperPlaneTiltIcon />Forward to someone</button>
-            <button className="menu-item" role="menuitem" onClick={() => { setDlg(null); download() }}><DownloadSimpleIcon />Download as PDF</button>
+            <button className="menu-item" role="menuitem" onClick={() => { setDlg(null); openPdf() }}><DownloadSimpleIcon />Download as PDF</button>
           </div>
         </Sheet>
       )}

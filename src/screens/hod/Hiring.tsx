@@ -10,6 +10,7 @@ import { POSITIONS, REASONS, REQUISITIONS, SCORE_CRITERIA } from '../../data/hod
 import { ResultHead } from '../common'
 import { Scale } from './parts'
 import { hrOn, useHod } from './state'
+import { review } from '../../docs'
 
 interface ReqData { position: string; reason: string; from: string; notes: string }
 const REF = 'MCG/SAL/2026/029'
@@ -241,7 +242,7 @@ export function Scorecard() {
     </fieldset>
   )
   const notesF = <Field label="Notes for the panel" multiline optional value={notes} onChange={setNotes} maxLength={1000} count />
-  const cv = () => h.toast('Opening Aisha Lawal’s CV (PDF)…')
+  const cv = () => review('cv', 'aisha')
   if (mobile) {
     return (
       <Page title="Interview scorecard" back="/hod" backLabel="Home" bar={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={submit}>Submit scorecard</Btn><Btn block v="secondary" onClick={later}>Save and finish later</Btn></div>}>

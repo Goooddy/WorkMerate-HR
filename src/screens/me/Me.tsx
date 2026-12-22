@@ -21,6 +21,7 @@ import { groupDigits, naira, parseNaira } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
 import { ResultHead, Timeline } from '../common'
 import { useCoop } from '../coop/Cooperative'
+import { download } from '../../docs'
 
 export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
   halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
@@ -384,7 +385,7 @@ export function PensionPage() {
       </div>
       <Alert tone="info">To change your PFA, ask HR. PenCom allows a transfer once a year, and your new PFA starts the move.</Alert>
       <div className="stack gsm">
-        <Btn block v="secondary" onClick={() => toast('Downloading your pension statement (PDF)…')}>Download pension statement</Btn>
+        <Btn block v="secondary" onClick={() => download('pension-statement')}>Download pension statement</Btn>
         <Btn block to="/me/pension/extra">{extra ? 'Change extra contribution' : 'Add extra to your pension'}</Btn>
       </div>
     </Page>

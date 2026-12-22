@@ -13,6 +13,7 @@ import {
 } from '../../data/hrWork'
 import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
 import { useHr } from './state'
+import { download, review } from '../../docs'
 
 /* =============================== Leave =============================== */
 type LeaveTab = 'calendar' | 'requests' | 'balances'
@@ -26,7 +27,7 @@ export function HrLeavePage() {
   const [add, setAdd] = useState(false)
   const holiday = !!h.get('leave:holiday31')
   const tabs = <RouteTabs value={tab} base="/hr/leave" tabs={[{ value: 'calendar', label: 'Calendar' }, { value: 'requests', label: 'Requests', count: h.decided['lv-aisha'] ? 3 : 4 }, { value: 'balances', label: 'Balances' }]} />
-  const exportBtn = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Leave is downloading as a spreadsheet (CSV).')}>Export</Btn>
+  const exportBtn = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('leave-list', tab)}>Export</Btn>
   const actions = (
     <div className="row gsm">
       {tab !== 'balances' && <Btn v="secondary" icon={<CalendarBlankIcon />} onClick={() => setAdd(true)}>Add public holiday</Btn>}
@@ -253,7 +254,7 @@ function AttToday() {
   return (
     <>
       <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>{ATT_KPIS.map(([l, v, m], i) => <Kpi key={l} label={l} value={<span className="num">{v}</span>} meta={m} icon={icons[i]} />)}</div>
-      <div className="row gsm"><h2 className="h3 grow">Needs a look</h2><button className="link" onClick={() => h.toast('Everyone’s clock-ins for today are downloading as a spreadsheet (CSV).')}>See everyone</button></div>
+      <div className="row gsm"><h2 className="h3 grow">Needs a look</h2><button className="link" onClick={() => review('clock-ins')}>See everyone</button></div>
       {loading ? <Skeleton lines={4} kind="table" /> : mobile ? (
         <div className="list">{ATT_LOOK.map((r) => <div key={r[1]} className="lrow"><Avatar initials={r[0]} size="sm" /><span className="t"><span className="n">{r[1]}</span><span className="s num">{r[3]} · {r[4]} · {r[5]}</span></span><Badge tone={r[7]}>{r[6]}</Badge></div>)}</div>
       ) : (
@@ -296,9 +297,9 @@ function Timesheets() {
   const blocked = !st.absent || !st.ot
   const tone = (s: string) => (s === 'Ready' ? 'success' : s.startsWith('Leaving') ? 'neutral' : s.startsWith('Confirm') ? 'error' : 'warning')
   const actions = st.locked ? (
-    <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The timesheet is downloading as a spreadsheet (CSV).')}>Export</Btn><Btn v="secondary" disabled>Reopen (payroll only)</Btn></div>
+    <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('timesheet')}>Export</Btn><Btn v="secondary" disabled>Reopen (payroll only)</Btn></div>
   ) : (
-    <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The timesheet is downloading as a spreadsheet (CSV).')}>Export</Btn><Btn icon={<LockIcon />} disabled={blocked || !h.s.online} onClick={() => setLock(true)}>Lock and send to payroll</Btn></div>
+    <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('timesheet')}>Export</Btn><Btn icon={<LockIcon />} disabled={blocked || !h.s.online} onClick={() => setLock(true)}>Lock and send to payroll</Btn></div>
   )
   return (
     <>

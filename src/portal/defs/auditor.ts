@@ -37,6 +37,7 @@ const HALIMA: Record<string, Block[]> = {
   History: [{ k: 'details', rows: [['Bank account changed', 'GTBank ••••4412 to Access Bank ••••7781'], ['Staff loan', 'Approved and paid 09/12/2026 · JV-2026-0327']] }, { k: 'small', x: 'Read only. The audit log has every change.' }],
 }
 const time = (x: string) => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(x); return m ? +new Date(+m[3], +m[2] - 1, +m[1]) : 0 }
+const LOGGED = 'McGeorge sees it in the audit log.'
 const WHO = ['Everyone', 'Adebayo Okafor', 'Chidi Nwosu', 'Ibrahim Musa', 'Funke Adeyemi', 'WorkMerate support visits']
 const dialog = (title: string, body: Block[]): Frame => { const s = { body: [], ov: { kind: 'dialog' as const, title, body } }; return { n: title, cap: '', m: s, d: s } }
 const ask = dialog('Ask Chidi Nwosu for more time', [{ k: 'area', l: 'Why do you need more time? Chidi Nwosu sees this', v: '', req: 1 }, { k: 'buttons', items: [{ l: 'Send to Chidi Nwosu', v: 'primary' }, { l: 'Cancel', v: 'secondary' }] }])
@@ -85,20 +86,20 @@ export const auditor: PortalDef = {
     'U1.03|Settings': '~/settings', '*|Sign out': signOutAct, 'U-SET|Password': '/me/security', 'U-SET|Two-step sign-in': '/me/security',
     'U1.09|Back to pay runs': '~/pay-runs',
     '*|Journals': '~/journals', '*|Remittances': '~/remittances', '*|Leave and attendance': '~/leave', '*|Compliance': '~/compliance', '*|Reports': '~/reports',
-    'U2.01|Export (Excel)': (api) => { const [a, b] = (api.vals.When ?? '01/12/2026 – 29/12/2026').split(' – '); api.toast(`Audit log exported: ${a.slice(0, 5)}–${b.slice(0, 5)}/${b.slice(6)} (Excel). Your download is logged.`) },
+    'U2.01|Export (Excel)': (api) => { const [a, b] = (api.vals.When ?? '01/12/2026 – 29/12/2026').split(' – '); api.sheet(`Audit_log_${[a, b].map((x) => x.split('/').reverse().join('-')).join('_to_')}.xlsx`, undefined, 'Your download is logged.') },
     'U3.01|Halima Bello': '~/staff/halima',
     'U3.07|December 2026': '~/log/december-pay-run', 'U3.07|November 2026': '~/pay-runs/november', 'U3.07|Period=December 2025': '~/pay-runs/outside',
-    'U3.09|Download the register (Excel)': 'toast:November pay register downloaded (Excel). McGeorge sees it in the audit log.',
-    'U4.01|PAYE · Kano': '~/remittances/kano', 'U4.03|Download receipt (PDF)': 'toast:KIRS receipt.pdf downloaded. McGeorge sees it in the audit log.',
+    'U3.09|Download the register (Excel)': (api) => api.download('register', 'nov', LOGGED),
+    'U4.01|PAYE · Kano': '~/remittances/kano', 'U4.03|Download receipt (PDF)': (api) => api.review('receipt', 'kirs', LOGGED),
     'U4.05|November 2026': '~/pack/november', 'U4.05|October 2026': '~/pack/october', 'U4.05|December 2026': '~/pack/december', 'U4.11|Back to audit packs': '~/pack',
-    'U4.07|Download (ZIP, 18.4 MB)': 'toast:MCG_audit_pack_2026-11.zip downloaded. McGeorge sees it in the audit log.', 'U-OCT|Download (ZIP)': 'toast:MCG_audit_pack_2026-10.zip downloaded. McGeorge sees it in the audit log.',
-    '*|Download': 'toast:Downloaded. McGeorge sees it in the audit log.',
+    'U4.07|Download (ZIP, 18.4 MB)': (api) => api.download('audit-pack', 'nov', LOGGED), 'U-OCT|Download (ZIP)': (api) => api.download('audit-pack', 'oct', LOGGED),
+    '*|Download': (api) => api.record(LOGGED),
   },
   opts: { Who: WHO.map((x, i) => (i && i < 5 ? [x, ['MD · second approvals', 'Finance', 'Payroll', 'HR'][i - 1]] : x)), Period: ['January – December 2026', 'December 2025'], Department: [['All departments', '207 staff'], 'Operations', 'Sales', 'Finance', 'HR'] },
   noFilter: ['Who', 'When', 'Period'],
   go: (label, api) => {
     if (api.frame === 'U2.01' && label.endsWith('Approved the December 2026 pay run')) return '~/log/december-pay-run'
-    if (api.frame === 'U-REP' && ['Payroll summary by month', 'PAYE by state', 'Headcount and staff cost', 'Journals posted'].includes(label)) return `toast:${label} downloaded (Excel). McGeorge sees it in the audit log.`
+    if (api.frame === 'U-REP' && ['Payroll summary by month', 'PAYE by state', 'Headcount and staff cost', 'Journals posted'].includes(label)) return (a) => a.download('report', label, LOGGED)
     const d = DOCS[api.frame]
     const k = d && Object.keys(d[1]).find((x) => label === x || (api.frame === 'U2.01' && label.endsWith(' · ' + x)))
     return k ? (a) => a.show(d[0], docSub(d[1][k])) : undefined

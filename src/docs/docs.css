@@ -1,0 +1,25 @@
+/* Review window for documents (src/docs/Viewer.tsx) */
+.docv-scrim { z-index: 60; align-items: stretch; }
+.docv { background: var(--color-bg-surface); width: 100%; height: 100dvh; display: flex; flex-direction: column; outline: none; }
+.docv-head { display: flex; align-items: center; gap: var(--gap-sm); padding: var(--inset-md) var(--grid-margin); padding-top: calc(var(--inset-md) + env(safe-area-inset-top)); border-bottom: 1px solid var(--color-border-subtle); }
+.docv-body { flex: 1; min-height: 0; overflow: auto; background: var(--color-bg-canvas); padding: var(--inset-lg) var(--grid-margin); }
+.docv-body:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+.docv-foot { display: flex; justify-content: flex-end; gap: var(--gap-sm); padding: var(--inset-md) var(--grid-margin); padding-bottom: calc(var(--inset-md) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border-subtle); }
+.docv-pages { display: flex; flex-direction: column; align-items: center; gap: var(--gap-lg); }
+.docv-page { display: block; max-width: 100%; background: #fff; box-shadow: 0 1px 6px var(--color-effect-shadow); }
+.docv-blank { aspect-ratio: 210 / 297; max-width: 760px; margin: 0 auto; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); display: grid; place-items: center; }
+.docv-sheet { max-width: 100%; }
+.docv-table { overflow-x: auto; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); }
+.docv-table table { border-collapse: collapse; width: 100%; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+.docv-table th, .docv-table td { text-align: left; padding: var(--inset-sm) var(--inset-md); border-bottom: 1px solid var(--color-border-subtle); white-space: nowrap; }
+.docv-table th { background: var(--color-bg-brand-subtle); font-weight: 600; }
+.docv-table .r { text-align: right; }
+.docv-table tfoot td { font-weight: 600; border-bottom: 0; }
+@media (min-width: 960px) {
+  .docv-scrim { align-items: center; }
+  .docv { width: min(1040px, calc(100vw - 64px)); height: min(920px, calc(100vh - 48px)); border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 16px 48px var(--color-effect-shadow); }
+}
+.docv-photo { width: min(420px, 100%); margin: 0 auto; }
+/* Messages sit above the window's buttons, never over Download. */
+body:has(.docv) .toast-area { bottom: calc(96px + env(safe-area-inset-bottom)); }
+@media (min-width: 960px) { body:has(.docv) .toast-area { bottom: auto; top: 104px; right: max(48px, calc(50vw - 496px)); } }

@@ -11,6 +11,7 @@ import { outcomeFor, type Req } from '../../data/requests'
 import { currentBank } from '../../data/bank'
 import type { PersonaId } from '../../data/people'
 import { ResultHead } from '../common'
+import { download } from '../../docs'
 
 const MIN_KEEP = 50000
 const COOP: Partial<Record<PersonaId, { balance: number; monthly: number; since: string; dividend: number }>> = {
@@ -19,11 +20,12 @@ const COOP: Partial<Record<PersonaId, { balance: number; monthly: number; since:
 }
 const n0 = (n: number) => naira(n, 0)
 
-export function useCoop() {
-  const { s } = useApp()
+export const useCoop = () => coopFor(useApp().s)
+/** Their savings and loan. After they leave there is nothing to show, except on the final statement (`left`). */
+export function coopFor(s: ReturnType<typeof useApp>['s'], left = false) {
   const mine = (k: string) => s.requests.find((r) => r.persona === s.persona && r.type === 'cooperative' && r.data?.kind === k && r.status === 'approved')
   const joined = mine('join')
-  if (mine('leave')) return undefined
+  if (!left && mine('leave')) return undefined
   const c = COOP[s.persona] ?? (joined ? { balance: 0, monthly: Number(joined.data?.amount), since: '12/2026', dividend: 0 } : undefined)
   const out = s.requests.filter((r) => r.persona === s.persona && r.type === 'withdrawal' && r.status === 'approved').reduce((n, r) => n + Number(r.data?.amount ?? 0), 0)
   const loan = mine('loan')
@@ -48,7 +50,7 @@ export function CooperativePage() {
       <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="You’ve left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents']]} />
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your final statement (PDF)…')}>Download final statement</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => download('coop', 'final')}>Download final statement</Btn>
       </Page>
     )
   }
@@ -132,7 +134,7 @@ export function CooperativePage() {
     return (
       <Page title="Cooperative" back="/loans" backLabel="Loans & Cooperative" bare dTitle="Loans & Cooperative" dSub={<span className="num">McGeorge Staff Cooperative · member since {c.since}</span>}
         actions={<div className="row gsm">
-          <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
+          <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('coop')}>Download statement (PDF)</Btn>
           {!(leaving?.status === 'waiting') && <Btn v="secondary" onClick={openWithdraw}>Withdraw from the cooperative</Btn>}
         </div>}>
         {loading ? <Skeleton lines={5} /> : (
@@ -192,7 +194,7 @@ export function CooperativePage() {
           <div className="stack gsm">
             <Btn block v="secondary" to="/cooperative/saving">Change monthly savings</Btn>
             {canBorrow && <Btn block v="secondary" to="/cooperative/borrow">Borrow from the cooperative</Btn>}
-            <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
+            <Btn block v="tertiary" icon={<DownloadSimpleIcon />} onClick={() => download('coop')}>Download statement (PDF)</Btn>
             {!(leaving?.status === 'waiting') && <Btn block v="tertiary" onClick={openWithdraw}>Withdraw from the cooperative</Btn>}
           </div>
         </>

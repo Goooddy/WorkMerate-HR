@@ -17,6 +17,7 @@ import { Checks, DecideDialog, PersonHead } from '../hod/parts'
 import { ResultHead } from '../common'
 import { useHr } from './state'
 import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
+import { review } from '../../docs'
 
 const groupsOf = (list: HrItem[]) => HR_GROUPS.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
 const pathOf = (it: HrItem) => it.opens ?? `/hr/approvals/${it.id}`
@@ -276,7 +277,7 @@ export function HrApprovalDone() {
       <div className="stack gsm">
         {it.id === 'tf-fatima' && m === 'approved' && <Btn block to="/hr/letters/transfer-fatima">Issue the transfer letter</Btn>}
         <Btn block v={it.id === 'tf-fatima' && m === 'approved' ? 'secondary' : 'primary'} to="/hr/approvals">Back to approvals</Btn>
-        {r.more && (r.more.to ? <Btn block v="secondary" to={r.more.to}>{r.more.label}</Btn> : <Btn block v="tertiary" onClick={() => h.toast(r.more!.toast ?? '')}>{r.more.label}</Btn>)}
+        {r.more && (r.more.to ? <Btn block v="secondary" to={r.more.to}>{r.more.label}</Btn> : <Btn block v="tertiary" onClick={() => (r.more!.doc ? review(r.more!.doc) : h.toast(r.more!.toast ?? ''))}>{r.more.label}</Btn>)}
       </div>
     </Page>
   )

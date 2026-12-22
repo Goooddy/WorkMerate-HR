@@ -1,5 +1,6 @@
 // Portals built from their Figma frames. `data/<portal>.json` holds what each phone and computer frame shows (layout blocks,
 // wording, figures); `defs/<portal>.ts` says which page a frame lives on, what every control does and how decisions change it.
+import type { DocKey } from '../docs/catalog'
 import type { useApp } from '../store/app'
 
 export interface RowData { t: string; s?: string; icon?: string; badge?: [string, string]; end?: string; chev?: 1; on?: 1 }
@@ -64,8 +65,17 @@ export interface Api {
   close: () => void
   nav: (to: string) => void
   toast: (t: string) => void
+  /** make a file from the catalogue in src/docs and save it */
+  download: (key: DocKey, arg?: string, note?: string) => void
+  /** the same, but opened in the review window first */
+  review: (key: DocKey, arg?: string, note?: string) => void
+  /** save the table on this page as a spreadsheet, with what the filters show */
+  sheet: (file: string, title?: string, note?: string) => void
+  /** open the paper behind this details page */
+  record: (note?: string) => void
 }
-/** '/path' opens a page, '@frame' moves its page on to a frame, '#frame' opens that frame's dialog, 'toast:…' shows a toast. */
+/** '/path' opens a page, '@frame' moves its page on to a frame, '#frame' opens that frame's dialog, 'toast:…' shows a toast,
+ *  'download:key:arg' and 'review:key:arg' make a file from src/docs (review shows it first). */
 export type Act = string | ((api: Api, label: string) => void)
 export interface PageDef {
   p: string

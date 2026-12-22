@@ -13,6 +13,7 @@ import { groupDigits, naira, parseNaira, stampOn } from '../../data/dates'
 import { MONTHS, paidSlips, slipState, type SlipRec } from '../../data/payroll'
 import { payeWith } from './Reliefs'
 import { ResultHead } from '../common'
+import { download } from '../../docs'
 
 interface Line { k: ReactNode; v: string; note?: string }
 export interface Slip { persona?: string; bank?: string; id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean; single?: boolean; reversed?: boolean }
@@ -69,8 +70,9 @@ const singleSlip = (x: SlipRec, reversed: boolean, bank: string): Slip => {
   const line = (l: { k: string; n: number; note?: string }): Line => ({ k: l.k, v: naira(l.n), note: l.note })
   return { id: 'slip-' + x.id, name: m.name, year: m.year, paid: reversed ? 'Reversed' : `Pay day ${x.payOn.slice(0, 5)}`, paidFull: x.payOn, net: naira(x.calc.net), bank, single: true, reversed, earnings: x.calc.earnings.map(line), gross: naira(x.calc.gross), deductions: x.calc.deductions.map(line), total: naira(x.calc.total), foot: `McGeorge also paid ${naira(x.calc.employerPension)} into your pension (10%). Paid outside the monthly pay run: ${x.why}` }
 }
-function useSingles(): Slip[] {
-  const { s } = useApp()
+type State = ReturnType<typeof useApp>['s']
+const useSingles = () => singlesFor(useApp().s)
+export function singlesFor(s: State): Slip[] {
   const bank = s.persona === 'halima' ? 'Access Bank ••••7781' : s.persona === 'kunle' ? 'Zenith Bank ••••2045' : 'your bank account'
   return paidSlips(s.flags, s.persona).map((x) => singleSlip(x, slipState(s.flags, x) === 'Reversed', bank))
 }
@@ -107,7 +109,7 @@ export function PayslipsPage() {
       ...(s.persona === 'aisha' ? [] : SLIPS.filter((m) => !m.preview && !m.persona)),
     ]
     const m = months.find((x) => x.id === sel) ?? months.find((x) => x.id === '2026-11') ?? months[0]
-    const dl = () => (s.online ? toast(`Downloading ${m.name} ${m.year} payslip (PDF)…`) : toast('Downloads work when you’re back online.'))
+    const dl = () => download('payslip', m.id)
     const lines = (ls: Line[], total: [string, string]) => (
       <div className="details ps-col">
         {ls.map((l, i) => <div key={i} className="drow"><span className="k">{l.k}</span><span className="v num">{l.v}</span></div>)}
@@ -194,7 +196,7 @@ export function PayslipPage() {
   const loading = useLoading()
   const singles = useSingles()
   const m = singles.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
-  const dl = () => (s.online ? toast(`Downloading ${m.name} ${m.year} payslip (PDF)…`) : toast('Downloads work when you’re back online.'))
+  const dl = () => download('payslip', m.id)
   const lineRow = (l: Line, i: number) => (
     <div key={i} className="pslip-line">
       <div className="row gsm" style={{ alignItems: 'flex-start' }}><span className="body grow">{l.k}</span><Amount v={l.v} /></div>
@@ -262,7 +264,7 @@ export function TaxSummary() {
           <Btn block to="/tax/rent-relief">Claim rent relief</Btn>
         </>
       )}
-      <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your 2025 tax summary (PDF)…')}>Download 2025 summary</Btn>
+      <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('tax-2025')}>Download 2025 summary</Btn>
     </Page>
   )
 }

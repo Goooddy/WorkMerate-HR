@@ -1,13 +1,16 @@
 // One page of a portal: which Figma frame it is at, its fields, dialogs and what its controls do.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Shell'
 import { Sheet, Skeleton, useLoading, type Opt } from '../components/ui'
 import { useIsMobile } from '../components/useIsMobile'
 import { useApp } from '../store/app'
 import { usePresence, usePresenceKnown } from '../store/sync'
-import { Blocks, BlocksProvider, Buttons, isSearch, type BlockCtx } from './Blocks'
-import { activeTab, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
+import { Blocks, BlocksProvider, Buttons, match as matches, isSearch, type BlockCtx } from './Blocks'
+import { activeTab, allText, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
+import { download, review } from '../docs'
+import type { DocKey } from '../docs/catalog'
+import type { PageIn } from '../docs/catalog/company'
 import type { Act, Api, Block, BtnData, PageDef, PortalData, PortalDef, Side } from './types'
 
 const cache = new Map<string, { data: PortalData; w: Wiring }>()
@@ -23,7 +26,7 @@ export function usePortalData(def: PortalDef) {
 }
 interface At { f: string; key?: string; sub?: Record<string, string> }
 
-export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDef | undefined, vals: Record<string, string>, extra: { open: (f: string) => void; close: () => void; sub: () => Record<string, string>; view: string | null; frame: string }): Api {
+export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDef | undefined, vals: Record<string, string>, extra: { open: (f: string) => void; close: () => void; sub: () => Record<string, string>; view: string | null; frame: string; page?: () => PageIn }): Api {
   const app = useApp()
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -53,7 +56,9 @@ export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDe
       nav(def.base + p.p, { state: { fresh: f } })
       if (msg) app.toast({ text: swap(msg, sub), tone: 'success' })
     },
-    open: extra.open, close: extra.close, nav, toast: (t) => app.toast({ text: t, tone: 'success' }),
+    open: extra.open, close: extra.close, nav, toast: (t) => app.toast({ text: t, tone: 'success' }), download, review,
+    sheet: (file, title, note) => { const now = extra.page?.(); if (now) download('page-sheet', JSON.stringify({ ...now, title: title ?? now.title, file }), note) },
+    record: (note) => { const now = extra.page?.(); if (now) review('page-record', JSON.stringify(now), note) },
   }
   return self
 }
@@ -102,7 +107,8 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   }, [F, ov, data])
   /** What she changed from the sample text, so later pages say what she wrote. */
   const sub = () => Object.fromEntries(Object.entries(vals).filter(([k, v]) => defaults[k] && defaults[k].length > 2 && v && v !== defaults[k]).map(([k, v]) => [defaults[k], v]))
-  const api = usePortalApi(def, w, page, vals, { open: setOv, close: () => setOv(null), sub, view, frame })
+  const shown = useRef<() => PageIn>(() => ({ title: '' }))
+  const api = usePortalApi(def, w, page, vals, { open: setOv, close: () => setOv(null), sub, view, frame, page: () => shown.current() })
   useEffect(() => def.onPage?.(api))
 
   let side = useMemo(() => {
@@ -180,6 +186,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     if (typeof a === 'function') { a(api, label); return }
     if (a.startsWith('#')) { setErrs({}); setOv(a.slice(1)) }
     else if (a.startsWith('@')) { setOv(null); api.show(a.slice(1)) }
+    else if (/^(download|review):/.test(a)) { setOv(null); const [how, key, ...arg] = a.split(':'); (how === 'review' ? review : download)(key as DocKey, arg.join(':')) }
     else if (a.startsWith('toast:')) { setOv(null); api.toast(a.slice(6)) }
     else { setOv(null); api.nav(a.startsWith('~') ? def.base + a.slice(1) : a) }
   }
@@ -221,6 +228,14 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     if (b.k === 'select' && /^(all|any|every)/i.test(v)) return ''
     return norm(v).replace(/^(Lagos) HQ$/, '$1')
   }).filter(Boolean)
+
+  // What the page shows now, for buttons that download it. A phone lists the same rows as cards, so the computer's table is used.
+  shown.current = () => {
+    const full = [...walk(side.body)], wide = F.d ? [...walk((at?.sub && at.f === frame ? swap(F.d, at.sub) : F.d).body)] : full
+    const from = full.some((b) => b.k === 'table') ? full : wide
+    const table = from.flatMap((b) => (b.k === 'table' ? [{ cols: b.cols.map((c) => c.l), rows: b.rows.filter((r) => matches(r.map(allText).join(' '), filters)) }] : b.k === 'amounts' ? [{ cols: ['Item', 'Amount'], rows: b.rows.map((r) => [r[0], r[1]]) }] : []))
+    return { title: side.h1 ?? F.d?.h1 ?? side.title ?? '', sub: undefined, tables: table, rows: full.flatMap((b) => (b.k === 'details' ? b.rows : [])) }
+  }
 
   const consent = [...walk(ov ? ovSide?.body ?? [] : side.body)].filter((b): b is Extract<Block, { k: 'tick' }> => b.k === 'tick')
   const ctx: BlockCtx = {

@@ -15,6 +15,7 @@ import { stageOf } from '../../data/live'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
 import { ResultHead, Timeline, useManager } from '../common'
+import { download } from '../../docs'
 
 /** Pay and other non-statutory deductions per person (Halima's from the brief; others are placeholders). */
 const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; bank: string; since: string }> = {
@@ -735,7 +736,7 @@ export function PastLoan() {
         ['Repayments', <span className="num">₦20,000 a month · July 2024 to June 2025</span>],
         ['Loan', <span className="num">₦240,000 · no interest</span>],
       ]} />
-      <Btn block v="secondary" onClick={() => toast('Downloading your loan statement (PDF)…')}>Download statement (PDF)</Btn>
+      <Btn block v="secondary" onClick={() => download('loan-past')}>Download statement (PDF)</Btn>
     </Page>
   )
 }

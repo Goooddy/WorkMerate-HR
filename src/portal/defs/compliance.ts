@@ -155,7 +155,7 @@ export const compliance: PortalDef = {
     '*|FCT Water Board': (api) => api.nav('/compliance' + (api.frame === 'K6.07' ? '/shared-links/fct' : '/tender-packs/fct')),
     'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true, by: 'amaka' }); api.close() },
     '*|Report a work injury': '~/injuries/report', 'K7.01|Emeka Obi': '~/injuries/emeka', 'K7.03|Save and prepare the notice': '@K7.09',
-    'K7.09|Download file': 'toast:Case file MCG/CMP/2026/011 downloaded (PDF).',
+    'K7.09|Download file': 'review:injury',
     'K8.01|Send list to Leadway': '@K8.03', '*|Add a policy': '~/insurance/add',
     'K8.05|Save policy': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const t = v('Type', 'Employer’s liability'), y = v('Starts', '01/01/2027').slice(-4); api.put('policies', [...(api.get<Cell[][]>('policies') ?? []), [`${t} · ${v('Policy number', 'EL/2027/01182')}`, v('Insurer', 'AIICO Insurance'), v('Covers', 'All 207 staff, Lagos HQ and Kano'), v('Ends', '31/12/2027'), { b: `Starts ${v('Starts', '01/01/2027')}` }]]); api.toast(`${t} for ${y} saved. We’ll remind you 60, 30 and 7 days before it ends.`); api.nav('/compliance/insurance') },
     'K9.01|November 2026': '~/passport/november', 'K9.01|October 2026': (api) => api.show('K-PAST', { 'October 2026': 'October 2026' }), 'K9.01|September 2026': (api) => api.show('K-PAST', { 'October 2026': 'September 2026' }),
@@ -163,7 +163,7 @@ export const compliance: PortalDef = {
     'K-MEMO1|See the NHF payment': '~/remittances/nhf', 'K-MEMO2|See insurance cover': '~/insurance',
     'K1.11|Switch to My space': mySpaceAct, 'K1.11|Settings': '~/settings', '*|Sign out': signOutAct,
     'K-SET|Password': '/me/security', 'K-SET|Devices': '/me/security', 'K-SET|Remittances that are due': '~/remittances/reminders', 'K-SET|Certificates that expire': '/me/notifications', 'K-SET|Opened shared links': '/me/notifications',
-    '*|Download': (api) => api.toast('Downloaded. The download is in the audit log.'),
+    '*|Download': (api) => api.record('The download is in the audit log.'),
   },
   opts: {
     'First reminder': ['7 days before', '5 days before', '3 days before'], 'Second reminder': ['3 days before', '2 days before', '1 day before'], 'Who is reminded': ['Ibrahim Musa, Chidi Nwosu and me', 'Ibrahim Musa and Chidi Nwosu', 'Only me'],
@@ -172,7 +172,7 @@ export const compliance: PortalDef = {
   noFilter: ['Month'],
   go: (label, api) => {
     const f = api.frame
-    if (f === 'K-REP' && ['Remittance register', 'Certificates and expiry dates', 'Shared links and downloads', 'Work injuries 2026', 'Insurance cover'].includes(label)) return `toast:${label} downloaded (Excel).`
+    if (f === 'K-REP' && ['Remittance register', 'Certificates and expiry dates', 'Shared links and downloads', 'Work injuries 2026', 'Insurance cover'].includes(label)) return `download:compliance-report:${label}`
     if (f === 'K2.01' && MONTHS[api.vals.Month]) {
       const r = monthRows(api.vals.Month).find((x) => (x[0] as string[])[0] === label)
       if (r) return (a) => a.show('K-PAID', docSub([`${label.replace(' (income tax)', '').replace(NHF, 'NHF')} · ${api.vals.Month}`, [['Paid to', (r[0] as string[])[1]], ['Amount', String(r[1])], ['Paid', `${String(r[3]).split(' · ')[0].slice(5)} by Ibrahim Musa (payroll) · due ${String(r[2])}`], ['Receipt', `${String(r[3]).split(' · ')[1]} · confirmed`]], 'pdf']))

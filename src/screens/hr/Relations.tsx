@@ -20,6 +20,7 @@ import { mdState, useHr } from './state'
 import { useCircQuestion } from './Questions'
 import { readState, useDrafts } from './Memos'
 import { HR_TODAY, audienceLabel, countOf, hrDocs, nextNumber, type HrDoc } from '../../data/memos'
+import { review } from '../../docs'
 
 const P = '/hr/relations'
 type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
@@ -348,7 +349,7 @@ function CaseClosed() {
       </Page>
     )
   }
-  const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Downloading the case file (PDF)…')}>Download case file (PDF)</Btn>
+  const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('case-file')}>Download case file (PDF)</Btn>
   return (
     <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" sub="Closed 10/12/2026, 09:05 · written warning" actions={!mobile ? <div className="row gsm"><Badge>Closed</Badge>{dl}</div> : undefined}>
       {appeal === 'none' && !h.dec(HR_APPEAL_ITEM.id) && (
