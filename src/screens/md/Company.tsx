@@ -392,7 +392,7 @@ export function MdAuditor() {
     <Page title="Oluwaseun Adebayo" back="/md/admin-users" backLabel="Admin users" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       {ended && <Alert tone="warning">Access ended. Chidi Nwosu has been told.</Alert>}
       <section className="card"><Details variant="stacked" rows={[
-        ['Role', 'Auditor (read only) · PKF'], ['Asked by', <span className="num">Chidi Nwosu · 30/11/2026</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '03/12/2026 · by you'}</span>],
+        ['Role', 'Auditor (read only) · PKF'], ['Asked by', <span className="num">Chidi Nwosu · 30/11/2026</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '04/12/2026, 08:40 · by you'}</span>],
         ['Access ends', <span className="num">{ended ? 'Ended now' : '31/03/2027, then it closes by itself'}</span>], ['Can see', 'Payroll, accounting and compliance · read only'], ['Can’t do', 'Approve, pay, change or download staff IDs'],
       ]} /></section>
       {!mobile && <div className="row gsm">{btns}</div>}

@@ -500,7 +500,7 @@ export const HR_SEARCH_HALIMA = {
     { title: 'CRM admin course', sub: 'Bala approved · book her place', ap: 'trn-halima', status: 'Waiting', tone: 'warning' },
   ],
   letters: [
-    { title: 'Employment letter · MCG/HR/2026/0145', sub: 'Issued 03/12/2026 · for a bank loan', to: '/hr/letters?tab=issued' },
+    { title: 'Employment letter · MCG/HR/2026/0145', sub: 'Issued 20/11/2026 · for a bank loan', to: '/hr/letters?tab=issued' },
     { title: 'Appraisal 2026 · self-review', sub: 'Sent 04/12/2026 · Bala reviews by 18/12', to: '/hr/performance' },
   ],
 }
