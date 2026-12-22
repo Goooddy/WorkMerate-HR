@@ -233,7 +233,7 @@ export function PayMemos() {
   const p = usePay()
   const applied = !!p.get('memo:kunle')
   return (
-    <Page title="Memos" tab section="Home" sub="Memos and circulars sent to payroll. Pay effects from HR arrive here and in the next pre-run checks.">
+    <Page title="Internal Memos" tab section="Home" sub="Memos and circulars sent to payroll. Pay effects from HR arrive here and in the next pre-run checks.">
       <div className="list card flush">
         <Row leadPlain lead={<FileTextIcon />} title="Pay effect · Kunle Adebisi’s suspension" sub={<span className="num">MCG/HR/2026/0152 · from Funke Adeyemi · 11/12/2026 · 5 days unpaid, 14/12 – 18/12</span>} end={<Badge tone={applied ? 'success' : 'warning'}>{applied ? 'Applied' : 'To apply'}</Badge>} to="/payroll/memos/kunle" />
         <Row leadPlain lead={<MegaphoneIcon />} title="Circular · Office closed 25/12 – 01/01" sub="From Funke Adeyemi · confirm you’ve read it by 18/12" end={<Badge tone="success">Confirmed</Badge>} chevron={false} />

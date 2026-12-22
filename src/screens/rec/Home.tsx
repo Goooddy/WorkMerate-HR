@@ -148,7 +148,7 @@ export function RecMySpaceHome() {
 /* ---------------- Memos: not in the recruiter designs ---------------- */
 export function RecMemos() {
   return (
-    <Page title="Memos" width="narrow" boxed>
+    <Page title="Internal Memos" width="narrow" boxed>
       <Alert tone="info" title="Not designed yet">Memos for the recruiter aren’t in the designs yet. Requisitions reach you as memos once the MD approves them; you’ll find those under Requisitions.</Alert>
       <Btn to="/rec/requisitions">Open Requisitions</Btn>
     </Page>

@@ -455,7 +455,7 @@ export function MemoPage() {
   // Phone: after approving, a done screen (D1 · 25 phone)
   if (approved && mobile) {
     return (
-      <Page title="Memo" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
+      <Page title="Internal Memo" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Approved and sent on">It now goes to Funke Adeyemi (HR), then Adebayo Okafor (MD). Zainab Ibrahim has been told.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Registry number', <span className="num">{MEMO_087.ref}</span>], ['Signed', <span className="num">{at}</span>], ['Next step', 'HR review · Funke Adeyemi']]} />
         <div className="stack gsm">
@@ -484,7 +484,7 @@ export function MemoPage() {
     </div>
   )
   return (
-    <Page title="Memo" dTitle={MEMO_087.title} noHeading back="/hod/approvals" backLabel="Approvals" bare bar={mobile ? phoneBar : undefined}>
+    <Page title="Internal Memo" dTitle={MEMO_087.title} noHeading back="/hod/approvals" backLabel="Approvals" bare bar={mobile ? phoneBar : undefined}>
       {approved && (
         <Alert tone="success" title={`Approved and sent on · ${MEMO_087.ref}`} action={<TextLink to="/hod/memos/087">View the signed memo</TextLink>}>
           <span className="num">You signed on {at.replace(', ', ' at ')}. It now goes to Funke Adeyemi (HR), then the MD. Zainab Ibrahim has been told.</span>

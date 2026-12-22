@@ -45,7 +45,7 @@ export function CooperativePage() {
   if (!full) return <Page title="Cooperative" back="/" backLabel="Home"><div className="card"><Empty icon={<PiggyBankIcon />} title="Not on your company’s plan">Loans and the cooperative aren’t part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   if (!c && leaving?.status === 'approved') {
     return (
-      <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & cooperative" width="narrow" noHeading>
+      <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="You’ve left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents']]} />
         <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your final statement (PDF)…')}>Download final statement</Btn>
@@ -55,7 +55,7 @@ export function CooperativePage() {
   if (!c && joining && joining.status === 'waiting') return <Navigate to={`/requests/${joining.id}`} replace />
   if (!c) {
     return (
-      <Page title="Cooperative" back="/" backLabel="Home" section="Loans & cooperative">
+      <Page title="Cooperative" back="/" backLabel="Home" section="Loans & Cooperative">
         <div className="card"><Empty icon={<PiggyBankIcon />} title="You’re not a member yet" action={<Btn to="/cooperative/join">Join the cooperative</Btn>}>
           McGeorge Staff Cooperative helps you save from your pay and borrow at 5% flat. Save ₦5,000 to ₦100,000 a month.
         </Empty></div>
@@ -130,7 +130,7 @@ export function CooperativePage() {
     let bal = c.balance
     const tRows = hist.map(([mth, what, amt]) => { const row = { mth, what, amt, bal }; bal -= amt; return row })
     return (
-      <Page title="Cooperative" back="/loans" backLabel="Loans & cooperative" bare dTitle="Loans & cooperative" dSub={<span className="num">McGeorge Staff Cooperative · member since {c.since}</span>}
+      <Page title="Cooperative" back="/loans" backLabel="Loans & Cooperative" bare dTitle="Loans & Cooperative" dSub={<span className="num">McGeorge Staff Cooperative · member since {c.since}</span>}
         actions={<div className="row gsm">
           <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your statement (PDF)…')}>Download statement (PDF)</Btn>
           {!(leaving?.status === 'waiting') && <Btn v="secondary" onClick={openWithdraw}>Withdraw from the cooperative</Btn>}
@@ -173,7 +173,7 @@ export function CooperativePage() {
     )
   }
   return (
-    <Page title="Cooperative" back="/loans" backLabel="Loans & cooperative" section="Loans & cooperative">
+    <Page title="Cooperative" back="/loans" backLabel="Loans & Cooperative" section="Loans & Cooperative">
       {loading ? <Skeleton lines={5} /> : (
         <>
           <div className="card brand stack gxs">

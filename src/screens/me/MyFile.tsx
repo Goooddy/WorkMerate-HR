@@ -194,7 +194,7 @@ export function MemosPage() {
   )
   if (mobile) {
     return (
-      <Page title="Memos" back="/me" backLabel="Me">
+      <Page title="Internal Memos" back="/me" backLabel="Me">
         {tabs}
         {filters}
         {loading ? <Skeleton lines={5} /> : rows.length === 0 ? <div className="card">{empty}</div> : (
@@ -204,7 +204,7 @@ export function MemosPage() {
     )
   }
   return (
-    <Page title="Memos" sub="Circulars, queries and outcomes sent to you. Ones that ask you to confirm or reply stay under To act on until you do.">
+    <Page title="Internal Memos" sub="Circulars, queries and outcomes sent to you. Ones that ask you to confirm or reply stay under To act on until you do.">
       {tabs}
       {filters}
       {loading ? <Skeleton lines={4} kind="table" /> : rows.length === 0 ? (
@@ -235,7 +235,7 @@ export function OldMemo() {
   const m = OLD_MEMOS[id]
   if (!m) return <Navigate to="/memos" replace />
   return (
-    <Page title="Memo" back="/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Internal Memo" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm"><Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>{m.state}</Badge><h1 className="h2">{m.title}</h1><p className="small c2 num">{m.meta}</p></div>
       <div className="doc"><p className="body">{m.body}</p></div>
       <Btn block v="secondary" to="/memos">Back to Memos</Btn>

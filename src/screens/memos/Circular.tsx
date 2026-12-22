@@ -41,7 +41,7 @@ export function CircularPage() {
   const [err, setErr] = useState(false)
   if (id === '087') return <Memo087Page from="me" />
   if (id?.startsWith('hr-')) return <HrDocPage n={id.slice(3)} back="/memos" />
-  if (id !== CIRCULAR.id) return <Page title="Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
+  if (id !== CIRCULAR.id) return <Page title="Internal Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
   const confirm = () => {
     if (!read) { setErr(true); return }
     setPflag('circularConfirmed', fmtDate(TODAY))
@@ -113,7 +113,7 @@ export function CircularReply() {
   if (!r || r.status !== 'done') return <Navigate to={`/memos/${CIRCULAR.id}`} replace />
   const d = r.data ?? {}
   return (
-    <Page title="Memo" dTitle="Reply from HR" back="/memos" backLabel="Memos" width="narrow">
+    <Page title="Internal Memo" dTitle="Reply from HR" back="/memos" backLabel="Memos" width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['From', 'Funke Adeyemi, HR manager'],
         ['To', 'Halima Bello'],

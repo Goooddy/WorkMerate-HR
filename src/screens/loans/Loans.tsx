@@ -65,7 +65,7 @@ export function LoansPage() {
   const open = loans.filter((r) => r.status === 'waiting' || r.status === 'rejected' || (r.type === 'partner' && r.status === 'approved'))
   if (!full) return <Page title="Loans and advances" back="/" backLabel="Home"><div className="card"><Empty icon={<HandCoinsIcon />} title="Not on your company’s plan">Loans and the cooperative aren’t part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   return (
-    <Page title="Loans and advances" back="/" backLabel="Home" section="Loans & cooperative" dTitle="Loans & cooperative">
+    <Page title="Loans and advances" back="/" backLabel="Home" section="Loans & Cooperative" dTitle="Loans & Cooperative">
       {loading ? <Skeleton lines={5} /> : !s.online ? (
         <Empty icon={<WarningCircleIcon />} title="We couldn’t work out your limit"
           action={<Btn v="secondary" icon={<ArrowClockwiseIcon />} onClick={() => setRetry(retry + 1)}>Try again</Btn>}>
@@ -232,7 +232,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   if (!mobile) {
     // E4 · 08 (desktop): one form for both kinds, four fields in a row, the repayment and checks beside it.
     return (
-      <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" bare
+      <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" bare
         dTitle={advance ? 'Apply for a salary advance' : 'Apply for a staff loan'} dSub={advance ? 'No interest. Up to one month’s pay, paid back over 3 months or more.' : interest ? '5% a year, reducing. Paid back from your salary.' : 'No interest. Paid back from your salary.'}>
         <div className="cols-main-side">
           <div className="card pad-xl stack glg">
@@ -260,7 +260,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     )
   }
   return (
-    <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={overLimit || overCap}>Send request</Btn>}>
+    <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={overLimit || overCap}>Send request</Btn>}>
       <div className="form-grid">{fields}</div>
       {amt > 0 && (
         <>
@@ -304,7 +304,7 @@ export function LoanStatus({ r }: { r: Req }) {
   }
   if (r.status === 'rejected') {
     return (
-      <Page title="Request" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+      <Page title="Request" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">Funke Adeyemi (HR) didn’t approve your {n0(Number(d.amount))} {r.type === 'advance' ? 'salary advance' : 'staff loan'}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['HR’s reason', r.rejectReason], ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
         <div className="stack gsm">
@@ -321,7 +321,7 @@ export function LoanStatus({ r }: { r: Req }) {
   }
   const hrStage = d.stage === 'hr'
   return (
-    <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+    <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <div className="stack gsm">
         <Badge tone="warning">{hrStage ? 'With HR' : `Waiting for ${m.name}`}</Badge>
         <h1 className="h2">{isTop ? `Top-up · ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} over ${d.months} months`}</h1>
@@ -386,7 +386,7 @@ export function LoanStatement() {
   const [amount, setAmount] = useState('')
   const [how, setHow] = useState('salary')
   const [err, setErr] = useState('')
-  if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans & cooperative"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></Page>
+  if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans & Cooperative"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></Page>
   const { l, monthly, months, total, waiting } = myLoan(s, loan)
   const money = (x: number) => (Number.isInteger(Math.round(x * 100) / 100) ? n0(x) : naira(x))
   const done = l.status === 'Completed'
@@ -403,7 +403,7 @@ export function LoanStatement() {
     nav('/loans/repaid')
   }
   return (
-    <Page title={loan.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & cooperative" width="narrow" dTitle="Loans & cooperative">
+    <Page title={loan.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="narrow" dTitle="Loans & Cooperative">
       {done ? <Badge tone="success">Completed</Badge> : waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid into your account 09/12/2026</Badge>}
       {done && <Alert tone="success" title="You’ve repaid this loan">Nothing more comes off your pay.</Alert>}
       {waiting && <Alert tone="info">Your loan is approved. Payroll is doing a second check before the money is sent.</Alert>}
@@ -470,7 +470,7 @@ export function EarlyRepaid() {
   const after: [string, ReactNode][] = [['Left after', <span className="num">{naira(left)}</span>], ['Monthly from January', <span className="num">{left > 0 ? `${naira(monthly)}${sooner > 0 ? ` · ends ${sooner} month${sooner === 1 ? '' : 's'} sooner` : ''}` : 'Nothing more to pay'}</span>]]
   if (transfer) {
     return (
-      <Page title="Done" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+      <Page title="Done" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Now send the money">Send {naira(x.amount)} from your own bank account. Your balance changes when payroll sees it arrive.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{naira(x.amount)}</span>], ['Account', <span className="num">Zenith Bank · 1010045520</span>], ['Account name', 'McGeorge Consulting Ltd'], ['Reference', <span className="num">{x.ref}</span>], ...after]} />
         <Btn block to="/loans/statement">Back to my loan</Btn>
@@ -478,7 +478,7 @@ export function EarlyRepaid() {
     )
   }
   return (
-    <Page title="Done" back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+    <Page title="Done" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Early repayment set up">{naira(x.amount)} comes off your loan in December’s pay. Your new balance shows after 24/12.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Paying now', <span className="num">{naira(x.amount)}</span>], ...after]} />
       <Btn block to="/loans">Back to Loans</Btn>
@@ -542,7 +542,7 @@ type LenderId = keyof typeof LENDERS
 /** E4 · 19 Partner lenders */
 export function PartnerLenders() {
   return (
-    <Page title="Partner lenders" back="/loans" backLabel="Loans & cooperative" width="narrow">
+    <Page title="Partner lenders" back="/loans" backLabel="Loans & Cooperative" width="narrow">
       <div className="stack gsm">
       <h2 className="label c2">Lenders McGeorge works with</h2>
       <div className="list card flush">
@@ -637,7 +637,7 @@ export function PartnerStatus({ r }: { r: Req }) {
   const short = l.name.split(' ')[0]
   if (r.status === 'approved') {
     return (
-      <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+      <Page title={l.name} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title={`${short} approved your loan`}>{n0(Number(d.amount))} is paid into {L.bank} within 1 working day. {n0(Math.round(Number(d.monthly)))} comes off your pay from January 2027 and goes to {short}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Loan agreement', 'Sent to your email · filed in Documents']]} />
         <Btn block to="/loans">Back to Loans</Btn>
@@ -646,7 +646,7 @@ export function PartnerStatus({ r }: { r: Req }) {
   }
   if (r.status === 'rejected') {
     return (
-      <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+      <Page title={l.name} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title={`${short} couldn’t approve it`}>Nothing comes off your pay.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Their reason', r.rejectReason], ['Other options', 'A staff loan from McGeorge is interest-free.']]} />
         <Btn block to="/loans">Back to Loans</Btn>
@@ -659,7 +659,7 @@ export function PartnerStatus({ r }: { r: Req }) {
     nav('/loans')
   }
   return (
-    <Page title={l.name} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+    <Page title={l.name} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <ResultHead tone="info" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{String(d.sentAt)}</span>], ['Status', `Waiting for ${l.name} · ${l.wait}`]]} />
       <div className="stack gsm">
@@ -680,7 +680,7 @@ function GuarantorStatus({ r }: { r: Req }) {
   const first = g[0]?.split(' ')[0] ?? 'They'
   if (r.status === 'rejected') {
     return (
-      <Page title={r.title} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+      <Page title={r.title} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title={`${r.title} not sent`}>{g[0]} declined to guarantee your {r.title.toLowerCase()}, so it didn’t go to {m.name}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Their note', r.rejectReason], ['What you can do', 'Choose another guarantor. It must be a permanent staff member.']]} />
         <Btn block onClick={() => { updateRequest(r.id, { status: 'cancelled' }); nav('/loans/staff') }}>Choose another guarantor</Btn>
@@ -693,7 +693,7 @@ function GuarantorStatus({ r }: { r: Req }) {
     nav('/loans')
   }
   return (
-    <Page title={r.title} back="/loans" backLabel="Loans & cooperative" width="narrow" noHeading>
+    <Page title={r.title} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
       <Timeline items={[
         ...g.map((x) => ({ title: x, sub: 'Waiting to accept as guarantor', state: 'now' as const })),
@@ -712,7 +712,7 @@ function GuarantorStatus({ r }: { r: Req }) {
 export function PastLoan() {
   const { toast } = useApp()
   return (
-    <Page title="Staff loan" back="/loans" backLabel="Loans & cooperative" width="narrow" dTitle="Loans & cooperative">
+    <Page title="Staff loan" back="/loans" backLabel="Loans & Cooperative" width="narrow" dTitle="Loans & Cooperative">
       <Badge>Closed</Badge>
       <div className="card brand stack gxs">
         <span className="label c2">Staff loan</span>

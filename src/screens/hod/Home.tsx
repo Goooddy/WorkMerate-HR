@@ -176,7 +176,7 @@ export function HodMe() {
     { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
     { icon: <CalendarBlankIcon />, title: 'Leave', sub: 'Annual leave left', to: '/leave' },
     { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
-    ...(h.plan === 'essentials' ? [] : [{ icon: <HandCoinsIcon />, title: 'Loans and cooperative', to: '/loans' }]),
+    ...(h.plan === 'essentials' ? [] : [{ icon: <HandCoinsIcon />, title: 'Loans and Cooperative', to: '/loans' }]),
     { icon: <BankIcon />, title: 'Pension', to: '/me/pension' },
   ]
   return (

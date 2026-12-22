@@ -37,7 +37,7 @@ export function MdMemos() {
   const signed087 = m087.step === 'signed'
   const reminded = md.get<boolean>('circReminded')
   return (
-    <Page title="Memos" tab>
+    <Page title="Internal Memos" tab>
       <RouteTabs value={tab} base="/md/memos" tabs={[{ value: 'inbox', label: 'Inbox', count: toSign.length || undefined }, { value: 'sent', label: 'Sent' }, { value: 'drafts', label: 'Drafts' }]} />
       {loading ? <Skeleton lines={4} /> : tab === 'inbox' ? (
         <>
