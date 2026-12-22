@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+
+  --color-green: #4a6117;
+  --color-green-hover: #435815;
+  --color-green-dark: #29350d;
+  --color-lime: #e8ec67;
+  --color-lime-soft: #f4f6b9;
+  --color-cream: #fdfdf0;
+  --color-stone: #edefe8;
+  --color-sage: #c7ceb7;
+  --color-sage-strong: #acb694;
+  --color-ink: #121212;
+  --color-muted: #5f5c64;
+  --color-line: #e3e3e3;
+  --color-app-bg: #f6f7f3;
+
+  --color-ok: #067647;
+  --color-ok-bg: #ebf7ef;
+  --color-warn: #785719;
+  --color-warn-bg: #f9f3e8;
+  --color-bad: #c8102e;
+  --color-bad-bg: #fef0ee;
+  --color-neutral-bg: #ececE8;
+
+  --shadow-shot: 0 16px 40px -8px rgba(31, 41, 10, 0.14);
+}
+
+/* Type styles: phone size first, computer size from 1024 px. */
+@utility t-display { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -2px; @variant lg { font-size: 48px; line-height: 56px; } }
+@utility t-h1 { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -1px; @variant lg { font-size: 34px; line-height: 40px; } }
+@utility t-h2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.5px; @variant lg { font-size: 28px; line-height: 36px; } }
+@utility t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; @variant lg { font-size: 22px; line-height: 28px; } }
+@utility t-h4 { font-size: 16px; line-height: 22px; font-weight: 600; @variant lg { font-size: 18px; line-height: 24px; } }
+@utility t-h5 { font-size: 15px; line-height: 20px; font-weight: 600; @variant lg { font-size: 16px; line-height: 22px; } }
+@utility t-h6 { font-size: 13px; line-height: 18px; font-weight: 600; @variant lg { font-size: 14px; line-height: 20px; } }
+@utility t-xl { font-size: 16px; line-height: 22px; @variant lg { font-size: 18px; line-height: 24px; } }
+@utility t-l { font-size: 15px; line-height: 22px; @variant lg { font-size: 16px; line-height: 24px; } }
+@utility t-m { font-size: 14px; line-height: 20px; @variant lg { font-size: 16px; line-height: 20px; } }
+@utility t-small { font-size: 12px; line-height: 18px; }
+@utility t-table { font-size: 13px; line-height: 18px; }
+@utility t-button { font-size: 14px; line-height: 20px; font-weight: 500; @variant lg { font-size: 16px; } }
+
+/* The page column: 1248 px inside 1440. */
+@utility wrap { margin-inline: auto; width: 100%; max-width: 1440px; padding-inline: 24px; @variant sm { padding-inline: 40px; } @variant lg { padding-inline: 48px; } @variant xl { padding-inline: 96px; } }
+@utility pad-y { padding-block: 32px; @variant sm { padding-block: 48px; } @variant lg { padding-block: 64px; } }
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); color: var(--color-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { text-wrap: pretty; }
+  button, [role='button'], select, label:has(input[type='checkbox']) { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+}
