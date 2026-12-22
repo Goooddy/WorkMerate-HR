@@ -33,7 +33,7 @@ export function LettersPage() {
   const sub = 'Every letter McGeorge has issued to you. Each has a QR code anyone can scan to check it.'
   if (!mobile) {
     const rows = [
-      ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '03/12/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Sent back' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
+      ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '20/11/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Sent back' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
       ...ISSUED.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
       ...WITHDRAWN.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
     ].sort((a, b) => (a.key === '0061' && b.key === '0311' ? -1 : 0))
@@ -68,7 +68,7 @@ export function LettersPage() {
             <div className="stack gsm">
               <h2 className="h4">Requested</h2>
               <div className="list card flush">
-                {mine.map((r) => <Row key={r.id} to={`/requests/${r.id}`} lead={<CertificateIcon />} title={kindName(String(r.data?.kind))} sub={<span className="num">{r.status === 'done' ? 'MCG/HR/2026/0145 · 03/12/2026' : r.sub}</span>}
+                {mine.map((r) => <Row key={r.id} to={`/requests/${r.id}`} lead={<CertificateIcon />} title={kindName(String(r.data?.kind))} sub={<span className="num">{r.status === 'done' ? 'MCG/HR/2026/0145 · 20/11/2026' : r.sub}</span>}
                   end={r.status === 'done' ? <Badge tone="success">Valid</Badge> : r.status === 'returned' ? <Badge tone="warning">Sent back</Badge> : <Badge tone="warning">With HR</Badge>} />)}
               </div>
             </div>
@@ -138,7 +138,7 @@ function useLetterForm() {
     // HR sends a bank-loan letter back once if it has no address; letters without salary are ready almost at once.
     const returned = !editing && purpose === 'Bank loan' && !to.trim()
     const decideAt = Date.now() + (salary ? 20000 : 6000)
-    const data = { kind, purpose, other, addressedTo: to, salary, sentAt: '03/12/2026, 09:14', autoDecide: returned ? 'returned' : 'done', decideAt }
+    const data = { kind, purpose, other, addressedTo: to, salary, sentAt: '20/11/2026, 09:14', autoDecide: returned ? 'returned' : 'done', decideAt }
     const sub = `${kindName(kind)}${salary ? ', with salary' : ''} · ${purpose === 'Something else' ? other : purpose.toLowerCase()}`
     // Sending it again puts it back in Funke's letter requests (HR Letters, H3 · 01).
     if (s.persona === 'halima' && (s.flags['hr:ltr:halima'] as { status?: string } | undefined)?.status === 'returned') setFlag('hr:ltr:halima', undefined)
@@ -204,7 +204,7 @@ export function LetterStatus({ r }: { r: Req }) {
   if (r.status === 'done') {
     return <LetterView title={name} file="Letter 0145.pdf"
       head={<div className="stack gxs"><Badge tone="success">Valid</Badge><h2 className="h3">Your letter is ready</h2><p className="small c2">Approved by Funke Adeyemi 17 minutes after you asked.</p></div>}
-      rows={[['Registry number', <span className="num">MCG/HR/2026/0145</span>], ['Issued', <span className="num">03/12/2026, 09:31</span>], ['Addressed to', String(d.addressedTo || 'To whom it may concern')]]} />
+      rows={[['Registry number', <span className="num">MCG/HR/2026/0145</span>], ['Issued', <span className="num">20/11/2026, 09:31</span>], ['Addressed to', String(d.addressedTo || 'To whom it may concern')]]} />
   }
   if (r.status === 'returned') {
     return (

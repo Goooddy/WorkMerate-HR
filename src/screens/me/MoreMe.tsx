@@ -292,11 +292,11 @@ export function PassportMonth({ month }: { month: string }) {
       </div>
       <div className="stack gsm">
         <h2 className="h4">National Housing Fund (NHF)</h2>
-        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦3,875.00</span>], ['Status', <span className="num">Confirmed by the Federal Mortgage Bank · {next(3)}</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦3,875.00</span>], ['Status', nov ? <Badge tone="warning">Due 25/12/2026 · not paid yet</Badge> : <span className="num">Confirmed by the Federal Mortgage Bank · {next(3)}</span>]]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">PAYE (income tax)</h2>
-        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦34,254.50</span>], ['Status', <span className="num">Paid to {tax} · receipt KN-IRS-2026-{String(mi).padStart(2, '0')}-0418 · confirmed</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦34,254.50</span>], ['Status', <span className="num">Paid to {tax} · receipt {tax.startsWith('Kano') && nov ? 'KIRS/PAYE/1126/88210' : `${tax.startsWith('Kano') ? 'KIRS' : 'LIRS'}/PAYE/${String(mi).padStart(2, '0')}26/${88210 - (11 - mi) * 371}`} · confirmed</span>]]} />
       </div>
       <Btn block v="secondary" to="/passport">Back to Contribution passport</Btn>
     </Page>

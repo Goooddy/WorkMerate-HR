@@ -226,7 +226,7 @@ export const LETTER_KPIS = [['Waiting for you', '3', ''], ['Issued in November',
 export const LETTER_REQS = [
   { id: 'kemi', initials: 'KO', who: 'Kemi Ojo', role: 'Accountant · Lagos HQ', letter: 'Employment letter', sub: 'With salary · visa application', at: '02/12/2026, 11:05', wait: '22 h' },
   { id: 'emeka', initials: 'EO', who: 'Emeka Obi', role: 'Sales officer · Kano', letter: 'Reference letter', sub: 'For Lagos Business School', at: '02/12/2026, 16:40', wait: '17 h' },
-  { id: 'halima', initials: 'HB', who: 'Halima Bello', role: 'Customer service officer · Kano', letter: 'Employment letter', sub: 'With salary · bank loan', at: '03/12/2026, 09:14', wait: '6 min' },
+  { id: 'halima', initials: 'HB', who: 'Halima Bello', role: 'Customer service officer · Kano', letter: 'Employment letter', sub: 'With salary · bank loan', at: '20/11/2026, 09:14', wait: '6 min' },
 ]
 export const LETTERS_ISSUED = [
   ['HB', 'Halima Bello', 'Customer service officer', 'Employment letter', '20/11/2026', 'MCG/HR/2026/0145', '2 times'],
@@ -244,7 +244,7 @@ export const HALIMA_LETTER = {
   body: 'This is to confirm that Halima Bello has worked for McGeorge Consulting Ltd since 06/03/2023. She is a Customer service officer in our Kano branch, on a permanent, full-time contract. Her gross pay is ₦310,000 a month. This letter was requested by Halima for a loan application. Please contact us if you need anything else.',
   checks: [['Still employed', 'Active. Not on notice or suspension.'], ['Salary matches payroll', '₦310,000 gross on her November 2026 payslip.'], ['Start date', '06/03/2023, from her staff file.']],
   when: [['Signed with', 'Your signature on file'], ['Registry number', 'Next in sequence: MCG/HR/2026/0145'], ['Filed in', 'Halima Bello’s file › Letters'], ['Halima is told by', 'App notification and email']] as Rows,
-  issued: [['Registry number', 'MCG/HR/2026/0145'], ['Signed by', 'Funke Adeyemi, HR manager'], ['Filed in', 'Halima Bello’s file › Letters'], ['Sent to Halima', 'App and email, 03/12/2026, 09:31'], ['Check link', 'verify.workmerate.com/MCG-HR-2026-0145']] as Rows,
+  issued: [['Registry number', 'MCG/HR/2026/0145'], ['Signed by', 'Funke Adeyemi, HR manager'], ['Filed in', 'Halima Bello’s file › Letters'], ['Sent to Halima', 'App and email, 20/11/2026, 09:31'], ['Check link', 'verify.workmerate.com/MCG-HR-2026-0145']] as Rows,
   returnReason: 'Add the bank’s branch address so the letter is addressed properly.',
   withdrawWhy: 'Sent to the wrong addressee',
   withdrawNext: 'She asked for it to go to Access Bank instead. We’re issuing a new letter today.',

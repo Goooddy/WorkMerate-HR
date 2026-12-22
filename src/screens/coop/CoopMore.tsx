@@ -194,7 +194,7 @@ export function JoinForm() {
     const id = 'CJ-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'cooperative', title: 'Join the cooperative', sub: `${n0(a)} a month · waiting for ${SEC}`, status: 'waiting', waitingOn: SEC, to: `/requests/${id}`,
-      rejectReason: 'With your loan repayments, it would take your deductions over one-third of your pay.',
+      rejectReason: `With your staff loan repayment, ${n0(a)} would take your deductions over one-third of your pay.`,
       data: { kind: 'join', amount: a, signedAt: `${fmtDate(TODAY)}, 11:40`, autoDecide: outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
@@ -203,7 +203,7 @@ export function JoinForm() {
     <Page title="Join the cooperative" back="/cooperative/join" backLabel="Cooperative" section="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={!agree || !signed}>Send to the cooperative</Btn>}>
       <Field label="How much to save each month?" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => setV(groupDigits(x))}
         help="₦5,000 to ₦100,000. You can change it once a quarter." error={tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : undefined} />
-      <Details variant="stacked-boxed" rows={[['First deduction', 'December 2026 pay'], ['Joining fee', <span className="num">₦2,000 · once, with your first deduction</span>], ['Paid to', 'McGeorge Staff Cooperative']]} />
+      <Details variant="stacked-boxed" rows={[['First deduction', 'January 2027 pay'], ['Joining fee', <span className="num">₦2,000 · once, with your first deduction</span>], ['Paid to', 'McGeorge Staff Cooperative']]} />
       <div className="card stack gsm">
         <h2 className="h4">Your written consent</h2>
         <Check checked={agree} onChange={setAgree}>
@@ -263,8 +263,8 @@ export function CoopRequestStatus({ r }: { r: Req }) {
     return (
       <Page title="Cooperative" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="warning" icon={<HourglassMediumIcon />} title="Waiting for the cooperative secretary" overline={<Badge tone="warning">Request to join sent</Badge>} />
-        <Details variant="stacked-boxed" rows={[['Monthly savings', <span className="num">{n0(Number(d.amount))}</span>], ['First deduction', 'December 2026 pay'], ['Signed', <span className="num">{String(d.signedAt)}</span>]]} />
-        <Alert tone="info">{SEC} (secretary) checks new members every Friday. If she approves before 15/12, your first saving comes out of your December pay.</Alert>
+        <Details variant="stacked-boxed" rows={[['Monthly savings', <span className="num">{n0(Number(d.amount))}</span>], ['First deduction', 'January 2027 pay'], ['Signed', <span className="num">{String(d.signedAt)}</span>]]} />
+        <Alert tone="info">{SEC} (secretary) checks new members every Friday. December’s list has gone to payroll, so your first saving comes out of your January 2027 pay.</Alert>
         <div className="stack gsm">
           <Btn block to="/">Back to Home</Btn>
           <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>

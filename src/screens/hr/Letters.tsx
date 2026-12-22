@@ -86,7 +86,7 @@ export function LettersPage() {
     )
   } else if (tab === 'issued') {
     const rows = [
-      ...issuedNow.filter((r) => states[r.id]?.status === 'issued').map((r) => [r.initials, r.who, r.role.split(' · ')[0], r.letter, '03/12/2026', r.id === 'halima' ? 'MCG/HR/2026/0145' : 'MCG/HR/2026/0146', 'Not yet', r.id]),
+      ...issuedNow.filter((r) => states[r.id]?.status === 'issued').map((r) => [r.initials, r.who, r.role.split(' · ')[0], r.letter, '20/11/2026', r.id === 'halima' ? 'MCG/HR/2026/0145' : 'MCG/HR/2026/0146', 'Not yet', r.id]),
       ...LETTERS_ISSUED.map((r) => [...r, '']),
     ]
     body = mobile ? (
@@ -105,7 +105,7 @@ export function LettersPage() {
       </div>
     )
   } else {
-    const rows = [...(withdrawnNow ? [['HB', 'Halima Bello', 'Customer service officer', 'Employment letter', '03/12/2026', halima?.why ?? HALIMA_LETTER.withdrawWhy, 'A new letter, to be issued']] : []), ...LETTERS_WITHDRAWN]
+    const rows = [...(withdrawnNow ? [['HB', 'Halima Bello', 'Customer service officer', 'Employment letter', '20/11/2026', halima?.why ?? HALIMA_LETTER.withdrawWhy, 'A new letter, to be issued']] : []), ...LETTERS_WITHDRAWN]
     body = mobile ? (
       <div className="list">{rows.map((r) => <div key={r[1]} className="lrow"><span className="t"><span className="n">{r[1]} · {r[3]}</span><span className="s num">Withdrawn {r[4]} · {r[5]}</span><span className="s">Replaced by {r[6]}</span></span></div>)}</div>
     ) : (
@@ -135,7 +135,7 @@ function LetterDoc({ l, issued, withdrawn }: { l: ReturnType<typeof letterFor>; 
     <div className="doc letter">
       {withdrawn && <Alert tone="error" title="Withdrawn">Anyone who scans this letter sees that it was withdrawn.</Alert>}
       <div className="row gsm"><span className="letter-logo">M</span><div className="stack"><span className="label">McGeorge Consulting Ltd</span><span className="small c2">Head office, Lagos · Kano branch, Bompai Road</span></div></div>
-      <div className="row gsm small c2 num"><span className="grow">Ref: {issued ? 'MCG/HR/2026/0145' : 'given when issued'}</span><span>{issued ? '03/12/2026' : 'Date: when issued'}</span></div>
+      <div className="row gsm small c2 num"><span className="grow">Ref: {issued ? 'MCG/HR/2026/0145' : 'given when issued'}</span><span>{issued ? '20/11/2026' : 'Date: when issued'}</span></div>
       <p className="small">{l.to[0]}<br />{l.to[1]}</p>
       <h3 className="h3">{l.subject}</h3>
       <p className="body">Dear Sir or Madam,</p>
@@ -168,7 +168,7 @@ export function LetterPage() {
   const halimaReq = id === 'halima' ? h.s.requests.find((x) => x.persona === 'halima' && x.type === 'letter' && x.status === 'waiting') : undefined
   const issue = () => {
     h.put(`ltr:${id}`, { status: 'issued' })
-    if (halimaReq) h.updateRequest(halimaReq.id, { status: 'done', decidedAt: '03/12/2026', data: { ...halimaReq.data, autoDecide: undefined, decideAt: undefined } })
+    if (halimaReq) h.updateRequest(halimaReq.id, { status: 'done', decidedAt: '20/11/2026', data: { ...halimaReq.data, autoDecide: undefined, decideAt: undefined } })
     h.toast(`Letter issued as ${id === 'halima' ? 'MCG/HR/2026/0145' : 'MCG/HR/2026/0146'} and sent to ${first}.`)
   }
   const buttons = issued ? (
@@ -184,7 +184,7 @@ export function LetterPage() {
     </>
   )
   const status = withdrawn ? <Badge tone="error">Withdrawn</Badge> : issued ? <Badge tone="success">Issued</Badge> : <Badge tone="warning">Waiting for you</Badge>
-  const sub = issued ? (id === 'halima' ? 'Issued 03/12/2026, 09:31 · 17 minutes after she asked' : 'Issued 03/12/2026') : `Requested ${r.at} ${l.reason}`
+  const sub = issued ? (id === 'halima' ? 'Issued 20/11/2026, 09:31 · 17 minutes after she asked' : 'Issued 20/11/2026') : `Requested ${r.at} ${l.reason}`
   return (
     <Page title={mobile ? r.letter : 'Letters'} back="/hr/letters" backLabel="Letters" noHeading noH1>
       <div className="row gmd profile-head">
