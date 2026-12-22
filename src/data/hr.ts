@@ -27,8 +27,8 @@ export interface HrResult {
   more?: { label: string; to?: string; toast?: string }
 }
 
-export type HrGroup = 'Leave' | 'Loans' | 'Staff changes' | 'Probation' | 'Hiring' | 'Transfers' | 'Training' | 'Memos' | 'Letters' | 'Accounts'
-export const HR_GROUPS: HrGroup[] = ['Leave', 'Loans', 'Staff changes', 'Probation', 'Hiring', 'Transfers', 'Training', 'Memos', 'Letters', 'Accounts']
+export type HrGroup = 'Leave' | 'Loans' | 'Staff changes' | 'Probation' | 'Hiring' | 'Transfers' | 'Training' | 'Memos' | 'Letters' | 'Questions and concerns' | 'Accounts'
+export const HR_GROUPS: HrGroup[] = ['Leave', 'Loans', 'Staff changes', 'Probation', 'Hiring', 'Transfers', 'Training', 'Memos', 'Letters', 'Questions and concerns', 'Accounts']
 
 export interface HrItem {
   id: string

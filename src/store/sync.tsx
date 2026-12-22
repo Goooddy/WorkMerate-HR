@@ -1,16 +1,21 @@
-// Live demo sync between devices (see api/sync.ts). Everyone in the same demo room shares the story data:
+// Live demo sync between devices and browser tabs (see api/sync.ts). Everyone in the same demo room shares the story data:
 // requests and story flags. Session things (who is signed in here, workspace, theme, read notifications)
-// stay on the device. Without a connection the prototype keeps working on its own, as before.
+// stay on the tab. Without a connection the prototype keeps working on its own, as before.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { initialState, useApp, type AppState } from './app'
 import { PEOPLE } from '../data/people'
+import { deviceId, isTabKey, loadCopy, onTabs, saveCopy, setTab, tabsHere, tellTabs } from './tabs'
 import type { Req } from '../data/requests'
 
 const META_KEY = 'wm-sync-v1'
 const POLL_MS = 2000
 const POLL_HIDDEN_MS = 10000
-const WHO_MS = 15000
+const WHO_MS = 8000
+/** How long someone who signed out still counts as here, so a stand-in never jumps in on a short gap. */
+const GRACE_MS = 20000
+/** How long this device keeps checking that a change it sent is still in the room. */
+const CHECK_MS = 15000
 
 /** Flags that belong to this device, never shared. */
 const LOCAL_FLAG = /^(syncStamp|space|pwTries|recentSearches|justSignedOut|justActivated|invitee|e19|resetEmail|pwEmail|pendingAccount|notifPrefs|firstDone:.*|trusted:.*|hod:.*:tick)$/
@@ -33,9 +38,10 @@ export function snapshot(s: Pick<AppState, 'requests' | 'flags'>): Snap {
 const seedSnap = () => snapshot(initialState())
 
 function loadMeta(): Meta | null {
-  try { const m = JSON.parse(localStorage.getItem(META_KEY) ?? 'null'); return m && typeof m.room === 'string' ? m : null } catch { return null }
+  const m = loadCopy<Meta>(META_KEY)
+  return m && typeof m.room === 'string' ? m : null
 }
-const saveMeta = (m: Meta) => { try { localStorage.setItem(META_KEY, JSON.stringify(m)) } catch { /* full or blocked */ } }
+const saveMeta = (m: Meta) => saveCopy(META_KEY, m)
 
 export const currentRoom = () => loadMeta()?.room ?? 'main'
 
@@ -65,9 +71,9 @@ function freshData(prev: AppState): Pick<AppState, 'requests' | 'flags'> {
 
 interface PresenceInfo { list: Present[]; known: boolean }
 const PresenceCtx = createContext<PresenceInfo>({ list: [], known: false })
-/** People signed in on other devices in this demo room. */
+/** Everyone else signed in to this demo room, on another device or another tab of this browser. */
 export const usePresence = () => useContext(PresenceCtx).list
-/** False until this device has heard who else is signed in (or when the sync service can't be reached). */
+/** False until this tab has heard who else is signed in (or when the sync service can't be reached). */
 export const usePresenceKnown = () => useContext(PresenceCtx).known
 
 export function LiveSync({ children }: { children: ReactNode }) {
@@ -78,6 +84,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
   const meta = useRef<Meta>(loadMeta() ?? { room: 'main', since: 0, base: {} })
   const busy = useRef(false)
   const again = useRef(false)
+  const sent = useRef<Record<string, { r: number; t: number }>>({})
   const lastWho = useRef(0)
   const whoKey = useRef('')
   const navRef = useRef(nav); navRef.current = nav
@@ -101,6 +108,20 @@ export function LiveSync({ children }: { children: ReactNode }) {
     let stop = false
     let timer: ReturnType<typeof setTimeout> | undefined
 
+    // Who else is here: other tabs straight away, other devices as the room reports them.
+    const seen = new Map<string, Present & { t: number }>()
+    let known = false
+    const refreshPresent = () => {
+      const now = Date.now(), cur = st.current
+      const me = cur.signedIn ? cur.accountEmail : null
+      if (!me) { setPresent((p) => (p.list.length || p.known ? { list: [], known: false } : p)); return }
+      for (const x of tabsHere()) seen.set(x.email, { ...x, t: now })
+      for (const [k, x] of seen) if (now - x.t > GRACE_MS) seen.delete(k)
+      const list = [...seen.values()].filter((x) => x.email !== me).map(({ email, persona }) => ({ email, persona })).sort((a, b) => a.email.localeCompare(b.email))
+      const isKnown = known
+      setPresent((p) => (p.known === isKnown && enc(p.list) === enc(list) ? p : { list, known: isKnown }))
+    }
+
     const tellChanges = (before: AppState, items: Record<string, unknown>) => {
       const me = before.persona
       if (!before.signedIn) return
@@ -114,6 +135,8 @@ export function LiveSync({ children }: { children: ReactNode }) {
           toastRef.current({ text: `${n.title}: ${word}.`, action: { label: 'View', onClick: open } })
         } else if (!o.data?.managerApproved && n.data?.managerApproved) {
           toastRef.current({ text: `${n.title}: approved by ${PEOPLE[me]?.manager ?? 'your manager'}. Now with ${(n.waitingOn ?? 'the next approver').replace(/^With /, '')}.`, action: { label: 'View', onClick: open } })
+        } else if (n.status === 'waiting' && n.waitingOn && o.waitingOn && n.waitingOn !== o.waitingOn) {
+          toastRef.current({ text: `${n.title}: now with ${n.waitingOn.replace(/^With /, '')}.`, action: { label: 'View', onClick: open } })
         }
       }
     }
@@ -134,30 +157,40 @@ export function LiveSync({ children }: { children: ReactNode }) {
         }
         const s0 = st.current
         const me = s0.signedIn && s0.accountEmail ? { email: s0.accountEmail, persona: s0.persona } : undefined
-        const meKey = me ? me.email : ''
-        const sendWho = !!me && (Date.now() - lastWho.current > WHO_MS || meKey !== whoKey.current)
+        setTab(me ?? null)
+        refreshPresent()
+        const here = tabsHere()
+        const hereKey = here.map((x) => x.email).sort().join()
+        const sendWho = (here.length > 0 && Date.now() - lastWho.current > WHO_MS) || hereKey !== whoKey.current
+        for (const [k, x] of Object.entries(sent.current)) if (Date.now() - x.t > CHECK_MS) delete sent.current[k]
+        const expect = Object.fromEntries(Object.entries(sent.current).filter(([k]) => !(k in items)).map(([k, x]) => [k, x.r]))
+        const sending = Object.keys(items).length > 0
         const res = await fetch('/api/sync', {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ room: m.room, since: m.since, items: Object.keys(items).length ? items : undefined, who: sendWho ? me : undefined }),
+          body: JSON.stringify({ room: m.room, since: m.since, items: sending ? items : undefined, who: sendWho ? here : undefined, dev: deviceId, expect: Object.keys(expect).length ? expect : undefined }),
         })
         if (!res.ok) throw new Error('sync ' + res.status)
-        const out = (await res.json()) as { rev: number; items: Record<string, unknown>; reset?: number; lost?: boolean; who?: Present[] }
-        if (sendWho) { lastWho.current = Date.now(); whoKey.current = meKey }
-        if (out.who) setPresent({ list: out.who.filter((x) => x.email !== me?.email), known: true })
-        else if (!me) setPresent((p) => (p.list.length || p.known ? { list: [], known: false } : p))
+        const out = (await res.json()) as { rev: number; items: Record<string, unknown>; revs?: Record<string, number>; missing?: string[]; mine?: number; reset?: number; lost?: boolean; who?: Present[] }
+        if (sendWho) { lastWho.current = Date.now(); whoKey.current = hereKey }
+        if (out.who) { known = true; for (const x of out.who) seen.set(x.email, { ...x, t: Date.now() }); refreshPresent() }
 
         const nextBase = { ...base }
         const stamp: Stamp = { room: m.room, since: out.rev }
-        for (const [k, v] of Object.entries(items)) nextBase[k] = enc(v)
+        for (const [k, v] of Object.entries(items)) { nextBase[k] = enc(v); if (out.mine) sent.current[k] = { r: out.mine, t: Date.now() } }
+        // Someone wrote at the same moment and ours was lost: forget it was sent, so the next round sends it again.
+        for (const k of out.missing ?? []) { delete sent.current[k]; nextBase[k] = ''; again.current = true }
+        if (sending) tellTabs('changed')
         if (out.lost) {
           // The room was emptied on the server: send everything this device has on the next round.
           meta.current = { room: m.room, since: 0, base: seedSnap() }
+          sent.current = {}
           saveMeta(meta.current)
           again.current = true
           return
         }
         if (out.reset) {
           const fresh = seedSnap()
+          sent.current = {}
           meta.current = { room: m.room, since: out.rev, base: fresh }
           set((p) => { const d = applyItems({ ...p, ...freshData(p) }, out.items); return { ...d, flags: { ...d.flags, syncStamp: stamp } } })
           for (const [k, v] of Object.entries(out.items)) meta.current.base[k] = enc(v)
@@ -170,7 +203,10 @@ export function LiveSync({ children }: { children: ReactNode }) {
         const incoming: Record<string, unknown> = {}
         for (const [k, v] of Object.entries(out.items)) {
           const dirty = (now[k] ?? 'null') !== (cur[k] ?? 'null')
-          if (!dirty) { incoming[k] = v; nextBase[k] = enc(v) }
+          // Older than what this device sent a moment ago: ours is the newer one.
+          if (dirty || (out.revs?.[k] ?? Infinity) < (sent.current[k]?.r ?? 0) || out.missing?.includes(k)) continue
+          nextBase[k] = enc(v)
+          if ((now[k] ?? 'null') !== enc(v)) incoming[k] = v
         }
         meta.current = { room: m.room, since: out.rev, base: nextBase }
         saveMeta(meta.current)
@@ -178,7 +214,8 @@ export function LiveSync({ children }: { children: ReactNode }) {
         if (Object.keys(incoming).length || out.rev !== m.since) set((p) => { const d = applyItems(p, incoming); return { ...d, flags: { ...d.flags, syncStamp: stamp } } })
       } catch {
         // Offline or the sync service is down: the prototype carries on locally, deciding on its own.
-        setPresent((p) => (p.known && !p.list.length ? p : { list: [], known: true }))
+        known = true
+        refreshPresent()
       } finally {
         busy.current = false
         if (again.current) { again.current = false; timer = setTimeout(tick, 50) } else schedule()
@@ -190,11 +227,26 @@ export function LiveSync({ children }: { children: ReactNode }) {
       timer = setTimeout(tick, document.visibilityState === 'visible' ? POLL_MS : POLL_HIDDEN_MS)
     }
     const kick = () => { clearTimeout(timer); timer = setTimeout(tick, 150) }
+    // Another tab of this browser changed something: fetch it now, even if this tab is in the background.
+    const offTabs = onTabs((msg) => {
+      if (msg === 'changed') { clearTimeout(timer); void tick() }
+      else if (msg.startsWith('room:') && msg.slice(5) !== meta.current.room) { stop = true; saveMeta({ room: msg.slice(5), since: 0, base: {}, fresh: true }); window.location.reload() }
+    })
+    const onStorage = (e: StorageEvent) => { if (isTabKey(e.key)) { refreshPresent(); kick() } }
+    // Closing the tab signs this account out of the room at once, unless another tab still has it.
+    const leave = () => {
+      setTab(null)
+      navigator.sendBeacon?.('/api/sync', new Blob([JSON.stringify({ room: meta.current.room, since: meta.current.since, who: tabsHere(), dev: deviceId })], { type: 'application/json' }))
+      whoKey.current = ''
+    }
+    window.addEventListener('pagehide', leave)
+    window.addEventListener('pageshow', kick)
+    window.addEventListener('storage', onStorage)
     window.addEventListener('wm-sync-now', kick)
     document.addEventListener('visibilitychange', kick)
     window.addEventListener('online', kick)
     tick()
-    return () => { stop = true; clearTimeout(timer); window.removeEventListener('wm-sync-now', kick); document.removeEventListener('visibilitychange', kick); window.removeEventListener('online', kick) }
+    return () => { stop = true; clearTimeout(timer); offTabs(); window.removeEventListener('pagehide', leave); window.removeEventListener('pageshow', kick); window.removeEventListener('storage', onStorage); window.removeEventListener('wm-sync-now', kick); document.removeEventListener('visibilitychange', kick); window.removeEventListener('online', kick) }
   }, [set])
 
   // Send a local change quickly rather than waiting for the next poll.
@@ -210,6 +262,7 @@ export async function resetRoom() {
     const res = await fetch('/api/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: m.room, since: m.since, reset: true }) })
     const out = await res.json()
     saveMeta({ room: m.room, since: out.rev ?? 0, base: seedSnap() })
+    tellTabs('changed')
   } catch {
     saveMeta({ room: m.room, since: 0, base: seedSnap() })
   }
@@ -217,5 +270,7 @@ export async function resetRoom() {
 export function joinRoom(room: string) {
   const clean = room.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'main'
   saveMeta({ room: clean, since: 0, base: {}, fresh: true })
+  // The browser's other tabs move too, so its accounts stay in one room.
+  tellTabs('room:' + clean)
   return clean
 }

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
 import { portalOf } from '../portal/registry'
+import { loadCopy, saveCopy } from './tabs'
 import { recBaseline } from '../screens/rec/story'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -41,11 +42,7 @@ export function initialState(): AppState {
 }
 
 function load(): AppState {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) return { ...initialState(), ...JSON.parse(raw) }
-  } catch { /* ignore */ }
-  return initialState()
+  return { ...initialState(), ...loadCopy<Partial<AppState>>(KEY) }
 }
 
 interface Ctx {
@@ -77,7 +74,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const tid = useRef(1)
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(s)) }, [s])
+  useEffect(() => { saveCopy(KEY, s) }, [s])
+  // The tab in front is the one a new tab copies.
+  const latest = useRef(s); latest.current = s
+  useEffect(() => {
+    const front = () => { if (document.visibilityState === 'visible') saveCopy(KEY, latest.current) }
+    document.addEventListener('visibilitychange', front)
+    return () => document.removeEventListener('visibilitychange', front)
+  }, [])
 
   // theme
   useEffect(() => {

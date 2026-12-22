@@ -11,7 +11,7 @@ import { Page } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Empty, Field, Select, Sheet, Skeleton, Tabs, TextLink, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { ACTING, ACTING_HR, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
+import { ACTING, ACTING_HR, ACTING_SCOPES, DONE_BALA, DONE_NGOZI, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
 import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
 import { hrOn, hrWord, useHod } from './state'
@@ -92,8 +92,8 @@ function ApList({ list, selected, bulk, picked, onPick, onBulk, onOpen }: {
 function DoneList() {
   const { me } = useHod()
   const list = me === 'bala' ? DONE_BALA : DONE_NGOZI
-  const { decided, items, s } = useHod()
-  const mine = items.filter((x) => decided[x.id] || hrOn(s, x.id)).map((x) => {
+  const { decided, items, isLive, s } = useHod()
+  const mine = items.filter((x) => !isLive(x.id) && (decided[x.id] || hrOn(s, x.id))).map((x) => {
     const d = decided[x.id]
     const hr = hrOn(s, x.id)
     // After HR (and the MD) act, Done shows their outcome, with HR's reason when there is one.
@@ -212,12 +212,12 @@ export function ApprovalPage() {
   const [q] = useSearchParams()
   const fromHome = (loc.state as { from?: string } | null)?.from === 'home'
   const fromEmail = q.get('from') === 'email'
-  const it = APPROVALS.find((x) => x.id === id && x.owner === h.me)
+  const it = h.find(id)
   const done = () => nav(it?.after && fromHome ? it.after : '/hod/approvals', { replace: true })
   const { dlg, buttons, minuteField } = useDecide(it, done)
   if (!it) return <Navigate to="/hod/approvals" replace />
   if (it.id === 'memo-087') return <MemoPage />
-  if (h.decided[it.id] && it.id !== 'memo-087') return <Navigate to={fromHome ? '/hod' : '/hod/approvals'} replace />
+  if (!h.waiting.some((x) => x.id === it.id)) return <Navigate to={fromHome ? '/hod' : '/hod/approvals'} replace />
   // Computer, from the Approvals list: the list and the request side by side
   if (!mobile && !fromHome && it.id !== 'rs-tunde') return <ApprovalsPage selected={it.id} fromEmail={fromEmail} />
   const dTitle = it.id === 'rs-tunde' ? 'Resignation · Tunde Bakare' : it.id === 'ex-kunle' ? 'Expense claim' : it.topTitle
@@ -274,9 +274,7 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
     <DecideDialog d={{ title: `Approve ${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'}?`, text: 'Each of them is told, and the days go on the team leave calendar.', label: pickedItems.length > 1 ? 'Minute for both' : 'Minute', value: 'Approved. Enjoy the break.', button: `Approve ${pickedItems.length}` }}
       onClose={() => setConfirm(false)}
       onDone={(t) => {
-        const dec = { ...h.decided }
-        pickedItems.forEach((x) => { dec[x.id] = { status: 'approved', text: t, at: 'Just now' } })
-        h.put('decided', dec)
+        h.decide(pickedItems, 'approved', t)
         setConfirm(false); setBulk(false); setPicked([])
         h.toast(`${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'} approved. ${pickedItems.map((x) => x.who.split(' ')[0]).join(' and ')} ${pickedItems.length === 1 ? 'has' : 'have'} been told.`)
       }}>

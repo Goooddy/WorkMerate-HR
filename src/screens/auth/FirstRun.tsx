@@ -84,11 +84,16 @@ export function InactivityGuard() {
   useEffect(() => {
     if (!s.signedIn) return
     let last = Date.now()
-    const bump = () => { last = Date.now() }
+    // Working in one tab keeps the browser's other tabs signed in too.
+    const bump = () => {
+      if (Date.now() - last > 5000 || !shared()) try { localStorage.setItem('wm-active', String(Date.now())) } catch { /* blocked */ }
+      last = Date.now()
+    }
+    const shared = () => { try { return Number(localStorage.getItem('wm-active')) || 0 } catch { return 0 } }
     const evs = ['mousemove', 'keydown', 'touchstart', 'scroll', 'click']
     evs.forEach((e) => window.addEventListener(e, bump, { passive: true }))
     const t = setInterval(() => {
-      const idle = (Date.now() - last) / 1000
+      const idle = (Date.now() - Math.max(last, shared())) / 1000
       if (idle >= 15 * 60) { signOut(); nav('/sign-in', { state: { timedOut: true } }) }
       else if (idle >= 14 * 60) { setWarn(true); setLeft(Math.max(0, Math.round(15 * 60 - idle))) }
     }, 1000)

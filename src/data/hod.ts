@@ -293,7 +293,7 @@ export const APPROVALS: ApItem[] = [
   },
 ]
 
-export const GROUP_ORDER = ['Leave', 'Time and overtime', 'Expenses', 'Loans', 'Training', 'Resignations', 'Memos']
+export const GROUP_ORDER = ['Leave', 'Time and overtime', 'Expenses', 'Loans', 'Training', 'Resignations', 'Improvement plans', 'Memos']
 
 /** Approvals · Done (D1 · 13), Bala */
 export const DONE_BALA = [

@@ -2,7 +2,6 @@
 // logins for the same person (e.g. ngozi.eze@ and hod.sentback@) don't share their story.
 import { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
-import { DECIDE_AFTER } from '../../data/requests'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
@@ -14,11 +13,12 @@ import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
 import { mdNotes } from '../md/state'
 import { portalAt, portalOf, type PortalRole } from '../../portal/registry'
+import { decideStep, hodFind, hodItem, hodLive, hodLiveNotes, replaced, toldNotes, transferItem } from '../../data/live'
 import { portalNotes } from '../../portal/notes'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
-/** Something the head of department sent on to HR or the MD; it's decided about 20 seconds later. */
-export interface Sent { at: number; decideAt: number; data?: Record<string, unknown> }
+/** Something the head of department sent on to HR or the MD. `done`: the stand-in answered, because nobody was signed in to. */
+export interface Sent { at: number; decideAt: number; done?: boolean; data?: Record<string, unknown> }
 
 export const HOD_DECIDE_AFTER = 20000
 
@@ -41,6 +41,20 @@ export function hrWord(d: HrDecision): [string, string] {
   return ['Approved', 'success']
 }
 
+/** The HR approval that decides something a head of department sent, if HR has a page for it. */
+export const hrIdOf = (key: string, x?: Sent) => (key === 'transfer' ? transferItem(x?.data?.staff as string | undefined) : ({ requisition: 'req-029', probation: 'prob-peace' } as Record<string, string>)[key])
+/** Where something sent to HR is: HR's own decision (and the MD's after it) first, then the stand-in's. */
+export function sentState(s: AppState, key: string, x: Sent | undefined, outcome: 'approved' | 'rejected' | 'returned'): 'none' | 'waiting' | 'approved' | 'rejected' | 'returned' {
+  if (!x) return 'none'
+  const id = hrIdOf(key, x), hr = id ? hrOn(s, id) : undefined
+  if (hr) {
+    if (hr.status !== 'approved') return hr.status
+    const m = mdState(hr)
+    return m === 'none' ? (key === 'probation' ? 'approved' : 'waiting') : m
+  }
+  return x.done ? outcome : 'waiting'
+}
+
 export function useHod() {
   const app = useApp()
   const { s, setFlag, account } = app
@@ -48,45 +62,35 @@ export function useHod() {
   const get = useCallback(<T,>(key: string) => s.flags[k(s.accountEmail, key)] as T | undefined, [s.flags, s.accountEmail])
   const put = useCallback((key: string, v: unknown) => setFlag(k(s.accountEmail, key), v), [setFlag, s.accountEmail])
   const decided = get<Record<string, Decision>>('decided') ?? {}
-  const items = useMemo(() => APPROVALS.filter((a) => a.owner === me), [me])
+  const live = useMemo(() => hodLive(s, me).map(hodItem), [s, me])
+  const items = useMemo(() => {
+    const open = new Set(live.map((x) => x.id))
+    const done = Object.keys(decided).filter((id) => !open.has(id) && !APPROVALS.some((a) => a.id === id)).map((id) => hodFind(s, id)).filter((x): x is ApItem => !!x)
+    return [...live, ...APPROVALS.filter((a) => a.owner === me && (decided[a.id] || !replaced(s, a.id))), ...done]
+  }, [live, me, s, decided])
   // Once Funke (HR) has decided something that passed through this head of department, it no longer waits here.
-  const waiting = items.filter((a) => !decided[a.id] && !hrOn(s, a.id))
+  const isLive = (id: string) => live.some((x) => x.id === id)
+  const waiting = items.filter((a) => isLive(a.id) || (!decided[a.id] && !hrOn(s, a.id)))
   const outcome = account?.outcome ?? 'approved'
   return {
-    ...app, me, get, put, decided, items, waiting, outcome,
+    ...app, me, get, put, decided, items, waiting, outcome, isLive,
+    find: (id: string) => items.find((x) => x.id === id),
     plan: s.plan,
-    /** Record a decision on an approval; a linked employee request (Halima's loan, training) follows it. */
-    decide: (it: ApItem, status: Decision['status'], text?: string) => {
-      put('decided', { ...decided, [it.id]: { status, text, at: 'Just now' } })
-      if (it.reqId) {
-        const r = s.requests.find((x) => x.id === it.reqId)
-        if (r && r.status === 'waiting') {
-          if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
-          else if (status === 'approved' && it.id.startsWith('tr-')) app.updateRequest(r.id, { status: 'approved', decidedAt: 'Just now', data: { ...r.data, decideOnView: false, autoDecide: undefined } })
-          else if (status === 'approved' && it.id.startsWith('ex-')) app.updateRequest(r.id, { waitingOn: 'Chidi Nwosu (Finance)', sub: `${String(r.sub).split(' · ')[0]} · with Finance`, data: { ...r.data, managerApproved: true, minute: text, autoDecide: undefined, decideAt: undefined } })
-          // Aisha's maternity leave: HR records it next (H4 lv-aisha), or the stand-in does about 20 s later.
-          else if (status === 'approved' && it.id === 'ml-aisha') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text, decideOnView: false, autoDecide: 'approved', decideAt: Date.now() + DECIDE_AFTER } })
-          else if (status === 'approved') app.updateRequest(r.id, { waitingOn: 'With HR', data: { ...r.data, managerApproved: true, stage: 'hr', minute: text, autoDecide: undefined, decideAt: undefined } })
-        }
+    /** Record decisions on one or several approvals; the employee's own request moves on with each. */
+    decide: (it: ApItem | ApItem[], status: Decision['status'], text?: string) => {
+      const list = Array.isArray(it) ? it : [it]
+      put('decided', { ...decided, ...Object.fromEntries(list.map((x) => [x.id, { status, text, at: 'Just now' }])) })
+      if (status === 'forwarded') return
+      for (const x of list) {
+        const r = x.reqId ? s.requests.find((y) => y.id === x.reqId) : undefined
+        if (r && r.status === 'waiting') app.updateRequest(r.id, decideStep(r, status, me, text))
       }
     },
     /** Send something on to HR or the MD (probation review, requisition, appraisal, transfer). */
     send: (key: string, data?: Record<string, unknown>) => put('sent:' + key, { at: Date.now(), decideAt: Date.now() + HOD_DECIDE_AFTER, data } satisfies Sent),
     sent: (key: string) => get<Sent>('sent:' + key),
     /** 'waiting' until HR or the MD has decided, then this login's outcome */
-    stateOf: (key: string): 'none' | 'waiting' | 'approved' | 'rejected' | 'returned' => {
-      const x = get<Sent>('sent:' + key)
-      if (!x) return 'none'
-      // Funke's decision (HR approvals req-029, prob-peace, tf-fatima), and the MD's after her, win over the stand-in.
-      const hrId = ({ requisition: 'req-029', probation: 'prob-peace', transfer: 'tf-fatima' } as Record<string, string>)[key]
-      const hr = hrId ? hrOn(s, hrId) : undefined
-      if (hr) {
-        if (hr.status !== 'approved') return hr.status
-        const m = mdState(hr)
-        return m === 'waiting' || m === 'none' ? 'waiting' : m
-      }
-      return Date.now() >= x.decideAt ? outcome : 'waiting'
-    },
+    stateOf: (key: string) => sentState(s, key, get<Sent>('sent:' + key), outcome),
   }
 }
 
@@ -95,9 +99,11 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
   const acc = ACCOUNTS.find((a) => a.email === s.accountEmail)
   const me = (s.persona === 'bala' ? 'bala' : 'ngozi') as HodId
   const decided = hodGet<Record<string, Decision>>(s, 'decided') ?? {}
-  const outcome = acc?.outcome ?? 'approved'
+  const account = acc?.outcome ?? 'approved'
   const out: (Note & { unread: boolean })[] = []
-  const done = (key: string) => { const x = hodGet<Sent>(s, 'sent:' + key); return x && Date.now() >= x.decideAt ? x : undefined }
+  let outcome = account
+  // Sets `outcome` to what was decided, by HR and the MD or by their stand-in.
+  const done = (key: string) => { const x = hodGet<Sent>(s, 'sent:' + key), st = sentState(s, key, x, account); if (st === 'none' || st === 'waiting') return undefined; outcome = st; return x }
   const push = (id: string, n: Omit<Note, 'id'>) => out.push({ ...n, id, unread: !s.readNotes.includes(id) })
   if (done('probation')) push('hod-prob-' + outcome, outcome === 'approved'
     ? { icon: 'CheckCircle', title: 'Peace Uche is confirmed', sub: 'Funke Adeyemi (HR) agreed with your review', time: 'Just now', to: '/hod/probation/outcome' }
@@ -122,7 +128,8 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
     .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])
     .map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
   if (me === 'ngozi' && questionOf(s.flags, '0170', me)?.reply) push('hod-0170-reply', { icon: 'ChatText', title: 'HR replied to your question', sub: 'Appraisal outcomes 2026: Sales', time: 'Just now', to: '/hod/memos/appraisal-outcomes' })
-  return [...docNotes(s, me), ...out, ...base]
+  const live = [...hodLiveNotes(s, me), ...toldNotes(s, me)].map((n) => ({ ...(n as Note), unread: !s.readNotes.includes(n.id) }))
+  return [...live, ...docNotes(s, me), ...out, ...base]
 }
 
 /** Paths both workspaces use (settings, notifications, search). Everything else belongs to one workspace. */
