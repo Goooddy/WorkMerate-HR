@@ -161,7 +161,7 @@ export const compliance: PortalDef = {
     'K9.01|November 2026': '~/passport/november', 'K9.01|October 2026': (api) => api.show('K-PAST', { 'October 2026': 'October 2026' }), 'K9.01|September 2026': (api) => api.show('K-PAST', { 'October 2026': 'September 2026' }),
     'K10.01|NHF for November is due on 25/12': (api) => { api.put('memoRead', true); api.nav('/compliance/memos/nhf') }, 'K10.01|New starters on 04/01/2027: add to group life': '~/memos/starters',
     'K-MEMO1|See the NHF payment': '~/remittances/nhf', 'K-MEMO2|See insurance cover': '~/insurance',
-    'K1.11|Switch to My space': mySpaceAct, 'K1.11|Settings': '~/settings', '*|Sign out': signOutAct,
+    'K1.11|Switch to My Space': mySpaceAct, 'K1.11|Settings': '~/settings', '*|Sign out': signOutAct,
     'K-SET|Password': '/me/security', 'K-SET|Devices': '/me/security', 'K-SET|Remittances that are due': '~/remittances/reminders', 'K-SET|Certificates that expire': '/me/notifications', 'K-SET|Opened shared links': '/me/notifications',
     '*|Download': (api) => api.toast('Downloaded. The download is in the audit log.'),
   },

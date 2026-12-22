@@ -101,8 +101,8 @@ export const MORE_HR = [
   { icon: <UserPlusIcon />, title: 'Onboarding', to: '/hr/onboarding' },
   { icon: <CalendarBlankIcon />, title: 'Leave', to: '/hr/leave' },
   { icon: <ClockIcon />, title: 'Attendance', to: '/hr/attendance' },
-  { icon: <StarIcon />, title: 'Performance and learning', to: '/hr/performance' },
-  { icon: <GavelIcon />, title: 'Employee relations', to: '/hr/relations' },
+  { icon: <StarIcon />, title: 'Performance and Learning', to: '/hr/performance' },
+  { icon: <GavelIcon />, title: 'Employee Relations', to: '/hr/relations' },
   { icon: <UserMinusIcon />, title: 'Exit', to: '/hr/exit' },
   { icon: <CertificateIcon />, title: 'Letters', to: '/hr/letters' },
   { icon: <ChartBarIcon />, title: 'Reports', to: '/hr/reports' },
@@ -138,7 +138,7 @@ export function HrMe() {
   const go = useSwitchSpace()
   const nav = useNavigate()
   const work: { icon: ReactNode; title: string; sub?: string; to: string }[] = [
-    { icon: <UserCircleIcon />, title: 'My profile', sub: 'Details, bank, next of kin', to: '/me' },
+    { icon: <UserCircleIcon />, title: 'My Profile', sub: 'Details, bank, next of kin', to: '/me' },
     { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
     { icon: <CalendarBlankIcon />, title: 'Leave', sub: 'Annual leave left', to: '/leave' },
     { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
@@ -153,7 +153,7 @@ export function HrMe() {
       </div>
       <section className="stack gsm">
         <h2 className="label c2">Company settings</h2>
-        <div className="list"><Row lead={<GearIcon />} title="Company settings" sub="Users, roles, approval rules, templates, employer profile and more" to="/hr/settings" /></div>
+        <div className="list"><Row lead={<GearIcon />} title="Company Settings" sub="Users, roles, approval rules, templates, employer profile and more" to="/hr/settings" /></div>
       </section>
       <section className="stack gsm">
         <h2 className="label c2">My work</h2>
@@ -162,11 +162,11 @@ export function HrMe() {
       <section className="stack gsm">
         <h2 className="label c2">App</h2>
         <div className="list">
-          {h.s.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate approvals" sub="Before you go on leave" to="/hr/delegate" />}
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="See only your own things" onClick={() => go('me')} />
+          {h.s.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub="Before you go on leave" to="/hr/delegate" />}
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
-          <Row lead={<GearIcon />} title="Your settings" sub="Password and devices" to="/me/settings" />
-          <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+          <Row lead={<GearIcon />} title="Your Settings" sub="Password and devices" to="/me/settings" />
+          <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
       </section>
     </Page>

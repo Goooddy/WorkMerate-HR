@@ -147,7 +147,7 @@ export function MySpaceHome() {
       <div className="stack g2xs">
         <h1 className="h2 only-mobile">{greeting()}, {h.person.first}</h1>
         <h1 className="h1 only-desktop">{greeting()}, {h.person.first}</h1>
-        <p className="small c2">My space · your own leave and requests</p>
+        <p className="small c2">My Space · your own leave and requests</p>
       </div>
       {loading ? <Skeleton lines={3} kpis={3} /> : (
         <>
@@ -158,7 +158,7 @@ export function MySpaceHome() {
           </div>
           <div className="list">
             <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Adebayo Okafor (Managing Director)" onClick={() => nav('/leave/new')} />
-            <Row lead={<ArrowsLeftRightIcon />} title="Switch back to Head of department" sub="Approvals, your team and memos" onClick={() => go('hod')} />
+            <Row lead={<ArrowsLeftRightIcon />} title="Switch back to Head of Department" sub="Approvals, your team and memos" onClick={() => go('hod')} />
           </div>
         </>
       )}
@@ -172,7 +172,7 @@ export function HodMe() {
   const go = useSwitchSpace()
   const nav = useNavigate()
   const work: { icon: ReactNode; title: string; sub?: string; to: string }[] = [
-    { icon: <UserCircleIcon />, title: 'My profile', sub: 'Details, bank, next of kin', to: '/me' },
+    { icon: <UserCircleIcon />, title: 'My Profile', sub: 'Details, bank, next of kin', to: '/me' },
     { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
     { icon: <CalendarBlankIcon />, title: 'Leave', sub: 'Annual leave left', to: '/leave' },
     { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
@@ -192,11 +192,11 @@ export function HodMe() {
       <section className="stack gsm">
         <h2 className="label c2">App</h2>
         <div className="list">
-          {h.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate approvals" sub="Before you go on leave" to="/hod/delegate" />}
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="See only your own things" onClick={() => go('me')} />
+          {h.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub="Before you go on leave" to="/hod/delegate" />}
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
-          <Row lead={<GearIcon />} title="Your settings" sub="Password and devices" to="/me/settings" />
-          <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+          <Row lead={<GearIcon />} title="Your Settings" sub="Password and devices" to="/me/settings" />
+          <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
       </section>
     </Page>
@@ -207,7 +207,7 @@ export function HodMe() {
 export function NotInMySpace({ title }: { title: string }) {
   return (
     <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">In this workspace, My space covers Home, Leave and Requests in this prototype. The rest of My space works the same as the employee portal.</Alert>
+      <Alert tone="info" title="Not available in this prototype yet">In this workspace, My Space covers Home, Leave and Requests in this prototype. The rest of My Space works the same as the employee portal.</Alert>
       <Btn to="/">Back to Home</Btn>
     </Page>
   )

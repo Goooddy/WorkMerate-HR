@@ -321,7 +321,7 @@ export function OvertimeOutcome() {
   const m = useManager()
   const mobile = useIsMobile()
   const r = s.requests.find((x) => x.id === id)
-  if (!r) return <Page title="Request" back="/clock" backLabel="Clock in"><Alert tone="error">We couldn’t find this request.</Alert><Btn to="/clock">Back to Clock in</Btn></Page>
+  if (!r) return <Page title="Request" back="/clock" backLabel="Clock in"><Alert tone="error">We couldn’t find this request.</Alert><Btn to="/clock">Back to Clock In</Btn></Page>
   const body = (
     <>
       {r.status === 'waiting' ? (
@@ -337,7 +337,7 @@ export function OvertimeOutcome() {
           <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason]]} />
         </>
       )}
-      <Btn block to="/clock">Back to Clock in</Btn>
+      <Btn block to="/clock">Back to Clock In</Btn>
     </>
   )
   if (!mobile) return <ClockLayout left={body} sub />

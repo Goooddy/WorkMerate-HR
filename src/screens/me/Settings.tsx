@@ -66,8 +66,8 @@ export function SettingsPage() {
               <div><Btn v="secondary" size="sm" to="/me/notifications">Open notification settings</Btn></div>
             </section>
             <section className="card stack gmd">
-              <div className="stack g2xs"><h2 className="h3">Your name, phone and email</h2><p className="small c2">These come from your HR record. To change them, send a change request from My profile.</p></div>
-              <div><Btn v="secondary" size="sm" to="/me">Open My profile</Btn></div>
+              <div className="stack g2xs"><h2 className="h3">Your name, phone and email</h2><p className="small c2">These come from your HR record. To change them, send a change request from My Profile.</p></div>
+              <div><Btn v="secondary" size="sm" to="/me">Open My Profile</Btn></div>
             </section>
             <section className="card stack gmd">
               <div className="stack g2xs"><h2 className="h3">Privacy and consent</h2><p className="small c2">What you’ve agreed to, like location when you clock in. Change it any time.</p></div>
@@ -89,7 +89,7 @@ export function SettingsPage() {
         <Row lead={<LockIcon />} title="Change password" sub={<span className="num">Changed {pflag<string>('pwChanged') ?? '14/09/2026'}</span>} to="/me/security/password" />
         <Row lead={<LockIcon />} title="Where you’re signed in" sub="3 devices" to="/me/security" />
         <Row lead={<UserCircleIcon />} title="Your name, phone and email" sub="From your HR record" to="/me/details" />
-        <Row className="danger" lead={<SignOutIcon />} title="Sign out" chevron={false} onClick={() => nav('/me/sign-out')} />
+        <Row className="danger" lead={<SignOutIcon />} title="Sign Out" chevron={false} onClick={() => nav('/me/sign-out')} />
       </div>
     </Page>
   )

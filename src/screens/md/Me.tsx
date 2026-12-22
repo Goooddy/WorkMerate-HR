@@ -117,13 +117,13 @@ export function MdMe() {
   const company: [typeof UsersThreeIcon, string, string, string][] = [
     [UsersThreeIcon, 'People', 'Everyone at McGeorge, reports of wrongdoing', '/md/people'],
     [MoneyIcon, 'Payroll', 'Pay runs and payslips, view only', '/md/payroll'],
-    [FilesIcon, 'Tender packs', tenderWaits ? '1 waiting' : 'Nothing waiting', '/md/tender-packs'],
+    [FilesIcon, 'Tender Packs', tenderWaits ? '1 waiting' : 'Nothing waiting', '/md/tender-packs'],
     [ChartBarIcon, 'Reports', 'Headcount, payroll cost, turnover', '/md/reports'],
-    [FlagIcon, 'Company rules', 'Second approvers and limits', '/md/rules'],
-    [UserGearIcon, 'Admin users', `${MD_ADMINS.length} people`, '/md/admin-users'],
-    [CreditCardIcon, 'Plan and billing', 'Compliance plan', '/md/plan'],
-    [LifebuoyIcon, 'Support access', md.get('open:support') && !md.get('support') ? '1 waiting' : 'WorkMerate asks before it looks', '/md/support'],
-    [ClockCounterClockwiseIcon, 'Audit log', 'Everything super admins signed', '/md/audit'],
+    [FlagIcon, 'Company Rules', 'Second approvers and limits', '/md/rules'],
+    [UserGearIcon, 'Admin Users', `${MD_ADMINS.length} people`, '/md/admin-users'],
+    [CreditCardIcon, 'Plan and Billing', 'Compliance plan', '/md/plan'],
+    [LifebuoyIcon, 'Support Access', md.get('open:support') && !md.get('support') ? '1 waiting' : 'WorkMerate asks before it looks', '/md/support'],
+    [ClockCounterClockwiseIcon, 'Audit Log', 'Everything super admins signed', '/md/audit'],
   ]
   return (
     <Page title="Me" tab>
@@ -141,10 +141,10 @@ export function MdMe() {
       <section className="stack gsm">
         <h2 className="label c2">You</h2>
         <div className="list card flush">
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />
-          {!md.olumide && <Row lead={<UserSwitchIcon />} title="Delegate approvals" sub={<span className="num">{d.stopped || !d.who ? 'Nobody is acting for you' : `${d.who} acts for you until ${d.to}`}</span>} to="/md/delegate" />}
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />
+          {!md.olumide && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub={<span className="num">{d.stopped || !d.who ? 'Nobody is acting for you' : `${d.who} acts for you until ${d.to}`}</span>} to="/md/delegate" />}
           <Row lead={<GearIcon />} title="Settings" sub="Notifications, password and devices" to="/md/settings" />
-          <Row className="danger" lead={<SignOutIcon />} title="Sign out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
+          <Row className="danger" lead={<SignOutIcon />} title="Sign Out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
       </section>
     </Page>

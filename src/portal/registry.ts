@@ -27,43 +27,43 @@ const p = (base: string, to: string, label: string, icon: Icon, o: Partial<PNav>
 const C = '/coop-officer', K = '/compliance', U = '/auditor', W = '/platform'
 export const PORTALS: Record<PortalRole, Portal> = {
   coop: {
-    id: 'coop', base: C, label: 'Cooperative officer', sub: 'McGeorge Staff Cooperative', icon: PiggyBankIcon, back: 'You’re back in the cooperative.', mySpace: true,
+    id: 'coop', base: C, label: 'Cooperative Officer', sub: 'McGeorge Staff Cooperative', icon: PiggyBankIcon, back: 'You’re back in the cooperative.', mySpace: true,
     offline: 'You’re offline. You can read requests you opened today. Approving or paying waits until you’re back online.', search: 'Search members, loans, memos',
     nav: [
       { items: [p(C, '', 'Home', HouseIcon), p(C, '/requests', 'Requests', ClipboardTextIcon, { count: 'requests' }), p(C, '/memos', 'Memos', FileTextIcon)] },
-      { group: 'Cooperative', items: [p(C, '/members', 'Members', UsersThreeIcon), p(C, '/loans', 'Society loans', CoinsIcon), p(C, '/month-end', 'Month-end', CalculatorIcon), p(C, '/books', 'Society books', NotebookIcon), p(C, '/statements', 'Statements', FolderIcon)] },
-      { group: 'Setup', items: [p(C, '/setup', 'Society setup', BuildingsIcon)] },
+      { group: 'Cooperative', items: [p(C, '/members', 'Members', UsersThreeIcon), p(C, '/loans', 'Society Loans', CoinsIcon), p(C, '/month-end', 'Month-End', CalculatorIcon), p(C, '/books', 'Society Books', NotebookIcon), p(C, '/statements', 'Statements', FolderIcon)] },
+      { group: 'Setup', items: [p(C, '/setup', 'Society Setup', BuildingsIcon)] },
     ],
-    tabs: [p(C, '', 'Home', HouseIcon), p(C, '/requests', 'Requests', ClipboardTextIcon), p(C, '/members', 'Members', UsersThreeIcon), p(C, '/month-end', 'Month-end', CalculatorIcon), p(C, '/me', 'Me', UserCircleIcon)],
+    tabs: [p(C, '', 'Home', HouseIcon), p(C, '/requests', 'Requests', ClipboardTextIcon), p(C, '/members', 'Members', UsersThreeIcon), p(C, '/month-end', 'Month-End', CalculatorIcon), p(C, '/me', 'Me', UserCircleIcon)],
   },
   compliance: {
-    id: 'compliance', base: K, label: 'Compliance officer', sub: 'Remittances, certificates, vault and tender packs', icon: ShieldCheckIcon, back: 'You’re back in compliance.', mySpace: true,
+    id: 'compliance', base: K, label: 'Compliance Officer', sub: 'Remittances, certificates, vault and tender packs', icon: ShieldCheckIcon, back: 'You’re back in compliance.', mySpace: true,
     offline: 'You’re offline. You can read what you opened today. Uploading and sending wait until you’re back online.', search: 'Search payments, certificates, documents',
     nav: [
       { items: [p(K, '', 'Home', HouseIcon), p(K, '/memos', 'Memos', FileTextIcon)] },
-      { group: 'Compliance', items: [p(K, '/remittances', 'Remittances', BankIcon), p(K, '/certificates', 'Certificates', ShieldCheckIcon), p(K, '/injuries', 'Work injuries', FirstAidKitIcon), p(K, '/insurance', 'Insurance', UmbrellaIcon), p(K, '/passport', 'Contribution passport', ListChecksIcon)] },
-      { group: 'Documents', items: [p(K, '/vault', 'Document vault', VaultIcon), p(K, '/tender-packs', 'Tender packs', FilesIcon), p(K, '/shared-links', 'Shared links', ShareNetworkIcon), p(K, '/reports', 'Reports', ChartBarIcon)] },
+      { group: 'Compliance', items: [p(K, '/remittances', 'Remittances', BankIcon), p(K, '/certificates', 'Certificates', ShieldCheckIcon), p(K, '/injuries', 'Work Injuries', FirstAidKitIcon), p(K, '/insurance', 'Insurance', UmbrellaIcon), p(K, '/passport', 'Contribution Passport', ListChecksIcon)] },
+      { group: 'Documents', items: [p(K, '/vault', 'Document Vault', VaultIcon), p(K, '/tender-packs', 'Tender Packs', FilesIcon), p(K, '/shared-links', 'Shared Links', ShareNetworkIcon), p(K, '/reports', 'Reports', ChartBarIcon)] },
     ],
     tabs: [p(K, '', 'Home', HouseIcon), p(K, '/remittances', 'Payments', BankIcon), p(K, '/vault', 'Vault', VaultIcon), p(K, '/tender-packs', 'Tenders', FilesIcon), p(K, '/me', 'Me', UserCircleIcon)],
   },
   auditor: {
-    id: 'auditor', base: U, label: 'Auditor (read only)', sub: 'Read-only records and the audit log', icon: ClockCounterClockwiseIcon, back: '', mySpace: false,
+    id: 'auditor', base: U, label: 'Auditor (Read Only)', sub: 'Read-only records and the audit log', icon: ClockCounterClockwiseIcon, back: '', mySpace: false,
     offline: 'You’re offline. Records need a connection.', search: 'Search records and the audit log',
     nav: [
-      { items: [p(U, '/log', 'Audit log', ClockCounterClockwiseIcon), p(U, '/pack', 'Audit pack', PackageIcon), p(U, '/reports', 'Reports', ChartBarIcon)] },
-      { group: 'Read-only records', items: [p(U, '/staff', 'Staff records', UsersIcon), p(U, '/pay-runs', 'Pay runs', MoneyIcon), p(U, '/journals', 'Journals', BookOpenTextIcon), p(U, '/remittances', 'Remittances', BankIcon), p(U, '/leave', 'Leave and attendance', CalendarBlankIcon), p(U, '/compliance', 'Compliance', ShieldCheckIcon)] },
+      { items: [p(U, '/log', 'Audit Log', ClockCounterClockwiseIcon), p(U, '/pack', 'Audit Pack', PackageIcon), p(U, '/reports', 'Reports', ChartBarIcon)] },
+      { group: 'Read-only records', items: [p(U, '/staff', 'Staff Records', UsersIcon), p(U, '/pay-runs', 'Pay Runs', MoneyIcon), p(U, '/journals', 'Journals', BookOpenTextIcon), p(U, '/remittances', 'Remittances', BankIcon), p(U, '/leave', 'Leave and Attendance', CalendarBlankIcon), p(U, '/compliance', 'Compliance', ShieldCheckIcon)] },
     ],
-    tabs: [p(U, '/log', 'Audit log', ClockCounterClockwiseIcon), p(U, '/staff', 'Records', UsersIcon, { match: ['/remittances', '/journals', '/leave', '/compliance'] }), p(U, '/pay-runs', 'Pay runs', MoneyIcon), p(U, '/pack', 'Audit pack', PackageIcon), p(U, '/me', 'Me', UserCircleIcon)],
+    tabs: [p(U, '/log', 'Audit Log', ClockCounterClockwiseIcon), p(U, '/staff', 'Records', UsersIcon, { match: ['/remittances', '/journals', '/leave', '/compliance'] }), p(U, '/pay-runs', 'Pay Runs', MoneyIcon), p(U, '/pack', 'Audit Pack', PackageIcon), p(U, '/me', 'Me', UserCircleIcon)],
   },
   platform: {
-    id: 'platform', base: W, label: 'WorkMerate platform', sub: 'Client companies, tax tables and support', icon: BuildingsIcon, back: '', mySpace: false,
+    id: 'platform', base: W, label: 'WorkMerate Platform', sub: 'Client companies, tax tables and support', icon: BuildingsIcon, back: '', mySpace: false,
     offline: 'You’re offline. Publishing and support access need a connection.', search: 'Search clients and tickets',
     nav: [
       { items: [p(W, '', 'Home', HouseIcon)] },
-      { group: 'Clients', items: [p(W, '/clients', 'Client companies', BuildingsIcon), p(W, '/plans', 'Plans and billing', CreditCardIcon)] },
-      { group: 'Platform', items: [p(W, '/tax-tables', 'Tax tables', PercentIcon), p(W, '/tickets', 'Support tickets', HeadsetIcon), p(W, '/support', 'Support access', LifebuoyIcon), p(W, '/audit', 'Audit log', ClockCounterClockwiseIcon)] },
+      { group: 'Clients', items: [p(W, '/clients', 'Client Companies', BuildingsIcon), p(W, '/plans', 'Plans and Billing', CreditCardIcon)] },
+      { group: 'Platform', items: [p(W, '/tax-tables', 'Tax Tables', PercentIcon), p(W, '/tickets', 'Support Tickets', HeadsetIcon), p(W, '/support', 'Support Access', LifebuoyIcon), p(W, '/audit', 'Audit Log', ClockCounterClockwiseIcon)] },
     ],
-    tabs: [p(W, '', 'Home', HouseIcon), p(W, '/clients', 'Clients', BuildingsIcon), p(W, '/tax-tables', 'Tax tables', PercentIcon), p(W, '/tickets', 'Support', HeadsetIcon), p(W, '/me', 'Me', UserCircleIcon)],
+    tabs: [p(W, '', 'Home', HouseIcon), p(W, '/clients', 'Clients', BuildingsIcon), p(W, '/tax-tables', 'Tax Tables', PercentIcon), p(W, '/tickets', 'Support', HeadsetIcon), p(W, '/me', 'Me', UserCircleIcon)],
   },
 }
 export const portalOf = (role?: string): Portal | undefined => PORTALS[role as PortalRole]

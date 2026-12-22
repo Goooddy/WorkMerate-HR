@@ -163,9 +163,9 @@ export function MePage() {
       {loading ? <Skeleton lines={8} /> : (
         <div className="me-grid">
           {g('My details', <>
-            <Row lead={<UserCircleIcon />} title="Personal details" sub="Phone, address, next of kin" to="/me/details" />
+            <Row lead={<UserCircleIcon />} title="Personal Details" sub="Phone, address, next of kin" to="/me/details" />
             <Row lead={<UsersIcon />} title="Beneficiaries" sub="2 people · group life cover" to="/me/beneficiaries" />
-            <Row lead={<BankIcon />} title="Bank account" sub={<span className="num">{bank} · {bankReq ? 'change waiting' : 'change it here'}</span>} to={bankReq ? `/requests/${bankReq.id}` : '/me/bank'} />
+            <Row lead={<BankIcon />} title="Bank Account" sub={<span className="num">{bank} · {bankReq ? 'change waiting' : 'change it here'}</span>} to={bankReq ? `/requests/${bankReq.id}` : '/me/bank'} />
             <Row lead={<BankIcon />} title="Pension" sub={<span className="num">{P.pfa} · {maskPin(P.pin)}</span>} to="/me/pension" />
             <Row lead={<PercentIcon />} title="Tax ID and National Identification Number (NIN)" sub="Kano State Internal Revenue Service" to="/me/tax-id" />
             <Row lead={<BriefcaseIcon />} title="Job" sub={<span className="num">{P.grade} · since {P.since}</span>} to="/me/job" />
@@ -174,16 +174,16 @@ export function MePage() {
             <Row lead={<FileTextIcon />} title="Memos" sub="Circulars and memos sent to you" to="/memos" />
             <Row lead={<CertificateIcon />} title="Letters" sub="Letters McGeorge has issued to you" to="/letters" />
             <Row lead={<FoldersIcon />} title="Documents" sub="Certificates, guarantor forms, ID" to="/me/documents" />
-            <Row lead={<LaptopIcon />} title="My assets" sub="Laptop, ID card, headset, uniform" to="/me/assets" />
+            <Row lead={<LaptopIcon />} title="My Assets" sub="Laptop, ID card, headset, uniform" to="/me/assets" />
           </>)}
           {g('Pay and benefits', <>
             {full && <Row lead={<PiggyBankIcon />} title="Cooperative" sub={coop ? <span className="num">{naira(coop.balance, 0)} saved · {naira(coop.monthly, 0)} a month</span> : 'Not a member yet · join'} to="/cooperative" />}
             <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
-            <Row lead={<ListChecksIcon />} title="Contribution passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
-            <Row lead={<PercentIcon />} title="Tax reliefs" sub="Rent, life insurance, home loan interest" to="/me/tax-reliefs" />
+            <Row lead={<ListChecksIcon />} title="Contribution Passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
+            <Row lead={<PercentIcon />} title="Tax Reliefs" sub="Rent, life insurance, home loan interest" to="/me/tax-reliefs" />
             <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
-            <Row lead={<ShieldCheckIcon />} title="My insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
-            <Row lead={<UserPlusIcon />} title="Refer someone for a job" sub="₦50,000 if they pass probation" to="/me/refer" />
+            <Row lead={<ShieldCheckIcon />} title="My Insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
+            <Row lead={<UserPlusIcon />} title="Refer Someone for a Job" sub="₦50,000 if they pass probation" to="/me/refer" />
             {s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
               ? <Row lead={<UserMinusIcon />} title="Leaving McGeorge" sub={s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent'} to="/me/leaving" />
               : <Row lead={<UserMinusIcon />} title="Resign" sub="Submit your resignation" to="/me/resign" />}
@@ -192,13 +192,13 @@ export function MePage() {
             <Row lead={<StarIcon />} title="Appraisals" sub="2026 self-review due 12/12" to="/appraisals" />
             <Row lead={<GraduationCapIcon />} title="Training" sub="CRM admin booked for February" to="/training" />
           </>)}
-          {g('Help', <Row lead={<QuestionIcon />} title="Ask a question" to="/me/ask" />)}
+          {g('Help', <Row lead={<QuestionIcon />} title="Ask a Question" to="/me/ask" />)}
           {g('Settings', <>
             <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
-            <Row lead={<LockIcon />} title="Sign-in and security" to="/me/security" />
-            <Row lead={<GearIcon />} title="Your settings" to="/me/settings" />
-            <Row lead={<LockIcon />} title="Privacy and consent" to="/me/privacy" />
-            <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+            <Row lead={<LockIcon />} title="Sign-In and Security" to="/me/security" />
+            <Row lead={<GearIcon />} title="Your Settings" to="/me/settings" />
+            <Row lead={<LockIcon />} title="Privacy and Consent" to="/me/privacy" />
+            <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
           </>)}
         </div>
       )}

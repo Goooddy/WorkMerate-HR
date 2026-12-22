@@ -524,7 +524,7 @@ export const HOD_NOTES = {
     { id: 'hb1', icon: 'Stamp', title: 'Leave request waiting on you', sub: 'Fatima Bako · Annual · 14/12 – 18/12 · 5 days', time: '2 min ago', unread: true, to: '/hod/approvals/lv-fatima', ap: 'lv-fatima' },
     { id: 'hb2', icon: 'ChatText', title: 'Zainab Ibrahim sent you a memo', sub: '“Temporary staff for December” · ₦195,000.00', time: '1 h ago', unread: true, to: '/hod/approvals/memo-087', ap: 'memo-087' },
     { id: 'hb3', icon: 'PaperPlaneTilt', title: 'Overtime waiting on you', sub: 'Halima Bello · 2 h 10 min on 03/12 · month-end calls', time: '3 h ago', unread: true, to: '/hod/approvals/ot-halima', ap: 'ot-halima' },
-    { id: 'hb4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My space to see it', time: '25/11/2026', to: '@myspace' },
+    { id: 'hb4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My Space to see it', time: '25/11/2026', to: '@myspace' },
     { id: 'hb5', icon: 'Warning', title: 'Fatima Bako was late 3 times this month', sub: 'Attendance · Kano customer desk', time: '24/11/2026', to: '/hod/attendance' },
   ],
   ngozi: [
@@ -532,7 +532,7 @@ export const HOD_NOTES = {
     { id: 'hn1', icon: 'Stamp', title: 'Expense claim waiting on you', sub: 'Kunle Adebisi · ₦120,000.00 hotel in Abuja', time: '1 day ago', unread: true, to: '/hod/approvals/ex-kunle', ap: 'ex-kunle' },
     { id: 'hn2', icon: 'Star', title: 'Peace Uche’s probation ends 18/12', sub: 'Send your probation review to HR', time: '03/12/2026', unread: true, to: '/hod/probation' },
     { id: 'hn3', icon: 'FileText', title: 'HR memo: Appraisal outcomes 2026: Sales', sub: 'Please confirm by 11/12/2026', time: '02/12/2026', to: '/hod/memos/appraisal-outcomes' },
-    { id: 'hn4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My space to see it', time: '25/11/2026', to: '@myspace' },
+    { id: 'hn4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My Space to see it', time: '25/11/2026', to: '@myspace' },
   ],
 }
 

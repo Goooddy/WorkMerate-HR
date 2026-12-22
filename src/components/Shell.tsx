@@ -13,6 +13,7 @@ import {
 import { Logo } from './Logo'
 import { TopbarSearch, SearchButton } from './Search'
 import { Avatar, Btn, Sheet, Tabs, cx } from './ui'
+import { menuName, nameMenus } from './menuNames'
 import { useApp } from '../store/app'
 import { useIsMobile } from './useIsMobile'
 import { useHod, useNotes, useSpace } from '../screens/hod/state'
@@ -24,7 +25,7 @@ import { useRecHodItems } from '../screens/rec/Hod'
 import { usePay, PAY_SPACE_SUB } from '../screens/pay/state'
 import { NoteRow } from './NoteRow'
 import { useMd } from '../screens/md/state'
-import { navOn, officeOf, portalOf, PORTAL_TOPS } from '../portal/registry'
+import { navOn, officeOf, portalOf, PORTALS, PORTAL_TOPS } from '../portal/registry'
 import { usePortalCounts } from '../portal/notes'
 
 interface NavItem { to: string; label: string; icon: Icon; full?: boolean; match?: string[]; count?: boolean | 'memos' | 'leave' | 'reqs' | 'interviews' | 'pay' | 'payMemos' | 'payLoans' | 'payExp' | 'payStat' | 'md' | 'mdMemos' | 'mdComp' | 'requests' }
@@ -32,14 +33,14 @@ const NAV: { group?: string; items: NavItem[] }[] = [
   { items: [{ to: '/', label: 'Home', icon: HouseIcon }, { to: '/memos', label: 'Memos', icon: FileTextIcon }] },
   { group: 'My time', items: [
     { to: '/leave', label: 'Leave', icon: CalendarBlankIcon },
-    { to: '/clock', label: 'Clock in', icon: FingerprintIcon },
+    { to: '/clock', label: 'Clock In', icon: FingerprintIcon },
     { to: '/requests', label: 'Requests', icon: ClipboardTextIcon },
   ] },
   { group: 'My pay', items: [
     { to: '/payslips', label: 'Payslips', icon: ReceiptIcon, match: ['/tax'] },
     { to: '/loans', label: 'Loans & Cooperative', icon: HandCoinsIcon, full: true, match: ['/cooperative'] },
     { to: '/expenses', label: 'Expenses', icon: CurrencyNgnIcon },
-    { to: '/passport', label: 'Contribution passport', icon: ListChecksIcon },
+    { to: '/passport', label: 'Contribution Passport', icon: ListChecksIcon },
   ] },
   { group: 'My growth', items: [
     { to: '/appraisals', label: 'Appraisals', icon: StarIcon },
@@ -47,7 +48,7 @@ const NAV: { group?: string; items: NavItem[] }[] = [
   ] },
   { group: 'My file', items: [
     { to: '/letters', label: 'Letters', icon: CertificateIcon },
-    { to: '/me', label: 'My profile', icon: UserCircleIcon },
+    { to: '/me', label: 'My Profile', icon: UserCircleIcon },
   ] },
 ]
 
@@ -60,7 +61,7 @@ const HOD_NAV: { group?: string; items: NavItem[] }[] = [
   ] },
   { group: 'My team', items: [
     { to: '/hod/team', label: 'Team', icon: UsersThreeIcon, match: ['/hod/probation', '/hod/plan'] },
-    { to: '/hod/team-leave', label: 'Team leave', icon: CalendarBlankIcon },
+    { to: '/hod/team-leave', label: 'Team Leave', icon: CalendarBlankIcon },
     { to: '/hod/attendance', label: 'Attendance', icon: ClockIcon },
     { to: '/hod/hiring', label: 'Hiring', icon: BriefcaseIcon, match: ['/hod/scorecard'] },
     { to: '/hod/performance', label: 'Performance', icon: StarIcon },
@@ -80,8 +81,8 @@ const HR_NAV: { group?: string; items: NavItem[] }[] = [
     { to: '/hr/onboarding', label: 'Onboarding', icon: UserPlusIcon },
     { to: '/hr/leave', label: 'Leave', icon: CalendarBlankIcon, count: 'leave' },
     { to: '/hr/attendance', label: 'Attendance', icon: ClockIcon },
-    { to: '/hr/performance', label: 'Performance and learning', icon: StarIcon, match: ['/hr/probation', '/hr/learning'] },
-    { to: '/hr/relations', label: 'Employee relations', icon: GavelIcon },
+    { to: '/hr/performance', label: 'Performance and Learning', icon: StarIcon, match: ['/hr/probation', '/hr/learning'] },
+    { to: '/hr/relations', label: 'Employee Relations', icon: GavelIcon },
     { to: '/hr/exit', label: 'Exit', icon: UserMinusIcon },
   ] },
   { group: 'Company', items: [
@@ -102,7 +103,7 @@ const REC_NAV: { group?: string; items: NavItem[] }[] = [
     { to: '/rec/candidates', label: 'Candidates', icon: UserListIcon, match: ['/rec/referrals'] },
     { to: '/rec/interviews', label: 'Interviews', icon: UserFocusIcon, count: 'interviews' },
     { to: '/rec/offers', label: 'Offers', icon: CertificateIcon, match: ['/rec/onboarding'] },
-    { to: '/rec/talent-pool', label: 'Talent pool', icon: BookmarkSimpleIcon },
+    { to: '/rec/talent-pool', label: 'Talent Pool', icon: BookmarkSimpleIcon },
   ] },
 ]
 
@@ -114,17 +115,17 @@ const PAY_NAV: { group?: string; items: NavItem[] }[] = [
     { to: '/payroll/memos', label: 'Memos', icon: FileTextIcon, count: 'payMemos' },
   ] },
   { group: 'Payroll', items: [
-    { to: '/payroll/runs', label: 'Pay runs', icon: MoneyIcon },
-    { to: '/payroll/structures', label: 'Salary structures', icon: StackIcon },
-    { to: '/payroll/loans', label: 'Loans and advances', icon: HandCoinsIcon, count: 'payLoans' },
+    { to: '/payroll/runs', label: 'Pay Runs', icon: MoneyIcon },
+    { to: '/payroll/structures', label: 'Salary Structures', icon: StackIcon },
+    { to: '/payroll/loans', label: 'Loans and Advances', icon: HandCoinsIcon, count: 'payLoans' },
     { to: '/payroll/cooperative', label: 'Cooperative', icon: PiggyBankIcon },
     { to: '/payroll/expenses', label: 'Expenses', icon: CurrencyNgnIcon, count: 'payExp' },
   ] },
   { group: 'Accounting', items: [
-    { to: '/payroll/mapping', label: 'Account mapping', icon: FlowArrowIcon },
+    { to: '/payroll/mapping', label: 'Account Mapping', icon: FlowArrowIcon },
     { to: '/payroll/journals', label: 'Journals', icon: BookOpenTextIcon },
     { to: '/payroll/reconciliation', label: 'Reconciliation', icon: ScalesIcon },
-    { to: '/payroll/audit', label: 'Audit pack', icon: PackageIcon },
+    { to: '/payroll/audit', label: 'Audit Pack', icon: PackageIcon },
   ] },
   { group: 'Company', items: [
     { to: '/payroll/statutory', label: 'Statutory', icon: BankIcon, count: 'payStat' },
@@ -142,17 +143,19 @@ const MD_NAV: { group?: string; items: NavItem[] }[] = [
     { to: '/md/people', label: 'People', icon: UsersIcon },
     { to: '/md/payroll', label: 'Payroll', icon: MoneyIcon },
     { to: '/md/compliance', label: 'Compliance', icon: ShieldCheckIcon, count: 'mdComp' },
-    { to: '/md/tender-packs', label: 'Tender packs', icon: FilesIcon },
+    { to: '/md/tender-packs', label: 'Tender Packs', icon: FilesIcon },
     { to: '/md/reports', label: 'Reports', icon: ChartBarIcon },
   ] },
   { group: 'Admin', items: [
-    { to: '/md/rules', label: 'Company rules', icon: FlagIcon },
-    { to: '/md/admin-users', label: 'Admin users', icon: UserGearIcon },
-    { to: '/md/plan', label: 'Plan and billing', icon: CreditCardIcon },
-    { to: '/md/support', label: 'Support access', icon: LifebuoyIcon },
-    { to: '/md/audit', label: 'Audit log', icon: ClockCounterClockwiseIcon },
+    { to: '/md/rules', label: 'Company Rules', icon: FlagIcon },
+    { to: '/md/admin-users', label: 'Admin Users', icon: UserGearIcon },
+    { to: '/md/plan', label: 'Plan and Billing', icon: CreditCardIcon },
+    { to: '/md/support', label: 'Support Access', icon: LifebuoyIcon },
+    { to: '/md/audit', label: 'Audit Log', icon: ClockCounterClockwiseIcon },
   ] },
 ]
+
+nameMenus([...[NAV, HOD_NAV, HR_NAV, REC_NAV, PAY_NAV, MD_NAV].flat(), ...Object.values(PORTALS).flatMap((x) => x.nav)].flatMap((g) => g.items.map((i) => i.label)))
 
 /** Pages reached straight from the side menu: no "← parent" link on the computer. */
 const TOP_PATHS = new Set([...NAV.flatMap((g) => g.items.map((i) => i.to)), ...HOD_NAV.flatMap((g) => g.items.map((i) => i.to)), ...HR_NAV.flatMap((g) => g.items.map((i) => i.to)), ...REC_NAV.flatMap((g) => g.items.map((i) => i.to)), ...PAY_NAV.flatMap((g) => g.items.map((i) => i.to)), ...MD_NAV.flatMap((g) => g.items.map((i) => i.to)), '/md/me', '/payroll/me', '/payroll/accounting', '/hod/me', '/hr/me', '/hr/settings', '/rec/me', ...PORTAL_TOPS, '/cooperative', '/me/settings', '/notifications', '/search'])
@@ -249,7 +252,7 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
     navScroll = el.scrollTop
   }, [pathname])
   return (
-    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={portal ? portal.label : hod ? 'Head of department' : space === 'hr' ? 'HR manager' : space === 'rec' ? 'Recruitment' : space === 'payroll' ? 'Payroll and finance' : space === 'md' ? 'Managing Director' : 'My space'}>
+    <nav className={cx('sidenav', collapsed && 'collapsed')} aria-label={portal ? portal.label : hod ? 'Head of Department' : space === 'hr' ? 'HR Manager' : space === 'rec' ? 'Recruitment' : space === 'payroll' ? 'Payroll and Finance' : space === 'md' ? 'Managing Director' : 'My Space'}>
       <div className="sidenav-head">{collapsed ? <img src="/icon.svg" width={36} height={36} alt="WorkMerate HR" /> : <Logo width={205} version="auto" />}</div>
       <div className="sidenav-body" ref={body} onScroll={(e) => { navScroll = e.currentTarget.scrollTop }}>
         {nav.map((g, i) => (
@@ -274,8 +277,8 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
         <Link to={space === 'hr' ? '/hr/settings' : portal ? portal.base + '/settings' : '/me/settings'} className={cx('sidenav-item', settingsOn && 'on')} title={collapsed ? 'Settings' : undefined}>
           <GearIcon weight={settingsOn ? 'fill' : 'regular'} />{!collapsed && <span>Settings</span>}
         </Link>
-        <button className="sidenav-item" onClick={onCollapse} title={collapsed ? 'Expand menu' : undefined}>
-          <SidebarSimpleIcon />{!collapsed && <span>Collapse menu</span>}
+        <button className="sidenav-item" onClick={onCollapse} title={collapsed ? 'Expand Menu' : undefined}>
+          <SidebarSimpleIcon />{!collapsed && <span>Collapse Menu</span>}
         </button>
       </div>
     </nav>
@@ -292,39 +295,39 @@ function useWorkspaces(): Workspace[] {
     if (!portal.mySpace) return []
     return [
       { id: portal.id, label: portal.label, sub: portal.sub, icon: <portal.icon />, to: portal.base },
-      { id: 'me', label: 'My space', sub: portal.id === 'coop' ? 'Your own pay, leave and savings' : 'Your own pay, leave and requests', icon: <UserCircleIcon />, to: '/' },
+      { id: 'me', label: 'My Space', sub: portal.id === 'coop' ? 'Your own pay, leave and savings' : 'Your own pay, leave and requests', icon: <UserCircleIcon />, to: '/' },
     ]
   }
   if (account?.role === 'md') {
     if (person.id !== 'adebayo') return []
     return [
       { id: 'md', label: 'MD', sub: 'Second approvals, compliance and company rules', icon: <StampIcon />, to: '/md' },
-      { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+      { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
     ]
   }
   if (account?.role === 'payroll') {
     return [
-      { id: 'payroll', label: 'Payroll and finance', sub: PAY_SPACE_SUB, icon: <MoneyIcon />, to: '/payroll' },
-      { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+      { id: 'payroll', label: 'Payroll and Finance', sub: PAY_SPACE_SUB, icon: <MoneyIcon />, to: '/payroll' },
+      { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
     ]
   }
   if (account?.role === 'rec') {
     return [
       { id: 'rec', label: 'Recruitment', sub: REC_SPACE_SUB, icon: <BriefcaseIcon />, to: '/rec' },
-      { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+      { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
     ]
   }
   if (account?.role === 'hr') {
     return [
-      { id: 'hr', label: 'HR manager', sub: HR_SPACE_SUB, icon: <UsersIcon />, to: '/hr' },
-      { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+      { id: 'hr', label: 'HR Manager', sub: HR_SPACE_SUB, icon: <UsersIcon />, to: '/hr' },
+      { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
     ]
   }
   if (account?.role !== 'hod') return []
   const staff = person.id === 'ngozi' ? '90 staff' : '41 staff'
   return [
-    { id: 'hod', label: 'Head of department', sub: `${person.dept} · ${staff}`, icon: <UsersThreeIcon />, to: '/hod' },
-    { id: 'me', label: 'My space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
+    { id: 'hod', label: 'Head of Department', sub: `${person.dept} · ${staff}`, icon: <UsersThreeIcon />, to: '/hod' },
+    { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },
   ]
 }
 
@@ -337,7 +340,7 @@ export function useSwitchSpace() {
     setFlag('space', id)
     if (id === 'me') {
       nav(to ?? '/')
-      toast({ text: `You’re now in My space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role) ? account!.role : 'hod') } })
+      toast({ text: `You’re now in My Space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role) ? account!.role : 'hod') } })
     } else if (portalOf(id)) {
       nav(portalOf(id)!.base)
       toast({ text: portalOf(id)!.back })
@@ -346,16 +349,16 @@ export function useSwitchSpace() {
       toast({ text: 'You’re back in MD.' })
     } else if (id === 'payroll') {
       nav('/payroll')
-      toast({ text: 'You’re back in Payroll and finance.' })
+      toast({ text: 'You’re back in Payroll and Finance.' })
     } else if (id === 'rec') {
       nav('/rec')
       toast({ text: 'You’re back in Recruitment.' })
     } else if (id === 'hr') {
       nav('/hr')
-      toast({ text: 'You’re back in HR manager.' })
+      toast({ text: 'You’re back in HR Manager.' })
     } else {
       nav('/hod')
-      toast({ text: 'You’re back in Head of department.' })
+      toast({ text: 'You’re back in Head of Department.' })
     }
   }
   return go
@@ -380,7 +383,7 @@ function SwitchSheet({ onClose }: { onClose: () => void }) {
   const current = useSpace()
   const go = useSwitchSpace()
   return (
-    <Sheet title="Switch workspace" onClose={onClose}>
+    <Sheet title="Switch Workspace" onClose={onClose}>
       <div className="stack" role="menu"><SpaceList spaces={spaces} current={current} onPick={(id) => { onClose(); if (id !== current) go(id) }} /></div>
       <Btn block v="secondary" onClick={onClose}>Cancel</Btn>
     </Sheet>
@@ -401,7 +404,7 @@ function AccountMenu() {
         <Avatar initials={person.initials} />
         <span className="stack" style={{ textAlign: 'left' }}>
           <span className="label">{person.first} {person.last}</span>
-          <span className="small c2">{spaces.length && space === 'me' ? 'My space' : officeOf(space, person.id) ?? person.title.replace(' (recruitment)', '')}</span>
+          <span className="small c2">{spaces.length && space === 'me' ? 'My Space' : officeOf(space, person.id) ?? person.title.replace(' (recruitment)', '')}</span>
         </span>
         <CaretDownIcon size={16} />
       </button>
@@ -418,16 +421,16 @@ function AccountMenu() {
             </div>
             {spaces.length > 0 && (
               <div className="account-group">
-                <span className="overline c2 account-label">Switch workspace</span>
+                <span className="overline c2 account-label">Switch Workspace</span>
                 <SpaceList spaces={spaces} current={space} onPick={(id) => { setOpen(false); if (id !== space) switchTo(id) }} />
               </div>
             )}
             <div className="account-group">
-              <button className="menu-item" role="menuitem" onClick={() => (space !== 'me' ? (setOpen(false), switchTo('me', '/me')) : go('/me'))}><UserCircleIcon />My profile</button>
-              <button className="menu-item" role="menuitem" onClick={() => go('/notifications/settings')}><BellIcon />Notification settings</button>
+              <button className="menu-item" role="menuitem" onClick={() => (space !== 'me' ? (setOpen(false), switchTo('me', '/me')) : go('/me'))}><UserCircleIcon />My Profile</button>
+              <button className="menu-item" role="menuitem" onClick={() => go('/notifications/settings')}><BellIcon />Notification Settings</button>
             </div>
             <div className="account-group">
-              <button className="menu-item danger" role="menuitem" onClick={() => go('/me/sign-out')}><SignOutIcon />Sign out</button>
+              <button className="menu-item danger" role="menuitem" onClick={() => go('/me/sign-out')}><SignOutIcon />Sign Out</button>
             </div>
           </div>
         </>
@@ -519,7 +522,8 @@ interface PageProps {
   bar?: ReactNode
 }
 
-export function Page({ title, noH1, section, back, backLabel, tab, noHeading, heading, sub, actions, width = 'full', children, bar, bare, top, dTitle, dSub, boxed: boxedProp }: PageProps) {
+export function Page({ title: title0, noH1, section, back, backLabel: back0, tab, noHeading, heading: heading0, sub, actions, width = 'full', children, bar, bare, top, dTitle: dTitle0, dSub, boxed: boxedProp }: PageProps) {
+  const title = menuName(title0), dTitle = menuName(dTitle0), heading = menuName(heading0), backLabel = menuName(back0)
   const here = useLocation().pathname
   const mobile = useIsMobile()
   const nav = useNavigate()
@@ -530,7 +534,7 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
   if (mobile) {
     // Phone avatar: Me tab in Head of department; in a head of department's My space it opens Switch workspace (D8 · 04).
     const avatar = (account?.role === 'hod' || account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role)) && space === 'me'
-      ? <button className="icon-btn" aria-label="Switch workspace" aria-haspopup="dialog" onClick={() => setSwitching(true)}><Avatar initials={person.initials} /></button>
+      ? <button className="icon-btn" aria-label="Switch Workspace" aria-haspopup="dialog" onClick={() => setSwitching(true)}><Avatar initials={person.initials} /></button>
       : <Link to={portalOf(space) ? portalOf(space)!.base + '/me' : space === 'hod' ? '/hod/me' : space === 'hr' ? '/hr/me' : space === 'rec' ? '/rec/me' : space === 'payroll' ? '/payroll/me' : space === 'md' ? '/md/me' : '/me'} className="icon-btn" aria-label="Me"><Avatar initials={person.initials} /></Link>
     return (
       <div className={cx('m-shell', tab && 'with-tabs', bar && 'with-bar')}>
@@ -576,7 +580,7 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
         <main className={cx('d-content', money ? 'full' : width)}>
           {(showH || actions || (noH1 && dBack)) && (
             <div className="stack gsm">
-              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{toSettings ? 'Settings' : dBack === '/me' && backLabel === 'Me' ? 'My profile' : backLabel ?? 'Back'}</Link>}
+              {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{toSettings ? 'Settings' : dBack === '/me' && backLabel === 'Me' ? 'My Profile' : backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
               <div className="row gmd wrap-row">
                 {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && !subIn && <p className="body c2">{subD}</p>}</div>}
@@ -597,7 +601,7 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
 function MoneyTabs({ here }: { here: string }) {
   const nav = useNavigate()
   const v = here.startsWith('/cooperative') ? 'coop' : 'loans'
-  return <Tabs value={v} onChange={(t) => nav(t === 'coop' ? '/cooperative' : '/loans')} tabs={[{ value: 'loans', label: 'Loans and advances' }, { value: 'coop', label: 'Cooperative' }]} />
+  return <Tabs value={v} onChange={(t) => nav(t === 'coop' ? '/cooperative' : '/loans')} tabs={[{ value: 'loans', label: 'Loans and Advances' }, { value: 'coop', label: 'Cooperative' }]} />
 }
 
 export function BottomNav() {

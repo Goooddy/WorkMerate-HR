@@ -232,6 +232,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     clear: () => setVals({}),
     gated: consent.some((b) => gates(b.l) && !ticks[b.l]),
     offline: !app.s.online && !wrap,
+    menu: page.p === '/me' || (def.id === 'admin' && page.p === ''),
   }
 
   let body = side.body

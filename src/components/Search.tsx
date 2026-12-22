@@ -9,6 +9,7 @@ import { useApp, type AppState } from '../store/app'
 import { SLIPS } from '../screens/pay/Payslips'
 import { CIRCULAR } from '../screens/memos/Circular'
 import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
+import { menuName } from './menuNames'
 import { Badge, Row } from './ui'
 import { addedRow, addedStaff } from '../data/contracts'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
@@ -163,7 +164,10 @@ function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
   return out
 }
 
-export function hitsFor(s: AppState, q: string): Hit[] {
+/** Pages are listed by their menu names. */
+export const hitsFor = (s: AppState, q: string): Hit[] => allHits(s, q).map((h) => h.group === 'Pages' ? { ...h, title: menuName(h.title), sub: menuName(h.sub) } : h)
+
+function allHits(s: AppState, q: string): Hit[] {
   const t = q.trim().toLowerCase()
   if (!t) return []
   const words = t.split(/\s+/)

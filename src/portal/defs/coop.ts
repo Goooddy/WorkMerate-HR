@@ -92,7 +92,7 @@ export const coop: PortalDef = {
     '*|Export for the society’s auditor': '@C7.05',
     '*|Save changes': '@C8.05', '*|Past dividends': '~/setup/dividends', '*|Dividends and joining fees': '~/setup/dividends',
     '*|December deductions: payroll pays on 24/12': '~/memos/december', 'C9.03|Confirm I’ve read it': '@C9.05',
-    'C1.11|Switch to My space': (api) => { api.app.setFlag('space', 'me'); api.toast('You’re now in My space. Switch back any time from your initials at the top.'); api.nav('/') },
+    'C1.11|Switch to My Space': (api) => { api.app.setFlag('space', 'me'); api.toast('You’re now in My Space. Switch back any time from your initials at the top.'); api.nav('/') },
     'C1.11|Settings': '~/settings', '*|Sign out': (api) => { api.app.signOut(); api.nav('/sign-in') },
     'C9.07|Password': '/me/security', 'C9.07|Devices': '/me/security', 'C9.07|New requests': '/me/notifications', 'C9.07|Month-end reminders': '/me/notifications', 'C9.07|When payroll pays the society': '/me/notifications',
   },

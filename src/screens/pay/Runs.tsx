@@ -62,7 +62,7 @@ export function PayRuns() {
         <section className="stack gsm">
           <h2 className="label c2">More in Payroll</h2>
           <div className="list card flush">
-            {[['Salary structures', '/payroll/structures'], ['Loans and advances', '/payroll/loans'], ['Cooperative', '/payroll/cooperative'], ['Expenses', '/payroll/expenses'], ['Statutory', '/payroll/statutory'], ['Reports', '/payroll/reports'], ['Memos', '/payroll/memos']].map(([t, to]) => (
+            {[['Salary Structures', '/payroll/structures'], ['Loans and Advances', '/payroll/loans'], ['Cooperative', '/payroll/cooperative'], ['Expenses', '/payroll/expenses'], ['Statutory', '/payroll/statutory'], ['Reports', '/payroll/reports'], ['Memos', '/payroll/memos']].map(([t, to]) => (
               <Row key={to} title={t} to={to} />
             ))}
           </div>

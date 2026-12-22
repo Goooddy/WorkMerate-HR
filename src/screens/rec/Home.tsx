@@ -72,7 +72,7 @@ export function RecHome() {
             <h2 className="label c2">Coming up</h2>
             <div className="list">
               <Row lead={<FilePlusIcon />} leadPlain title="Sales supervisor · Lagos HQ" sub={<span className="num">Requisition with the MD since 02/12 · can’t be posted yet</span>} to="/rec/requisitions/supervisor" />
-              <Row lead={<BookmarkSimpleIcon />} leadPlain title="Talent pool" sub="2 people’s consent ends in February 2027" to="/rec/talent-pool" />
+              <Row lead={<BookmarkSimpleIcon />} leadPlain title="Talent Pool" sub="2 people’s consent ends in February 2027" to="/rec/talent-pool" />
             </div>
           </section>
         </div>
@@ -87,7 +87,7 @@ export function RecMe() {
   const go = useSwitchSpace()
   const nav = useNavigate()
   const work: { icon: ReactNode; title: string; sub: string; to: string }[] = [
-    { icon: <UserCircleIcon />, title: 'My profile', sub: 'Details, bank, next of kin', to: '/me' },
+    { icon: <UserCircleIcon />, title: 'My Profile', sub: 'Details, bank, next of kin', to: '/me' },
     { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
     { icon: <CalendarBlankIcon />, title: 'Leave', sub: '14 days of annual leave left', to: '/leave' },
     { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
@@ -105,10 +105,10 @@ export function RecMe() {
       <section className="stack gsm">
         <h2 className="label c2">App</h2>
         <div className="list">
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="See only your own things" onClick={() => go('me')} />
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" sub="App, email and SMS" to="/me/notifications" />
-          <Row lead={<GearIcon />} title="Your settings" sub="Appearance, password and devices" to="/me/settings" />
-          <Row className="danger" lead={<SignOutIcon />} title="Sign out" onClick={() => nav('/me/sign-out')} chevron={false} />
+          <Row lead={<GearIcon />} title="Your Settings" sub="Appearance, password and devices" to="/me/settings" />
+          <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
       </section>
     </Page>

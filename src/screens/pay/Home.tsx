@@ -157,10 +157,10 @@ export function PayAccounting() {
   return (
     <Page title="Accounting" tab>
       <div className="list card flush">
-        <Row lead={<FlowArrowIcon />} title="Account mapping" sub="Where each pay item posts in Workmerate ERP" to="/payroll/mapping" />
+        <Row lead={<FlowArrowIcon />} title="Account Mapping" sub="Where each pay item posts in Workmerate ERP" to="/payroll/mapping" />
         <Row lead={<BookOpenTextIcon />} title="Journals" sub="Pay run journals and payment entries" to="/payroll/journals" />
         <Row lead={<ScalesIcon />} title="Reconciliation" sub="Statutory payables and closing the period" to="/payroll/reconciliation" />
-        <Row lead={<PackageIcon />} title="Audit pack" sub="Everything for the auditor, by month" to="/payroll/audit" />
+        <Row lead={<PackageIcon />} title="Audit Pack" sub="Everything for the auditor, by month" to="/payroll/audit" />
       </div>
     </Page>
   )
@@ -178,11 +178,11 @@ export function PayMe() {
         <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{p.person.first} {p.person.last}</span><span className="small c2 num">{p.person.title} · {p.person.dept} · {p.person.location}</span></div>
       </div>
       <div className="list card flush">
-        {!p.md && <Row lead={<ArrowsLeftRightIcon />} title="Switch to My space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />}
-        {!p.md && <Row lead={<GearIcon />} title="Payroll settings" sub="Pay day, cut-off, finance review, reminders" to="/payroll/settings" />}
+        {!p.md && <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />}
+        {!p.md && <Row lead={<GearIcon />} title="Payroll Settings" sub="Pay day, cut-off, finance review, reminders" to="/payroll/settings" />}
         <Row lead={<BellIcon />} title="Notifications" sub="In the app, by email and by text" to="/notifications/settings" />
-        <Row lead={<LockIcon />} title="Sign-in and security" sub="Texted code on new devices" to="/me/security" />
-        <Row className="danger" lead={<SignOutIcon />} title="Sign out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
+        <Row lead={<LockIcon />} title="Sign-In and Security" sub="Texted code on new devices" to="/me/security" />
+        <Row className="danger" lead={<SignOutIcon />} title="Sign Out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
       </div>
     </Page>
   )
@@ -201,7 +201,7 @@ export function PayMySpaceHome() {
         <h1 className="h2 only-mobile">{greeting()}, {p.person.first}</h1>
         <h1 className="h1 only-desktop">{greeting()}, {p.person.first}</h1>
       </div>
-      <Alert tone="info" title="You’re in My space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
+      <Alert tone="info" title="You’re in My Space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
       {loading ? <Skeleton lines={3} kpis={2} /> : (
         <>
           <div className="kpi-grid">

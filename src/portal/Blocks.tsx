@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { CheckCircleIcon, CheckIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon, type IconProps } from '@phosphor-icons/react'
 import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, Hero, Kpi, RadioCards, Row, Select, Skeleton, Tabs, Upload, cx, type Opt } from '../components/ui'
 import { useIsMobile } from '../components/useIsMobile'
+import { menuName } from '../components/menuNames'
 import { allText, cellText, norm, rowKeys, toneOf } from './lib'
 import { ICONS } from './icons'
 import type { Block, BtnData, Cell } from './types'
@@ -23,6 +24,8 @@ export interface BlockCtx {
   gated: boolean
   offline: boolean
   loading?: boolean
+  /** this page's lists are menus (Me, Company settings), so their rows are written as menu names */
+  menu?: boolean
 }
 const Ctx = createContext<BlockCtx | null>(null)
 export const BlocksProvider = Ctx.Provider
@@ -124,7 +127,7 @@ function PList({ b }: { b: Extract<Block, { k: 'list' }> }) {
         const pill = r.badge && <Badge tone={toneOf(r.badge[1]) ?? (r.badge[0] === 'neutral' ? undefined : r.badge[0])}>{r.badge[1]}</Badge>
         // On a phone a long status would squeeze the name, so it goes under it.
         const under = !!pill && mobile && r.badge![1].length > 12
-        return <Row key={r.t + i} title={<Pre>{r.t}</Pre>} sub={under ? <span className="stack gxs portal-under">{r.s && <span className="num clamp2">{r.s}</span>}<span>{pill}</span></span> : r.s && <span className="num">{r.s}</span>} leadPlain lead={r.icon ? <Ico n={r.icon} /> : undefined}
+        return <Row key={r.t + i} title={<Pre>{c.menu ? menuName(r.t) : r.t}</Pre>} sub={under ? <span className="stack gxs portal-under">{r.s && <span className="num clamp2">{r.s}</span>}<span>{pill}</span></span> : r.s && <span className="num">{r.s}</span>} leadPlain lead={r.icon ? <Ico n={r.icon} /> : undefined}
           className={/^sign out$/i.test(r.t) ? 'danger' : undefined}
           end={under ? undefined : pill ? pill : r.end ? <span className="num">{r.end}</span> : undefined} onClick={k ? () => c.act(k) : undefined} />
       })}

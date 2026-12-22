@@ -275,7 +275,7 @@ export function JobsPage() {
         <section className="card stack gsm">
           <h2 className="h4">More recruitment</h2>
           <p className="body">
-            {([['/rec/requisitions', `Requisitions${r.reqCount ? ` (${r.reqCount} ready to post)` : ''}`], ['/rec/offers', 'Offers'], ['/rec/talent-pool', 'Talent pool'], ['/rec/referrals', 'Referrals'], ['/rec/memos', 'Memos']] as const)
+            {([['/rec/requisitions', `Requisitions${r.reqCount ? ` (${r.reqCount} ready to post)` : ''}`], ['/rec/offers', 'Offers'], ['/rec/talent-pool', 'Talent Pool'], ['/rec/referrals', 'Referrals'], ['/rec/memos', 'Memos']] as const)
               .map(([to, label], i) => <span key={to}>{i > 0 && <span className="c2"> · </span>}<TextLink to={to}>{label}</TextLink></span>)}
           </p>
         </section>

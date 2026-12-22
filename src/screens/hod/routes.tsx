@@ -75,7 +75,7 @@ export function MySpaceGate({ path, children }: { path: string; children: ReactN
   if (path === '/') return s.flags.space === 'me' ? (role === 'hr' ? <HrMySpaceHome /> : role === 'rec' ? <RecMySpaceHome /> : role === 'payroll' ? <PayMySpaceHome /> : role === 'md' ? <MdMySpaceHome /> : <MySpaceHome />) : <Navigate to={'/' + role} replace />
   if (MY_SPACE.includes(path) || isShared(path)) return <>{children}</>
   const seg = path.split('/')[1]
-  return <NotInMySpace title={NAMES[seg] ?? 'My space'} />
+  return <NotInMySpace title={NAMES[seg] ?? 'My Space'} />
 }
 
 /** Keeps the workspace in step with the page: /hod pages are Head of department, employee pages are My space. */
