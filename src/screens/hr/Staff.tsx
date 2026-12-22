@@ -29,6 +29,7 @@ import { HR_BANK_ITEM, type HrItem } from '../../data/hr'
 import { MORE_HR_SUBS } from './Home'
 import { InfoCard, ReasonSheet, RouteTabs, ShowValue, TableFoot, TickList, Who } from './parts'
 import { mdState, useHr } from './state'
+import { download } from '../../docs'
 
 const BANK_ITEM = HR_BANK_ITEM
 const BANK_PATH = '/hr/staff/changes/bank-halima'
@@ -110,7 +111,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   )
   const actions = (
     <div className="row gsm">
-      <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The staff list is downloading as a spreadsheet (CSV). Hidden values stay hidden.')}>Export</Btn>
+      <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('staff-list', undefined, 'Hidden values stay hidden.')}>Export</Btn>
       <Btn icon={<PlusIcon />} onClick={() => nav('/hr/staff/add')}>Add staff</Btn>
     </div>
   )
@@ -401,7 +402,7 @@ export function StaffProfile() {
           {menu && (
             <div className="popover pop-menu" role="menu" style={{ right: 0, top: '100%' }}>
               {halima && <button className="menu-item" role="menuitem" onClick={() => { setMenu(false); nav('/hr/staff/halima?tab=history') }}>Change history</button>}
-              <button className="menu-item" role="menuitem" onClick={() => { setMenu(false); h.toast(`${row.name}’s record is downloading as a PDF. Hidden values stay hidden.`) }}>Download record</button>
+              <button className="menu-item" role="menuitem" onClick={() => { setMenu(false); download('staff-record', row.id, 'Hidden values stay hidden.') }}>Download record</button>
             </div>
           )}
         </div>
@@ -582,7 +583,7 @@ function History() {
     <div className="stack glg">
       <div className="row gsm wrap-row">
         <div className="grow"><FilterChip label="All changes" value={kind} onChange={setKind} options={[{ value: 'all', label: 'All changes' }, { value: 'job', label: 'Job' }, { value: 'pay', label: 'Pay' }, { value: 'bank', label: 'Bank and IDs' }, { value: 'personal', label: 'Personal' }]} /></div>
-        <Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Halima’s change history is downloading as a spreadsheet (CSV).')}>Export</Btn>
+        <Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={() => download('staff-history')}>Export</Btn>
       </div>
       {mobile ? (
         <div className="list">{rows.map((r) => <div key={r.when + r.what} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
@@ -705,7 +706,7 @@ export function ImportStaff() {
       <Upload label="Spreadsheet" required hint="Excel (.xlsx) · up to 500 rows" file={file} onFile={setFile} />
       <div className="row gsm">
         <Btn disabled={!file} onClick={() => nav('/hr/staff/import/check')}>Check the file</Btn>
-        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The staff import template is downloading (Excel).')}>Download the template</Btn>
+        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-template')}>Download the template</Btn>
       </div>
     </Page>
   )
@@ -724,7 +725,7 @@ export function ImportCheck() {
       </ul>
       <div className="row gsm">
         <Btn onClick={go}>Import 11 people</Btn>
-        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The rows to fix are downloading (Excel).')}>Download the rows to fix</Btn>
+        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download the rows to fix</Btn>
       </div>
     </Page>
   )
@@ -738,7 +739,7 @@ export function ImportDone() {
       <Details variant="stacked-boxed" rows={[['Added', '11 contract drivers · Operations, Lagos HQ'], ['Left out', 'Sani Abdullahi · bank account already used'], ['Follow up', 'Musa Garba’s tax ID · payroll told'], ['Imported by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 14:20</span>]]} />
       <div className="stack gsm">
         <Btn block to="/hr/staff">Back to Staff</Btn>
-        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The rows to fix are downloading (Excel).')}>Download the rows to fix</Btn>
+        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download the rows to fix</Btn>
       </div>
     </Page>
   )

@@ -14,6 +14,7 @@ import { useMemo087 } from '../memos/Memo087'
 import { STEP_WORD } from '../../data/memos'
 import { CIRCULAR } from '../memos/Circular'
 import { naira } from '../../data/dates'
+import { review } from '../../docs'
 
 export function MeRentRelief() {
   const { s } = useApp()
@@ -36,7 +37,7 @@ export function MeRentRelief() {
   )
 }
 
-const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: string }> = {
+export const IDS: Record<PersonaId, { tin: string; nin: string; bvn: string; office: string }> = {
   halima: { tin: '2290018830', nin: '70451224417', bvn: '22198742291', office: 'Kano State Internal Revenue Service' },
   kunle: { tin: '1180045521', nin: '61230987714', bvn: '22145530098', office: 'Lagos State Internal Revenue Service' },
   tunde: { tin: '2290032290', nin: '58812345509', bvn: '22100988321', office: 'Kano State Internal Revenue Service' },
@@ -258,8 +259,8 @@ export function Documents() {
     <Page title="Documents" back="/me" backLabel="Me" width="narrow">
       {expiring && <Alert tone="warning">Your medical certificate expires on 31/03/2027. Upload a new one before then. We remind you 60, 30 and 7 days before.</Alert>}
       <div className="stack gsm"><h2 className="h4">Certificates</h2><div className="list card flush">
-        <Row lead={<CertificateIcon />} title="B.Sc. Business Administration" sub="Uploaded 02/2023" onClick={() => toast('Opening B.Sc. Business Administration (PDF)…')} />
-        <Row lead={<CertificateIcon />} title="NYSC discharge certificate" sub="Uploaded 02/2023" onClick={() => toast('Opening NYSC discharge certificate (PDF)…')} />
+        <Row lead={<CertificateIcon />} title="B.Sc. Business Administration" sub="Uploaded 02/2023" onClick={() => review('own-file', 'bsc')} />
+        <Row lead={<CertificateIcon />} title="NYSC discharge certificate" sub="Uploaded 02/2023" onClick={() => review('own-file', 'nysc')} />
       </div></div>
       <div className="stack gsm"><h2 className="h4">Guarantors</h2><div className="list card flush">
         <Row lead={<UsersIcon />} title="Musa Bello" sub="Form signed · checked by HR" />

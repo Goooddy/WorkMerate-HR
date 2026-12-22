@@ -16,6 +16,7 @@ import {
 import { ResultHead } from '../common'
 import { PersonHead, Scale } from './parts'
 import { useHod } from './state'
+import { download } from '../../docs'
 
 const count = (n: number) => <span className="count-pill num">{n}</span>
 
@@ -67,7 +68,7 @@ export function TeamPage() {
     )
   }
   return (
-    <Page title="Your team" sub={intro} actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Your team list is downloading as a spreadsheet (CSV). Pay and bank details are left out.')}>Export</Btn>}>
+    <Page title="Your team" sub={intro} actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('team-list', undefined, 'Pay and bank details are left out.')}>Export</Btn>}>
       {filters}
       {loading ? <Skeleton lines={6} kind="table" /> : rows.length === 0 ? empty : (
         <div className="table-card">

@@ -11,6 +11,7 @@ import { skillsFor, devNeeded } from '../../data/skills'
 import { outcomeFor } from '../../data/requests'
 import { fmtDate, TODAY } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
+import { review } from '../../docs'
 
 /* ---------------- Appraisals ---------------- */
 const REVIEW_GOALS = [
@@ -323,9 +324,9 @@ export function TrainingPage() {
           <div className="stack gsm">
             <h2 className="h4">Completed</h2>
             <div className="list card flush">
-              {pct === 100 && <Row lead={<CertificateIcon />} title="CRM admin basics" sub="McTechy online · today" onClick={() => toast('Downloading your certificate (PDF)…')} end={<span className="link small">Certificate</span>} chevron={false} />}
-              <Row lead={<CertificateIcon />} title="Customer care basics" sub="McTechy · 06/2025" onClick={() => toast('Downloading your certificate (PDF)…')} end={<span className="link small">Certificate</span>} chevron={false} />
-              <Row lead={<CertificateIcon />} title="Fire safety" sub="In-house · 03/2024" onClick={() => toast('Downloading your certificate (PDF)…')} end={<span className="link small">Certificate</span>} chevron={false} />
+              {pct === 100 && <Row lead={<CertificateIcon />} title="CRM admin basics" sub="McTechy online · today" onClick={() => review('training-cert', 'crm')} end={<span className="link small">Certificate</span>} chevron={false} />}
+              <Row lead={<CertificateIcon />} title="Customer care basics" sub="McTechy · 06/2025" onClick={() => review('training-cert', 'care')} end={<span className="link small">Certificate</span>} chevron={false} />
+              <Row lead={<CertificateIcon />} title="Fire safety" sub="In-house · 03/2024" onClick={() => review('training-cert', 'fire')} end={<span className="link small">Certificate</span>} chevron={false} />
             </div>
           </div>
           <Alert tone="info">Your training records also count as evidence for McGeorge’s Industrial Training Fund (ITF) refund.</Alert>
@@ -422,7 +423,7 @@ export function CourseDone() {
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Course completed">You passed with {pflag<number>('courseScore') ?? 4} out of 5. Your certificate is in Documents and your training record.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Counts towards', 'Development need: CRM admin · McGeorge’s Industrial Training Fund (ITF) training evidence']]} />
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your certificate (PDF)…')}>Download certificate</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('training-cert', 'crm')}>Download certificate</Btn>
         <Btn block v="secondary" to="/training">Back to Training</Btn>
       </div>
     </Page>

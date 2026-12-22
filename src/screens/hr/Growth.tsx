@@ -18,6 +18,7 @@ import {
 } from '../../data/hrWork'
 import { InfoCard, ReasonSheet, Who } from './parts'
 import { mdState, useHr } from './state'
+import { download } from '../../docs'
 
 const P = '/hr/performance'
 
@@ -179,7 +180,7 @@ export function OutcomesMemo() {
   const mobile = useIsMobile()
   const sent = !!h.dec('apr-memo')
   const send = () => { h.decide(MEMO_ITEM, 'approved'); nav(`${P}/appraisal/memo/sent`, { replace: true }) }
-  const buttons = <><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Downloading the outcomes list (Excel)…')}>Download list (Excel)</Btn><Btn icon={<PaperPlaneTiltIcon />} disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent to the MD' : 'Send memo to Adebayo Okafor'}</Btn></>
+  const buttons = <><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('outcomes')}>Download list (Excel)</Btn><Btn icon={<PaperPlaneTiltIcon />} disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent to the MD' : 'Send memo to Adebayo Okafor'}</Btn></>
   return (
     <Page title="Send outcomes to the MD" back={`${P}/appraisal/balance`} backLabel="2026 annual appraisal" sub="Draft · MCG/HRM/2026/431. One memo for the whole cycle. The MD’s signature is also the second approval for the pay changes in it."
       actions={!mobile ? <div className="row gsm">{buttons}</div> : undefined} bar={mobile ? <div className="stack gsm" style={{ width: '100%' }}>{buttons}</div> : undefined}>
@@ -279,7 +280,7 @@ export function SkillsPage() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const gap = (v: string) => v.includes('needs')
-  const actions = <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('The skills matrix is downloading (Excel).')}>Export</Btn><Btn icon={<GraduationCapIcon />} onClick={() => nav(`${P}/training`)}>Turn gaps into a training plan</Btn></div>
+  const actions = <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('skills')}>Export</Btn><Btn icon={<GraduationCapIcon />} onClick={() => nav(`${P}/training`)}>Turn gaps into a training plan</Btn></div>
   return (
     <Page title="Skills · Operations, Kano" back={P} backLabel="Performance and learning" sub="0 none · 1 learning · 2 can do it · 3 can teach it. Gaps against what each role needs are shown in amber." actions={!mobile ? actions : undefined}>
       {mobile ? (
@@ -367,7 +368,7 @@ export function AddCourse() {
 export function SurveyPage() {
   const h = useHr()
   const mobile = useIsMobile()
-  const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Survey results are downloading (Excel). Comments stay without names.')}>Download (Excel)</Btn>
+  const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('survey', undefined, 'Comments stay without names.')}>Download (Excel)</Btn>
   return (
     <Page title="How is work going? · December 2026" back={P} backLabel="Performance and learning" sub="138 of 205 answered (67%) · closes 11/12/2026 · average out of 5" actions={!mobile ? dl : undefined}>
       <div><Badge tone="info">Open</Badge></div>

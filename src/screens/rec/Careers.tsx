@@ -16,6 +16,7 @@ import { OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { useRec } from './state'
 import type { Offer } from './story'
+import { download } from '../../docs'
 
 export type Who = 'khadija' | 'aminu'
 export const NAME: Record<Who, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
@@ -180,7 +181,7 @@ export function CareersApply() {
             <div className="careers-file">
               <span className="careers-file-ic"><FileTextIcon /></span>
               <span className="t"><span className="n ellipsis">{cv}</span><span className="small c2">PDF · 180 KB</span></span>
-              <button type="button" className="icon-btn" aria-label={`Download ${cv}`} onClick={() => toast(`${cv} downloaded.`)}><DownloadSimpleIcon /></button>
+              <button type="button" className="icon-btn" aria-label={`Download ${cv}`} onClick={() => download('cv', `${name || cv}|${cv}`)}><DownloadSimpleIcon /></button>
               <button type="button" className="icon-btn" aria-label={`Remove ${cv}`} onClick={() => setCv(undefined)}><TrashIcon /></button>
             </div>
           ) : (

@@ -16,6 +16,7 @@ import { ACTORS, MINUTES, STEP_WORD, event, eventTime, fullLog, memoLog, signedI
 import { hrDecision, mdState } from '../hr/state'
 import { DecideDialog } from '../hod/parts'
 import { Timeline, type TlItem } from '../common'
+import { download, review } from '../../docs'
 
 type Flags = AppState['flags']
 export const MEMO_BACK_TEXT = 'Get a second agency quote, then send it again.'
@@ -96,7 +97,7 @@ export function MemoDoc({ badge, log }: { badge: ReactNode; log?: MemoEvent[] })
           <div key={f.name} className="file-row">
             {i === 0 ? <FilesIcon /> : <FileTextIcon />}
             <span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{f.name}</span><span className="small c2">{f.meta}</span></span>
-            <button className="icon-btn no-print" aria-label={`Download ${f.name}`} onClick={() => toast(`Downloading ${f.name}…`)}><DownloadSimpleIcon /></button>
+            <button className="icon-btn no-print" aria-label={`Download ${f.name}`} onClick={() => download(i === 0 ? 'quote' : 'call-volumes')}><DownloadSimpleIcon /></button>
           </div>
         ))}
       </div>
@@ -240,7 +241,7 @@ export function Memo087Page({ from }: { from: 'hr' | 'hod' | 'md' | 'me' }) {
         <MemoDoc log={m.log} badge={<Badge tone={tone} dot={m.step === 'signed'} icon={m.step === 'signed' || m.step === 'rejected' ? undefined : <HourglassMediumIcon />}>{word}</Badge>} />
         <MemoSide log={m.log} />
       </div>
-      <div className="no-print"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => window.print()}>Print or save as PDF</Btn></div>
+      <div className="no-print"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('memo-087')}>Print or save as PDF</Btn></div>
       {minute && (m.own === 'bala' || m.own === 'funke') && <MinuteDialog who={m.own} onClose={() => setMinute(false)} />}
     </Page>
   )

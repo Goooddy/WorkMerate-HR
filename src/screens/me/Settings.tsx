@@ -11,6 +11,7 @@ import { leaveFor } from '../../data/leave'
 import { PasswordRules } from '../auth/SignIn'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead, useManager } from '../common'
+import { download, review } from '../../docs'
 
 /* ---------------- Your settings ---------------- */
 export function SettingsPage() {
@@ -163,7 +164,7 @@ export function PrivacyPage() {
       <div className="stack gsm">
         <h2 className="h4">What you’ve agreed to</h2>
         <div className="list card flush">
-          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => toast('Opening the privacy notice (PDF)…')} end={<Badge tone="success">Agreed</Badge>} />
+          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => review('privacy')} end={<Badge tone="success">Agreed</Badge>} />
           <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<Badge tone={loc ? '' : 'success'}>{loc ? 'Withdrawn' : 'Agreed'}</Badge>} />
           <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<Badge tone={coop ? 'success' : ''}>{coop ? 'Agreed' : 'Not yet'}</Badge>} />
           <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<Badge tone={partner ? 'success' : ''}>{partner ? 'Agreed' : 'Not yet'}</Badge>} />
@@ -171,7 +172,7 @@ export function PrivacyPage() {
       </div>
       <Alert tone="info">Withdrawing stops that use from now on. It doesn’t delete records the law makes us keep.</Alert>
       <div className="stack gsm">
-        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('We’re preparing your data. It goes to your work email within 2 working days.')}>Download my data</Btn>
+        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('my-data', undefined, 'A copy is in your work email too.')}>Download my data</Btn>
         <Btn block v="tertiary" to="/me/ask">Ask HR about my data</Btn>
       </div>
     </Page>

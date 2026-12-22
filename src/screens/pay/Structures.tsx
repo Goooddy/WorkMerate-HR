@@ -10,6 +10,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { DECIDE_TEXT, usePay } from './state'
 import { DecisionPage, PayTable, ResultPage, Section, Two, TwoCol } from './parts'
+import { download } from '../../docs'
 
 /* ================= Salary structures (F2 · 01, 11) ================= */
 const GRADES = [
@@ -200,7 +201,7 @@ export function PayReports() {
   return (
     <Page title="Reports" tab section="Company" sub="Every report filters by branch, department and dates, and downloads as Excel or PDF.">
       <div className="list card flush">
-        {R.map(([t, s]) => <Row key={t} leadPlain lead={<ChartBarIcon />} title={t} sub={s} to={t.startsWith('Payroll cost') ? '/payroll/reports/cost' : undefined} onClick={t.startsWith('Payroll cost') ? undefined : () => p.toast(`Downloaded ${t} · December 2026 (Excel).`)} />)}
+        {R.map(([t, s]) => <Row key={t} leadPlain lead={<ChartBarIcon />} title={t} sub={s} to={t.startsWith('Payroll cost') ? '/payroll/reports/cost' : undefined} onClick={t.startsWith('Payroll cost') ? undefined : () => download('report', t)} />)}
       </div>
     </Page>
   )
@@ -212,7 +213,7 @@ export function CostReport() {
   const [dept, setDept] = useState('all')
   const [month, setMonth] = useState('dec')
   const rows = COST.filter((r) => dept === 'all' || r[1] === dept || (r[1] === 'other' && (dept === 'hr' || dept === 'finance')))
-  const dl = <div className="row gsm"><Btn v="secondary" block={mobile} onClick={() => p.toast('Downloaded Payroll_cost_December_2026.pdf')}>Download PDF</Btn><Btn v="secondary" block={mobile} onClick={() => p.toast('Downloaded Payroll_cost_December_2026.xlsx')}>Download Excel</Btn></div>
+  const dl = <div className="row gsm"><Btn v="secondary" block={mobile} onClick={() => download('cost-pdf', `${dept},${month}`)}>Download PDF</Btn><Btn v="secondary" block={mobile} onClick={() => download('cost-xlsx', `${dept},${month}`)}>Download Excel</Btn></div>
   return (
     <Page title={`Payroll cost · ${month === 'dec' ? 'December' : 'November'} 2026`} back="/payroll/reports" backLabel="Reports" sub="By department · employer pension (10%) shown; NSITF and ITF are in the journal">
       <div className="form-grid">

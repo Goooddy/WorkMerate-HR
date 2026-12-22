@@ -15,6 +15,7 @@ import { naira } from '../../data/dates'
 import { ResultHead } from '../common'
 import { hrDecision, mdState } from '../hr/state'
 import { useIsMobile } from '../../components/useIsMobile'
+import { review } from '../../docs'
 
 const FileRow = ({ name, sub, onClick }: { name: string; sub: string; onClick: () => void }) => (
   <div className="list card flush"><Row lead={<FileTextIcon />} title={name} sub={sub} onClick={onClick} end={<DownloadSimpleIcon />} chevron={false} /></div>
@@ -44,7 +45,7 @@ export function QueryPage() {
             <h2 className="h3">Query: absent without permission on 24/11 and 25/11/2026</h2>
             <p className="small c2 num">From Funke Adeyemi (HR) · 02/12/2026 · memo MCG/HRM/2026/402 · copied to Ngozi Eze</p>
             <p className="body">Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.</p>
-            <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => toast('Opening the attendance record (PDF)…')} />
+            <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => review('attendance')} />
           </section>
           <section className="card stack gmd">
             <h2 className="h3">Your reply</h2>
@@ -62,7 +63,7 @@ export function QueryPage() {
       {banner}
       <p className="small c2 num">From Funke Adeyemi (HR) · 02/12/2026 · memo MCG/HRM/2026/402</p>
       <div className="doc"><p className="body">Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.</p></div>
-      <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => toast('Opening the attendance record (PDF)…')} />
+      <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => review('attendance')} />
       {replyField}
       <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
       <Alert tone="info">Your reply goes to HR and Ngozi Eze and is filed with the query. You can’t change it after sending.</Alert>
@@ -131,7 +132,7 @@ export function OutcomePage() {
         <h2 className="h3">The panel’s decision</h2>
         <p className="body c2">{o.text}</p>
       </div>
-      <FileRow name={o.file} sub={`Signed by Funke Adeyemi · ${o.ref}`} onClick={() => toast(`Opening ${o.file}…`)} />
+      <FileRow name={o.file} sub={`Signed by Funke Adeyemi · ${o.ref}`} onClick={() => review('outcome', kind)} />
       <Details variant="stacked-boxed" rows={[...o.rows.map((r) => [r[0], <span className="num">{r[1]}</span>] as [string, React.ReactNode]), ['You can appeal', <span className="num">By {o.by}</span>], ['Appeal goes to', 'Adebayo Okafor (MD)']]} />
       {kind === 'suspension' && <Btn block v="secondary" to="/payslips/kunle-2026-12">See how it shows on your December payslip</Btn>}
       {!confirmed && (
@@ -298,7 +299,7 @@ export function AppraisalResult() {
         ['Training', 'CRM admin course · in the 2027 plan'],
       ]} />
       <div className="stack g2xs"><span className="small c2">Bala Usman said</span><p className="body">Reliable and calm with difficult customers. Ready for more responsibility.</p></div>
-      <FileRow name="Step increase letter · MCG/HR/2027/0007.pdf" sub="PDF · 245 KB" onClick={() => toast('Opening the step increase letter (PDF)…')} />
+      <FileRow name="Step increase letter · MCG/HR/2027/0007.pdf" sub="PDF · 245 KB" onClick={() => review('step-letter')} />
       <div className="stack gsm">
         {!read ? <Btn block onClick={() => setPflag('appraisalRead', true)}>I’ve read my appraisal</Btn> : <Btn block to="/appraisals">Back to Appraisals</Btn>}
         <Btn block v="tertiary" to="/me/ask/sent" state={{ q: 'I disagree with my 2026 appraisal and would like a review.', a: '' }}>I disagree · ask HR for a review</Btn>
@@ -378,7 +379,7 @@ export function TransferLetter() {
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your transfer letter is ready">Signed by Funke Adeyemi · MCG/HR/2027/0012, with a QR code anyone can scan to check it.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Filed in', 'My letters and Documents']]} />
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your transfer letter (PDF)…')}>Download PDF</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('transfer-letter')}>Download PDF</Btn>
         <Btn block v="secondary" to="/letters">Go to Letters</Btn>
       </div>
     </Page>
@@ -399,7 +400,7 @@ export function ProbationConfirmed() {
         ['Signed by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:50</span>],
       ]} />
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast('Opening MCG-HR-2026-0181.pdf…')}>View the letter</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('probation-letter')}>View the letter</Btn>
         <Btn block v="secondary" to="/">Back to Home</Btn>
       </div>
     </Page>

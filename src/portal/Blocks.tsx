@@ -85,7 +85,7 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
 /** Leading spaces in a frame's table mark a row that sits under the one above. */
 const indent = (x: string) => (x.startsWith('  ') ? { paddingLeft: 'var(--inset-lg)' } : undefined)
 const cell = (x: Cell): ReactNode => typeof x === 'string' ? <span className={cx('num pre', /^\d{2}\/\d{2}\/\d{4}$|^₦[\d,.]+$/.test(x) && 'nowrap')} style={indent(x)}>{x.trim()}</span> : Array.isArray(x) ? <span className="stack"><span className="label num">{x[0]}</span>{x[1] && <span className="small c2 num">{x[1]}</span>}</span> : <Badge tone={toneOf(x.b)}>{x.b}</Badge>
-const match = (hay: string, fs: string[]) => { const h = hay.toLowerCase(); return fs.every((f) => h.includes(f.toLowerCase())) }
+export const match = (hay: string, fs: string[]) => { const h = hay.toLowerCase(); return fs.every((f) => h.includes(f.toLowerCase())) }
 const NoMatch = () => { const c = useB(); return <div className="card"><Empty icon={<MagnifyingGlassIcon />} title="Nothing matches" action={<Btn v="secondary" onClick={c.clear}>Clear filters</Btn>}>Try another word, or clear the filters.</Empty></div> }
 
 function PTable({ b }: { b: Extract<Block, { k: 'table' }> }) {

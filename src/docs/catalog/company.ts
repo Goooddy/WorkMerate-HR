@@ -1,0 +1,118 @@
+// Company papers: certificates, the tender pack, MD and auditor logs, the cooperative's books, and the pages of the smaller portals.
+import { TENDER, MD_REPORTS } from '../../data/md'
+import type { Cell } from '../../portal/types'
+import type { Block, Doc, PdfDoc, SheetDoc, TextDoc, ZipDoc } from '../types'
+import { CHIDI, MD, facts, h, minus, n2, num, outside, p, slug, type Make, type Pair } from './base'
+import { coopStatement } from './employee'
+import { NOV_RECEIPTS, PAY, receipt } from './pay'
+import { roster } from './roster'
+
+/* ---------------- Certificates and tender papers ---------------- */
+export const MARK = 'For FCT Water Board tender FCTWB/PS/2026/044 only'
+const MCG: Pair[] = [['Issued to', 'McGeorge Consulting Ltd'], ['RC number', '1184207'], ['Address', 'Victoria Island, Lagos']]
+const cert = (file: string, title: string, issuer: string, line: string, number: string, issued: string, until: string, text: string, more: Pair[] = []): PdfDoc => outside(file, title, issuer, line, [{ k: 'p', t: text }, facts([...MCG, ...more, ['Certificate number', number], ['Issued', issued], ['Valid until', until]]), { k: 'sign', who: [{ name: 'Authorised officer', role: issuer, blank: true, when: issued }] }], { ref: number, date: issued })
+const NAIJA = {
+  cac: () => cert('CAC_certificate.pdf', 'Certificate of incorporation', 'Corporate Affairs Commission (CAC)', 'Federal Republic of Nigeria', 'RC 1184207', '12/11/2013', 'No expiry', 'This certifies that the company named below is incorporated under the Companies and Allied Matters Act as a company limited by shares.'),
+  pencom: () => cert('PenCom_compliance_certificate_2026.pdf', 'Pension compliance certificate', 'National Pension Commission (PenCom)', 'Abuja', 'PENCOM/CC/2026/18842', '12/01/2026', '31/12/2026', 'This certifies that the employer named below has paid pension contributions for its staff and holds group life insurance, under the Pension Reform Act 2014.', [['Group life policy', 'Leadway Assurance · GL/2026/00418']]),
+  nsitf: () => cert('NSITF_certificate_2026-12.pdf', 'Certificate of compliance', 'Nigeria Social Insurance Trust Fund (NSITF)', 'Employee’s Compensation Scheme', 'NSITF/ECS/KN/26/0912', '08/12/2026', '07/12/2027', 'This certifies that the employer named below has paid its contributions under the Employee’s Compensation Act 2010.', [['Latest contribution', `November 2026 · ${n2(684500)}`]]),
+  itf: () => cert('ITF_compliance_certificate_2026.pdf', 'Certificate of compliance', 'Industrial Training Fund (ITF)', 'Jos, Plateau State', 'ITF/CC/LAG/2026/7714', '15/04/2026', '31/03/2027', 'This certifies that the employer named below has paid its yearly training contribution.', [['Contribution for 2026', `${n2(7890000)} · paid 28/03/2026`]]),
+  bpp: () => cert('BPP_IRR_2026.pdf', 'Interim registration report', 'Bureau of Public Procurement (BPP)', 'National Database of Contractors, Consultants and Service Providers', 'BPP/IRR/2026/40718', '02/02/2026', '01/02/2027', 'This certifies that the company named below is registered on the national database of contractors, consultants and service providers.', [['Category', 'Consultancy services']]),
+}
+const tcc = (y: number): PdfDoc => {
+  const f = { 2024: [41200000, 12360000], 2025: [48900000, 14670000], 2026: [55300000, 16590000] }[y]!
+  return cert(`Tax_clearance_${y}.pdf`, `Tax clearance certificate ${y}`, 'Lagos State Internal Revenue Service (LIRS)', 'Alausa, Ikeja, Lagos', y === 2026 ? 'LIRS/TCC/2026/330915' : `LIRS/TCC/${y}/${y === 2025 ? '298104' : '261770'}`, `20/01/${y}`, `31/12/${y}`, 'This certifies that the company named below has paid the tax due for the three years before this certificate.', [['Taxable profit, last year', n2(f[0])], ['Tax paid, last year', n2(f[1])]])
+}
+const accounts = (y: number): PdfDoc => {
+  const g = { 2023: 0.78, 2024: 0.89, 2025: 1 }[y]!, r = (n: number) => Math.round((n * g) / 1000) * 1000
+  const rev = r(1284600000), staff = r(872400000), other = r(286900000), dep = r(31400000), pbt = rev - staff - other - dep, tax = Math.round(pbt * 0.3), pat = pbt - tax
+  const fixed = r(164200000), debtors = r(231500000), cash = r(98700000), cred = r(143900000), cap = 10000000, kept = fixed + debtors + cash - cred - cap
+  return {
+    kind: 'pdf', look: 'report', file: `Audited_accounts_${y}.pdf`, title: `Audited accounts ${y}`, sub: `Year ended 31/12/${y}`, mark: 'Sample figures',
+    blocks: [
+      h('Independent auditor’s report'), p(`To the members of McGeorge Consulting Ltd. We have audited the financial statements for the year ended 31/12/${y}. In our opinion they give a true and fair view of the company’s position on that date and of its result for the year, under International Financial Reporting Standards (IFRS) and the Companies and Allied Matters Act 2020.`),
+      { k: 'sign', who: [{ name: 'Oluwaseun Adebayo', role: 'For the external auditor', when: `30/03/${y + 1}` }] },
+      { k: 'table', title: 'Profit or loss', cols: [{ t: `Year ended 31/12/${y}`, w: 3 }, { t: 'Amount', r: true, w: 1.4 }], rows: [['Revenue', n2(rev)], ['Staff costs', minus(staff)], ['Other running costs', minus(other)], ['Depreciation', minus(dep)], ['Profit before tax', n2(pbt)], ['Tax', minus(tax)]], total: ['Profit for the year', n2(pat)] },
+      { k: 'table', title: 'Financial position', cols: [{ t: `On 31/12/${y}`, w: 3 }, { t: 'Amount', r: true, w: 1.4 }], rows: [['Property and equipment', n2(fixed)], ['Money owed by clients', n2(debtors)], ['Cash and bank', n2(cash)], ['Money owed to suppliers and tax offices', minus(cred)], ['Net assets', n2(fixed + debtors + cash - cred)], ['Share capital', n2(cap)]], total: ['Retained profit', n2(kept)] },
+      h('Approved by the board'), { k: 'sign', who: [{ ...MD, when: `28/03/${y + 1}` }, { ...CHIDI, when: `28/03/${y + 1}` }] },
+    ],
+  }
+}
+const marked = (d: PdfDoc): PdfDoc => ({ ...d, watermark: MARK })
+/** What sits behind each of the 7 requirements. */
+export const TENDER_FILES: [string, () => PdfDoc[]][] = [
+  ['Certificate of incorporation', () => [NAIJA.cac()]], ['Tax clearance 2024–2026', () => [2024, 2025, 2026].map(tcc)], ['PenCom compliance certificate', () => [NAIJA.pencom()]], ['NSITF compliance certificate', () => [NAIJA.nsitf()]], ['ITF compliance certificate', () => [NAIJA.itf()]], ['BPP registration (IRR)', () => [NAIJA.bpp()]], ['Audited accounts 2023–2025', () => [2023, 2024, 2025].map(accounts)],
+]
+const cover = (): PdfDoc => marked({
+  kind: 'pdf', look: 'report', file: 'Contents.pdf', title: 'Tender documents', sub: TENDER.title, ref: 'FCTWB/PS/2026/044',
+  blocks: [facts([['From', 'McGeorge Consulting Ltd · RC 1184207'], ['To', 'FCT Water Board, procurement'], ['Tender', TENDER.title], ['Approved by', 'Adebayo Okafor, Managing Director'], ['Link works until', TENDER.until]]), h('What’s in this pack'), { k: 'table', cols: [{ t: 'No.', w: 0.4 }, { t: 'What you asked for', w: 2.4 }, { t: 'File', w: 2.6 }], rows: TENDER_FILES.flatMap(([t, f], i) => f().map((d, j) => [j ? '' : String(i + 1), j ? '' : t, d.file])) }],
+})
+const tenderPack: Make = (): ZipDoc => ({ kind: 'zip', file: 'McGeorge_tender_pack_FCTWB-PS-2026-044.zip', title: 'Tender pack · FCT Water Board', files: [{ path: '', doc: cover() }, ...TENDER_FILES.flatMap(([t, f], i) => f().map((d) => ({ path: `${i + 1} ${t}/`, doc: marked(d) })))] })
+const tenderFile: Make = (_a, t): Doc => {
+  const fs = (TENDER_FILES.find((x) => x[0] === t) ?? TENDER_FILES[0])[1]().map(marked)
+  return fs.length === 1 ? fs[0] : { kind: 'zip', file: `${slug(t)}.zip`, title: t, files: fs.map((doc) => ({ path: '', doc })) }
+}
+const nsitfCert: Make = () => NAIJA.nsitf()
+
+/* ---------------- Logs ---------------- */
+const auditCsv: Make = (_a, json): TextDoc => {
+  const { who, rows } = JSON.parse(json) as { who: string; rows: [string, string][] }
+  return { kind: 'text', file: `Audit_log_${slug(who)}_2026-12.csv`, title: `Audit log · ${who}`, cols: ['What', 'When and reference'], rows }
+}
+
+/* ---------------- Cooperative ---------------- */
+const remittance: Make = (): SheetDoc => {
+  const story: [string, string, number, number][] = [['Halima Bello', 'MCG-0187', 20000, 0], ['Musa Lawal', 'MCG-0098', 25000, 17500], ['Grace Adamu', 'MCG-0163', 15000, 12500], ['Fatima Bako', 'MCG-0203', 10000, 8750], ['Emeka Obi', 'MCG-0266', 15000, 0], ['Bala Usman', 'MCG-0044', 50000, 0], ['Tunde Bakare', 'MCG-0166', 5000, 0], ['Zainab Ibrahim', 'MCG-0158', 15000, 0]]
+  const names = new Set(story.map((x) => x[0])), rest = roster('nov').filter((l) => !names.has(l.name)).filter((_, i) => i % 2 === 0).slice(0, 102 - story.length)
+  const even = (total: number, n: number, i: number, unit: number) => { const base = Math.floor(total / n / unit) * unit; return base + (i < Math.floor((total - base * n) / unit) ? unit : 0) }
+  const s0 = 1015000 - story.reduce((a, x) => a + x[2], 0), l0 = 320000 - story.reduce((a, x) => a + x[3], 0)
+  const rows = [...story, ...rest.map((l, i): [string, string, number, number] => [l.name, l.staffId, even(s0, rest.length, i, 500), i < 21 ? even(l0, 21, i, 250) : 0])]
+  const last = rows[rows.length - 1]; last[2] += 1015000 - rows.reduce((a, x) => a + x[2], 0); rows[8][3] += 320000 - rows.reduce((a, x) => a + x[3], 0)
+  return { kind: 'sheet', file: 'Cooperative_remittance_schedule_Nov-2026.xlsx', title: 'Remittance schedule · November 2026', sheets: [{ name: 'November 2026', heading: 'McGeorge Staff Cooperative · remittance schedule · November 2026', lines: ['What payroll took from each member · 102 members'], cols: [{ t: 'Member' }, { t: 'Staff ID' }, { t: 'Savings', f: 'money', w: 16 }, { t: 'Loan repayment', f: 'money', w: 18 }, { t: 'Total', f: 'money', w: 16 }], rows: rows.map((r) => [...r, r[2] + r[3]]), total: ['Total', '102 members', 1015000, 320000, 1335000] }] }
+}
+const halimaCoop: Make = () => coopStatement({ name: 'Halima Bello', staffId: 'MCG-0187', balance: 260000, monthly: 20000, since: '03/2024', dividend: 12400 })
+
+/* ---------------- Pages of the smaller portals ---------------- */
+const cellText = (c: Cell) => (typeof c === 'string' ? c : Array.isArray(c) ? c.join(' · ') : c.b)
+export interface PageIn { title: string; sub?: string; file?: string; tables?: { cols: string[]; rows: Cell[][] }[]; rows?: Pair[] }
+const amount = (s: string) => (/^[+−-]?₦[\d,]+(\.\d\d)?$/.test(s) ? num(s) : s)
+/** The table on the page, as a spreadsheet, with what the filters show. */
+const pageSheet: Make = (_a, json): SheetDoc => {
+  const d = JSON.parse(json) as PageIn
+  return { kind: 'sheet', file: d.file ?? `${slug(d.title)}.xlsx`, title: d.title, sheets: (d.tables ?? []).map((t, i) => {
+    const rows = t.rows.map((r) => r.map((c) => amount(cellText(c))))
+    return { name: i ? `Part ${i + 1}` : d.title.split(' · ')[0], heading: i ? undefined : d.title, lines: i || !d.sub ? undefined : [d.sub], cols: t.cols.map((c, j) => ({ t: c, f: rows.some((r) => typeof r[j] === 'number') ? ('money' as const) : undefined })), rows }
+  }) }
+}
+/** The paper behind a details page: a certificate or receipt when we have it, otherwise a record of what the page shows. */
+const pageRecord: Make = (_a, json): Doc => {
+  const { title, rows = [] } = JSON.parse(json) as PageIn, get = (k: string) => rows.find((r) => r[0] === k)?.[1] ?? ''
+  const r = NOV_RECEIPTS.find((x) => get('Receipt').startsWith(x.ref) || get('Receipt').includes(x.ref))
+  if (r) return receipt(r)
+  if (get('Receipt')) return receipt({ file: `Receipt_${slug(title)}.pdf`, to: get('Paid to') || title, line: 'Payment confirmed', what: title, amount: get('Amount'), on: get('Paid').slice(0, 10), ref: get('Receipt').split(' · ')[0] })
+  const dated = (d: PdfDoc): PdfDoc => { const no = get('Number'); if (!no || d.ref === no) return d; return { ...d, ref: no, date: get('Issued'), blocks: d.blocks.map((b) => (b.k === 'facts' ? { ...b, rows: b.rows.map(([k, v]): Pair => (k === 'Certificate number' ? [k, no] : k === 'Issued' ? [k, get('Issued')] : k === 'Valid until' ? [k, get('Valid until')] : [k, v])) } : b)) } }
+  if (/^NSITF/.test(title)) return dated(NAIJA.nsitf())
+  if (/^ITF compliance/.test(title)) return dated(NAIJA.itf())
+  if (/^ITF/.test(title)) return receipt({ file: 'ITF_receipt_2026.pdf', to: 'Industrial Training Fund (ITF)', line: 'Yearly contribution', what: '1% of 2025 payroll', amount: n2(7890000), on: '28/03/2026', ref: 'ITF/REC/2026/20931' })
+  if (/^Pension compliance/.test(title)) return dated(NAIJA.pencom())
+  if (/^Certificate of incorporation/.test(title)) return NAIJA.cac()
+  if (/^BPP/.test(title)) return NAIJA.bpp()
+  if (/^Tax clearance certificate/.test(title)) return dated(tcc(2026))
+  if (/^Tax clearance/.test(title)) return { kind: 'zip', file: 'Tax_clearance_2024-2026.zip', title, files: [2024, 2025, 2026].map((y) => ({ path: '', doc: tcc(y) })) }
+  if (/^Audited accounts/.test(title)) return { kind: 'zip', file: 'Audited_accounts_2023-2025.zip', title, files: [2023, 2024, 2025].map((y) => ({ path: '', doc: accounts(y) })) }
+  if (/^Doctor/.test(title)) return outside('Doctors_note_Emeka_Obi.pdf', 'Medical note', 'Aminu Kano Teaching Hospital', 'Zaria Road, Kano', [facts([['Patient', 'Emeka Obi'], ['Seen on', '02/12/2026'], ['Rest from work', '03/12/2026 – 09/12/2026 (7 days)'], ['Back to work', '10/12/2026']]), p('The patient was seen with an injury to the wrist and should rest it for the days above.'), { k: 'sign', who: [{ name: 'Attending doctor', role: 'Accident and emergency', blank: true, when: '02/12/2026' }] }], { date: '02/12/2026' })
+  if (get('Insurer') || get('Provider')) return outside(`${slug(title)}.pdf`, 'Policy schedule', get('Insurer') || get('Provider'), 'Insurance cover for McGeorge Consulting Ltd', [facts([['Policy', title], ['Insured', 'McGeorge Consulting Ltd'], ...rows]), p('This schedule is part of the policy. Tell the insurer when staff join or leave.')])
+  return { kind: 'pdf', look: 'report', file: `${slug(title)}.pdf`, title, sub: 'Record from WorkMerate HR', blocks: [facts(rows), { k: 'p', muted: true, t: 'This copy shows the record on the day it was downloaded. Each download is in McGeorge’s audit log.' } as Block] }
+}
+const REPORTS: Record<string, () => SheetDoc['sheets'][0]> = {
+  'Remittance register': () => ({ name: 'Remittances', heading: 'Statutory payments · 2026', cols: [{ t: 'What' }, { t: 'Paid to' }, { t: 'Amount', f: 'money', w: 16 }, { t: 'Paid on' }, { t: 'Reference' }, { t: 'Status' }], rows: NOV_RECEIPTS.filter((r) => !r.to.startsWith('McGeorge')).map((r) => [r.what, r.to, num(r.amount), r.on, r.ref, 'Confirmed']) }),
+  'Certificates and expiry dates': () => ({ name: 'Certificates', cols: [{ t: 'Certificate' }, { t: 'From' }, { t: 'Number' }, { t: 'Issued' }, { t: 'Valid until' }], rows: [NAIJA.nsitf(), NAIJA.pencom(), tcc(2026), NAIJA.itf()].map((d) => { const f = d.blocks.find((b) => b.k === 'facts') as { rows: Pair[] }, g = (k: string) => f.rows.find((r) => r[0] === k)![1]; return [d.title === 'Certificate of compliance' ? `${d.issuer!.name.match(/\((\w+)\)/)![1]} compliance certificate` : d.title, d.issuer!.name, g('Certificate number'), g('Issued'), g('Valid until')] }) }),
+  'Shared links and downloads': () => ({ name: 'Shared links', cols: [{ t: 'Pack' }, { t: 'When' }, { t: 'What happened' }, { t: 'Where' }, { t: 'Result' }], rows: [['FCT Water Board', '10/12/2026, 10:05', `Opened by ${TENDER.to}`, 'Abuja', 'Allowed'], ['FCT Water Board', '10/12/2026, 10:07', 'Downloaded all files (ZIP)', 'Abuja', 'Allowed'], ['FCT Water Board', '11/12/2026, 14:30', 'Someone else tried the forwarded link', '—', 'Blocked'], ['Lagos State Ministry of Health', '31/10/2026', 'Link expired', '—', 'Expired']] }),
+  'Work injuries 2026': () => ({ name: 'Work injuries', cols: [{ t: 'Case' }, { t: 'Name' }, { t: 'Injury' }, { t: 'Injured on' }, { t: 'NSITF told' }, { t: 'Claim due' }, { t: 'Status' }], rows: [['MCG/CMP/2026/011', 'Emeka Obi', 'Wrist', '02/12/2026', '04/12/2026', '23/12/2026', 'Claim due']] }),
+  'Insurance cover': () => ({ name: 'Insurance', cols: [{ t: 'Policy' }, { t: 'Insurer' }, { t: 'Covers' }, { t: 'Ends' }, { t: 'Status' }], rows: [['Group life · GL/2026/00418', 'Leadway Assurance', '204 of 207 staff', '31/01/2027', '3 to add: Hauwa Sani, Ifeoma Chukwu, Khadija Umar'], ['Health (HMO)', 'Hygeia HMO', '207 of 207 staff', '30/06/2027', 'Covered'], ['Employer’s liability · EL/2026/1172', 'AIICO Insurance', 'All premises', '31/12/2026', 'Renew']] }),
+}
+const complianceReport: Make = (_a, t): SheetDoc => ({ kind: 'sheet', file: `${slug(t)}.xlsx`, title: t, sheets: [{ heading: t, ...REPORTS[t]() }] })
+const mdReport: Make = (a, i) => PAY.report(a, MD_REPORTS[Number(i)]?.[0] ?? 'Payroll register')
+
+export const COMPANY_DOCS = {
+  'tender-pack': tenderPack, 'tender-file': tenderFile, 'nsitf-cert': nsitfCert, 'audit-csv': auditCsv, 'coop-remittance': remittance, 'coop-halima': halimaCoop, 'page-sheet': pageSheet, 'page-record': pageRecord, 'compliance-report': complianceReport, 'md-report': mdReport,
+} satisfies Record<string, Make>

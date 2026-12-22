@@ -13,6 +13,7 @@ import {
 import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
 import { AiCandidate, AiStrip, AiSummaryRow } from './Ai'
 import { useRec } from './state'
+import { download } from '../../docs'
 
 const lowerSrc = (m: string) => m.replace(/^Careers page/, 'careers page')
 type LiveCand = Cand & { live: Stage }
@@ -179,7 +180,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
           <FilterChip label="Source" value={src} onChange={setSrc} options={[{ value: 'all', label: 'All sources' }, { value: 'careers', label: 'Careers page' }, { value: 'jobberman', label: 'Jobberman' }, { value: 'linkedin', label: 'LinkedIn' }, { value: 'whatsapp', label: 'WhatsApp link' }, { value: 'referred', label: 'Referred by staff' }, { value: 'walked', label: 'Walked in' }]} />
           {rejected.length > 0 && <Btn v="tertiary" size="sm" to={`/rec/jobs/${job}/rejected`}>{`Show rejected (${rejected.length})`}</Btn>}
         </div>
-        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => r.toast(`The ${live.length} candidates are downloading as a spreadsheet (CSV).`)}>Export</Btn>
+        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('candidates', `${job}|${live.map((c) => c.id).join(',')}`)}>Export</Btn>
         <Btn icon={<PlusIcon />} to="/rec/candidates/add">Add candidate</Btn>
       </div>
       {sel.length > 0 && selCol && (

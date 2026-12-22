@@ -8,6 +8,7 @@ import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
 import type { Req } from '../../data/requests'
 import { ResultHead } from '../common'
+import { review } from '../../docs'
 
 const ISSUED = [
   { id: '0098', title: 'Employment letter', ref: 'MCG/HR/2026/0098', date: '12/06/2026', status: 'Valid' },
@@ -107,11 +108,11 @@ function LetterView({ title, file, rows, head }: { title: string; file: string; 
   return (
     <Page title={title} back="/letters" backLabel="Letters" width="narrow" noHeading>
       {head ?? <div className="stack gsm"><Badge tone="success">Valid</Badge><h1 className="h2">{title}</h1></div>}
-      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span><button className="icon-btn" aria-label={`Download ${file}`} onClick={() => toast(`Downloading ${file}…`)}><DownloadSimpleIcon /></button></div>
+      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span><button className="icon-btn" aria-label={`Download ${file}`} onClick={() => review('letter', file.match(/\d{4}/)?.[0])}><DownloadSimpleIcon /></button></div>
       <Details variant="stacked-boxed" rows={rows} />
       <div className="qr-box"><QrCodeIcon aria-hidden /><p className="small c2">The bank can scan the QR, or enter code K7Q4PX at verify.workmerate.com.</p></div>
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => toast(`Downloading ${file}…`)}>Download PDF</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('letter', file.match(/\d{4}/)?.[0])}>Download PDF</Btn>
         <Btn block v="secondary" icon={<ShareNetworkIcon />} onClick={share}>Share</Btn>
         <Btn block v="tertiary" to="/letters">Back to My letters</Btn>
       </div>

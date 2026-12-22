@@ -10,6 +10,7 @@ import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Row, Select, 
 import { useIsMobile } from '../../components/useIsMobile'
 import { usePay } from './state'
 import { Issue, PayTable, ResultPage, Section, Stepper, Two, TwoCol, type Step } from './parts'
+import { review } from '../../docs'
 
 type Paid = { amount: string; date: string; ref: string }
 
@@ -172,7 +173,7 @@ export function NhfPage() {
   if (paid) return <NhfConfirmed />
   if (st === 'approved') return <NhfRecord />
   const send = () => { p.send('nhf', '21/12/2026, 11:20'); p.toast('Sent to Chidi Nwosu for approval.'); nav('/payroll/statutory/nhf/sent', { replace: true }) }
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => p.toast('Downloaded FMBN_ecollection_Nov-2026.csv · 198 staff')}>Download e-collection file</Btn><Btn block={mobile} onClick={send}>Send for approval</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => review('nhf-file')}>Download e-collection file</Btn><Btn block={mobile} onClick={send}>Send for approval</Btn></>
   return (
     <Page title="NHF · Federal Mortgage Bank of Nigeria" back="/payroll/statutory" backLabel="Statutory" sub="National Housing Fund (NHF) · November 2026 · built from the approved November pay run" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       {st === 'rejected' && d && <Alert tone="error" title="Chidi Nwosu didn’t approve the NHF payment"><span className="num">“{d.text}” · {d.at}</span><br />Rebuild the schedule from the November pay run and send it again. It’s due on 25/12/2026, so the reminder on 23/12 still applies.</Alert>}
@@ -285,7 +286,7 @@ const KANO = [['Bala Usman', 'MCG-0044', '••••2210', '₦780,000.00', '�
 export function PayeKano() {
   const p = usePay()
   const mobile = useIsMobile()
-  const dl = <Btn v="secondary" block={mobile} onClick={() => p.toast('Downloaded KIRS_PAYE_Nov-2026.xlsx · 57 staff')}>Download Excel template</Btn>
+  const dl = <Btn v="secondary" block={mobile} onClick={() => review('paye-kano')}>Download Excel template</Btn>
   return (
     <Page title="PAYE · Kano State IRS" back="/payroll/statutory?tab=schedules" backLabel="Statutory" sub="November 2026 · confirmed · Nigeria Tax Act 2025 rules · PAYE goes to the state where each person lives" actions={!mobile ? dl : undefined}>
       <Stepper steps={[{ label: 'Prepared', sub: 'Ibrahim · 01/12', state: 'done' }, { label: 'Approve payment', sub: 'Chidi Nwosu', state: 'done' }, { label: 'Pay and add receipt', sub: 'Paid 09/12', state: 'done' }, { label: 'Confirmed', sub: 'Receipt matches', state: 'done' }]} />
@@ -342,8 +343,8 @@ export function FileReturn() {
       <Details variant="stacked-boxed" rows={[['Return', <span className="num">Lagos State IRS · Form H1 · 152 staff · ₦712,840,000.00 total pay · ₦46,105,300.00 PAYE</span>]]} />
       <Section title="1. Download and file on the LIRS portal">
         <div className="list card flush">
-          <Row title="MCG_LIRS_FormH1_2026.xlsx" sub="Every staff member’s tax ID in full, so keep it safe." onClick={() => p.toast('Downloaded MCG_LIRS_FormH1_2026.xlsx')} />
-          <Row title="MCG_LIRS_FormH1_2026_summary.pdf" onClick={() => p.toast('Downloaded MCG_LIRS_FormH1_2026_summary.pdf')} />
+          <Row title="MCG_LIRS_FormH1_2026.xlsx" sub="Every staff member’s tax ID in full, so keep it safe." onClick={() => review('h1')} />
+          <Row title="MCG_LIRS_FormH1_2026_summary.pdf" onClick={() => review('h1-summary')} />
         </div>
       </Section>
       <Section title="2. Record the filing">

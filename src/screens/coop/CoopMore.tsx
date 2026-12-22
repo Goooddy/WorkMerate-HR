@@ -12,6 +12,7 @@ import { currentBank } from '../../data/bank'
 import { ResultHead, Timeline } from '../common'
 import { useCoop } from './Cooperative'
 import { useIsMobile } from '../../components/useIsMobile'
+import { review } from '../../docs'
 
 const n0 = (n: number) => naira(n, 0)
 const SEC = 'Yetunde Bakare'
@@ -171,7 +172,7 @@ export function JoinCoop() {
       </div>
       <div className="stack gsm">
         <Btn block to="/cooperative/join/form">Join the cooperative</Btn>
-        <Btn block v={mobile ? 'tertiary' : 'secondary'} icon={mobile ? <DownloadSimpleIcon /> : <FileTextIcon />} onClick={() => toast('Downloading the society rules (PDF)…')}>Read the society rules (PDF)</Btn>
+        <Btn block v={mobile ? 'tertiary' : 'secondary'} icon={mobile ? <DownloadSimpleIcon /> : <FileTextIcon />} onClick={() => review('coop-rules')}>Read the society rules (PDF)</Btn>
       </div>
     </Page>
   )

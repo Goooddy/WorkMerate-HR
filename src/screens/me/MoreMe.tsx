@@ -13,6 +13,7 @@ import { ResultHead, Timeline, useManager } from '../common'
 import { PENSION } from './Me'
 import { useIsMobile } from '../../components/useIsMobile'
 import { hrDecision } from '../hr/state'
+import { download, review } from '../../docs'
 
 /* ---------------- My assets ---------------- */
 const ASSETS = [
@@ -268,7 +269,7 @@ export function PassportPage() {
             </div>
           </div>
           <Alert tone="info">Confirmed means the pension fund administrator (PFA) or tax office has confirmed receiving it. If a month stays unconfirmed for long, tell HR.</Alert>
-          <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast({ text: `Statement downloaded: ${months[months.length - 1]}–November 2026 (PDF).`, tone: 'success' })}>Download contribution statement</Btn>
+          <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('contributions')}>Download contribution statement</Btn>
         </>
       )}
     </Page>
@@ -564,7 +565,7 @@ export function FinalSettlement() {
       <p className="small c2">Your December salary is paid as usual. The cooperative pays your ₦145,000 savings separately.</p>
       <Alert tone="info" icon={<HourglassMediumIcon />}>Waiting for second approval: the MD checks every final settlement before payroll pays it.</Alert>
       <div className="stack gsm">
-        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your settlement statement (PDF)…')}>Download statement (PDF)</Btn>
+        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('settlement')}>Download statement (PDF)</Btn>
         <Btn block v="secondary" to="/me/leaving">Back to Leaving McGeorge</Btn>
       </div>
     </Page>
@@ -590,7 +591,7 @@ export function PensionAfter() {
         ]} />
       </div>
       <div className="stack gsm">
-        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Downloading your pension notice (PDF)…')}>Download pension notice (PDF)</Btn>
+        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('pension-notice')}>Download pension notice (PDF)</Btn>
         <Btn block v="secondary" to="/me/leaving">Back to Leaving McGeorge</Btn>
       </div>
     </Page>

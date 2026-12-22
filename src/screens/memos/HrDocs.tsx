@@ -11,6 +11,7 @@ import { HR_TODAY, docPath, docsFor, hrDoc, peopleOf, questionOf, readOn, type H
 import type { Note } from '../../data/notifications'
 import type { PersonaId } from '../../data/people'
 import { nowTime } from '../common'
+import { download } from '../../docs'
 
 const wants = (d: HrDoc) => !!d.by
 /** One row per memo or circular for a person's Memos list. */
@@ -97,7 +98,7 @@ export function HrDocPage({ n, back }: { n: string; back: string }) {
       </div>
       <div className="doc"><p className="body wrap-any pre-line">{d.body}</p></div>
       {d.file && (
-        <div className="file-row"><FileTextIcon /><span className="grow ellipsis body">{d.file}</span><button className="link" onClick={() => toast(`Downloading ${d.file}…`)}>Download</button></div>
+        <div className="file-row"><FileTextIcon /><span className="grow ellipsis body">{d.file}</span><button className="link" onClick={() => download('attachment', `${d.n}|${d.file}`)}>Download</button></div>
       )}
       <QuestionCard n={n} />
       {open ? (

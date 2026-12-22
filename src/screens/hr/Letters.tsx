@@ -15,12 +15,13 @@ import { Checks } from '../hod/parts'
 import { HALIMA_LETTER, LETTERS_ISSUED, LETTERS_WITHDRAWN, LETTER_KPIS, LETTER_REQS, TRANSFER_LETTER } from '../../data/hrStaff'
 import { InfoCard, ReasonSheet, RouteTabs, TableFoot, Who } from './parts'
 import { mdState, useHr } from './state'
+import { review } from '../../docs'
 
 interface LetterState { status: 'issued' | 'returned' | 'withdrawn'; text?: string; why?: string }
 const useLetter = (id: string) => useHr().get<LetterState>(`ltr:${id}`)
 
 /** Story letters for the three requests. Halima's is the one drawn; the other two follow the same template. */
-function letterFor(id: string) {
+export function letterFor(id: string) {
   const r = LETTER_REQS.find((x) => x.id === id)!
   if (id === 'halima') return { ...HALIMA_LETTER, req: r, reason: 'for a bank loan · includes her salary', short: 'Employment letter · for a bank loan' }
   const first = r.who.split(' ')[0]
@@ -174,7 +175,7 @@ export function LetterPage() {
   const buttons = issued ? (
     <>
       {!withdrawn && <Btn v="danger-outline" icon={<ProhibitIcon />} disabled={offline} onClick={() => setDlg('withdraw')}>Withdraw</Btn>}
-      <Btn icon={<DownloadSimpleIcon />} onClick={() => h.toast(`Downloading ${id === 'halima' ? 'MCG-HR-2026-0145' : 'MCG-HR-2026-0146'}.pdf…`)}>Download PDF</Btn>
+      <Btn icon={<DownloadSimpleIcon />} onClick={() => review('hr-letter', id)}>Download PDF</Btn>
     </>
   ) : (
     <>
@@ -281,7 +282,7 @@ export function TransferLetter() {
     )
   }
   const issue = () => { h.put('ltr:transfer-fatima', true); h.toast('Transfer letter MCG/HR/2026/0176 issued and sent to Fatima. Bala Usman and Kemi Adebayo have a copy.') }
-  const btn = issued ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Downloading MCG-HR-2026-0176.pdf…')}>Download PDF</Btn> : <Btn icon={<SignatureIcon />} disabled={!h.s.online} onClick={issue}>Issue letter</Btn>
+  const btn = issued ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('transfer-fatima')}>Download PDF</Btn> : <Btn icon={<SignatureIcon />} disabled={!h.s.online} onClick={issue}>Issue letter</Btn>
   return (
     <Page title="Transfer letter" back="/hr/approvals?tab=done" backLabel="Fatima Bako · Kano → Lagos HQ" width="form" noHeading={mobile} actions={!mobile ? btn : undefined}
       bar={mobile ? <div className="row gsm ap-bar">{btn}</div> : undefined}>
