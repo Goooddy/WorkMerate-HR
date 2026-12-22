@@ -17,8 +17,8 @@ export const grossOf = (p: Pay) => p.basic + p.housing + p.transport + p.other
 export const splitPay = (gross: number): Pay => ({ basic: gross * 0.5, housing: gross * 0.15, transport: gross * 0.1, other: gross * 0.25 })
 /** Monthly gross for each step of the salary structures. */
 export const GRADE_STEPS: Record<string, number[]> = {
-  'Grade 3': [120000, 130000, 140000, 150000], 'Grade 4': [180000, 200000, 220000, 230000], 'Grade 5': [295000, 310000, 325000, 340000],
-  'Grade 6': [380000, 400000, 425000, 450000], 'Grade 9': [720000, 770000, 820000],
+  'Grade 3': [120000, 130000, 140000, 150000], 'Grade 4': [200000, 220000, 260000, 280000], 'Grade 5': [295000, 310000, 325000, 340000],
+  'Grade 6': [380000, 400000, 425000, 450000], 'Grade 9': [760000, 770000, 780000],
 }
 export function payFor(grade: string): Pay | undefined {
   const m = grade.match(/^(Grade \d+) · Step (\d)$/)
@@ -67,8 +67,8 @@ export const nextStaffId = (f: Flags) => 'MCG-' + String(Math.max(267, ...addedS
 interface Extra { pay?: Pay; type?: ContractType; end?: string; notice?: string; gross?: number; nhf?: boolean; coop?: number; leaving?: string; status?: ContractStatus; signed?: string }
 const HEAD = '3 months'
 const MORE: Record<string, Extra> = {
-  halima: { nhf: true, coop: 20000 }, kunle: { gross: 280000 }, tunde: { gross: 260000, leaving: '31/12/2026' }, aisha: { type: 'Probation', end: '04/11/2026', notice: '2 weeks', pay: { basic: 110000, housing: 55000, transport: 33000, other: 22000 } },
-  ngozi: { gross: 760000, notice: HEAD, nhf: true }, bala: { gross: 780000, notice: HEAD, nhf: true }, chidi: { notice: HEAD }, funke: { notice: HEAD }, adebayo: { notice: HEAD }, olumide: { notice: HEAD },
+  halima: { nhf: true, coop: 20000 }, tunde: { leaving: '31/12/2026' }, aisha: { pay: { basic: 110000, housing: 55000, transport: 33000, other: 22000 } },
+  ngozi: { notice: HEAD, nhf: true }, bala: { notice: HEAD, nhf: true }, chidi: { notice: HEAD }, funke: { notice: HEAD }, adebayo: { notice: HEAD }, olumide: { notice: HEAD },
   fatima: { nhf: true }, musa: { nhf: true }, hauwa: { type: 'Probation', end: '01/06/2027', notice: '2 weeks', nhf: true, coop: 20000 }, bello: { type: 'Probation', end: '01/06/2027', notice: '2 weeks' },
   chika: { type: 'Fixed term', end: '30/11/2026', notice: '2 weeks', status: 'Expired' },
   ifeoma: { type: 'Probation', end: '04/07/2027', notice: '2 weeks', status: 'New', signed: '' },
@@ -109,7 +109,7 @@ export function contractsOf(f: Flags): Contract[] {
 export const contractOf = (f: Flags, id: string) => contractsOf(f).find((c) => c.id === id)
 
 export const noticeText = (n: string) => `${n}${n.endsWith('s') ? '’' : '’s'} notice`
-/** "Probation until 04/11/2026 · 2 weeks’ notice" */
+/** "Probation until 01/06/2027 · 2 weeks’ notice" */
 export const termsText = (c: Terms & { leaving?: string }) => `${c.type}${c.type === 'Probation' && c.end ? ` until ${c.end}` : c.type === 'Fixed term' && c.end ? ` to ${c.end}` : ''} · ${c.leaving ? `leaving on ${c.leaving}` : noticeText(c.notice)}`
 /** Does this person have a login that can sign in the app? */
 export const canSignIn = (id: string) => id in PEOPLE

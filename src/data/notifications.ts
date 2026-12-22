@@ -37,6 +37,7 @@ export const NOTES: Note[] = [
   { id: 'h-result', icon: 'Star', title: 'Your 2026 appraisal result is ready', sub: '4 · Exceeds expectations · step increase', time: '12/01/2027', to: '/appraisals/result', personas: ['halima'] },
   { id: 'h-transfer', icon: 'MapPin', title: 'You’re being transferred to Lagos HQ', sub: 'From 01/02/2027 · read the transfer letter', time: '15/01/2027', to: '/transfer', personas: ['halima'] },
   { id: 'p-prob', icon: 'CheckCircle', title: 'Your probation is confirmed', sub: 'Permanent from 18/12/2026 · your letter is in Me › Letters', time: '07/12/2026', unread: true, to: '/probation', personas: ['peace'] },
+  { id: 'a-prob', icon: 'CheckCircle', title: 'Your probation is confirmed', sub: 'Permanent from 04/11/2026 · your letter is in Me › Letters', time: '04/11/2026', to: '/probation', personas: ['aisha'] },
   { id: 'n5', icon: 'Warning', title: 'Add your National Identification Number (NIN)', sub: 'Payroll needs it by 20/12/2026', time: '24/11/2026', to: '/me/tax-id' },
 ]
 

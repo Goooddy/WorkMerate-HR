@@ -296,7 +296,7 @@ export function PostJob() {
   const [title, setTitle] = useState('Sales officer')
   const [loc, setLoc] = useState('Kano')
   const [type, setType] = useState('Full-time')
-  const [pay, setPay] = useState('₦180,000 – ₦230,000 a month')
+  const [pay, setPay] = useState('₦200,000 – ₦280,000 a month')
   const [closes, setCloses] = useState('23/12/2026')
   const [showPay, setShowPay] = useState(true)
   const [about, setAbout] = useState(JOB_POST.about)
@@ -388,7 +388,7 @@ export function MakeOffer() {
             <h2 className="h3">Terms</h2>
             <div className="form-grid">
               <DateField label="Start date" required value={start} onChange={setStart} />
-              <Select label="Grade and step" required value={grade} onChange={setGrade} options={['Grade 4 · Step 1', 'Grade 4 · Step 2', 'Grade 4 · Step 3'].map((x) => ({ value: x, label: x }))} />
+              <Select label="Grade and step" required value={grade} onChange={setGrade} options={['Grade 4 · Step 1', 'Grade 4 · Step 2', 'Grade 4 · Step 3', 'Grade 4 · Step 4'].map((x) => ({ value: x, label: x }))} />
               <Select label="Reports to" required value={to} onChange={setTo} options={['Ngozi Eze · Head of Sales', 'Bisi Alade · Sales supervisor'].map((x) => ({ value: x, label: x }))} />
               <Select label="Probation" required value={prob} onChange={setProb} options={['3 months', '6 months'].map((x) => ({ value: x, label: x }))} />
             </div>
@@ -396,7 +396,7 @@ export function MakeOffer() {
           <section className="card pad-xl stack gmd">
             <h2 className="h3">Monthly pay</h2>
             <Details rows={[...OFFER_PAY.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">₦220,000</span>, 'total']]} />
-            <Alert tone="success">Inside the Grade 4 band (₦180,000 – ₦230,000). Matches what she asked for.</Alert>
+            <Alert tone="success">Inside the Grade 4 band (₦200,000 – ₦280,000). Matches what she asked for.</Alert>
             <div className="form-grid">
               <DateField label="Reply by" required value={reply} onChange={setReply} help="The link stops working after this date" />
               <Select label="Letter template" required value={tpl} onChange={setTpl} options={['Offer letter · Sales staff', 'Offer letter · General'].map((x) => ({ value: x, label: x }))} />
