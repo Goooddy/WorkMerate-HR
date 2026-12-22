@@ -112,7 +112,7 @@ export function CareersJob() {
       <div className="careers-job">
         {body}
         <aside className="card stack gmd">
-          <Details variant="stacked" rows={[['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">₦180,000 – ₦230,000 a month</span>], ['Closes', <span className="num">30/11/2026</span>]]} />
+          <Details variant="stacked" rows={[['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">₦200,000 – ₦280,000 a month</span>], ['Closes', <span className="num">30/11/2026</span>]]} />
           {apply}
           <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>
           {track}

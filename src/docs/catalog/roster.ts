@@ -26,7 +26,9 @@ const LAST = 'Abdullahi,Abiola,Adamu,Adeleke,Adeniyi,Afolabi,Agbaje,Akande,Akpan
 const BANKS = ['Access Bank', 'First Bank', 'GTBank', 'Stanbic IBTC Bank', 'UBA', 'Zenith Bank']
 const PFAS: [string, number][] = [['Stanbic IBTC Pension Managers', 74], ['ARM Pension Managers', 41], ['Leadway Pensure', 33], ['Premium Pension', 28], ['Access-ARM Pensions', 19], ['Crusader Sterling Pensions', 12]]
 const TITLE: Record<Group, string[]> = { sl: ['Sales officer', 'Sales officer', 'Sales executive', 'Merchandiser', 'Sales supervisor'], sk: ['Sales officer', 'Sales officer', 'Merchandiser', 'Van sales officer'], ok: ['Customer service officer', 'Store assistant', 'Driver', 'Warehouse officer', 'Operations supervisor'], ot: ['Operations officer', 'Driver', 'Administrative officer', 'Accountant', 'Technician'] }
-const KNOWN_BANK: Record<string, [string, string]> = { halima: ['Access Bank', '7781'], kunle: ['Zenith Bank', '2045'], tunde: ['Zenith Bank', '6620'], aisha: ['GTBank', '4412'], musa: ['Access Bank', '6630'], fatima: ['UBA', '1147'], ibrahim: ['GTBank', '3307'] }
+const KNOWN_BANK: Record<string, [string, string]> = { halima: ['Access Bank', '7781'], kunle: ['Zenith Bank', '2045'], tunde: ['Zenith Bank', '6620'], aisha: ['GTBank', '4412'], musa: ['Access Bank', '6630'], fatima: ['UBA', '1147'], ibrahim: ['GTBank', '3307'], 'MCG-0266': ['First Bank', '5521'] }
+/** Emeka Obi has no contract page, but his pay is known: Grade 4 · Step 1. */
+const KNOWN_PAY: Record<string, number> = { 'MCG-0266': 20000000 }
 const KNOWN_TAX: Record<string, string> = { bala: '2210', halima: '8830', fatima: '4419', musa: '6603' }
 const KNOWN_NHF: Record<string, string> = { halima: '2207', fatima: '6130', ngozi: '0841', bala: '5512' }
 const KNOWN_PFA: Record<string, string> = { halima: 'Stanbic IBTC Pension Managers', tunde: 'ARM Pension Managers' }
@@ -45,7 +47,7 @@ function people(): Person[] {
   seed = 20261222
   const groupOf = (c: Contract): Group => (c.id === 'bello' ? 'ok' : c.id === 'ngozi' ? 'sl' : c.dept === 'Sales' ? (c.branch.includes('Kano') ? 'sk' : 'sl') : c.dept === 'Operations' && c.branch.includes('Kano') ? 'ok' : 'ot')
   const out: Person[] = contractsOf({}).filter((c) => c.status === 'Running' && /^MCG-/.test(c.staffId)).map((c) => { const g = groupOf(c); return { id: c.id, name: c.name, staffId: c.staffId, title: c.title, group: g, dept: g === 'ot' ? `${c.dept} · ${c.branch.includes('Kano') ? 'Kano' : 'Lagos'}` : GROUP_NAME[g], c, w: c.pay ? 0 : 1650 } })
-  const more: [string, string, Group, string][] = [['Emeka Obi', 'Sales officer', 'sk', 'MCG-0266'], ['Bisi Alade', 'Sales supervisor', 'sl', 'MCG-0092'], ['Yusuf Garba', 'Sales officer', 'sk', 'MCG-0131'], ['Peter Okon', 'Sales officer', 'sl', 'MCG-0172'], ['Grace Adamu', 'Supervisor', 'ok', 'MCG-0140'], ['Aminat Yusuf', 'Customer service officer', 'ok', 'MCG-0178'], ['Musa Lawal', 'Operations officer', 'ok', 'MCG-0126'], ['Joy Eke', 'Customer service officer', 'ok', 'MCG-0219'], ['Sani Abdullahi', 'Driver', 'ok', 'MCG-0009'], ['Kemi Ojo', 'Accountant', 'ot', 'MCG-0101'], ['Kemi Adebayo', 'Customer service supervisor', 'ot', 'MCG-0088'], ['Tayo Ogunleye', 'Operations supervisor', 'ot', 'MCG-0077']]
+  const more: [string, string, Group, string][] = [['Emeka Obi', 'Store assistant', 'ok', 'MCG-0266'], ['Bisi Alade', 'Sales supervisor', 'sl', 'MCG-0092'], ['Yusuf Garba', 'Sales officer', 'sk', 'MCG-0131'], ['Peter Okon', 'Sales officer', 'sl', 'MCG-0172'], ['Grace Adamu', 'Supervisor', 'ok', 'MCG-0140'], ['Aminat Yusuf', 'Customer service officer', 'ok', 'MCG-0178'], ['Musa Lawal', 'Operations officer', 'ok', 'MCG-0126'], ['Joy Eke', 'Customer service officer', 'ok', 'MCG-0219'], ['Sani Abdullahi', 'Driver', 'ok', 'MCG-0009'], ['Kemi Ojo', 'Accountant', 'ot', 'MCG-0101'], ['Kemi Adebayo', 'Customer service supervisor', 'ot', 'MCG-0088'], ['Tayo Ogunleye', 'Operations supervisor', 'ot', 'MCG-0077']]
   const used = new Set(out.map((x) => x.staffId))
   for (const [name, title, group, staffId] of more) if (!out.some((x) => x.name === name)) { used.add(staffId); out.push({ id: staffId, name, title, group, dept: group === 'ot' ? (title === 'Accountant' ? 'Finance · Lagos' : 'Operations · Lagos') : GROUP_NAME[group], staffId, w: 300 + rnd() * 120 }) }
   const names = new Set(out.map((x) => x.name))
@@ -109,8 +111,9 @@ export function roster(m: RunMonth): Line[] {
   for (const g of ['sl', 'sk', 'ok', 'ot'] as Group[]) {
     const G = ps.filter((x) => x.group === g)
     G.filter((x) => !gen(x)).forEach((x) => regular.set(x.id, k(grossOf(x.c!.pay!))))
-    const rest = G.filter(gen)
-    const left = T.gross[g] - sum(G.map(extra)) - sum(G.filter((x) => !gen(x)).map((x) => regular.get(x.id)!))
+    const rest = G.filter((x) => gen(x) && !KNOWN_PAY[x.id])
+    G.filter((x) => KNOWN_PAY[x.id]).forEach((x) => regular.set(x.id, KNOWN_PAY[x.id]))
+    const left = T.gross[g] - sum(G.map(extra)) - sum(G.map((x) => regular.get(x.id) ?? 0))
     share(left, rest.map((x) => x.w)).forEach((v, i) => regular.set(rest[i].id, v))
   }
   // What comes off. People in the story first, from the pay rules and the register; everyone else shares what is left.

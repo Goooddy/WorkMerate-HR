@@ -81,10 +81,10 @@ export function TaxIds() {
 
 export const JOB: Record<PersonaId, { branch: string; state: string; grade: string; started: string; contract: string }> = {
   halima: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 2', started: '06/03/2023', contract: 'Permanent · 1 month’s notice' },
-  kunle: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 4 · Step 3', started: '20/07/2022', contract: 'Permanent · 1 month’s notice' },
-  tunde: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 2', started: '05/12/2022', contract: 'Permanent · leaving on 31/12/2026' },
+  kunle: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 4 · Step 4', started: '20/07/2022', contract: 'Permanent · 1 month’s notice' },
+  tunde: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 3', started: '05/12/2022', contract: 'Permanent · leaving on 31/12/2026' },
   zainab: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 1', started: '11/09/2022', contract: 'Permanent · 1 month’s notice' },
-  aisha: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 2', started: '04/05/2026', contract: 'Probation until 04/11/2026 · 2 weeks’ notice' },
+  aisha: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 2', started: '04/05/2026', contract: 'Permanent from 04/11/2026 · 1 month’s notice' },
   peace: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 4 · Step 1', started: '18/06/2026', contract: 'Permanent from 18/12/2026 · 1 month’s notice' },
   ngozi: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 9 · Step 1', started: '11/04/2018', contract: 'Permanent · 3 months’ notice' },
   bala: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 9 · Step 3', started: '15/08/2017', contract: 'Permanent · 3 months’ notice' },

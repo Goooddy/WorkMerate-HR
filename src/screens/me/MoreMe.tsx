@@ -400,9 +400,8 @@ export function ResignPage() {
   const [reason, setReason] = useState('')
   const [more, setMore] = useState('')
   if (s.persona === 'tunde' || r) return <Navigate to="/me/leaving" replace />
-  const probation = s.persona === 'aisha'
   const d = parseDate(date) ?? TODAY
-  const last = lastDay(d, probation ? 2 : undefined)
+  const last = lastDay(d)
   const leave = leaveFor(s).annualFree
   const send = () => {
     const id = 'RS-' + Date.now().toString().slice(-4)
@@ -417,7 +416,7 @@ export function ResignPage() {
       <p className="body c2">Before you send this, it’s worth talking to {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</p>
       <DateField label="Date of notice" required value={date} onChange={setDate} min={TODAY} title="Date of notice" />
       <Details variant="stacked-boxed" className="brand" rows={[
-        ['Notice in your contract', probation ? '2 weeks (on probation)' : '1 month'],
+        ['Notice in your contract', '1 month'],
         ['Last working day', <span className="num">{DAY[last.getDay()]} {fmtDate(last)}</span>],
         ['Unused annual leave', `${leave} days · paid in your final settlement`],
       ]} />

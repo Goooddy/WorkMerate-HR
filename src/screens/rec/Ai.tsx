@@ -89,7 +89,7 @@ export function AiSetup() {
   const saved = r.get<{ live: string; start: string; pay: string }>('aiset')
   const [live, setLive] = useState(saved?.live ?? 'Flag if outside Kano State')
   const [start, setStart] = useState(saved?.start ?? 'Flag if “No”')
-  const [pay, setPay] = useState(saved?.pay ?? 'Flag if over ₦230,000 a month')
+  const [pay, setPay] = useState(saved?.pay ?? 'Flag if over ₦280,000 a month')
   if (r.locked) return <RecLocked title="Jobs" />
   if (!r.ai) return <Navigate to="/rec/ai" replace />
   const save = () => { r.put('aiset', { live, start, pay }); r.toast('AI set-up saved for Sales officer · Kano.'); nav('/rec/jobs/029') }
@@ -117,7 +117,7 @@ export function AiSetup() {
           <Select label="Can you start by 01/02/2027?" required value={start} onChange={setStart} title="Can you start by 01/02/2027?"
             options={[{ value: 'Flag if “No”', label: 'Flag if “No”', sub: 'You check the answer' }, { value: 'Don’t ask', label: 'Don’t ask' }]} />
           <Select label="Pay you’re asking for" required value={pay} onChange={setPay} title="Pay you’re asking for"
-            options={[{ value: 'Flag if over ₦230,000 a month', label: 'Flag if over ₦230,000 a month', sub: 'The top of Grade 4' }, { value: 'Don’t ask', label: 'Don’t ask' }]} />
+            options={[{ value: 'Flag if over ₦280,000 a month', label: 'Flag if over ₦280,000 a month', sub: 'The top of Grade 4' }, { value: 'Don’t ask', label: 'Don’t ask' }]} />
         </div>
       </section>
       <Alert tone="info">A flag only puts the answer in front of you. Nobody is rejected because of it.</Alert>

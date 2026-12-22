@@ -54,7 +54,7 @@ export function OfferMemo({ o }: { o: Offer }) {
         ['Reply by', <span className="num">{o.terms.reply}</span>],
       ]} />
       <div className="list">
-        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦180,000 – ₦230,000)</span>} sub={o.who === 'khadija' ? 'Matches what she asked for' : 'Matches what he asked for'} chevron={false} />
+        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦200,000 – ₦280,000)</span>} sub={o.who === 'khadija' ? 'Matches what she asked for' : 'Matches what he asked for'} chevron={false} />
         <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title="Credential checks · 3 of 3 confirmed" sub="Degree, National Youth Service Corps (NYSC) certificate and reference" chevron={false} />
       </div>
       {o.note && <Alert><span className="num">Tolulope’s note: {o.note}</span></Alert>}
@@ -158,7 +158,7 @@ export function MakeOffer() {
         <h2 className="label c2">Pay a month</h2>
         <Details variant="boxed" rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">{naira(pay.gross)}</span>, 'total']]} />
         <div className="list">
-          <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦180,000 – ₦230,000)</span>} chevron={false} />
+          <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦200,000 – ₦280,000)</span>} chevron={false} />
           <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={pay.gross === 200000 ? 'Matches what she asked for' : `₦${(pay.gross - 200000).toLocaleString()} more than she asked for`} chevron={false} />
         </div>
       </section>

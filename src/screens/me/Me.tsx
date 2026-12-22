@@ -25,8 +25,8 @@ import { download } from '../../docs'
 
 export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
   halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
-  kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '20/07/2022', grade: 'Grade 4 · Step 3' },
-  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '05/12/2022', grade: 'Grade 4 · Step 2' },
+  kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '20/07/2022', grade: 'Grade 4 · Step 4' },
+  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '05/12/2022', grade: 'Grade 4 · Step 3' },
   zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
   aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 2' },
   peace: { pfa: 'Stanbic IBTC', pin: 'PEN100771234552', since: '18/06/2026', grade: 'Grade 4 · Step 1' },

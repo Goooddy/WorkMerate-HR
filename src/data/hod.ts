@@ -428,7 +428,7 @@ export const OVERTIME_CLAIMS = [
 
 /* ---------------- Hiring (D1 · 08, D3) ---------------- */
 export const POSITIONS = [
-  { value: 'so5', label: 'Sales officer · Grade 4', sub: '2 vacant places in Kano', branch: 'Kano', approved: 14, filled: 12, vacant: 2, budget: '₦2,760,000.00', left: '₦6,900,000.00', pay: '₦180,000.00 – ₦230,000.00 a month', grade: 'Grade 4', role: 'Sales officers' },
+  { value: 'so5', label: 'Sales officer · Grade 4', sub: '2 vacant places in Kano', branch: 'Kano', approved: 14, filled: 12, vacant: 2, budget: '₦3,360,000.00', left: '₦6,900,000.00', pay: '₦200,000.00 – ₦280,000.00 a month', grade: 'Grade 4', role: 'Sales officers' },
   { value: 'se6', label: 'Sales executive · Grade 6', sub: '1 vacant place at Lagos HQ', branch: 'Lagos HQ', approved: 8, filled: 7, vacant: 1, budget: '₦3,240,000.00', left: '₦6,900,000.00', pay: '₦220,000.00 – ₦270,000.00 a month', grade: 'Grade 6', role: 'Sales executives' },
   { value: 'sso7', label: 'Senior sales officer · Grade 7', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 4, filled: 4, vacant: 0, budget: '₦3,600,000.00', left: '₦1,350,000.00', pay: '₦260,000.00 – ₦300,000.00 a month', grade: 'Grade 7', role: 'Senior sales officers', over: '₦2,250,000.00' },
   { value: 'ss8', label: 'Sales supervisor · Grade 6', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 3, filled: 3, vacant: 0, budget: '₦5,400,000.00', left: '₦1,350,000.00', pay: '₦380,000.00 – ₦450,000.00 a month', grade: 'Grade 6', role: 'Sales supervisors', over: '₦4,050,000.00' },
@@ -515,7 +515,7 @@ export const HOD_MEMOS = [
 export const OLD_HOD_MEMOS: Record<string, { body: string }> = {
   'overtime-policy': { body: 'From 01/12/2026, overtime must be approved by the line manager before the shift. Approved overtime is paid at 1.5× the hourly rate, up to 40 hours a month, with the next pay run. Heads of department see overtime claims under Approvals.' },
   'christmas-closure': { body: 'The office closes from Thursday 24/12/2026 and reopens on Monday 04/01/2027. 25/12, 28/12 and 01/01 are public holidays; the other days come from annual leave. Customer desks in Lagos and Kano keep a skeleton team; heads of department agree the rota by 11/12.' },
-  'req-kano': { body: 'Request for two sales officers (Grade 4) for the Kano branch, to cover growth in Kantin Kwari and Sabon Gari markets. Approved by Funke Adeyemi (HR) on 12/08/2026 and Adebayo Okafor (MD) on 14/08/2026. Budget: up to ₦2,760,000.00 a year for each role.' },
+  'req-kano': { body: 'Request for two sales officers (Grade 4) for the Kano branch, to cover growth in Kantin Kwari and Sabon Gari markets. Approved by Funke Adeyemi (HR) on 12/08/2026 and Adebayo Okafor (MD) on 14/08/2026. Budget: up to ₦3,360,000.00 a year for each role.' },
 }
 
 /* ---------------- Notifications (D1 · 55) ---------------- */

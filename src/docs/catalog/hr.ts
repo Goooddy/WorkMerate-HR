@@ -23,7 +23,7 @@ const staffList: Make = (a): TextDoc => {
   const story = contractsOf(a.s.flags).filter((c) => /^MCG/.test(c.staffId) && !ids.has(c.staffId) && c.status === 'Running')
   story.forEach((c) => ids.add(c.staffId))
   const rest = roster('dec').filter((l) => !ids.has(l.staffId))
-  const grade = (g: number) => (g < 180000 ? 'Grade 3 · Step 2' : g < 240000 ? 'Grade 4 · Step 2' : g < 340000 ? 'Grade 5 · Step 1' : g < 460000 ? 'Grade 6 · Step 1' : 'Grade 7 · Step 1')
+  const grade = (g: number) => (g < 180000 ? 'Grade 3 · Step 4' : g < 210000 ? 'Grade 4 · Step 1' : g < 240000 ? 'Grade 4 · Step 2' : g < 270000 ? 'Grade 4 · Step 3' : g < 288000 ? 'Grade 4 · Step 4' : g < 303000 ? 'Grade 5 · Step 1' : g < 340000 ? 'Grade 5 · Step 2' : g < 460000 ? 'Grade 6 · Step 1' : 'Grade 7 · Step 1')
   return csv('McGeorge_staff_list_2026-12-07.csv', 'Staff list', ['Staff ID', 'Name', 'Job', 'Department', 'Branch', 'Grade', 'Joined', 'Status', 'Monthly gross', 'Bank account'], [
     ...known.map((r) => [r.staffId, r.name, r.title, r.dept, r.branch, r.grade, r.joined, r.status, 'Hidden', 'Hidden']),
     ...story.map((c) => [c.staffId, c.name, c.title, c.dept, c.branch, c.grade, c.start, 'Active', 'Hidden', 'Hidden']),

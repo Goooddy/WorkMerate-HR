@@ -123,7 +123,7 @@ export function PostJob() {
   const [loc, setLoc] = useState('Kano · Bompai Road office')
   const [type, setType] = useState('Full-time')
   const [places, setPlaces] = useState('1')
-  const [pay, setPay] = useState('₦180,000 – ₦230,000 a month')
+  const [pay, setPay] = useState('₦200,000 – ₦280,000 a month')
   const [closes, setCloses] = useState('23/12/2026')
   const [showPay, setShowPay] = useState(true)
   const [about, setAbout] = useState(POST_029.about)

@@ -231,10 +231,15 @@ const transferLetter: Make = () => letter({
   body: [p('Dear Halima,'), p('We confirm your transfer from the Kano branch to Lagos HQ from 01/02/2027.'), facts([['New place of work', 'Lagos HQ, Victoria Island'], ['Department', 'Operations · customer service'], ['New manager', 'Kemi Adebayo, Customer service supervisor'], ['Grade and pay', 'Grade 5 · Step 2, no change'], ['Leave', 'Leave you’ve booked stays booked'], ['Tax', 'Stays with Kano State until you update your home address']]), p('Please tell HR if any of this looks wrong.')],
 })
 export const transferFatima: Make = () => letter({ ref: 'MCG/HR/2026/0176', date: '10/12/2026', title: 'Transfer to Lagos HQ', to: ['Ms Fatima Bako', 'MCG-0203'], body: [p('Dear Fatima,'), p(TRANSFER_LETTER.body)] })
-export const probationLetter: Make = () => letter({
-  ref: 'MCG/HR/2026/0181', date: '07/12/2026', title: 'Confirmation of appointment', to: ['Peace Uche', 'MCG-0262 · Sales, Lagos HQ'],
-  body: [p('Dear Peace,'), p('We are pleased to tell you that your probation is complete. Your appointment as Sales officer is confirmed and you are a permanent member of staff from 18/12/2026.'), facts([['Does the job well', '4 of 5'], ['Reliable', '4 of 5'], ['Works well with others', '5 of 5'], ['Your manager said', 'Strong start; opened 14 new retail accounts in Lekki.']]), p('From that date either side gives one month’s notice. All your other terms stay the same.')],
-})
+export const probationLetter: Make = (_a, id) => {
+  const x = id === 'aisha'
+    ? { ref: 'MCG/HR/2026/0149', date: '04/11/2026', name: 'Aisha Lawal', first: 'Aisha', at: 'MCG-0231 · Sales, Kano branch', from: '04/11/2026', marks: ['4', '5', '4'], said: 'Knows the Kano markets well and keeps her visit records up to date.' }
+    : { ref: 'MCG/HR/2026/0181', date: '07/12/2026', name: 'Peace Uche', first: 'Peace', at: 'MCG-0262 · Sales, Lagos HQ', from: '18/12/2026', marks: ['4', '4', '5'], said: 'Strong start; opened 14 new retail accounts in Lekki.' }
+  return letter({
+    ref: x.ref, date: x.date, title: 'Confirmation of appointment', to: [x.name, x.at],
+    body: [p(`Dear ${x.first},`), p(`We are pleased to tell you that your probation is complete. Your appointment as Sales officer is confirmed and you are a permanent member of staff from ${x.from}.`), facts([['Does the job well', `${x.marks[0]} of 5`], ['Reliable', `${x.marks[1]} of 5`], ['Works well with others', `${x.marks[2]} of 5`], ['Your manager said', x.said]]), p('From that date either side gives one month’s notice. All your other terms stay the same.')],
+  })
+}
 
 /* ---------------- Contract ---------------- */
 export function contractDoc(c: Contract): PdfDoc {
