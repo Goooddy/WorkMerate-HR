@@ -35,7 +35,7 @@ Addresses and switches are in `src/config.ts`. Wording is in `src/content/`. The
 
 - [ ] Connect the demo form (`src/components/LeadForm.tsx`). **It only acts out sending. Nothing reaches sales.**
 - [ ] Connect the newsletter box (`src/components/Newsletter.tsx`). It tells visitors that sign-up isn't open.
-- [ ] Set the real sign-in and letter-check addresses (`SIGN_IN_URL`, `VERIFY_URL`). Both use the platform prototype for now.
+- [ ] Set the real letter-check address (`VERIFY_URL`). It uses the platform prototype for now. **Sign in** (`SIGN_IN_URL`) opens the platform's sign-in page; change it if the platform moves.
 - [ ] Add article links for the three statistics (`STAT_SOURCES`). Check the figures against them.
 - [ ] Get approval to show McGeorge Consulting Ltd in public sample screens.
 - [ ] Add WorkMerate's LinkedIn address, then its icon in the footer.

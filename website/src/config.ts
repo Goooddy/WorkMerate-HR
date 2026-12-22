@@ -7,8 +7,8 @@ export const parent = (path = '/') => PARENT_SITE + path
 /** Where the product pages live. Keep this path when the pages move onto the parent site. */
 export const HR = '/products/hr'
 
-/** TODO: the real app sign-in address (assumed: https://app.workmeraterp.com.ng/hr/sign-in). Until it exists, Sign in opens the clickable platform. */
-export const SIGN_IN_URL = 'https://workmerate-hr.vercel.app'
+/** Sign in opens the platform's own sign-in page. */
+export const SIGN_IN_URL = 'https://workmerate-hr.vercel.app/sign-in'
 
 /** TODO: the real verification address (assumed: https://verify.workmerate.com). Until it exists, the QR code opens the platform's own check page. */
 export const VERIFY_URL = 'https://workmerate-hr.vercel.app/verify/K7Q4PX'
