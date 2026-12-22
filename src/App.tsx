@@ -61,6 +61,8 @@ function FakeApprovers() {
       if (r.type === 'leave' && ['ngozi', 'bala', 'funke'].includes(r.persona) && present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) return true
       // Tolulope's own leave waits for Funke Adeyemi when she is signed in elsewhere (H4 · 16–20).
       if (r.type === 'leave' && r.persona === 'tolulope' && present.some((p) => p.persona === 'funke')) return true
+      // Tax relief claims wait for Ibrahim Musa when they are signed in elsewhere; Ibrahim’s own wait for Chidi Nwosu.
+      if (r.type === 'relief' || r.type === 'rent') return present.some((p) => p.persona === (r.persona === 'ibrahim' ? 'chidi' : 'ibrahim'))
       // Cooperative requests wait for Yetunde Bakare when she is signed in elsewhere (C2, C4).
       if ((r.type === 'cooperative' || r.type === 'withdrawal') && present.some((p) => p.persona === 'yetunde')) return true
       if (r.type === 'leave' && r.persona === 'adebayo' && present.some((p) => p.persona === 'olumide')) return true

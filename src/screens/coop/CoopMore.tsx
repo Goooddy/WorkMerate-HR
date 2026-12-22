@@ -51,7 +51,7 @@ export function ChangeSaving() {
     nav('/cooperative', { replace: true })
   }
   return (
-    <Page title="Change monthly saving" back="/cooperative" backLabel="Cooperative" section="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to the cooperative</Btn>}>
+    <Page title="Change monthly saving" back="/cooperative" backLabel="Cooperative" section="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to the cooperative</Btn>}>
       <h2 className="h4">Now</h2>
       <Details variant="stacked-boxed" rows={[['Monthly saving', <span className="num">{n0(c.monthly)} · since {c.since}</span>]]} />
       <Field label="New monthly saving" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => { setV(groupDigits(x)); setTried(false) }}
@@ -129,7 +129,7 @@ export function Borrow() {
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" section="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to my guarantors</Btn>}>
+    <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" section="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to my guarantors</Btn>}>
       <Details variant="stacked-boxed" rows={[['You can borrow', <span className="num">Up to {n0(maxBorrow)} · twice your savings</span>]]} />
       <div className="form-grid">
         <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setTried(false) }}
@@ -161,7 +161,7 @@ export function JoinCoop() {
   const mobile = useIsMobile()
   if (!full || c) return <Navigate to="/cooperative" replace />
   return (
-    <Page title="Cooperative" back={mobile ? '/me' : '/loans'} backLabel={mobile ? 'Me' : 'Loans & cooperative'} section="Loans & cooperative" width="narrow" heading="McGeorge Staff Cooperative" sub="102 members · run by staff, for staff" dTitle="Loans & cooperative" dSub="">
+    <Page title="Cooperative" back={mobile ? '/me' : '/loans'} backLabel={mobile ? 'Me' : 'Loans & Cooperative'} section="Loans & Cooperative" width="narrow" heading="McGeorge Staff Cooperative" sub="102 members · run by staff, for staff" dTitle="Loans & Cooperative" dSub="">
       {!mobile && <div className="stack g2xs"><h2 className="h3">McGeorge Staff Cooperative</h2><p className="body c2">102 members · run by staff, for staff</p></div>}
       <div className={mobile ? 'list card flush' : 'card list flush checks'}>
         <Row leadPlain={mobile} lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Select an amount from ₦5,000 to ₦100,000 a month." />
@@ -200,7 +200,7 @@ export function JoinForm() {
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Join the cooperative" back="/cooperative/join" backLabel="Cooperative" section="Loans & cooperative" width="form" bar={<Btn block onClick={send} disabled={!agree || !signed}>Send to the cooperative</Btn>}>
+    <Page title="Join the cooperative" back="/cooperative/join" backLabel="Cooperative" section="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={!agree || !signed}>Send to the cooperative</Btn>}>
       <Field label="How much to save each month?" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => setV(groupDigits(x))}
         help="₦5,000 to ₦100,000. You can change it once a quarter." error={tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : undefined} />
       <Details variant="stacked-boxed" rows={[['First deduction', 'January 2027 pay'], ['Joining fee', <span className="num">₦2,000 · once, with your first deduction</span>], ['Paid to', 'McGeorge Staff Cooperative']]} />

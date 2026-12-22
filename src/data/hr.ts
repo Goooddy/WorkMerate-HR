@@ -384,7 +384,7 @@ export const HR_APPROVALS: HrItem[] = [
   },
   {
     id: 'memo-087', group: 'Memos', who: 'Zainab Ibrahim', initials: 'ZI', role: 'Customer service supervisor · Operations', toMd: true,
-    line: 'Memo · Temporary staff for December', date: '04/12', topTitle: 'Memo', status: 'Waiting on you', blocks: [],
+    line: 'Memo · Temporary staff for December', date: '04/12', topTitle: 'Internal Memo', status: 'Waiting on you', blocks: [],
     approveLabel: 'Approve', rejectLabel: 'Return', rejectWord: 'returned',
     approve: { title: 'Approve and sign', text: 'You’re approving “Temporary staff for December” (₦195,000.00). It goes to Adebayo Okafor (MD) next.', label: 'Add a minute', value: 'Supported. Within the 2026 budget for temporary staff.', button: 'Approve and sign' },
     reject: { title: 'Return for correction', text: 'The memo goes back to Zainab Ibrahim to fix. It comes back to you when she sends it again.', label: 'What needs fixing?', required: true, value: 'Please confirm the agency checks references before the officer starts.', button: 'Return to sender' },
@@ -527,7 +527,7 @@ export const HR_PAGES: [string, string, string, string][] = [
   ['Dashboard', '/hr', 'HR manager', 'home'],
   ['Approvals', '/hr/approvals', 'HR manager', 'waiting approve record'],
   ['My tasks', '/hr/tasks', 'HR manager', 'to do'],
-  ['Memos', '/hr/memos', 'HR manager', 'memo circular inbox sent'],
+  ['Memos', '/hr/memos', 'HR manager', 'internal memos memo circular inbox sent'],
   ['Staff', '/hr/staff', 'People', 'directory employees'],
   ['Contracts', '/hr/staff/contracts', 'People', 'contract probation permanent fixed term notice renew'],
   ['Recruitment', '/hr/recruitment', 'People', 'jobs hiring requisition offer'],

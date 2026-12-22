@@ -93,7 +93,7 @@ export function HodMemos() {
   const to = (id: string) => (id === '087' && all.find((m) => m.id === id)?.status === 'Waiting on you' ? '/hod/approvals/memo-087' : `/hod/memos/${id}`)
   if (mobile) {
     return (
-      <Page title="Memos" tab noHeading>
+      <Page title="Internal Memos" tab noHeading>
         {tabs}
         {filters}
         {loading ? <Skeleton lines={4} /> : rows.length === 0 ? <div className="card">{empty}</div> : (
@@ -103,7 +103,7 @@ export function HodMemos() {
     )
   }
   return (
-    <Page title="Memos" sub="HR memos sent to you or through you, and the memos your requests created.">
+    <Page title="Internal Memos" sub="HR memos sent to you or through you, and the memos your requests created.">
       {tabs}
       {filters}
       {loading ? <Skeleton lines={4} kind="table" /> : rows.length === 0 ? <div className="card">{empty}</div> : (
@@ -156,7 +156,7 @@ export function HodMemo() {
     </div>
   )
   return (
-    <Page title={isHr ? 'HR memo' : 'Memo'} back="/hod/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Internal Memo" back="/hod/memos" backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm">
         {isHr ? <Badge tone={confirmed ? 'success' : 'warning'}>{confirmed ? `Confirmed on ${confirmed}` : 'Please confirm by 11/12/2026'}</Badge> : <Badge tone={m.tone}>{m.status}</Badge>}
         <h1 className="h2">{m.title}</h1>

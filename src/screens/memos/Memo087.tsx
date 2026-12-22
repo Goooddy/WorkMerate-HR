@@ -83,7 +83,7 @@ export function MemoDoc({ badge, log }: { badge: ReactNode; log?: MemoEvent[] })
       <div className="stack gsm">
         <div className="row gsm wrap-row">
           <span className="small c2 num">{MEMO_087.ref}</span>
-          <Badge tone="" dot={false} icon={<LockIcon />}>Internal</Badge>
+          <Badge tone="" dot={false} icon={<LockIcon />}>Internal Memo</Badge>
           {badge}
         </div>
         <h1 className="h2">{MEMO_087.title}</h1>
@@ -223,7 +223,7 @@ export function Memo087Page({ from }: { from: 'hr' | 'hod' | 'md' | 'me' }) {
     toast('Sent again. It goes to Bala Usman first.')
   }
   return (
-    <Page title="Memo" dTitle={MEMO_087.title} noHeading back={BACK[from][0]} backLabel={BACK[from][1]} bare>
+    <Page title="Internal Memo" dTitle={MEMO_087.title} noHeading back={BACK[from][0]} backLabel={BACK[from][1]} bare>
       {m.step === 'signed' && <Alert tone="success" title={`Approved and signed · ${MEMO_087.ref}`}>The signed memo is filed in HR › Memos and in Zainab Ibrahim’s staff file.</Alert>}
       {m.step === 'rejected' && m.last?.text && <Alert tone="error" title={`${m.last.who} didn’t approve this memo`}>{m.last.text}</Alert>}
       {mine && (

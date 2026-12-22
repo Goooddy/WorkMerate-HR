@@ -428,7 +428,7 @@ function HrMemoPage({ fromHome }: { fromHome: boolean }) {
     </>
   )
   return (
-    <Page title="Memo" dTitle={HR_MEMO_087.title} noHeading back={fromHome ? '/hr' : '/hr/approvals'} backLabel={fromHome ? 'Dashboard' : 'Approvals'} bare
+    <Page title="Internal Memo" dTitle={HR_MEMO_087.title} noHeading back={fromHome ? '/hr' : '/hr/approvals'} backLabel={fromHome ? 'Dashboard' : 'Approvals'} bare
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
       {offline && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can act on this memo again when you’re back online.</Alert>}
       <div className="memo-grid">

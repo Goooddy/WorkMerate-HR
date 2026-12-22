@@ -41,7 +41,7 @@ const PAGES: [string, string, string, string?, string?][] = [
   ['Contribution passport', '/passport', 'My pay', 'pension NHF PAYE contributions'],
   ['Letters', '/letters', 'My file', 'employment letter certificate'],
   ['Request a letter', '/requests/new/letter', 'My file', 'employment letter embassy visa bank'],
-  ['Memos', '/memos', 'My file', 'circulars memo'],
+  ['Memos', '/memos', 'My file', 'circulars internal memos'],
   ['Documents', '/me/documents', 'My file', 'certificates upload id'],
   ['Me', '/me', 'My profile', 'profile account'],
   ['Personal details', '/me/details', 'My profile', 'phone address next of kin email'],
@@ -139,7 +139,7 @@ function payHits(has: (h: string) => boolean): Hit[] {
 /** MD (M1 · 11): people, approvals waiting on him, memos, and the MD pages. */
 const MD_PAGES: [string, string, string, string][] = [
   ['Approvals', '/md/approvals', 'MD', 'second approval waiting done'],
-  ['Memos', '/md/memos', 'MD', 'sign circular'],
+  ['Memos', '/md/memos', 'MD', 'sign circular internal memos'],
   ['Compliance', '/md/compliance', 'Company', 'NHF PAYE pension NSITF certificate remittance'],
   ['Tender packs', '/md/tender-packs', 'Company', 'FCT water board'],
   ['Reports', '/md/reports', 'Company', 'payroll cost'],
