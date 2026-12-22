@@ -103,7 +103,7 @@ export const admin: PortalDef = {
   acts: {
     '*|Users': '~/users', '*|Roles': '~/roles', '*|Approval rules': '~/approval-rules', '*|Letters and memos': '~/templates', '*|Registry numbers': '~/templates?tab=Registry numbers', '*|Company structure': '~/structure',
     '*|Employer profile': '~/profile', '*|Leave and holidays': '~/leave', '*|Statutory': '~/statutory', '*|Company rules': '~/company-rules', '*|Group companies': '~/group', '*|Plan and billing': '~/plan', '*|Data protection': '~/data-protection', '*|Audit log': '~/audit',
-    'A0.04|Approval rules › Staff loan': '~/approval-rules/staff-loan', 'A0.04|Company rules › Loan limit': '~/company-rules', 'A0.04|Memo templates › Loan request': '~/templates?tab=Memo templates',
+    'A0.04|Approval rules › Staff loan': '~/approval-rules/staff-loan', 'A0.04|Company rules › Loan approval': '~/company-rules', 'A0.04|Memo templates › Loan request': '~/templates?tab=Memo templates',
     '*|Invite someone': '~/users/invite', '*|Funke Adeyemi': '~/users/funke', '*|Ngozi Eze': '~/users/ngozi', '*|Hauwa Sani': '~/users/hauwa', '*|Yetunde Bakare': '~/users/yetunde', '*|Oluwaseun Adebayo': '~/users/auditor', '*|Emeka Obi': '~/users?tab=Invited', '*|Peter Okon': '~/users/peter',
     'A1.22|Emeka Obi': 'toast:Emeka Obi · MCG-0266 · invited to his personal email on 26/11/2026.', 'A1.23|Emeka Obi': 'toast:Emeka Obi · MCG-0266 · invite sent again on 03/12/2026.',
     'A1.22|Resend invite': '@A1.23', 'A1.22|Cancel invite': (api) => { api.app.setFlag('admin:invite', 'gone'); api.toast('Invite to Emeka Obi cancelled. The link no longer works.'); api.nav('/hr/settings/users') },
@@ -158,7 +158,7 @@ export const admin: PortalDef = {
     if (f === 'A0.02') {
       const waiting = users(api).filter((r) => is(r, 'Waiting')).length
       const q = (api.vals['Search settings'] ?? '').trim().toLowerCase()
-      const extra: Block[] = q.length > 1 ? [{ t: 'Approval rules › Staff loan', s: 'Line manager → HR manager → MD · changed 03/12/2026', icon: 'ArrowsDownUp' }, { t: 'Company rules › Loan limit', s: 'Staff loan above ₦1,000,000 also goes to Adebayo Okafor (MD) · set by the MD, view only', icon: 'Flag' }, { t: 'Memo templates › Loan request', s: 'Used for staff loans and salary advances', icon: 'NotePencil' }].filter((r) => `${r.t} ${r.s}`.toLowerCase().includes(q)).map((r): Block => ({ k: 'list', rows: [r] })) : []
+      const extra: Block[] = q.length > 1 ? [{ t: 'Approval rules › Staff loan', s: 'Line manager → HR manager → MD · changed 03/12/2026', icon: 'ArrowsDownUp' }, { t: 'Company rules › Loan approval', s: 'Staff loans and salary advances also go to Adebayo Okafor (MD), any amount · set by the MD, view only', icon: 'Flag' }, { t: 'Memo templates › Loan request', s: 'Used for staff loans and salary advances', icon: 'NotePencil' }].filter((r) => `${r.t} ${r.s}`.toLowerCase().includes(q)).map((r): Block => ({ k: 'list', rows: [r] })) : []
       body((b) => b.k === 'list' ? { ...b, rows: b.rows.map((r) => r.t === 'Users' ? { ...r, s: `207 people can sign in${waiting ? ` · ${waiting} waiting for the MD` : ''}` } : r) } : b)
       const search: Block = { k: 'field', l: 'Search settings', v: 'Users, loans, templates…' }
       if (!q) side = { ...side, body: [search, ...side.body] }

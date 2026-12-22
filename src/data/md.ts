@@ -338,7 +338,8 @@ export const MD_SECOND = [
   ['Statutory payments', 'Chidi Nwosu (finance controller)'],
 ]
 export const MD_LIMITS = (oneOff: string, to: string) => [
-  ['Staff loan above ₦1,000,000', 'Also goes to Adebayo Okafor (MD)'],
+  ['Staff loans and salary advances', 'Also go to Adebayo Okafor (MD), any amount'],
+  ['Staff loan', 'Not allowed above ₦1,000,000'],
   ['Salary advance', 'Not allowed above one month’s pay'],
   ['Overtime above 40 hours in a month', 'Also goes to Funke Adeyemi (HR)'],
   ['Offer outside the pay band', 'Also goes to Adebayo Okafor (MD), any amount'],
