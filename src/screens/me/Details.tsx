@@ -7,6 +7,7 @@ import { Alert, Btn, Details, Field, Select } from '../../components/ui'
 import { ResultHead } from '../common'
 import { hrDecision } from '../hr/state'
 import { useApp } from '../../store/app'
+import { outcomeFor } from '../../data/requests'
 import type { PersonaId } from '../../data/people'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 
@@ -38,18 +39,25 @@ const NEW_PHONE = '+234 812 334 9020'
 const maskPhone = (p: string) => p.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')
 /** Funke's decision on Halima's phone change (HR approvals ph-halima), seen on her side as E8 · 35 / 36. */
 function usePhoneDecision() {
-  const { s, pflag } = useApp()
+  const { s, person } = useApp()
+  const r = useDetailsReq()
+  if (r) return r.status === 'approved' || r.status === 'rejected' ? { status: r.status, text: r.rejectReason, phone: String(r.data?.phone), isPhone: r.data?.phone !== person.phone, summary: String(r.data?.summary) } : undefined
   const d = s.persona === 'halima' ? hrDecision(s, 'ph-halima') : undefined
-  const phone = pflag<{ phone?: string }>('detailsChange')?.phone ?? NEW_PHONE
-  return d && (d.status === 'approved' || d.status === 'rejected') ? { ...d, phone } : undefined
+  return d && (d.status === 'approved' || d.status === 'rejected') ? { status: d.status, text: d.text, phone: NEW_PHONE, isPhone: true, summary: '' } : undefined
+}
+/** The last change this person asked HR for. */
+function useDetailsReq() {
+  const { s } = useApp()
+  return s.requests.find((x) => x.persona === s.persona && x.data?.kind === 'personal' && x.status !== 'cancelled')
 }
 
 export function PersonalDetails() {
-  const { s, person, pflag } = useApp()
+  const { s, person } = useApp()
   const i = INFO[s.persona]
   const [show, setShow] = useState(false)
   const phoneDec = usePhoneDecision()
-  const pending = phoneDec ? undefined : pflag<{ phone?: string; summary: string }>('detailsChange')
+  const req = useDetailsReq()
+  const pending = req?.status === 'waiting' ? { summary: String(req.data?.summary) } : undefined
   return (
     <Page title="Personal details" back="/me" backLabel="Me" width="narrow">
       <div className="stack gsm">
@@ -57,7 +65,7 @@ export function PersonalDetails() {
         <Details variant="stacked-boxed" rows={[
           ['Full name', `${person.first} ${person.last}`],
           ['Date of birth', <span className="row gsm"><span className="num">{show ? i.dob : `••/••/${i.dob.slice(6)}`}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
-          ['Phone', <span className="num">{phoneDec?.status === 'approved' ? maskPhone(phoneDec.phone) : person.phoneMasked}</span>],
+          ['Phone', <span className="num">{phoneDec?.status === 'approved' && phoneDec.isPhone ? maskPhone(phoneDec.phone) : person.phoneMasked}</span>],
           ['Personal email', person.personalEmail],
           ['Home address', i.address],
           ['State you live in', `${i.state} · your income tax (PAYE) goes here`],
@@ -68,8 +76,8 @@ export function PersonalDetails() {
         <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{i.kinPhone}</span>]]} />
       </div>
       {phoneDec && (phoneDec.status === 'approved'
-        ? <Alert tone="success" title="Phone number updated" action={<Btn v="secondary" size="sm" to="/me/details/phone">See details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title="Phone number not changed" action={<Btn v="secondary" size="sm" to="/me/details/phone">See why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
+        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">See details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">See why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
       {pending
         ? <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} is waiting for HR. Your record stays the same until they approve it.</Alert>
         : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
@@ -83,6 +91,16 @@ export function PhoneOutcome() {
   const { person } = useApp()
   const d = usePhoneDecision()
   if (!d) return <Navigate to="/me/details" replace />
+  if (!d.isPhone) {
+    const ok = d.status === 'approved'
+    return (
+      <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
+        <ResultHead tone={ok ? 'success' : 'error'} icon={ok ? <CheckCircleIcon /> : <XCircleIcon />} title={ok ? 'Details updated' : 'Details not changed'}>{ok ? 'Funke Adeyemi (HR) approved your change.' : 'Your record stays the same. Funke Adeyemi (HR) gave a reason.'}</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Change', d.summary], !ok && ['Funke’s reason', d.text]]} />
+        <Btn block to="/me">Back to My profile</Btn>
+      </Page>
+    )
+  }
   if (d.status === 'approved') {
     return (
       <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
@@ -105,7 +123,7 @@ export function PhoneOutcome() {
 }
 
 export function ChangeDetails() {
-  const { s, person, setPflag, setFlag, toast } = useApp()
+  const { s, person, addRequest, setFlag, toast } = useApp()
   const nav = useNavigate()
   const i = INFO[s.persona]
   const [phone, setPhone] = useState(person.phone)
@@ -129,7 +147,16 @@ export function ChangeDetails() {
       (kin !== i.kin || kinPhone !== i.kinPhoneFull) && 'Next of kin change',
     ].filter(Boolean) as string[]
     if (!changed.length) { toast('Nothing has changed yet.'); return }
-    setPflag('detailsChange', { phone, summary: changed.join(' and ') })
+    const summary = changed.join(' and ')
+    addRequest({
+      id: 'DC-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/details',
+      rejectReason: 'We couldn’t reach you on the new number. Call HR on +234 700 626 4367, then send it again.',
+      data: { kind: 'personal', phone, summary, autoDecide: outcomeFor(s.persona), changes: [
+        ...(phone !== person.phone ? [['New phone number', phone]] : []),
+        ...(street !== i.street || lga !== i.lga || state !== i.state ? [['New address', `${street}, ${lga}, ${state} State`]] : []),
+        ...(kin !== i.kin || kinPhone !== i.kinPhoneFull ? [['Next of kin', `${kin} · ${kinPhone}`]] : []),
+      ] },
+    })
     // Sending again after HR said no puts it back in Funke's Approvals.
     if (s.persona === 'halima' && hrDecision(s, 'ph-halima')?.status === 'rejected') setFlag('hr:dec:ph-halima', undefined)
     toast('Sent to HR. We’ll text you when it’s approved.')

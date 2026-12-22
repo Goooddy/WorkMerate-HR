@@ -102,33 +102,3 @@ export function HodRouting() {
   }, [pathname, account, s.signedIn, s.flags.space, setFlag])
   return null
 }
-
-const OUTCOMES: Record<string, { to: string; text: Record<string, string> }> = {
-  probation: { to: '/hod/probation/outcome', text: { approved: 'Peace Uche is confirmed.', rejected: 'Probation review sent back to you.', returned: 'Probation review sent back to you.' } },
-  requisition: { to: '/hod/hiring/outcome', text: { approved: 'Job requisition approved.', rejected: 'Requisition not approved.', returned: 'Requisition sent back to you.' } },
-  appraisal: { to: '/hod/performance/outcome', text: { approved: 'Appraisals are final.', rejected: 'HR changed one rating.', returned: 'Appraisals are final.' } },
-  transfer: { to: '/hod/performance/transfer/outcome', text: { approved: 'Transfer approved.', rejected: 'Transfer not approved.', returned: 'Transfer approved.' } },
-}
-// Probation reviews and appraisals have no "not approved": HR sends them back or changes a rating.
-const PROB_OUT: Record<string, string> = { approved: 'approved', rejected: 'returned', returned: 'returned' }
-
-/** Stands in for HR and the MD: what the head of department sends is decided about 20 seconds later. */
-export function HodFakeApprovers() {
-  const { s, account, toast, setFlag } = useApp()
-  const nav = useNavigate()
-  useEffect(() => {
-    if (account?.role !== 'hod') return
-    const timers = Object.keys(OUTCOMES).map((key) => {
-      const x = hodGet<Sent>(s, 'sent:' + key)
-      if (!x || x.decideAt <= Date.now()) return undefined
-      return setTimeout(() => {
-        const o = account.outcome ?? 'approved'
-        const word = key === 'probation' ? PROB_OUT[o] : o
-        setFlag(`hod:${s.accountEmail}:tick`, Date.now())
-        toast({ text: OUTCOMES[key].text[word], action: { label: 'View', onClick: () => nav(OUTCOMES[key].to) } })
-      }, x.decideAt - Date.now())
-    })
-    return () => timers.forEach((t) => t && clearTimeout(t))
-  }, [s.flags, s.accountEmail, account, toast, setFlag, nav, s])
-  return null
-}

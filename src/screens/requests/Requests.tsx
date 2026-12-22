@@ -10,7 +10,7 @@ import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, Tabs, TextLink
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
-import { APPROVALS } from '../../data/hod'
+import { holderOf } from '../../data/live'
 import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { LeaveStatus } from '../leave/Leave'
@@ -163,15 +163,14 @@ function useDecideOnView(r?: Req) {
   const { updateRequest, s } = useApp()
   const present = usePresence()
   const known = usePresenceKnown()
-  // When the head of department who decides this is signed in on another device, leave it to them.
-  const owner = r && APPROVALS.find((a) => a.reqId === r.id)?.owner
-  const approverHere = !!owner && !r?.data?.managerApproved && present.some((p) => p.persona === owner)
+  // When whoever has it now is signed in, leave it to them.
+  const approverHere = !!r && holderOf(r).some((x) => present.some((p) => p.persona === x))
   useEffect(() => {
     if (!r || r.status !== 'waiting' || !r.data?.decideOnView) return
-    if (!r.data.autoDecide && !approverHere && (known || !owner)) {
+    if (!r.data.autoDecide && !approverHere && known) {
       updateRequest(r.id, { data: { ...r.data, autoDecide: outcomeFor(s.persona), decideAt: Date.now() + DECIDE_AFTER } })
     }
-  }, [r, updateRequest, s.persona, approverHere, known, owner])
+  }, [r, updateRequest, s.persona, approverHere, known])
 }
 
 export function RequestDetail() {
@@ -208,7 +207,7 @@ function GenericStatus({ r }: { r: Req }) {
       </ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Request', <span className="num">{r.id}</span>], ['Details', <span className="num">{r.sub}</span>], ['Sent', <span className="num">{r.created}</span>],
-        r.status === 'rejected' && ['Reason', r.rejectReason], r.status === 'returned' && ['What to fix', r.returnReason],
+        r.status === 'rejected' && ['Reason', r.rejectReason], r.status === 'returned' && ['What to fix', r.returnReason], !!r.data?.reply && ['Funke Adeyemi (HR) replied', String(r.data.reply)],
       ]} />
       <Btn block v="secondary" to="/requests">Back to Requests</Btn>
     </Page>
@@ -221,7 +220,7 @@ function BankStatus({ r }: { r: Req }) {
   const nav = useNavigate()
   const mobile = useIsMobile()
   // older saved demo data has no bank details on the seeded request
-  const d = { from: 'GTBank ••••4412', to: 'Access Bank ••••7781', name: 'HALIMA BELLO', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026, 10:15', wrongName: 'HALIMA B. MUSA', ...(r.data ?? {}) }
+  const d = { from: 'GTBank ••••4412', to: 'Access Bank ••••7781', name: 'HALIMA BELLO', sentAt: '02/12/2026, 19:42', hrChecked: 'Funke Adeyemi · 03/12/2026, 10:15', wrongName: 'HALIMA B. MUSA', ...(r.data ?? {}) } as Record<string, string>
   const from = String(d.from), to = String(d.to), toBank = to.split(' ••••')[0]
   if (r.status === 'approved') {
     return (
@@ -242,7 +241,7 @@ function BankStatus({ r }: { r: Req }) {
             the earlier name-mismatch screen stays (no Figma frame for that case any more: RESERVATIONS #231). */}
         {byHr ? (
           <Details variant="stacked-boxed" rows={[
-            ['Why', `The account name at ${toBank} is “${String(d.wrongName)}”. It doesn’t match your HR record, “${person.first} ${person.last}”.`],
+            ['Why', d.decidedBy === 'hr' && r.rejectReason ? r.rejectReason : `The account name at ${toBank} is “${String(d.wrongName)}”. It doesn’t match your HR record, “${person.first} ${person.last}”.`],
             ['What to do', 'Bring your ID to HR to update your name, or use an account in your record name.'],
           ]} />
         ) : (
@@ -268,7 +267,7 @@ function BankStatus({ r }: { r: Req }) {
     toast({ text: 'Bank change cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: d }) })
     nav('/me')
   }
-  const hr = !!d.hrChecked
+  const hr = !!d.hrChecked || d.stage === 'md'
   return (
     <Page title="Bank account" back="/me" backLabel="My profile" width="narrow">
       <div className="stack g2xs">
@@ -277,7 +276,7 @@ function BankStatus({ r }: { r: Req }) {
       </div>
       <Timeline items={[
         { title: 'You sent it', sub: 'Confirmed with the code on your phone', state: 'done' },
-        { title: hr ? 'HR checked it' : 'HR checks it', sub: hr ? String(d.hrChecked) : 'Funke Adeyemi', state: hr ? 'done' : 'now' },
+        { title: hr ? 'HR checked it' : 'HR checks it', sub: hr ? String(d.hrChecked ?? 'Funke Adeyemi') : 'Funke Adeyemi', state: hr ? 'done' : 'now' },
         { title: 'Second approval', sub: hr ? 'Waiting for Adebayo Okafor (MD)' : 'Adebayo Okafor (MD)', state: hr ? 'now' : 'todo' },
         { title: 'Used from your next pay', sub: 'December 2026 pay, if approved by 15/12/2026', state: 'todo' },
       ]} />

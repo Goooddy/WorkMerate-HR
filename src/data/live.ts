@@ -21,7 +21,7 @@ const His = (p: PersonaId) => (HE.includes(p) ? 'His' : 'Her')
 
 const ZAINAB = 'Zainab Ibrahim'
 /** Zainab is the only guarantor with a login; the others are answered for. */
-export const asksZainab = (r: Req) => ((r.data?.guarantors as string[]) ?? [r.data?.g1, r.data?.g2]).includes(ZAINAB)
+export const asksZainab = (r: Req) => r.data?.guarantorAccepted !== ZAINAB && ((r.data?.guarantors as string[]) ?? [r.data?.g1, r.data?.g2]).includes(ZAINAB)
 
 const ORDER = (r: Req): Step[] => {
   const d = r.data ?? {}
@@ -92,10 +92,18 @@ export function decideStep(r: Req, status: 'approved' | 'rejected' | 'returned',
   const done: ReqStatus = r.type === 'letter' || r.type === 'question' || r.type === 'concern' ? 'done' : 'approved'
   return { status: done, decidedAt: 'Just now', sub: tail(r.sub, done === 'done' ? (r.type === 'letter' ? 'issued' : 'answered') : 'approved'), data }
 }
+/** The stand-in's answer to the whole request, when nobody who decides it is signed in. */
+export function standIn(r: Req, outcome: ReqStatus): Partial<Req> {
+  if ((outcome === 'approved' || outcome === 'done') && chainOf(r).length) {
+    const p = passTo(r)
+    if (p.status && p.status !== 'waiting') return p
+  }
+  return { status: outcome, decidedAt: 'Just now', data: { ...r.data, autoDecide: undefined, decideAt: undefined } }
+}
 /** Stands in for the people before `until`, so the request reaches someone who is really signed in. */
-export function passTo(r: Req, until: Step): Partial<Req> {
+export function passTo(r: Req, until?: Step): Partial<Req> {
   let cur = r, p: Partial<Req> = {}
-  for (let i = 0; i < 5 && stageOf(cur) !== until; i++) {
+  for (let i = 0; i < 6 && cur.status === 'waiting' && (!until || stageOf(cur) !== until); i++) {
     const p2 = decideStep(cur, 'approved', holdersOf(cur, stageOf(cur)!)[0] ?? 'zainab')
     p = { ...p, ...p2 }; cur = { ...cur, ...p2 }
   }
@@ -115,7 +123,7 @@ interface Said { what: string; line: string; head: [string, string, string]; row
 function said(r: Req): Said {
   const d = r.data ?? {}, p = r.persona
   const sent = String(d.sentAt ?? r.created)
-  const row = (...x: ([string, unknown] | false | undefined | '')[]) => x.filter((y): y is [string, unknown] => !!y && y[1] !== undefined && y[1] !== '').map(([a, b]) => [a, String(b)] as [string, string])
+  const row = (...x: unknown[]) => (x as ([string, unknown] | false | undefined)[]).filter((y): y is [string, unknown] => !!y && y[1] !== undefined && y[1] !== '').map(([a, b]) => [a, String(b)] as [string, string])
   switch (r.type) {
     case 'leave': {
       const kind = LEAVE[String(d.kind)] ?? 'Leave'
@@ -137,6 +145,7 @@ function said(r: Req): Said {
     case 'letter':
       return { what: r.title, line: r.title, head: ['Letter', r.title, r.sub.replace(/ · with HR$/i, '')], rows: row(['For', d.purpose === 'Something else' ? d.other : d.purpose], ['Addressed to', d.addressedTo], ['Shows salary', d.salary === true ? 'Yes' : undefined], ['Asked', sent]) }
     case 'details':
+      if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...((d.changes as [string, string][] | undefined) ?? []), ['Asked', sent]) }
       return { what: d.kind === 'hmo' ? 'HMO family request' : r.title, line: `${r.title} · ${r.sub.split(' · ')[0]}`, head: [r.title, d.kind === 'hmo' ? String(d.name) : r.sub.split(' · ')[0], d.kind === 'hmo' ? `${d.who} · Hygeia HMO Silver` : 'Staff record'],
         rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Asked', sent]) }
     case 'question':
@@ -170,7 +179,8 @@ const STORY = new Set(initialRequests().map((r) => r.id))
 const TWIN: Record<string, (r: Req) => boolean> = {
   'lv-halima': (r) => r.persona === 'halima' && r.type === 'leave', 'lv-tolulope': (r) => r.persona === 'tolulope' && r.type === 'leave', 'lv-chiamaka': (r) => r.persona === 'chiamaka' && r.type === 'leave',
   'tc-halima': (r) => r.persona === 'halima' && r.type === 'correction', 'ot-halima': (r) => r.persona === 'halima' && r.type === 'overtime',
-  'car-halima': (r) => r.persona === 'halima' && r.data?.kind === 'car', 'hmo-halima': (r) => r.persona === 'halima' && r.data?.kind === 'hmo', 'ben-halima': (r) => r.persona === 'halima' && r.type === 'details' && r.data?.kind !== 'hmo',
+  'car-halima': (r) => r.persona === 'halima' && r.data?.kind === 'car', 'hmo-halima': (r) => r.persona === 'halima' && r.data?.kind === 'hmo', 'ben-halima': (r) => r.persona === 'halima' && r.data?.kind === 'beneficiaries',
+  'ph-halima': (r) => r.persona === 'halima' && r.data?.kind === 'personal',
   'rs-tunde': (r) => r.persona === 'tunde' && r.data?.kind === 'resign',
 }
 /** A sample item steps aside once its person has really asked for the same kind of thing. */
@@ -222,7 +232,8 @@ const followUp = (r: Req) => r.status === 'approved' && !STORY.has(r.id) && !!r.
 export function hrItem(r: Req): HrItem {
   const { p, first, what, s, after, ask, yes, no, noReject } = words(r, chainOf(r).includes('hr') ? 'hr' : 'manager')
   const base = { id: r.id, reqId: r.id, who: fullName(p), initials: PEOPLE[p].initials, role: roleOf(p), date: 'Today', at: '07/12/2026, 10:30' }
-  const rec = r.status !== 'waiting' || (r.type === 'leave' && managerOf(p) !== 'funke' && r.data?.kind !== 'maternity')
+  // Approved by someone else already: HR only records it, books it or starts the clearance.
+  const rec = !chainOf(r).includes('hr') && managerOf(p) !== 'funke'
   if (r.type === 'leave' && r.data?.kind !== 'maternity') {
     const t = template(HR_APPROVALS, r, [short(r.data?.from), String(r.data?.to), String(r.data?.cover)])
     if (t) return { ...t, ...base }
@@ -272,8 +283,8 @@ export const mdLive = (s: State, me: PersonaId): Req[] => s.requests.filter((r) 
   // Funke sent Kunle's appeal on herself: it has its own page (M22).
   return !(ownPage(r) && dec(s, 'appeal-kunle'))
 })
-export function mdItem(r: Req): MdItem {
-  const step = SUPER.includes(managerOf(r.persona)!) && stageOf(r) === 'manager' ? 'manager' : 'md'
+export function mdItem(r: Req, at?: Step): MdItem {
+  const step = at ?? (chainOf(r).includes('md') ? 'md' : 'manager')
   const { p, first, what, s, after, yes, no, noReject, ask } = words(r, step)
   const appeal = r.data?.kind === 'appeal'
   const doneHead = ask ? 'Reply sent' : appeal ? 'Appeal upheld' : `${s.what} approved`
@@ -292,7 +303,7 @@ export function mdItem(r: Req): MdItem {
 /* ---------------- Finance (Chidi Nwosu) and payroll ---------------- */
 export const financeLive = (s: State): Req[] => s.requests.filter((r) => r.status === 'waiting' && holderOf(r).includes('chidi') && !(r.persona === 'ibrahim' && r.type === 'leave'))
 /** The same plain wording, for Chidi's page. */
-export const financeItem = (r: Req) => ({ ...mdItem(r), said: said(r), who: fullName(r.persona), role: roleOf(r.persona), trail: trailRows(r) })
+export const financeItem = (r: Req) => ({ ...mdItem(r, 'finance'), said: said(r), who: fullName(r.persona), role: roleOf(r.persona), trail: trailRows(r) })
 
 /* ---------------- Bell notifications ---------------- */
 export interface LiveNote { id: string; icon: string; title: string; sub: string; time: string; to: string }
@@ -305,10 +316,14 @@ export function hrLiveNotes(s: State): LiveNote[] {
     const r = it.reqId && s.requests.find((x) => x.id === it.reqId)
     if (r && r.data?.trail && !dec(s, it.id) && (r.status === 'waiting' || r.type === 'training') && r.data.managerApproved) out.push({ id: `live-${r.id}-hr`, icon: 'Stamp', title: `${said(r).what} from ${fullName(r.persona)}`, sub: `${PEOPLE[r.persona].manager} approved it · waiting for you`, time: 'Just now', to: `/hr/approvals/${it.id}` })
   }
+  if ((s.flags['rec:offer:khadija'] as { stage?: string } | undefined)?.stage === 'funke') out.push({ id: 'live-offer-khadija', icon: 'Stamp', title: 'Offer memo for Khadija Umar', sub: 'Ngozi Eze approved it · waiting for you', time: 'Just now', to: '/hr/approvals/offer-khadija' })
   for (const r of s.requests) if (r.status === 'waiting' && drawnLetter(s, r)) out.push(note(r, 'hr', '/hr/letters/halima'))
   for (const r of s.requests) if (r.status === 'waiting' && ownPage(r)) out.push(note(r, 'hr', r.id.startsWith('CQ-') ? '/hr/relations/circular/question' : '/hr/relations/kunle/appeal'))
   return out
 }
+
+/** Messages on the anonymous report, both ways: the sender with their code, and the MD. */
+export interface WbLine { by: 'sender' | 'md'; who?: string; text: string }
 
 /** Things people do in their own space that someone else should know about, without a decision to make. */
 export function toldNotes(s: State, me: PersonaId): LiveNote[] {
@@ -338,10 +353,9 @@ export function toldNotes(s: State, me: PersonaId): LiveNote[] {
     if (r.type === 'leave' && r.data?.kind === 'maternity') push(`pay-${r.id}`, 'CheckCircle', `${fullName(r.persona)}’s maternity leave is recorded`, 'Full pay for 16 weeks', '/payroll/runs')
   }
   if (SUPER.includes(me)) {
-    const w = f.report as { about: string } | undefined
+    const w = f.report as { about: string } | undefined, thread = ((f.wbThread as WbLine[]) ?? []).filter((x) => x.by === 'sender')
     if (w) push('report', 'Warning', 'New anonymous report', `${w.about} · only you can open it`, '/md/people/wb')
-    const reps = (f.reportReplies as string[]) ?? []
-    if (reps.length) push('report-' + reps.length, 'ChatText', 'New reply on an anonymous report', reps[reps.length - 1], '/md/people/wb')
+    if (thread.length) push('report-' + thread.length, 'ChatText', 'New reply on an anonymous report', thread[thread.length - 1].text, '/md/people/wb')
   }
   return out
 }
@@ -349,6 +363,8 @@ export function toldNotes(s: State, me: PersonaId): LiveNote[] {
 export const SENT_TO_HR: Record<string, { title: string; hr: string }> = {
   probation: { title: 'Ngozi Eze sent Peace Uche’s probation review', hr: 'prob-peace' }, requisition: { title: 'Ngozi Eze sent a job requisition', hr: 'req-029' }, transfer: { title: 'A transfer request came in', hr: 'tf-fatima' },
 }
+/** Loans Zainab is asked to guarantee. */
+export const guaranteesFor = (s: State): Req[] => s.requests.filter((r) => r.status === 'waiting' && stageOf(r) === 'guarantor' && asksZainab(r) && r.persona !== 'zainab')
 export function sentNotes(s: State): LiveNote[] {
   const out: LiveNote[] = []
   for (const [k, v] of Object.entries(s.flags)) {

@@ -7,6 +7,7 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS, type Account } from '../../data/people'
 import type { Note } from '../../data/notifications'
+import { financeItem, financeLive, toldNotes, type TrailEntry } from '../../data/live'
 
 export const PAY_SPACE_SUB = 'Pay runs, loans, remittances and journals'
 export const PAY_DECIDE_AFTER = 20000
@@ -160,6 +161,8 @@ export function waitingFor(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): WaitIt
   }
   const push = (key: string, it: Omit<WaitItem, 'key'>) => out.push({ key, ...it })
   if (who === 'chidi') {
+    // Anything from someone's own login that needs Finance.
+    for (const r of financeLive(s)) { const it = financeItem(r); push('req-' + r.id, { what: it.title, sub: it.said.line, from: it.who, fromSub: it.role, amount: it.said.money ? it.said.head[1] : '—', since: '21/12/2026', status: 'Approve', to: `/payroll/approvals/req/${r.id}`, home: it.title, homeSub: it.said.line }) }
     const lv = s.requests.find((r) => r.persona === 'ibrahim' && r.type === 'leave' && r.status === 'waiting')
     if (lv) push('leave', { what: 'Leave · Ibrahim Musa', sub: `${String(lv.data?.kind) === 'annual' ? 'Annual' : 'Leave'} · ${String(lv.data?.from).slice(0, 5)} – ${String(lv.data?.to)} · ${lv.data?.days} working days`, from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '—', since: String(lv.data?.sentAt ?? '18/12/2026').slice(0, 10), status: 'Approve', to: `/payroll/approvals/leave/${lv.id}`, home: 'Leave · Ibrahim Musa', homeSub: `${String(lv.data?.from).slice(0, 5)} – ${String(lv.data?.to)} · ${lv.data?.days} working days` })
     if (flowState(f, 'nhf') === 'chidi') push('nhf', { what: 'Remittance · NHF for November', sub: 'National Housing Fund (NHF) · Federal Mortgage Bank of Nigeria', from: 'Ibrahim Musa', fromSub: 'Payroll officer', amount: '₦640,500.00', since: '21/12/2026', status: 'Approve', to: '/payroll/approvals/nhf', home: 'Remittance · National Housing Fund (NHF) for November', homeSub: '₦640,500.00 to Federal Mortgage Bank of Nigeria · due 25/12' })
@@ -206,6 +209,12 @@ export function doneItems(s: AppState, who: 'ibrahim' | 'chidi' | 'md'): (WaitIt
     leave: ['Leave · Ibrahim Musa', '—'], grade: ['Grade change · Grade 5', '+₦942,400.00 a month'],
   }
   const out: (WaitItem & { tone: string })[] = []
+  if (who === 'chidi') for (const r of s.requests) {
+    const mine = ((r.data?.trail as TrailEntry[] | undefined) ?? []).find((t) => t.by === 'Chidi Nwosu') ?? (r.data?.decidedBy === 'finance' ? { text: r.rejectReason } : undefined)
+    if (!mine || (r.persona === 'ibrahim' && r.type === 'leave')) continue
+    const it = financeItem(r), no = r.status === 'rejected' && r.data?.decidedBy !== 'hr' && r.data?.decidedBy !== 'md'
+    out.push({ key: 'req-' + r.id, what: it.title, sub: mine.text ? `“${mine.text}”` : 'No minute', from: it.who, fromSub: '', amount: it.said.money ? it.said.head[1] : '—', since: '21/12/2026', status: no ? 'Not approved' : 'Approved', tone: no ? 'error' : 'success', to: `/payroll/approvals/req/${r.id}` })
+  }
   for (const k of Object.keys(NAMES)) {
     if (who === 'ibrahim' && k === 'leave') continue
     const st = flowState(f, k)
@@ -235,6 +244,7 @@ export function payNotes(s: AppState): N[] {
     if (!pget(f, 'nhf:paid')) push('pn-chidi-nhf5', { icon: 'Warning', title: 'Reminder: NHF for November is due in 5 days', sub: 'Sent to Ibrahim Musa · 20/12, 08:00', time: '20/12', to: '/payroll/statutory/overdue' }, false)
     return out
   }
+  for (const n of toldNotes(s, 'ibrahim')) push(n.id, n as Omit<Note, 'id'>)
   // Decisions on what Ibrahim sent
   const WORD: Record<string, string> = { run: 'the December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'the NHF remittance', society: 'the society payment', expense: 'Kunle Adebisi’s expense transfer', grade: 'the Grade 5 change' }
   const TO: Record<string, string> = { run: '/payroll/runs/dec', corr: '/payroll/runs/dec/reverse/sent', oneoff: '/payroll/runs/oneoff/sent', settle: '/payroll/runs/leavers/tunde/sent', emeka: '/payroll/loans/emeka/sent', loan: '/payroll/loans/halima/sent', nhf: '/payroll/statutory/nhf/sent', society: '/payroll/cooperative/pay/sent', expense: '/payroll/expenses/kunle/sent', grade: '/payroll/structures/grade5/sent' }

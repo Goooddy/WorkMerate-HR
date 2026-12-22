@@ -13,7 +13,7 @@ import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
 import { mdNotes } from '../md/state'
 import { portalAt, portalOf, type PortalRole } from '../../portal/registry'
-import { decideStep, hodFind, hodItem, hodLive, hodLiveNotes, replaced, toldNotes, transferItem } from '../../data/live'
+import { decideStep, hodFind, hodItem, hodLive, hodLiveNotes, replaced, stageOf, toldNotes, transferItem } from '../../data/live'
 import { portalNotes } from '../../portal/notes'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
@@ -83,11 +83,17 @@ export function useHod() {
       if (status === 'forwarded') return
       for (const x of list) {
         const r = x.reqId ? s.requests.find((y) => y.id === x.reqId) : undefined
-        if (r && r.status === 'waiting') app.updateRequest(r.id, decideStep(r, status, me, text))
+        if (r && r.status === 'waiting' && stageOf(r) === 'manager') app.updateRequest(r.id, decideStep(r, status, me, text))
       }
     },
     /** Send something on to HR or the MD (probation review, requisition, appraisal, transfer). */
-    send: (key: string, data?: Record<string, unknown>) => put('sent:' + key, { at: Date.now(), decideAt: Date.now() + HOD_DECIDE_AFTER, data } satisfies Sent),
+    send: (key: string, data?: Record<string, unknown>) => {
+      const x = { at: Date.now(), decideAt: Date.now() + HOD_DECIDE_AFTER, data } satisfies Sent
+      const id = hrIdOf(key, x)
+      put('sent:' + key, x)
+      // It is new to HR, whatever she decided about an earlier one.
+      if (id && s.flags['hr:dec:' + id]) setFlag('hr:dec:' + id, undefined)
+    },
     sent: (key: string) => get<Sent>('sent:' + key),
     /** 'waiting' until HR or the MD has decided, then this login's outcome */
     stateOf: (key: string) => sentState(s, key, get<Sent>('sent:' + key), outcome),
@@ -153,9 +159,20 @@ export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'me' | Por
   return 'me'
 }
 
+/** Everything new for this person at work, whichever workspace is open: their role's notifications and their own. */
+export function useWorkNotes() {
+  const { s, account } = useApp()
+  const role = account?.role
+  const own = useMemo(() => [...docNotes(s, s.persona), ...notesFor(s)], [s])
+  const work = useMemo(() => (role && role !== 'employee' ? notesIn(s, role) : []), [s, role])
+  return useMemo(() => [...work, ...own], [work, own])
+}
 /** Notifications for the current workspace. */
 export function useNotes() {
   const { s } = useApp()
   const space = useSpace()
+  return notesIn(s, space)
+}
+function notesIn(s: AppState, space: string): (Note & { unread: boolean })[] {
   return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
 }

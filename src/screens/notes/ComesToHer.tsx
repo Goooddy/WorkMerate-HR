@@ -2,8 +2,10 @@
 // query reply (E10 · 01, 07), hearing outcomes (E10 · 02, 08, 19, 20) and appeal (E10 · 13 – 16) for Kunle,
 // guarantor requests for Zainab (E4 · 29, 30 car loan; E5 · 17, 18 cooperative loan),
 // appraisal result (E12 · 02, 06), staff survey (E12 · 04, 08) and transfer (E16 · 01, 02) for Halima.
+import { PEOPLE } from '../../data/people'
+import { decideStep, fullName, guaranteesFor } from '../../data/live'
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, DownloadSimpleIcon, FileTextIcon, HourglassMediumIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, Details, Field, Row, Sheet, Upload } from '../../components/ui'
@@ -157,14 +159,14 @@ export function AppealPage() {
   if (appeal?.status === 'approved') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title={kind === 'warning' ? 'Warning removed' : `${o.title} cancelled`}>Adebayo Okafor agreed with your appeal. {o.removed}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['His minute', 'The hospital note confirms the emergency and Ngozi was told that morning.']]} />
+      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.mdMinute || 'The hospital note confirms the emergency and Ngozi was told that morning.')]]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
   if (appeal?.status === 'rejected') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="error" icon={<XCircleIcon />} title={kind === 'warning' ? 'Warning stays' : `${o.title} stays`}>Adebayo Okafor kept the panel’s decision. {o.stays}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['His minute', 'The note covers 24/11 but not 25/11, when you didn’t call in.'], ['What happens next', 'This decision is final inside McGeorge.']]} />
+      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.decidedBy === 'md' && appeal.rejectReason ? appeal.rejectReason : 'The note covers 24/11 but not 25/11, when you didn’t call in.')], ['What happens next', 'This decision is final inside McGeorge.']]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
@@ -207,38 +209,60 @@ function halimaLoan(rs: Req[], type: 'car' | 'coop') {
 
 export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
   const { s, pflag, setPflag, updateRequest, toast } = useApp()
+  const [params] = useSearchParams()
   const [sheet, setSheet] = useState(false)
   const [note, setNote] = useState('')
   if (s.persona !== 'zainab') return <Navigate to="/" replace />
-  const r = halimaLoan(s.requests, type)
+  const id = params.get('req')
+  // The request she was sent, or Halima's from the story.
+  const r = (id ? s.requests.find((x) => x.id === id) : undefined) ?? guaranteesFor(s).find((x) => (type === 'car') === (x.type === 'loan')) ?? halimaLoan(s.requests, type)
+  const who = r ? fullName(r.persona) : 'Halima Bello', first = who.split(' ')[0]
+  const he = !!r && ['kunle', 'tunde', 'ibrahim', 'chidi', 'bala'].includes(r.persona)
+  const [her, hers, she] = he ? ['his', 'him', 'he'] : ['her', 'her', 'she']
+  const m = r ? PEOPLE[r.persona].manager : 'Bala Usman'
+  const loan = r?.type === 'loan' ? r.title.replace(/^./, (c) => c.toLowerCase()) : type === 'car' ? 'car loan' : 'cooperative loan'
   const d = r?.data ?? {}
-  const answer = pflag<string>(`guarantee-${type}`)
+  const answer = r ? (r.data?.zainab as string | undefined) : pflag<string>(`guarantee-${type}`)
   const car = type === 'car'
   const amount = Number(d.amount ?? (car ? 2400000 : 200000))
   const months = Number(d.months ?? (car ? 36 : 10))
   const monthly = Number(d.monthly ?? (car ? 2400000 / 36 : 21000))
-  const decideTo = car ? 'Bala Usman' : 'the secretary'
+  const decideTo = car ? m : 'the secretary'
   const accept = () => {
-    setPflag(`guarantee-${type}`, 'accepted')
-    if (r && car && r.status === 'waiting') updateRequest(r.id, { waitingOn: 'Manager', sub: `${naira(amount, 0)} over ${months} months · with Bala Usman`, rejectReason: 'Please choose the staff loan or the car loan. Together they go over the one-third limit.', data: { ...d, stage: 'manager', guarantorAccepted: 'Zainab Ibrahim', autoDecide: 'rejected', decideAt: Date.now() + DECIDE_AFTER } })
-    toast({ text: `You’ve accepted. Halima and ${car ? 'Bala Usman' : 'the secretary'} have been told.`, tone: 'success' })
+    if (r && r.status === 'waiting') {
+      const answered = { ...r, data: { ...d, zainab: 'accepted', guarantorAccepted: 'Zainab Ibrahim' } }
+      // In the story Fatima Bako is the other guarantor and says no, so the loan waits for her answer first.
+      if (d.autoDecide === 'returned') updateRequest(r.id, { data: { ...answered.data, decideAt: Date.now() + DECIDE_AFTER } })
+      else {
+        const p = decideStep(answered, 'approved', 'zainab')
+        updateRequest(r.id, d.kind === 'car' && r.persona === 'halima'
+          ? { ...p, rejectReason: 'Please choose the staff loan or the car loan. Together they go over the one-third limit.', data: { ...p.data, autoDecide: 'rejected' } }
+          : r.persona === 'kunle' ? { ...p, data: { ...p.data, autoDecide: 'rejected' } } : p)
+      }
+    } else setPflag(`guarantee-${type}`, 'accepted')
+    toast({ text: `You’ve accepted. ${first} and ${decideTo} have been told.`, tone: 'success' })
   }
   const decline = () => {
-    setPflag(`guarantee-${type}`, 'declined')
-    if (r && car && r.status === 'waiting') updateRequest(r.id, { status: 'rejected', rejectReason: note.trim() || 'I’m already a guarantor for another staff loan this year.', decidedAt: 'Just now', data: { ...d, autoDecide: undefined, decideAt: undefined } })
+    const text = note.trim() || 'I’m already a guarantor for another staff loan this year.'
+    if (r && r.status === 'waiting') {
+      const data = { ...d, zainab: 'declined', autoDecide: undefined, decideAt: undefined, stage: 'guarantor' }
+      if (car) updateRequest(r.id, { status: 'rejected', rejectReason: text, decidedAt: 'Just now', data })
+      // The society's loan page names the one who said no second.
+      else updateRequest(r.id, { status: 'returned', returnReason: text, decidedAt: 'Just now', data: { ...data, ...(d.g1 === 'Zainab Ibrahim' ? { g1: d.g2, g2: d.g1 } : {}) } })
+    } else setPflag(`guarantee-${type}`, 'declined')
     setSheet(false)
-    toast({ text: 'You’ve declined. Halima has been told.' })
+    toast({ text: `You’ve declined. ${first} has been told.` })
   }
   return (
-    <Page title="Guarantee a loan" back="/notifications" backLabel="Notifications" width="narrow" heading={`Halima Bello asked you to guarantee her ${car ? 'car' : 'cooperative'} loan`} dTitle="Guarantee a loan">
-      <p className="body c2 only-desktop">Halima Bello asked you to guarantee her {car ? 'car' : 'cooperative'} loan</p>
-      {answer && <Alert tone={answer === 'accepted' ? 'success' : 'info'}>{answer === 'accepted' ? `You’ve accepted. Halima and ${car ? 'Bala Usman' : 'the secretary'} have been told.` : 'You’ve declined. Halima has been told.'}</Alert>}
+    <Page title="Guarantee a loan" back="/notifications" backLabel="Notifications" width="narrow" heading={`${who} asked you to guarantee ${her} ${loan}`} dTitle="Guarantee a loan">
+      <p className="body c2 only-desktop">{who} asked you to guarantee {her} {loan}</p>
+      {answer && <Alert tone={answer === 'accepted' ? 'success' : 'info'}>{answer === 'accepted' ? `You’ve accepted. ${first} and ${decideTo} have been told.` : `You’ve declined. ${first} has been told.`}</Alert>}
       <Details variant="stacked-boxed" rows={[
         ['Loan', <span className="num">{naira(amount, 0)} over {months} months{car ? ' · staff loan from McGeorge' : ''}</span>],
-        ['Repayment', <span className="num">{naira(monthly, 2).replace('.00', '')} a month from her pay</span>],
-        ['If she can’t pay', car ? 'If she leaves McGeorge still owing, the rest can come from your pay, within your one-third limit' : `The society can take up to ${naira(amount / 2, 0)} (your half) from your savings`],
+        ['Repayment', <span className="num">{naira(monthly, 2).replace('.00', '')} a month from {her} pay</span>],
+        [`If ${she} can’t pay`, car ? `If ${she} leaves McGeorge still owing, the rest can come from your pay, within your one-third limit` : `The society can take up to ${naira(amount / 2, 0)} (your half) from your savings`],
       ]} />
-      <Alert tone="info">Only accept if you know Halima and are happy to stand for her. Your answer goes to her and {car ? 'to Bala Usman' : 'the secretary'}.</Alert>
+      <Alert tone="info">Only accept if you know {first} and are happy to stand for {hers}. Your answer goes to {hers} and {car ? 'to ' : ''}{decideTo}.</Alert>
       {!answer && (
         <div className="stack gsm">
           <Btn block onClick={accept}>Accept</Btn>
@@ -248,8 +272,8 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
       {answer && <Btn block v="secondary" to="/notifications">Back to notifications</Btn>}
       {sheet && (
         <Sheet title="Decline to guarantee" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block v="danger" onClick={decline}>Decline</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
-          <Field label="A note for Halima (optional)" multiline maxLength={200} count value={note} onChange={setNote} placeholder="I’m already a guarantor for another staff loan this year." />
-          <p className="small c2">Halima can choose someone else. {decideTo === 'Bala Usman' ? 'Bala Usman is not notified.' : 'The cooperative secretary is not notified.'}</p>
+          <Field label={`A note for ${first} (optional)`} multiline maxLength={200} count value={note} onChange={setNote} placeholder="I’m already a guarantor for another staff loan this year." />
+          <p className="small c2">{first} can choose someone else. {car ? `${m} is not notified.` : 'The cooperative secretary is not notified.'}</p>
         </Sheet>
       )}
     </Page>

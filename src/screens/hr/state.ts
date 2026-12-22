@@ -3,7 +3,8 @@
 import { useCallback, useMemo } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
-import { usePresence } from '../../store/sync'
+import { decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
+import type { Req } from '../../data/requests'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import type { Note } from '../../data/notifications'
 import { memoLog, nameOf, roundOf, stepOf, hrDocs, peopleOf, questionOf } from '../../data/memos'
@@ -17,8 +18,11 @@ export interface HrDecision {
   /** when the MD's second approval lands (ms), and what he decides */
   mdAt?: number
   md?: 'approved' | 'rejected'
-  /** the MD is signed in elsewhere: the second approval waits for his own decision (MD portal) */
+  /** waiting for the MD: himself when he is signed in, or his stand-in once `mdDue` passes and he isn't */
   mdWait?: boolean
+  mdDue?: number
+  /** what the stand-in answers */
+  mdOut?: 'approved' | 'rejected'
   /** the MD's minute or reason, and when he decided (story time), when he decided in the MD portal */
   mdText?: string
   mdStory?: string
@@ -31,7 +35,22 @@ export const MD_DECIDE_AFTER = 20000
 
 export const hrDecision = (s: Pick<AppState, 'flags'>, id: string) => s.flags['hr:dec:' + id] as HrDecision | undefined
 
-/** The MD's second approval: none until HR sends it on, waiting for ~20 s, then the account's outcome. */
+/** The MD's part of anything HR decided, including requests people sent from their own login. */
+export function mdPartOf(s: Pick<AppState, 'requests' | 'flags'>, id: string) {
+  const r = HR_MD_ITEMS.some((x) => x.id === id) ? undefined : s.requests.find((x) => x.id === id)
+  return r ? mdPart(r) : mdState(hrDecision(s, id))
+}
+/** What the MD's second approval writes, whether he gave it or his stand-in did. */
+export function mdAnswer(s: AppState, it: HrItem, d: HrDecision, out: 'approved' | 'rejected', text?: string, story?: string): { dec: HrDecision; req?: { id: string; p: Partial<Req> } } {
+  const t = Date.now()
+  const dec: HrDecision = { ...d, status: 'approved', mdWait: false, mdDue: undefined, md: out, mdAt: t, mdText: text || undefined, mdStory: story }
+  const r = linkedRequest(s, it)
+  if (!r || !['waiting', 'returned'].includes(r.status)) return { dec }
+  const data = { ...r.data, autoDecide: undefined, decideAt: undefined, stage: 'md', decidedBy: 'md', md: out, mdAt: t, mdMinute: text }
+  return { dec, req: { id: r.id, p: { status: out, decidedAt: (story ?? it.at).slice(0, 10), ...(out === 'rejected' ? { rejectReason: text || r.rejectReason } : {}), data } } }
+}
+
+/** The MD's second approval: none until HR sends it on, waiting until he or his stand-in answers. */
 export function mdState(d: HrDecision | undefined): 'none' | 'waiting' | 'approved' | 'rejected' {
   if (d?.status === 'approved' && d.mdWait) return 'waiting'
   if (!d || d.status !== 'approved' || !d.mdAt) return 'none'
@@ -42,17 +61,17 @@ export function useHr() {
   const app = useApp()
   const { s, setFlag, account } = app
   const dec = useCallback((id: string) => hrDecision(s, id), [s])
-  const decided = useMemo(() => Object.fromEntries(HR_APPROVALS.map((x) => [x.id, hrDecision(s, x.id)]).filter(([, d]) => d)) as Record<string, HrDecision>, [s])
+  const decided = useMemo(() => Object.fromEntries([...HR_APPROVALS.map((x) => x.id), ...hrDecided(s).map((r) => r.id)].map((id) => [id, hrDecision(s, id)]).filter(([, d]) => d)) as Record<string, HrDecision>, [s])
+  // What people sent from their own login, newest first, before the sample ones.
+  const live = useMemo(() => hrLive(s).map(hrItem), [s])
   // Zainab's memo only waits here while it is Funke's turn (it can be sent back, or be round with Bala again).
   const log = memoLog(s.flags)
   const memoHere = roundOf(log) === 1 ? ['bala', 'funke'].includes(stepOf(log)) : stepOf(log) === 'funke'
-  const waiting = HR_APPROVALS.filter((x) => !decided[x.id] && (x.id !== 'memo-087' || memoHere))
+  const waiting = [...live, ...HR_APPROVALS.filter((x) => !decided[x.id] && !replaced(s, x.id) && (x.id !== 'memo-087' || memoHere))]
   const md = account?.md ?? 'approved'
-  const present = usePresence()
-  // A super admin signed in on another device decides for himself (MD portal).
-  const mdHere = present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')
   return {
     ...app, dec, decided, waiting, md,
+    find: (id: string) => hrFind(s, id), mdOf: (id: string) => mdPartOf(s, id),
     /** side menu counts (H8 · 01): memos to act on, leave requests */
     memoCount: 12, leaveCount: 4,
     get: <T,>(k: string) => s.flags['hr:' + k] as T | undefined,
@@ -60,7 +79,14 @@ export function useHr() {
     /** Record HR's decision; anything that needs the MD goes to him next. A linked employee request follows. */
     decide: (it: HrItem, status: HrDecision['status'], text?: string, data?: Record<string, unknown>) => {
       const d: HrDecision = { status, text, at: it.at, data }
-      if (status === 'approved' && it.toMd) { if (mdHere) d.mdWait = true; else { d.mdAt = Date.now() + MD_DECIDE_AFTER; d.md = md } }
+      const own = HR_MD_ITEMS.some((x) => x.id === it.id) ? undefined : s.requests.find((x) => x.id === it.id)
+      if (own) {
+        // A request from someone's own login: it moves on, or HR notes that it is recorded, booked or started.
+        setFlag('hr:dec:' + it.id, d)
+        app.updateRequest(own.id, own.status === 'waiting' ? decideStep(own, status, 'funke', text, { hr: { status, text, at: it.at }, reply: text, ...data }) : { data: { ...own.data, recorded: true, hrMinute: text, ...data } })
+        return
+      }
+      if (status === 'approved' && it.toMd) { d.mdWait = true; d.mdDue = Date.now() + MD_DECIDE_AFTER; d.mdOut = md }
       setFlag('hr:dec:' + it.id, d)
       // Khadija's offer memo (H1 · 17–21): Funke's decision moves the recruiter's offer on.
       if (it.id === 'offer-khadija') {
@@ -75,8 +101,8 @@ export function useHr() {
       if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: it.at.slice(0, 10), data: base })
       else if (status === 'returned') app.updateRequest(r.id, { status: 'returned', returnReason: text || r.returnReason, decidedAt: it.at.slice(0, 10), data: base })
       // The MD's second approval lands on the employee's request too (decided on her device ~20 s later).
-      else if (it.toMd) app.updateRequest(r.id, { waitingOn: 'Adebayo Okafor (MD)', rejectReason: 'Adebayo Okafor (MD) didn’t give the second approval. HR will tell you what you can do next.', data: { ...base, stage: 'md', hrMinute: text, mdAt: d.mdAt, md: d.md, autoDecide: d.mdWait ? undefined : d.md, decideAt: d.mdWait ? undefined : d.mdAt } })
-      else app.updateRequest(r.id, { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...base, hrMinute: text, ...data } })
+      else if (it.toMd) app.updateRequest(r.id, { waitingOn: 'Adebayo Okafor (MD)', rejectReason: 'Adebayo Okafor (MD) didn’t give the second approval. HR will tell you what you can do next.', data: { ...base, stage: 'md', hrMinute: text } })
+      else app.updateRequest(r.id, { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...base, hrMinute: text, recorded: true, ...data } })
     },
   }
 }
@@ -85,6 +111,7 @@ export function useHr() {
 const FIND: Record<string, (r: AppState['requests'][number]) => boolean> = {
   'car-halima': (r) => r.persona === 'halima' && r.type === 'loan' && r.data?.kind === 'car' && r.data?.stage !== 'guarantor' && r.status === 'waiting',
   'lv-tolulope': (r) => r.persona === 'tolulope' && r.type === 'leave' && r.status === 'waiting',
+  'appeal-kunle': (r) => r.persona === 'kunle' && r.data?.kind === 'appeal' && r.data?.outcome === 'warning' && r.status === 'waiting',
   'hmo-halima': (r) => r.persona === 'halima' && r.data?.kind === 'hmo' && r.status === 'waiting',
 }
 
@@ -110,7 +137,13 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
     if (q && !q.reply) out.push({ id: `hr-memoq-${n}-${p}`, icon: 'ChatText', title: `${nameOf(p)} asked about “${title}”`, sub: q.q, time: 'Just now', to: `/hr/memos/${n}`, unread: !s.readNotes.includes(`hr-memoq-${n}-${p}`) })
   }
   const base = HR_NOTES.filter((n) => !n.ap || !hrDecision(s, n.ap)).map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
-  return [...out, ...base]
+  const live = [...hrLiveNotes(s), ...sentNotes(s), ...toldNotes(s, 'funke')].map((n) => ({ ...(n as Note), unread: !s.readNotes.includes(n.id) }))
+  // The MD's answer on requests people sent themselves.
+  for (const r of hrDecided(s)) {
+    const m = mdPart(r), it = hrItem(r), id = `hr-md-${r.id}-${m}`
+    if (it.toMd && (m === 'approved' || m === 'rejected')) out.unshift({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: `/hr/approvals/${r.id}/done`, title: `Adebayo Okafor ${m === 'approved' ? 'approved' : 'didn’t approve'} ${it.who}’s ${it.topTitle.toLowerCase()}`, sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
+  }
+  return [...live, ...out, ...base]
 }
 
 /** The HR account signed in on this device (for the MD outcome). */

@@ -55,6 +55,8 @@ export function tabsHere(): Here[] {
   } catch { /* blocked: only this tab is known */ }
   return [...out.values()]
 }
+/** The people signed in anywhere in the room, as this tab last heard. */
+export const whoIsHere: { personas: string[] } = { personas: [] }
 export const isTabKey = (k: string | null) => !!k?.startsWith(TAB)
 
 /** A quick word to the browser's other tabs: "changed" (fetch now) or "room:<name>" (this browser moved room). */

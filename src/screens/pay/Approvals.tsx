@@ -1,13 +1,15 @@
 // Payroll and finance · Approvals (F7 · 07–10) and the decisions Chidi Nwosu and the MD make on what Ibrahim sends:
 // the finance review (F1 · 31–40), a correction (F1 · 53–60), a one-off payment (F3 · 11–18), the MD's second
 // approval of the pay run (M2 · 01–10) and of Tunde Bakare's final settlement (M7 · 01–08).
-import { useSearchParams, useNavigate, Navigate } from 'react-router-dom'
+import { useSearchParams, useNavigate, useParams, Navigate } from 'react-router-dom'
 import { CheckIcon, SignatureIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, Details, Empty, Field, Tabs, useLoading, Skeleton } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useState, type ReactNode } from 'react'
 import { DEC_JOURNAL, DEC_JOURNAL_TOTAL, RUN_NOTE, TUNDE_SETTLE } from '../../data/pay'
+import { decideStep, financeItem, holderOf } from '../../data/live'
+import { DecideSheet } from '../md/parts'
 import { DECIDE_TEXT, doneItems, sentWaiting, usePay, type Who } from './state'
 import { DecisionPage, PayTable, ResultPage, Two, TwoCol } from './parts'
 
@@ -331,3 +333,31 @@ export function MdSettleDone() {
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} />
 }
 
+
+/* ================= A request from someone's own login that needs Chidi ================= */
+/** No Figma frame: it follows the second-approval page (M9 · 02), with the request's own words. RESERVATIONS. */
+export function FinanceRequest() {
+  const { id = '' } = useParams()
+  const p = usePay()
+  const mobile = useIsMobile()
+  const [open, setOpen] = useState<'approved' | 'rejected' | null>(null)
+  const r = p.s.requests.find((x) => x.id === id)
+  if (!p.chidi || !r) return <Navigate to="/payroll/approvals" replace />
+  const it = financeItem(r)
+  const waiting = holderOf(r).includes('chidi')
+  const by = r.data?.decidedBy
+  const no = r.status === 'rejected' && by !== 'hr' && by !== 'md'
+  const mine = r.data?.trail as { by: string; text?: string }[] | undefined
+  const minute = mine?.find((t) => t.by === 'Chidi Nwosu')?.text
+  if (!waiting) return <ResultPage title={no ? 'Not approved' : 'Approved'} tone={no ? 'error' : 'success'} head={no ? it.reject.head : it.approve.head} text={no ? it.reject.result : it.approve.result}
+    rows={[[it.said.head[0], it.said.head[1]], no ? ['Your reason', r.rejectReason ?? ''] : ['Your minute', minute || 'No minute']]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
+  const btns = <><Btn v="secondary" block={mobile} disabled={!p.s.online} onClick={() => setOpen('rejected')}>{it.reject.button}</Btn><Btn block={mobile} disabled={!p.s.online} onClick={() => setOpen('approved')}>{it.approve.button}</Btn></>
+  return (
+    <Page title={it.title} back="/payroll/approvals" backLabel="Approvals" width="form" sub={it.role} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
+      <Details variant="stacked-boxed" rows={[...it.head!.rows, ...(it.rows ?? [])].map(([a, b]) => [a, <span className="num">{b}</span>])} />
+      {!mobile && <div className="row gsm">{btns}</div>}
+      {open && <DecideSheet d={open === 'approved' ? it.approve : it.reject} danger={open === 'rejected'} onClose={() => setOpen(null)}
+        onDone={(t) => { p.updateRequest(r.id, decideStep(r, open, 'chidi', t)); setOpen(null) }} />}
+    </Page>
+  )
+}

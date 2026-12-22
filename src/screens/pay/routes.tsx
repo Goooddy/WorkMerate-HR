@@ -5,7 +5,7 @@ import { Navigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { PayHome, PayAccounting, PayMe } from './Home'
 import {
-  PayApprovals, ReviewRun, ReviewRunApprove, ReviewRunBack, ReviewRunDone, CorrectionApproval, CorrectionNo, CorrectionDone,
+  PayApprovals, FinanceRequest, ReviewRun, ReviewRunApprove, ReviewRunBack, ReviewRunDone, CorrectionApproval, CorrectionNo, CorrectionDone,
   OneOffApproval, OneOffNo, OneOffDone, MdRun, MdRunSign, MdRunReject, MdRunDone, MdSettle, MdSettleReject, MdSettleDone,
 } from './Approvals'
 import {
@@ -76,6 +76,7 @@ export const payRoutes = [
   R('/payroll/approvals/leave/:id', <LeaveReview />),
   R('/payroll/approvals/leave/:id/no', <LeaveNo />),
   R('/payroll/approvals/leave/:id/done', <LeaveDone />),
+  R('/payroll/approvals/req/:id', <FinanceRequest />),
   R('/payroll/approvals/:flow', <PayoutApproval />),
   R('/payroll/approvals/:flow/no', <PayoutNo />),
   R('/payroll/approvals/:flow/done', <PayoutDone />),

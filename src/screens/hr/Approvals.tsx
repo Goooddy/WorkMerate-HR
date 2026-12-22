@@ -15,7 +15,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { HR_APPROVALS, HR_DONE_BASE, HR_GROUPS, HR_MEMO_087, type HrBlock, type HrItem } from '../../data/hr'
 import { Checks, DecideDialog, PersonHead } from '../hod/parts'
 import { ResultHead } from '../common'
-import { mdState, useHr } from './state'
+import { useHr } from './state'
 import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 
 const groupsOf = (list: HrItem[]) => HR_GROUPS.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
@@ -109,9 +109,9 @@ function ApList({ list, selected, bulk, picked, onPick, onBulk }: {
 /* ---------------- Done (H8 · 17) ---------------- */
 export function useDoneRows() {
   const h = useHr()
-  const mine = HR_APPROVALS.filter((x) => h.decided[x.id]).map((x) => {
+  const mine = Object.keys(h.decided).filter((id) => !h.waiting.some((x) => x.id === id)).map((id) => h.find(id)).filter((x): x is HrItem => !!x).map((x) => {
     const d = h.decided[x.id]
-    const m = mdState(d)
+    const m = h.mdOf(x.id)
     const line = m === 'approved' || m === 'rejected' ? x.done.md?.[m] ?? x.done.approved : d.status === 'approved' ? x.done.approved : x.done.rejected ?? x.done.approved
     const status = m === 'rejected' || d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Sent back' : m === 'waiting' ? 'With the MD' : x.group === 'Leave' ? 'Recorded' : x.group === 'Training' ? 'Booked' : 'Approved'
     const tone = status === 'Not approved' ? 'error' : status === 'Sent back' ? 'warning' : status === 'With the MD' ? '' : 'success'
@@ -229,11 +229,11 @@ export function HrApprovalPage() {
   const loc = useLocation()
   const [q] = useSearchParams()
   const fromHome = (loc.state as { from?: string } | null)?.from === 'home'
-  const it = HR_APPROVALS.find((x) => x.id === id)
+  const it = h.find(id)
   const { dialog, buttons, extra } = useDecide(it)
   if (!it) return <Navigate to="/hr/approvals" replace />
   if (it.opens) return <Navigate to={it.opens} replace />
-  if (h.decided[it.id]) return <Navigate to={`/hr/approvals/${it.id}/done`} replace />
+  if (!h.waiting.some((x) => x.id === it.id) && it.id !== 'memo-087') return <Navigate to={`/hr/approvals/${it.id}/done`} replace />
   if (it.id === 'memo-087') return h.waiting.some((x) => x.id === it.id) ? <HrMemoPage fromHome={fromHome} /> : <Navigate to="/hr/memos/087" replace />
   if (!mobile && !fromHome) return <HrApprovalsPage selected={it.id} fromEmail={q.get('from') === 'email'} />
   const back = fromHome ? '/hr' : '/hr/approvals'
@@ -254,11 +254,11 @@ export function HrApprovalPage() {
 export function HrApprovalDone() {
   const { id = '' } = useParams()
   const h = useHr()
-  const it = HR_APPROVALS.find((x) => x.id === id)
+  const it = h.find(id)
   const d = it && h.decided[it.id]
   if (!it || !d) return <Navigate to="/hr/approvals" replace />
   const r = d.status === 'approved' ? it.approved : it.rejected ?? it.approved
-  const m = mdState(d)
+  const m = h.mdOf(it.id)
   let rows = r.rows
   if (it.id === 'trn-halima' && d.data?.start) rows = rows.map(([k, v]) => (k === 'Starts' ? [k, v.replace('01/02/2027', String(d.data!.start))] : [k, v]))
   if (it.rejected && d.status !== 'approved' && d.text) rows = rows.map(([k, v]) => (/reason|fix/i.test(k) ? [k, d.text!] : [k, v]))
@@ -268,7 +268,7 @@ export function HrApprovalDone() {
   const tone = d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning'
   const icon = d.status === 'approved' ? <CheckCircleIcon weight="fill" /> : d.status === 'rejected' ? <XCircleIcon weight="fill" /> : <ArrowUUpLeftIcon />
   return (
-    <Page title={it.id === 'lv-halima' || it.id === 'lv-aisha' ? 'Leave recorded' : it.topTitle} back="/hr/approvals" backLabel="Approvals" width="narrow" noHeading>
+    <Page title={d.status === 'approved' && it.group === 'Leave' && it.topTitle === 'Leave to record' ? 'Leave recorded' : it.topTitle} back="/hr/approvals" backLabel="Approvals" width="narrow" noHeading>
       <ResultHead tone={tone} icon={icon} title={r.title}><span className="num">{r.text}</span></ResultHead>
       {rows.length > 0 && <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />}
       {m === 'approved' && <Alert tone="success" title="The MD approved it">Adebayo Okafor gave the second approval.</Alert>}

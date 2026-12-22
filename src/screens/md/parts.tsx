@@ -13,7 +13,7 @@ import { ResultPage } from '../pay/parts'
 import type { AppState } from '../../store/app'
 import type { Minute, MdDialog, MdItem, MdChoice } from '../../data/md'
 import { ForwardDialog, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
-import { itemOf, leaveItem, memo087Signed, useMd, isWaiting, type MdDec } from './state'
+import { itemOf, reqItem, isMine, memo087Signed, useMd, isWaiting, type MdDec } from './state'
 
 /** The icon for an item in the waiting and done lists (Figma M1 · 06). */
 export function itemIcon(key: string): ReactNode {
@@ -72,11 +72,11 @@ export function DecideSheet({ d, onClose, onDone, danger }: { d: MdDialog; onClo
   )
 }
 
-/** The item for a key: a story item, or a live leave request sent by a head of department, the HR manager or the MD. */
+/** The item for a key: a story item, or a request someone sent from their own login. */
 export function itemFor(s: AppState, key: string): MdItem | undefined {
   const it = itemOf(key)
   if (it) return it
-  if (key.startsWith('lv-')) { const r = s.requests.find((x) => x.id === key.slice(3)); return r ? leaveItem(r) : undefined }
+  if (key.startsWith('lv-')) { const r = s.requests.find((x) => x.id === key.slice(3)); return r ? reqItem(r) : undefined }
   return undefined
 }
 export const backFor = (it: Pick<MdItem, 'section'>) => it.section === 'Memos' ? ['/md/memos', 'Memos'] : it.section === 'Admin users' ? ['/md/admin-users/waiting', 'Admin accounts'] : ['/md/approvals', 'Approvals']
@@ -94,7 +94,7 @@ export function ItemPage({ k }: { k: string }) {
   const it = itemFor(md.s, k)
   if (!it) return <Navigate to="/md/approvals" replace />
   const req = k.startsWith('lv-') ? md.s.requests.find((x) => x.id === k.slice(3)) : undefined
-  const waiting = req ? req.status === 'waiting' : isWaiting(md.s, it)
+  const waiting = req ? isMine(md.s, req) : isWaiting(md.s, it)
   if (!waiting) return <Navigate to={memo087 ? '/md/memos/087' : `/md/done/${k}`} replace />
   const [back, backLabel] = backFor(it)
   const offline = !md.s.online
@@ -165,10 +165,12 @@ export function ItemOutcome({ k }: { k: string }) {
   const it = itemFor(md.s, k)
   if (!it) return <Navigate to="/md/approvals?tab=done" replace />
   const live = md.dec(k)
+  // It came round again after this decision: decide it afresh.
+  const again = k.startsWith('lv-') ? md.s.requests.find((x) => x.id === k.slice(3)) : undefined
   // Memo 087 only counts as signed when it is; otherwise its own page says who has it.
   if (k === 'memo087' && (!live || !live.at) && !memo087Signed(md.s)) return <Navigate to="/md/memos/087" replace />
   const d: MdDec | undefined = live ?? (it.base ? { status: it.base, text: it.approve.value, at: it.at, t: 0, by: 'adebayo' } : undefined)
-  if (!d) return <Navigate to={`/md/approvals/${k}`} replace />
+  if (!d || (again && isMine(md.s, again))) return <Navigate to={`/md/approvals/${k}`} replace />
   const dlg = d.status === 'approved' ? it.approve : d.status === 'returned' ? it.back ?? it.reject : it.reject
   const [back, backLabel] = backFor(it)
   const by = d.by === 'olumide' ? 'Olumide Bankole (Executive Director)' : undefined

@@ -11,6 +11,7 @@ import { useApp, type AppState } from '../../store/app'
 import { ROW_WORD, earlyPays, earlyTotal, loanFlag, schedule, type EarlyPay } from '../../data/loans'
 import { flowState } from '../pay/state'
 import { outcomeFor, type Req } from '../../data/requests'
+import { stageOf } from '../../data/live'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
 import { ResultHead, Timeline, useManager } from '../common'
@@ -175,7 +176,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
       addRequest({
         id, persona: s.persona, type: 'loan', title: K.title, sub: `${n0(amt)} over ${mo} months · waiting for ${g.join(' and ')}`, status: 'waiting', waitingOn: 'Guarantor', to: `/requests/${id}`,
         rejectReason: 'I’m already a guarantor for another staff loan this year.',
-        data: { amount: amt, months: mo, monthly, purpose: purpose === 'Something else' ? other : purpose, guarantors: g, stage: 'guarantor', kind, sentAt: '04/12/2026, 09:40', ...(s.persona === 'kunle' ? { autoDecide: 'rejected' } : {}) },
+        data: { amount: amt, months: mo, monthly, purpose: purpose === 'Something else' ? other : purpose, guarantors: g, stage: 'guarantor', kind, sentAt: '04/12/2026, 09:40', ...(s.persona === 'kunle' ? { autoDecide: 'rejected' } : g.includes('Zainab Ibrahim') ? {} : { autoDecide: 'approved' }) },
       })
       nav(`/requests/${id}`, { replace: true })
       return
@@ -282,7 +283,7 @@ export function LoanStatus({ r }: { r: Req }) {
   const L = useLimits()
   const d = r.data ?? {}
   const isTop = !!d.topUp
-  if (d.stage === 'guarantor') return <GuarantorStatus r={r} />
+  if (stageOf(r) === 'guarantor' && r.status !== 'approved') return <GuarantorStatus r={r} />
   if (d.kind === 'car' && (r.status === 'approved' || r.status === 'rejected')) return <CarLoanOutcome r={r} />
   if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
   // E4 · 34: her manager turned it down, so it never reached HR.
@@ -302,11 +303,12 @@ export function LoanStatus({ r }: { r: Req }) {
       </Page>
     )
   }
+  const byWho = d.decidedBy === 'manager' ? `${m.name}, your manager,` : d.decidedBy === 'md' ? 'Adebayo Okafor (MD)' : 'Funke Adeyemi (HR)'
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">Funke Adeyemi (HR) didn’t approve your {n0(Number(d.amount))} {r.type === 'advance' ? 'salary advance' : 'staff loan'}.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['HR’s reason', r.rejectReason], ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">{byWho} didn’t approve your {n0(Number(d.amount))} {r.type === 'advance' ? 'salary advance' : 'staff loan'}.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[d.decidedBy === 'manager' ? `${m.first}’s reason` : d.decidedBy === 'md' ? 'The MD’s reason' : 'HR’s reason', r.rejectReason], ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
         <div className="stack gsm">
           <Btn block onClick={() => { setPflag('loanReminder', '05/01/2027'); toast('We’ll remind you on 05/01/2027.') }} disabled={!!pflag('loanReminder')}>{pflag('loanReminder') ? 'Reminder set for 05/01' : 'Remind me on 05/01'}</Btn>
           <Btn block v="secondary" to="/loans">Back to Loans</Btn>
@@ -319,19 +321,20 @@ export function LoanStatus({ r }: { r: Req }) {
     toast({ text: 'Request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: d }) })
     nav('/loans')
   }
-  const hrStage = d.stage === 'hr'
+  const mdStage = d.stage === 'md'
+  const hrStage = d.stage === 'hr' || mdStage
   return (
     <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <div className="stack gsm">
-        <Badge tone="warning">{hrStage ? 'With HR' : `Waiting for ${m.name}`}</Badge>
+        <Badge tone="warning">{mdStage ? 'With the MD' : hrStage ? 'With HR' : `Waiting for ${m.name}`}</Badge>
         <h1 className="h2">{isTop ? `Top-up · ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} over ${d.months} months`}</h1>
         <p className="body c2 num">{isTop ? `New loan ${n0(Number(d.amount))} over ${d.months} months · ` : ''}{n0(Math.round(Number(d.monthly)))} a month · sent {String(d.sentAt)}</p>
       </div>
       <Timeline items={[
         { title: 'You sent it', sub: String(d.sentAt), state: 'done' },
         { title: m.name, sub: m.title, state: hrStage ? 'done' : 'now' },
-        { title: 'Funke Adeyemi', sub: 'HR manager', state: hrStage ? 'now' : 'todo' },
-        { title: 'Adebayo Okafor', sub: 'Managing Director', state: 'todo' },
+        { title: 'Funke Adeyemi', sub: 'HR manager', state: mdStage ? 'done' : hrStage ? 'now' : 'todo' },
+        { title: 'Adebayo Okafor', sub: 'Managing Director', state: mdStage ? 'now' : 'todo' },
         { title: 'Paid into your account', sub: 'By payroll, after a second check', state: 'todo' },
       ]} />
       <div className="stack gsm">
@@ -348,7 +351,15 @@ function CarLoanOutcome({ r }: { r: Req }) {
   const d = r.data ?? {}
   const g = ((d.guarantors as string[]) ?? ['Zainab Ibrahim'])[0]
   const amount = n0(Number(d.amount))
-  const bala = d.stage === 'manager' || r.status === 'approved'
+  // The designs only have this loan turned down. Someone signed in can approve it, so it says so plainly.
+  if (r.status === 'approved') return (
+    <Page title="Car loan" back="/loans" backLabel="Loans" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Car loan approved">Your manager, HR and the MD approved your {amount} car loan. Payroll pays it into your account next.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Repayment', <span className="num">{n0(Math.round(Number(d.monthly)))} a month for {String(d.months)} months</span>], ['Guarantor', g]]} />
+      <Btn block to="/loans">Back to Loans</Btn>
+    </Page>
+  )
+  const bala = d.stage === 'manager'
   if (bala) {
     return (
       <Page title="Car loan" back="/loans" backLabel="Loans" width="narrow" noHeading>

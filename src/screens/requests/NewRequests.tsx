@@ -5,6 +5,7 @@ import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
 import { useApp } from '../../store/app'
+import type { WbLine } from '../../data/live'
 import { skillsFor, devNeeded } from '../../data/skills'
 import { outcomeFor, type Req } from '../../data/requests'
 import { groupDigits, naira, parseNaira } from '../../data/dates'
@@ -231,13 +232,14 @@ export function ExpenseStatus({ r }: { r: Req }) {
   const nav = useNavigate()
   const d = r.data ?? {}
   const amt = naira(Number(d.amount))
+  const fin = d.decidedBy === 'finance'
   if (r.status === 'draft') return <Navigate to="/requests/new/expense" replace state={{ edit: r.id }} />
   if (r.status === 'approved') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         {/* E13 · 08 (Figma 15/12): Kunle's claim is over ₦100,000, so Finance checks it and payroll pays it by transfer. */}
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{d.paid ? `${m.name} approved your claim. ${amt} was paid on ${String(d.paid)}.` : d.big ? `${m.name} approved your ${amt} ${String(d.type).toLowerCase()} claim. As it’s over ₦100,000, Chidi Nwosu (Finance) checks it next. Then payroll pays it by transfer before pay day.` : `${m.name} approved your claim. ${amt} is paid with your December pay on 24/12.`}</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? 'Approved. Thanks for the receipts.')]]} />
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{d.paid ? `${m.name} approved your claim. ${amt} was paid on ${String(d.paid)}.` : fin ? `${m.name} and Chidi Nwosu (Finance) approved your ${amt} ${String(d.type).toLowerCase()} claim. Payroll pays it by transfer before pay day.` : d.big ? `${m.name} approved your ${amt} ${String(d.type).toLowerCase()} claim. As it’s over ₦100,000, Chidi Nwosu (Finance) checks it next. Then payroll pays it by transfer before pay day.` : `${m.name} approved your claim. ${amt} is paid with your December pay on 24/12.`}</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? (d.trail ? 'No minute' : 'Approved. Thanks for the receipts.'))]]} />
         <Btn block to="/requests">Back to Requests</Btn>
       </Page>
     )
@@ -245,8 +247,8 @@ export function ExpenseStatus({ r }: { r: Req }) {
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{m.name} didn’t approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 30/11 – 02/12/2026' : ' · ' + String(d.date)}`]]} />
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{fin ? 'Chidi Nwosu (Finance)' : m.name} didn’t approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${fin ? 'Chidi' : m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 30/11 – 02/12/2026' : ' · ' + String(d.date)}`]]} />
         <div className="stack gsm">
           <Btn block onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })}>Edit claim</Btn>
           <Btn block v="secondary" to="/requests">Back to Requests</Btn>
@@ -300,6 +302,8 @@ export function RaiseConcern() {
     if (wrong && anon) {
       // Not stored with her requests: an anonymous report isn't linked to her account.
       setFlag('report', { about, what, sent: '03/12/2026' })
+      // A new report starts a new conversation.
+      setFlag('wbThread', undefined); setFlag('md:wb', undefined)
       nav('/requests/new/concern/sent', { replace: true })
       return
     }
@@ -373,12 +377,13 @@ export function ReportReplies() {
   const { code } = useParams()
   const { flag, setFlag, toast } = useApp()
   const report = flag<{ about: string; sent: string }>('report')
-  const replies = flag<string[]>('reportReplies') ?? []
+  const thread = flag<WbLine[]>('wbThread') ?? []
+  const wb = flag<{ closed?: string }>('md:wb')
   const [reply, setReply] = useState('')
   if (code !== REPORT_CODE) return <Page title="Your report" back="/requests/check-report" backLabel="Check a report"><Alert tone="error">We couldn’t find this report.</Alert></Page>
   const send = () => {
     if (!reply.trim()) return
-    setFlag('reportReplies', [...replies, reply])
+    setFlag('wbThread', [...thread, { by: 'sender', text: reply.trim() }] satisfies WbLine[])
     setReply('')
     toast('Reply sent anonymously.')
   }
@@ -386,17 +391,18 @@ export function ReportReplies() {
     <Page title="Your report" back="/requests/check-report" backLabel="Check a report" width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['About', <span className="num">{report?.about ?? 'Fraud or theft'} · sent {report?.sent ?? '03/12/2026'}</span>],
-        ['Status', 'Being looked into by Adebayo Okafor (MD)'],
+        ['Status', wb?.closed ? 'Closed' : 'Being looked into by Adebayo Okafor (MD)'],
       ]} />
       <div className="card stack gxs">
         <span className="label c2 num">Reply · 05/12/2026</span>
         <p className="body">We’ve started looking into this. Please share the dates if you can.</p>
       </div>
-      {replies.map((x, i) => (
-        <div key={i} className="card subtle stack gxs"><span className="label c2">You · just now</span><p className="body">{x}</p></div>
+      {thread.map((x, i) => (
+        <div key={i} className={x.by === 'md' ? 'card stack gxs' : 'card subtle stack gxs'}><span className="label c2">{x.by === 'md' ? 'Reply · just now' : 'You · just now'}</span><p className="body">{x.text}</p></div>
       ))}
-      <Field label="Reply" optional multiline maxLength={200} count value={reply} onChange={setReply} placeholder="The dates were 18/11, 25/11 and 02/12." />
-      <Btn block onClick={send} disabled={!reply.trim()}>Send reply</Btn>
+      {wb?.closed && <div className="card stack gxs"><span className="label c2">Outcome</span><p className="body">{wb.closed}</p></div>}
+      {!wb?.closed && <><Field label="Reply" optional multiline maxLength={200} count value={reply} onChange={setReply} placeholder="The dates were 18/11, 25/11 and 02/12." />
+      <Btn block onClick={send} disabled={!reply.trim()}>Send reply</Btn></>}
     </Page>
   )
 }
@@ -404,6 +410,14 @@ export function ReportReplies() {
 /** A named grievance or report waiting with HR or the MD (no Figma outcome yet). */
 export function ConcernStatus({ r }: { r: Req }) {
   const d = r.data ?? {}
+  const by = d.wrong ? 'Adebayo Okafor (MD)' : 'Funke Adeyemi (HR)'
+  if (r.status !== 'waiting') return (
+    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<HandPalmIcon />} title={`${by} replied`}>Only you can see this.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Reply', String(d.reply ?? d.mdMinute ?? r.rejectReason ?? '')], ['Status', 'Closed']]} />
+      <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+    </Page>
+  )
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
       <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? 'Adebayo Okafor (MD) looks into it under the whistleblowing policy.' : 'Funke Adeyemi (HR) will contact you within 3 working days.'}</ResultHead>

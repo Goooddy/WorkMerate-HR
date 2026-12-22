@@ -1,5 +1,6 @@
 // MD company and admin pages (Figma M4, M5, M6, M22–M27). Small story flags keep what the MD did:
 // md:wb, md:nhfReminded, md:tender, md:rule, md:support, md:auditorEnded.
+import type { WbLine } from '../../data/live'
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
@@ -60,16 +61,21 @@ export function MdWb() {
   const [sheet, setSheet] = useState<'reply' | 'close' | null>(null)
   const wb = md.get<Wb>('wb') ?? {}
   const me = MD_NAME(md.olumide)
-  const replies = [...WB.replies, ...(wb.reply ? [{ who: me, role: MD_ROLE(md.olumide), badge: 'Minuted' as const, when: wb.replyAt ?? WB.at, text: wb.reply }] : []), ...(wb.closed ? [{ who: me, role: MD_ROLE(md.olumide), badge: 'Minuted' as const, when: wb.closedAt ?? WB.at, text: `Closed: ${wb.closed}` }] : [])]
+  // What someone really sent from their own login takes the place of the sample report.
+  const report = md.s.flags.report as { about: string; what: string; sent: string } | undefined
+  const thread = (md.s.flags.wbThread as WbLine[] | undefined) ?? []
+  const base = report ? WB.replies.slice(0, 2) : WB.replies
+  const live = thread.map((x) => (x.by === 'md' ? { who: x.who ?? me, role: MD_ROLE(x.who === MD_NAME(true)), badge: 'Minuted' as const, when: 'Just now', text: x.text } : { who: 'Anonymous', role: 'Sender', badge: 'Minuted' as const, when: 'Just now', text: x.text }))
+  const replies = [...base, ...live, ...(wb.reply && !live.length ? [{ who: me, role: MD_ROLE(md.olumide), badge: 'Minuted' as const, when: wb.replyAt ?? WB.at, text: wb.reply }] : []), ...(wb.closed ? [{ who: me, role: MD_ROLE(md.olumide), badge: 'Minuted' as const, when: wb.closedAt ?? WB.at, text: `Closed: ${wb.closed}` }] : [])]
   const btns = !wb.closed && <><Btn block={mobile} onClick={() => setSheet('reply')} disabled={!md.s.online}>Reply</Btn><Btn block={mobile} v="secondary" onClick={() => setSheet('close')} disabled={!md.s.online}>Close the report</Btn></>
   return (
     <Page title={`Report ${WB.code}`} back="/md/people" backLabel="People" sub="Anonymous · only you can open this · sent 03/12/2026" bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       <Alert tone="info" icon={<LockIcon />}>Nobody knows who sent this, and HR can’t open it. The sender checks replies with their code.</Alert>
-      <section className="card"><Details variant="stacked" rows={[...WB.rows, ['Status', wb.closed ? 'Closed' : `Being looked into by ${md.olumide ? 'Adebayo Okafor' : 'you'}`]]} /></section>
+      <section className="card"><Details variant="stacked" rows={[...(report ? [['About', report.about], ['What happened', `“${report.what}”`]] as [string, string][] : WB.rows), ['Status', wb.closed ? 'Closed' : `Being looked into by ${md.olumide ? 'Adebayo Okafor' : 'you'}`]]} /></section>
       <Trail title="Replies" items={replies} />
       {!mobile && btns && <div className="row gsm">{btns}</div>}
       {sheet === 'reply' && <DecideSheet d={{ button: 'Reply', title: 'Reply to the sender', text: 'They see it when they check with their code. You can’t see who they are.', label: 'Your reply', required: true, value: WB.reply, head: '', result: '', rows: [] }}
-        onClose={() => setSheet(null)} onDone={(t) => { md.put('wb', { ...wb, reply: t, replyAt: WB.at }); nav('/md/people/wb/replied', { replace: true }) }} />}
+        onClose={() => setSheet(null)} onDone={(t) => { md.put('wb', { ...wb, reply: t, replyAt: WB.at }); md.setFlag('wbThread', [...thread, { by: 'md', who: me, text: t }] satisfies WbLine[]); nav('/md/people/wb/replied', { replace: true }) }} />}
       {sheet === 'close' && <DecideSheet d={{ button: 'Close the report', title: 'Close this report', text: 'The sender sees the outcome. The report is kept for 6 years.', label: 'What was done (needed)', required: true, value: WB.close, head: '', result: '', rows: [] }}
         onClose={() => setSheet(null)} onDone={(t) => { md.put('wb', { ...wb, closed: t, closedAt: WB.at }); nav('/md/people/wb/closed', { replace: true }) }} />}
     </Page>

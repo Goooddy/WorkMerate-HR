@@ -1,6 +1,7 @@
 // Bell notifications. Figma S3 · 04 (Home › Bell). Items with `to` open the matching flow.
 import type { AppState } from '../store/app'
-import type { PersonaId } from './people'
+import { PEOPLE, type PersonaId } from './people'
+import { guaranteesFor } from './live'
 
 export interface Note {
   id: string
@@ -48,8 +49,15 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
       to: r.to ?? '/requests/' + r.id,
       unread: !s.readNotes.includes('req-' + r.id + '-' + r.status),
     }))
-  const base = NOTES.filter((n) => !n.personas || n.personas.includes(s.persona)).map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
-  return [...decided, ...base]
+  // Zainab: a real request to guarantee a loan, in place of the sample one of the same kind.
+  const asked = s.persona === 'zainab' ? guaranteesFor(s) : []
+  const live = asked.map<Note & { unread: boolean }>((r) => {
+    const id = 'guar-' + r.id, p = PEOPLE[r.persona], car = r.type === 'loan'
+    return { id, icon: 'HandCoins', title: `Guarantee ${p.first} ${p.last}’s ${r.title.toLowerCase()}`, sub: `₦${Number(r.data?.amount).toLocaleString('en-NG')} over ${r.data?.months} months · accept or decline`, time: 'Just now', to: `/guarantee/${car ? 'car' : 'coop'}?req=${r.id}`, unread: !s.readNotes.includes(id) }
+  })
+  const has = (car: boolean) => asked.some((r) => (r.type === 'loan') === car)
+  const base = NOTES.filter((n) => (!n.personas || n.personas.includes(s.persona)) && !(n.id === 'z-car' && has(true)) && !(n.id === 'z-coop' && has(false))).map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  return [...live, ...decided, ...base]
 }
 
 export const unreadCount = (s: AppState) => notesFor(s).filter((n) => n.unread).length

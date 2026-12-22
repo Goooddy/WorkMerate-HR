@@ -115,24 +115,3 @@ function HrComingSoon() {
     </Page>
   )
 }
-
-/** Stands in for the MD: what HR sends on is decided about 20 seconds later; HR gets a toast when it lands. */
-export function HrFakeMd() {
-  const { s, account, toast, setFlag } = useApp()
-  const nav = useNavigate()
-  useEffect(() => {
-    if (account?.role !== 'hr' || !s.signedIn) return
-    const timers = HR_MD_ITEMS.map((it) => {
-      const d = hrDecision(s, it.id)
-      if (!d?.mdAt || d.mdAt <= Date.now()) return undefined
-      return setTimeout(() => {
-        setFlag(`hod:${s.accountEmail}:tick`, Date.now())
-        const first = it.who.split(' ')[0]
-        const what = it.line.split(' · ')[0].toLowerCase()
-        toast({ text: d.md === 'rejected' ? `Adebayo Okafor (MD) didn’t approve ${first}’s ${what}.` : `Adebayo Okafor (MD) approved ${first}’s ${what}.`, action: { label: 'View', onClick: () => nav(it.path ?? `/hr/approvals/${it.id}/done`) } })
-      }, d.mdAt - Date.now())
-    })
-    return () => timers.forEach((t) => t && clearTimeout(t))
-  }, [s.flags, s.signedIn, s.accountEmail, account, toast, setFlag, nav, s])
-  return null
-}

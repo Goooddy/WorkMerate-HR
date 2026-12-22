@@ -14,8 +14,9 @@ import { Home } from './screens/home/Home'
 import { Notifications, NotificationSettings } from './screens/home/Notifications'
 import { employeeRoutes } from './routes'
 import { SearchRoute } from './screens/SearchResults'
-import { hodRoutes, HodRouting, HodFakeApprovers, MySpaceGate } from './screens/hod/routes'
-import { hrRoutes, HrFakeMd } from './screens/hr/routes'
+import { FakeApprovers, FakeSeniors, LiveNotes } from './screens/StandIns'
+import { hodRoutes, HodRouting, MySpaceGate } from './screens/hod/routes'
+import { hrRoutes } from './screens/hr/routes'
 import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
 import { RecDriver } from './screens/rec/Driver'
 import { payRoutes } from './screens/pay/routes'
@@ -43,44 +44,6 @@ function Connectivity() {
   return null
 }
 
-/** Stands in for the approvers: a request she sends is decided about 20 seconds later (data.decideAt). */
-function FakeApprovers() {
-  const { s, decide, toast } = useApp()
-  const nav = useNavigate()
-  const present = usePresence()
-  useEffect(() => {
-    // A request whose head of department is signed in on another device waits for their real decision.
-    const approverHere = (r: (typeof s.requests)[number]) => {
-      const owner = APPROVALS.find((a) => a.reqId === r.id)?.owner
-      if (owner && !r.data?.managerApproved && present.some((p) => p.persona === owner)) return true
-      // Ibrahim's own leave waits for Chidi Nwosu when he is signed in elsewhere (F13 · 22).
-      if (r.persona === 'ibrahim' && r.type === 'leave' && present.some((p) => p.persona === 'chidi')) return true
-      // A head of department's or the HR manager's own leave waits for the MD when a super admin is signed in elsewhere;
-      // the MD's own leave waits for Olumide Bankole (M30).
-      if (r.type === 'leave' && ['ngozi', 'bala', 'funke'].includes(r.persona) && present.some((p) => p.persona === 'adebayo' || p.persona === 'olumide')) return true
-      // Tolulope's own leave waits for Funke Adeyemi when she is signed in elsewhere (H4 · 16–20).
-      if (r.type === 'leave' && r.persona === 'tolulope' && present.some((p) => p.persona === 'funke')) return true
-      // Cooperative requests wait for Yetunde Bakare when she is signed in elsewhere (C2, C4).
-      if ((r.type === 'cooperative' || r.type === 'withdrawal') && present.some((p) => p.persona === 'yetunde')) return true
-      if (r.type === 'leave' && r.persona === 'adebayo' && present.some((p) => p.persona === 'olumide')) return true
-      // Kunle's appeal waits for the MD's decision through HR when Funke is signed in elsewhere.
-      if ((r.data?.kind === 'appeal' || r.type === 'letter') && present.some((p) => p.persona === 'funke')) return true
-      // Once the manager has approved, a request HR decides waits for Funke when she is signed in elsewhere.
-      return (r.data?.stage === 'hr' || !!r.data?.managerApproved) && !r.data?.hr && present.some((p) => p.persona === 'funke')
-    }
-    // Only the device where the requester is signed in plays the approver, so a decision happens once.
-    if (!s.signedIn) return
-    const pending = s.requests.filter((r) => r.status === 'waiting' && r.data?.autoDecide && r.persona === s.persona && !approverHere(r))
-    const timers = pending.map((r) => setTimeout(() => {
-      const st = r.data?.autoDecide as ReqStatus
-      decide(r.id, st)
-      const word = r.type === 'question' && st === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && st === 'rejected' ? 'extended to 30/04/2027' : st === 'rejected' ? 'not approved' : st === 'returned' ? 'sent back to you' : st === 'done' ? 'ready' : 'approved'
-      toast({ text: `${r.title}: ${word}.`, action: { label: 'View', onClick: () => nav(r.to ?? '/requests/' + r.id) } })
-    }, Math.max(0, ((r.data?.decideAt as number) ?? Date.now()) - Date.now())))
-    return () => timers.forEach(clearTimeout)
-  }, [s.requests, s.signedIn, s.persona, present, decide, toast, nav])
-  return null
-}
 
 /** /reset: clears every saved demo change, on this device and for everyone in its demo room, and returns
  *  to sign-in. Not linked from the UI. */
@@ -115,8 +78,8 @@ function Root() {
         <LeaveGuard />
         <Connectivity />
         <FakeApprovers />
-        <HodFakeApprovers />
-        <HrFakeMd />
+        <FakeSeniors />
+        <LiveNotes />
         <RecDriver />
         <PayDriver />
         <MemoDriver />

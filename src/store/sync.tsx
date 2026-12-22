@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useNavigate } from 'react-router-dom'
 import { initialState, useApp, type AppState } from './app'
 import { PEOPLE } from '../data/people'
-import { deviceId, isTabKey, loadCopy, onTabs, saveCopy, setTab, tabsHere, tellTabs } from './tabs'
+import { deviceId, isTabKey, loadCopy, onTabs, saveCopy, setTab, tabsHere, tellTabs, whoIsHere } from './tabs'
 import type { Req } from '../data/requests'
 
 const META_KEY = 'wm-sync-v1'
@@ -111,9 +111,14 @@ export function LiveSync({ children }: { children: ReactNode }) {
     // Who else is here: other tabs straight away, other devices as the room reports them.
     const seen = new Map<string, Present & { t: number }>()
     let known = false
+    let lastMe: string | null = null
     const refreshPresent = () => {
       const now = Date.now(), cur = st.current
       const me = cur.signedIn ? cur.accountEmail : null
+      // Switching account in this tab: the one before has gone, unless another tab or device reports it.
+      if (lastMe && lastMe !== me) seen.delete(lastMe)
+      lastMe = me
+      whoIsHere.personas = [...seen.values()].filter((x) => now - x.t <= GRACE_MS).map((x) => x.persona)
       if (!me) { setPresent((p) => (p.list.length || p.known ? { list: [], known: false } : p)); return }
       for (const x of tabsHere()) seen.set(x.email, { ...x, t: now })
       for (const [k, x] of seen) if (now - x.t > GRACE_MS) seen.delete(k)
@@ -131,7 +136,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         if (!o || n.persona !== me || !before.accountEmail) continue
         const open = () => navRef.current(n.to ?? '/requests/' + n.id)
         if (o.status !== n.status && n.status !== 'waiting') {
-          const word = n.type === 'question' && n.status === 'done' ? 'HR replied' : n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'sent back to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? 'ready' : 'approved'
+          const word = n.type === 'question' && n.status === 'done' ? 'HR replied' : n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'sent back to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? (n.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
           toastRef.current({ text: `${n.title}: ${word}.`, action: { label: 'View', onClick: open } })
         } else if (!o.data?.managerApproved && n.data?.managerApproved) {
           toastRef.current({ text: `${n.title}: approved by ${PEOPLE[me]?.manager ?? 'your manager'}. Now with ${(n.waitingOn ?? 'the next approver').replace(/^With /, '')}.`, action: { label: 'View', onClick: open } })
@@ -161,7 +166,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         refreshPresent()
         const here = tabsHere()
         const hereKey = here.map((x) => x.email).sort().join()
-        const sendWho = (here.length > 0 && Date.now() - lastWho.current > WHO_MS) || hereKey !== whoKey.current
+        const sendWho = Date.now() - lastWho.current > WHO_MS || hereKey !== whoKey.current
         for (const [k, x] of Object.entries(sent.current)) if (Date.now() - x.t > CHECK_MS) delete sent.current[k]
         const expect = Object.fromEntries(Object.entries(sent.current).filter(([k]) => !(k in items)).map(([k, x]) => [k, x.r]))
         const sending = Object.keys(items).length > 0

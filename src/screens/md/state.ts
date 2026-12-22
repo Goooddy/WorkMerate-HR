@@ -6,13 +6,14 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { MD_ITEMS, MD_NOTES_BASE, MD_DONE_ORDER, MD_DONE_EXTRA, type MdChoice, type MdItem } from '../../data/md'
 import { HR_MD_ITEMS } from '../../data/hr'
-import { hrDecision, linkedRequest, mdState, type HrDecision } from '../hr/state'
+import { hrDecision, mdAnswer, mdState, type HrDecision } from '../hr/state'
 import { memoLog, stepOf } from '../../data/memos'
 import { decOf, flowState } from '../pay/state'
 import { rget } from '../rec/state'
 import type { Offer } from '../rec/story'
 import type { Note } from '../../data/notifications'
 import type { Req } from '../../data/requests'
+import { decideStep, holderOf, mdItem, mdLive, toldNotes } from '../../data/live'
 
 type Flags = AppState['flags']
 export interface MdDec { status: MdChoice; text?: string; at: string; t: number; by: string }
@@ -42,11 +43,10 @@ const LEAVE_WHO: Record<string, { name: string; role: string; covering?: string 
   adebayo: { name: 'Adebayo Okafor', role: 'Managing Director · Lagos HQ' },
 }
 const KIND: Record<string, string> = { annual: 'Annual', sick: 'Sick', casual: 'Casual', maternity: 'Maternity', exam: 'Exam', compassionate: 'Compassionate' }
-/** Leave requests waiting for this super admin (the MD's own leave only goes to Olumide). */
-export function liveLeave(s: AppState): Req[] {
-  const me = s.persona
-  return s.requests.filter((r) => r.type === 'leave' && r.status === 'waiting' && (r.persona === 'adebayo' ? me === 'olumide' : ['ngozi', 'bala', 'funke'].includes(r.persona)))
-}
+/** Is a request from someone's own login waiting for this super admin (the MD's own only go to Olumide)? */
+export const isMine = (s: AppState, r: Req) => r.status === 'waiting' && holderOf(r).includes(s.persona)
+/** A request as an MD item: leave has its own Figma page, the rest share one. */
+export const reqItem = (r: Req): MdItem => (r.type === 'leave' && r.data?.kind !== 'maternity' && LEAVE_WHO[r.persona] ? leaveItem(r) : mdItem(r))
 /** A live leave request as an MD item, built from the Figma leave pages (M18, M19). */
 export function leaveItem(r: Req): MdItem {
   const w = LEAVE_WHO[r.persona] ?? { name: r.persona, role: '' }
@@ -84,7 +84,7 @@ export function waitingList(s: AppState): Wait[] {
     if (it.section === 'Admin users' || !isWaiting(s, it)) continue
     out.push({ key: it.key, group: it.group, title: it.section === 'Memos' ? `Memo · ${it.title}` : it.title, line: it.line, badge: it.section === 'Memos' ? 'Sign' : it.since, tone: it.sinceTone ?? '', to: pathOf(it), icon: it.key })
   }
-  for (const r of liveLeave(s)) { const it = leaveItem(r); out.push({ key: it.key, group: 'People', title: it.title, line: it.line, badge: it.since, tone: '', to: `/md/approvals/${it.key}`, icon: 'leave' }) }
+  for (const r of mdLive(s, s.persona)) { const it = reqItem(r); out.push({ key: it.key, group: it.group, title: it.title, line: it.line, badge: it.since, tone: '', to: `/md/approvals/${it.key}`, icon: r.type === 'leave' ? 'leave' : r.type === 'bank' ? 'bank' : it.group === 'Money' ? 'loan' : r.data?.kind === 'appeal' ? 'appeal' : 'item' }) }
   return out
 }
 /** Admin accounts waiting for a super admin (M3 · 02). */
@@ -140,6 +140,7 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
     const id = `md-n-live-${w.key}`
     out.push({ id, icon: 'Stamp', title: `${w.title} is waiting for you`, sub: w.line, time: 'Today', to: w.to, unread: !s.readNotes.includes(id), group: 'Today' })
   }
+  for (const n of toldNotes(s, s.persona)) out.push({ ...(n as Note), unread: !s.readNotes.includes(n.id), group: 'Today' })
   for (const n of MD_NOTES_BASE) {
     if (n.key && !waiting.has(n.key)) continue
     out.push({ ...(n as unknown as Note), unread: n.unread && !s.readNotes.includes(n.id), group: n.group })
@@ -169,15 +170,10 @@ export function useMd() {
     if (req) w['md:lvname:' + it.key] = it.title
     if (it.hr) {
       const hi = HR_MD_ITEMS.find((x) => x.id === it.hr)
-      const cur = hrDecision(s, it.hr)
-      const next: HrDecision = { ...(cur ?? { status: 'approved', text: it.hrMinute?.[0] || undefined, at: it.hrMinute?.[1] ?? it.at }), status: 'approved', mdWait: false, md: status === 'approved' ? 'approved' : 'rejected', mdAt: t, mdText: text || undefined, mdStory: it.at }
-      w['hr:dec:' + it.hr] = next
-      const r = hi ? linkedRequest(s, hi) : undefined
-      if (r && ['waiting', 'returned'].includes(r.status)) {
-        w.__req = { id: r.id, p: status === 'approved'
-          ? { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...r.data, autoDecide: undefined, decideAt: undefined, md: 'approved', mdAt: t } }
-          : { status: 'rejected', decidedAt: it.at.slice(0, 10), rejectReason: text || r.rejectReason, data: { ...r.data, autoDecide: undefined, decideAt: undefined, md: 'rejected', mdAt: t } } }
-      }
+      const cur = hrDecision(s, it.hr) ?? { status: 'approved' as const, text: it.hrMinute?.[0] || undefined, at: it.hrMinute?.[1] ?? it.at }
+      const a = mdAnswer(s, hi ?? ({ id: it.hr, at: it.at } as unknown as Parameters<typeof mdAnswer>[1]), cur, status === 'approved' ? 'approved' : 'rejected', text, it.at)
+      w['hr:dec:' + it.hr] = a.dec satisfies HrDecision
+      if (a.req) w.__req = a.req
     }
     if (it.key === 'offer') {
       const o = rget<Offer>(f, 'offer:khadija')
@@ -185,7 +181,7 @@ export function useMd() {
         ? { ...o, stage: 'sent', due: undefined, t: { ...o.t, md: '10/12/2026, 15:20', sent: '10/12/2026, 15:21' } }
         : { ...o, stage: 'notapproved', due: undefined, backText: text, t: { ...o.t, md: '10/12/2026, 15:20' } }
     }
-    if (req) w.__req = { id: req.id, p: status === 'approved' ? { status: 'approved', decidedAt: 'Just now', data: { ...req.data, autoDecide: undefined, decideAt: undefined, mdMinute: text } } : { status: 'rejected', decidedAt: 'Just now', rejectReason: text || req.rejectReason, data: { ...req.data, autoDecide: undefined, decideAt: undefined } } }
+    if (req) w.__req = { id: req.id, p: decideStep(req, status, person.id as Req['persona'], text, { mdMinute: text }) }
     const rq = w.__req as { id: string; p: Partial<Req> } | undefined
     delete w.__req
     set((p) => ({ flags: { ...p.flags, ...w }, requests: rq ? p.requests.map((x) => (x.id === rq.id ? { ...x, ...rq.p } as Req : x)) : p.requests }))

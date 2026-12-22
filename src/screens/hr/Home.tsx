@@ -21,7 +21,9 @@ export function HrHome() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const loading = useLoading()
-  const waiting = HR_HOME.waiting.filter((w) => h.waiting.some((x) => x.id === w.id) || (!h.decided[w.id] && w.id !== 'memo-087')).slice(0, 4)
+  // New requests from people's own logins come first.
+  const live = h.waiting.filter((x) => !HR_APPROVALS.includes(x)).map((x) => ({ id: x.id, title: `${x.topTitle} · ${x.who}`, sub: x.line, age: 'New' }))
+  const waiting = [...live, ...HR_HOME.waiting.filter((w) => h.waiting.some((x) => x.id === w.id) || (!h.decided[w.id] && w.id !== 'memo-087' && HR_APPROVALS.every((x) => x.id !== w.id)))].slice(0, 4)
   const tasks = HR_TASKS.filter((t) => HR_HOME_TASKS.includes(t.id))
   const open = (id: string) => {
     const it = HR_APPROVALS.find((x) => x.id === id)

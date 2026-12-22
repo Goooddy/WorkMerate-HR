@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ACCOUNTS, PEOPLE, type Account, type PersonaId } from '../data/people'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from '../data/requests'
 import { portalOf } from '../portal/registry'
-import { loadCopy, saveCopy } from './tabs'
+import { loadCopy, saveCopy, whoIsHere } from './tabs'
 import { recBaseline } from '../screens/rec/story'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -116,7 +116,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pflag: (k) => s.flags[s.persona + ':' + k] as never,
       setPflag: (k, v) => setFlag(s.persona + ':' + k, v),
       signIn: (a) => {
-        const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags)))
+        // Ibrahim is really working on these: Chidi and the MD see what he sends, not the sample payroll items.
+        const payLive = whoIsHere.personas.includes('ibrahim') || (!!s.flags['pay:started'] && !s.flags['pay:sent:run'])
+        const seed = Object.fromEntries(Object.entries(a.seed ?? {}).filter(([k]) => !(k in s.flags) && !(payLive && k.startsWith('pay:'))))
         // Heads of department start in their Head of department workspace; My space holds their own requests.
         // Recruitment logins start the story on their own day (the brief's "jump in time").
         const rec = a.recDay && (a.recForce || !('rec:day' in s.flags)) ? { ...recBaseline(a.recDay, a.recOut), ...(a.ai ? { 'rec:apps029': true } : {}) } : {}

@@ -5,6 +5,7 @@ import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, PiggyBankIcon, HandC
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, Details, Field, Row, Select } from '../../components/ui'
 import { useApp } from '../../store/app'
+import { usePresence } from '../../store/sync'
 import { outcomeFor, type Req } from '../../data/requests'
 import { fmtDate, groupDigits, naira, parseNaira, TODAY } from '../../data/dates'
 import { currentBank } from '../../data/bank'
@@ -113,7 +114,7 @@ export function Borrow() {
   const send = () => {
     setTried(true)
     if (blocked) return
-    const data = { kind: 'loan', amount: a, months: m, monthly, interest, g1, g2, g1At: '05/12/2026, 14:20', autoDecide: g2 === 'Fatima Bako' ? 'returned' : outcomeFor(s.persona) }
+    const data = { kind: 'loan', amount: a, months: m, monthly, interest, g1, g2, g1At: '05/12/2026, 14:20', ...(editing ? { guarantorAccepted: g1 } : {}), autoDecide: g2 === 'Fatima Bako' ? 'returned' : outcomeFor(s.persona) }
     if (editing) {
       updateRequest(editing.id, { status: 'waiting', waitingOn: 'Guarantors', sub: `${n0(a)} over ${m} months · waiting for guarantors`, data: { ...data, decideAt: Date.now() + 20000 } })
       nav(`/requests/${editing.id}`, { replace: true })
@@ -219,6 +220,7 @@ export function JoinForm() {
 
 /* ---------------- Request pages (dispatched from Requests) ---------------- */
 export function CoopRequestStatus({ r }: { r: Req }) {
+  const present = usePresence()
   const { s, updateRequest, toast } = useApp()
   const nav = useNavigate()
   const d = r.data ?? {}
@@ -274,6 +276,9 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   }
 
   // loan
+  const sec = d.stage === 'coop'
+  // Zainab is signed in and hasn't answered yet.
+  const g1Waits = !sec && d.g1 === 'Zainab Ibrahim' && d.guarantorAccepted !== d.g1 && present.some((p) => p.persona === 'zainab')
   const title = `${n0(Number(d.amount))} over ${String(d.months)} months`
   if (r.status === 'approved') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
@@ -305,11 +310,11 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" heading={title}>
       <Timeline items={[
-        { title: String(d.g1), sub: `Accepted ${String(d.g1At)} ✓`, state: 'done' },
-        { title: String(d.g2), sub: 'Waiting', state: 'now' },
-        { title: 'Then', sub: `${SEC} approves it`, state: 'todo' },
+        g1Waits ? { title: String(d.g1), sub: 'Waiting', state: 'now' } : { title: String(d.g1), sub: `Accepted ${String(d.g1At)} ✓`, state: 'done' },
+        sec ? { title: String(d.g2), sub: 'Accepted ✓', state: 'done' } : { title: String(d.g2), sub: 'Waiting', state: 'now' },
+        { title: sec ? SEC : 'Then', sub: sec ? 'Cooperative secretary · approves it' : `${SEC} approves it`, state: sec ? 'now' : 'todo' },
       ]} />
-      <Alert tone="info">We’ve sent both guarantors a message. If one declines, you can choose someone else.</Alert>
+      {!sec && <Alert tone="info">We’ve sent both guarantors a message. If one declines, you can choose someone else.</Alert>}
       <div className="stack gsm">
         <Btn block v="secondary" to="/cooperative">Back to statement</Btn>
         <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>

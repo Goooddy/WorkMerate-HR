@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
-import { usePresence } from '../../store/sync'
+import { usePresence, usePresenceKnown } from '../../store/sync'
 import { FUNKE_BACK, HIRE_WHY, MD_REASON, NGOZI_BACK, NGOZI_MINUTE, SWAP_WHY } from '../../data/rec'
 import { REC_DECIDE_AFTER, TERMS, DEFAULT_OUT, type Hire, type HireDec, type Offer, type Shortlist, type ShortlistDec } from './story'
 import { rget } from './state'
@@ -15,6 +15,8 @@ export function RecDriver() {
   const { s, set, toast } = useApp()
   const nav = useNavigate()
   const present = usePresence()
+  const known = usePresenceKnown()
+  const ready = useRef(known); ready.current = known
   const st = useRef(s); st.current = s
   const pres = useRef(present); pres.current = present
   const navRef = useRef(nav); navRef.current = nav
@@ -24,6 +26,7 @@ export function RecDriver() {
   useEffect(() => {
     if (role === 'none') return
     const tick = () => {
+      if (!ready.current) return
       const cur = st.current
       const f = cur.flags
       const now = Date.now()

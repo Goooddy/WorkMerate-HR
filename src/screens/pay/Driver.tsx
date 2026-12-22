@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
-import { usePresence } from '../../store/sync'
+import { usePresence, usePresenceKnown } from '../../store/sync'
 import { DECIDE_TEXT, FLOWS, PAY_DECIDE_AFTER, decOf, pget, sentOf, standInOutcome, type Dec, type Sent } from './state'
 
 const WORD: Record<string, string> = { run: 'December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'NHF remittance', society: 'Society payment', expense: 'Kunle Adebisi’s expense transfer', leave: 'Your leave', grade: 'Grade 5 change' }
@@ -14,8 +14,10 @@ export function PayDriver() {
   const { s, set, toast } = useApp()
   const nav = useNavigate()
   const present = usePresence()
+  const known = usePresenceKnown()
   const st = useRef(s); st.current = s
   const pres = useRef(present); pres.current = present
+  const ready = useRef(known); ready.current = known
   const [, tick] = useState(0)
   const seen = useRef<Set<string>>(new Set())
   const on = s.signedIn
@@ -34,9 +36,9 @@ export function PayDriver() {
         for (const who of FLOWS[key]) {
           const d = decOf(f, key, who)
           if (d) { if (d.status !== 'approved') break; prevT = d.t; continue }
-          const persona = who === 'md' ? 'adebayo' : 'chidi'
-          const elsewhere = pres.current.some((p) => p.persona === persona)
-          if (cur.persona === persona || elsewhere) break
+          // Olumide Bankole decides for the MD too.
+          const who2 = who === 'md' ? ['adebayo', 'olumide'] : ['chidi']
+          if (!ready.current || who2.includes(cur.persona) || pres.current.some((p) => who2.includes(p.persona))) break
           if (now < prevT + PAY_DECIDE_AFTER) break
           const out = standInOutcome(sent as Sent, who, key)
           const txt = DECIDE_TEXT[key]?.[who]

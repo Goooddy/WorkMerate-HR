@@ -1,5 +1,6 @@
 // What waits for the society's two officers: the story's requests plus any an employee sends from their own login.
 import { ACCOUNTS, PEOPLE } from '../data/people'
+import { asksZainab, stageOf } from '../data/live'
 import type { Req } from '../data/requests'
 import type { AppState } from '../store/app'
 
@@ -15,7 +16,9 @@ const ICON: Record<CoopKind, string> = { join: 'UserPlus', saving: 'PiggyBank', 
 export const kindOf = (r: Req): CoopKind | undefined => r.type === 'withdrawal' ? 'withdraw' : r.type === 'cooperative' ? (r.data?.kind as CoopKind) : undefined
 /** The request of a kind an employee sent from their own login: a waiting one first, otherwise the last one decided. */
 export function liveReq(s: AppState, kind: CoopKind): Req | undefined {
-  const all = s.requests.filter((r) => /^C[A-Z]-\d/.test(r.id) && kindOf(r) === kind)
+  // A loan reaches the secretary once Zainab, when she's asked, has said yes; and never if she said no.
+  const ready = (r: Req) => kind !== 'loan' || !(r.data?.zainab === 'declined' || (r.status === 'waiting' && stageOf(r) === 'guarantor' && asksZainab(r)))
+  const all = s.requests.filter((r) => /^C[A-Z]-\d/.test(r.id) && kindOf(r) === kind && ready(r))
   return all.find((r) => r.status === 'waiting') ?? all[0]
 }
 const detailOf = (r: Req, k: CoopKind) => {

@@ -2,7 +2,7 @@
 // the memo is sent back, and on the second round the approvers before the person using the prototype.
 import { useEffect, useRef } from 'react'
 import { useApp, type AppState } from '../../store/app'
-import { usePresence } from '../../store/sync'
+import { usePresence, usePresenceKnown } from '../../store/sync'
 import { DEFAULT_REPLY, HR_TODAY, MINUTES, event, eventTime, roundOf, stepOf, upTo, type MemoEvent, type MemoQuestion } from '../../data/memos'
 import { hrDecision, type HrDecision } from '../hr/state'
 import { clearedDecisions, memoEvents } from './Memo087'
@@ -15,11 +15,12 @@ const WAIT_MD = 60000
 export function MemoDriver() {
   const { s, set, toast } = useApp()
   const present = usePresence()
+  const known = usePresenceKnown()
   const st = useRef(s); st.current = s
   const pres = useRef(present); pres.current = present
   const toastRef = useRef(toast); toastRef.current = toast
   useEffect(() => {
-    if (!s.signedIn) return
+    if (!s.signedIn || !known) return
     const tick = () => {
       const cur = st.current
       const f = cur.flags
@@ -61,12 +62,12 @@ export function MemoDriver() {
       if (step === 'funke' && !here('funke') && me !== 'bala') {
         const base = upTo(log, 'funke')
         const e = event(base, 'funke', 'approved', { text: 'Supported.' })
-        const dec: HrDecision = { status: 'approved', text: e.text, at: e.at, ...(here('adebayo', 'olumide') ? { mdWait: true } : { mdAt: now + WAIT, md: 'approved' }) }
+        const dec: HrDecision = { status: 'approved', text: e.text, at: e.at, mdWait: true, mdDue: now + WAIT, mdOut: 'approved' }
         return save([...base, e], { 'hr:dec:memo-087': dec }, 'Funke Adeyemi (HR) approved the memo again. It’s with the MD.')
       }
     }
     const t = setInterval(tick, 1000)
     return () => clearInterval(t)
-  }, [s.signedIn, set])
+  }, [s.signedIn, known, set])
   return null
 }
