@@ -2,6 +2,9 @@
 import type { AppState } from '../store/app'
 import { PEOPLE, type PersonaId } from './people'
 import { guaranteesFor } from './live'
+import { contractOf } from './contracts'
+import { MONTHS, paidSlips, slipState } from './payroll'
+import { naira } from './dates'
 
 export interface Note {
   id: string
@@ -51,12 +54,21 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
     }))
   // Zainab: a real request to guarantee a loan, in place of the sample one of the same kind.
   const asked = s.persona === 'zainab' ? guaranteesFor(s) : []
-  const live = asked.map<Note & { unread: boolean }>((r) => {
+  const guar = asked.map<Note & { unread: boolean }>((r) => {
     const id = 'guar-' + r.id, p = PEOPLE[r.persona], car = r.type === 'loan'
     return { id, icon: 'HandCoins', title: `Guarantee ${p.first} ${p.last}’s ${r.title.toLowerCase()}`, sub: `₦${Number(r.data?.amount).toLocaleString('en-NG')} over ${r.data?.months} months · accept or decline`, time: 'Just now', to: `/guarantee/${car ? 'car' : 'coop'}?req=${r.id}`, unread: !s.readNotes.includes(id) }
   })
   const has = (car: boolean) => asked.some((r) => (r.type === 'loan') === car)
   const base = NOTES.filter((n) => (!n.personas || n.personas.includes(s.persona)) && !(n.id === 'z-car' && has(true)) && !(n.id === 'z-coop' && has(false))).map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  // A contract to sign, and payslips payroll paid outside the monthly run.
+  const live: (Note & { unread: boolean })[] = [...guar]
+  const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })
+  const c = contractOf(s.flags, s.persona)
+  if (c?.pending) push({ id: `ct-${c.id}-${c.pending.t}`, icon: 'FileText', title: 'Your contract is ready to sign', sub: `From Funke Adeyemi (HR) · ${c.pending.type}, from ${c.pending.start}`, time: 'Today', to: '/me/contract' })
+  for (const x of paidSlips(s.flags, s.persona)) {
+    const back = slipState(s.flags, x) === 'Reversed'
+    push({ id: `slip-${x.id}${back ? '-back' : ''}`, icon: 'Receipt', title: back ? `Your ${MONTHS[x.month].label} payslip was reversed` : `Your ${MONTHS[x.month].label} payslip is ready`, sub: back ? 'Payroll will tell you what happens next' : `Net pay ${naira(x.calc.net)} · pay day ${x.payOn}`, time: 'Today', to: `/payslips/slip-${x.id}` })
+  }
   return [...live, ...decided, ...base]
 }
 

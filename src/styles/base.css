@@ -133,7 +133,7 @@ h2.body, h3.body { font-weight: 400; }
 }
 .field-box input::placeholder, .field-box textarea::placeholder, .field-box .placeholder { color: var(--color-text-tertiary); }
 .field-box textarea { padding: var(--inset-sm) 0; resize: vertical; min-height: 96px; }
-.field-box .prefix, .field-box .suffix { color: var(--color-text-secondary); font-size: var(--font-size-input); }
+.field-box .prefix, .field-box .suffix { white-space: nowrap; flex: none; color: var(--color-text-secondary); font-size: var(--font-size-input); }
 .field-box svg { width: 20px; height: 20px; color: var(--color-icon-secondary); flex: none; }
 .field-box button.trail { border: 0; background: none; padding: 4px; margin-right: -4px; display: flex; color: var(--color-icon-secondary); }
 .field-select { cursor: pointer; text-align: left; width: 100%; }

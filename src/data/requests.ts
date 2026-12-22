@@ -4,7 +4,7 @@
 import type { PersonaId } from './people'
 
 export type ReqStatus = 'draft' | 'waiting' | 'approved' | 'rejected' | 'returned' | 'done' | 'cancelled'
-export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'correction' | 'partner' | 'advance-repay' | 'withdrawal' | 'question' | 'rent' | 'other'
+export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'correction' | 'partner' | 'advance-repay' | 'withdrawal' | 'question' | 'rent' | 'relief' | 'other'
 
 export interface Req {
   id: string

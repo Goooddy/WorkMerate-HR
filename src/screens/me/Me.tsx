@@ -24,22 +24,22 @@ import { useCoop } from '../coop/Cooperative'
 
 export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: string; grade: string }> = {
   halima: { pfa: 'Stanbic IBTC', pin: 'PEN100834734471', since: '06/03/2023', grade: 'Grade 5 · Step 2' },
-  kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '14/01/2022', grade: 'Grade 5 · Step 1' },
-  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '08/01/2022', grade: 'Grade 5 · Step 3' },
+  kunle: { pfa: 'Stanbic IBTC', pin: 'PEN100512908813', since: '20/07/2022', grade: 'Grade 4 · Step 3' },
+  tunde: { pfa: 'ARM Pension', pin: 'PEN100290013390', since: '05/12/2022', grade: 'Grade 4 · Step 2' },
   zainab: { pfa: 'Stanbic IBTC', pin: 'PEN100618853309', since: '11/09/2022', grade: 'Grade 5 · Step 1' },
   aisha: { pfa: 'Stanbic IBTC', pin: 'PEN100771234018', since: '04/05/2026', grade: 'Grade 4 · Step 2' },
   peace: { pfa: 'Stanbic IBTC', pin: 'PEN100771234552', since: '18/06/2026', grade: 'Grade 4 · Step 1' },
-  ngozi: { pfa: 'Stanbic IBTC', pin: 'PEN100220184471', since: '11/02/2016', grade: 'Grade 10 · Step 2' },
-  bala: { pfa: 'ARM Pension', pin: 'PEN100330917735', since: '03/06/2017', grade: 'Grade 10 · Step 1' },
-  funke: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100552018840', since: '01/06/2019', grade: 'Grade 11 · Step 2' },
-  tolulope: { pfa: 'ARM Pension', pin: 'PEN100771932210', since: '02/05/2022', grade: 'Grade 7 · Step 1' },
-  ibrahim: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100552871904', since: '01/06/2021', grade: 'Grade 7 · Step 3' },
-  chidi: { pfa: 'ARM Pension', pin: 'PEN100219038465', since: '15/01/2018', grade: 'Grade 10 · Step 2' },
-  adebayo: { pfa: 'Leadway Pensure', pin: 'PEN100004417720', since: '01/02/2012', grade: 'Executive' },
+  ngozi: { pfa: 'Stanbic IBTC', pin: 'PEN100220184471', since: '11/04/2018', grade: 'Grade 9 · Step 1' },
+  bala: { pfa: 'ARM Pension', pin: 'PEN100330917735', since: '15/08/2017', grade: 'Grade 9 · Step 3' },
+  funke: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100552018840', since: '01/06/2019', grade: 'Grade 9 · Step 1' },
+  tolulope: { pfa: 'ARM Pension', pin: 'PEN100771932210', since: '02/05/2022', grade: 'Grade 6 · Step 1' },
+  ibrahim: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100552871904', since: '14/09/2021', grade: 'Grade 6 · Step 2' },
+  chidi: { pfa: 'ARM Pension', pin: 'PEN100219038465', since: '03/02/2018', grade: 'Grade 9 · Step 2' },
+  adebayo: { pfa: 'Leadway Pensure', pin: 'PEN100004417720', since: '02/01/2014', grade: 'Grade 12 · Step 1' },
   olumide: { pfa: 'Leadway Pensure', pin: 'PEN100004418831', since: '01/03/2014', grade: 'Executive' },
   yetunde: { pfa: 'Stanbic IBTC Pension', pin: 'PEN100661204418', since: '14/09/2020', grade: 'Grade 5 · Step 1' },
   chiamaka: { pfa: 'ARM Pension', pin: 'PEN100713390825', since: '07/07/2022', grade: 'Grade 5 · Step 2' },
-  amaka: { pfa: 'Leadway Pensure', pin: 'PEN100640118203', since: '02/03/2020', grade: 'Grade 7 · Step 3' },
+  amaka: { pfa: 'Leadway Pensure', pin: 'PEN100640118203', since: '02/03/2020', grade: 'Grade 6 · Step 3' },
   oluwaseun: { pfa: '—', pin: '—', since: '—', grade: '—' },
   platform: { pfa: '—', pin: '—', since: '—', grade: '—' },
   emekan: { pfa: '—', pin: '—', since: '—', grade: '—' },
@@ -136,7 +136,7 @@ export function MePage() {
                 {kv('My insurance', 'Leadway group life · Hygeia HMO', '/me/insurance')}
                 {kv('Privacy and consent', 'What you’ve agreed to', '/me/privacy')}
                 {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Submit your resignation', '/me/resign')}
-                {kv('Rent relief', 'Lowers your tax', '/me/rent-relief')}
+                {kv('Tax reliefs', 'Rent, life insurance and home loan interest lower your tax', '/me/tax-reliefs')}
                 {kv('National Housing Fund (NHF)', nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time', '/me/nhf')}
                 {kv('Ask a question', 'Leave, pay and policies', '/me/ask')}
               </>)}
@@ -180,7 +180,7 @@ export function MePage() {
             {full && <Row lead={<PiggyBankIcon />} title="Cooperative" sub={coop ? <span className="num">{naira(coop.balance, 0)} saved · {naira(coop.monthly, 0)} a month</span> : 'Not a member yet · join'} to="/cooperative" />}
             <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
             <Row lead={<ListChecksIcon />} title="Contribution passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
-            <Row lead={<HouseLineIcon />} title="Rent relief" sub="Send your tenancy agreement · lowers your tax" to="/me/rent-relief" />
+            <Row lead={<PercentIcon />} title="Tax reliefs" sub="Rent, life insurance, home loan interest" to="/me/tax-reliefs" />
             <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
             <Row lead={<ShieldCheckIcon />} title="My insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
             <Row lead={<UserPlusIcon />} title="Refer someone for a job" sub="₦50,000 if they pass probation" to="/me/refer" />

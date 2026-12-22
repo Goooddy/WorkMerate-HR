@@ -513,13 +513,13 @@ export const HR_MY = { leave: '7 days', pay: '₦655,400.00', paid: 'Paid 25/11/
 export const HR_STAFF_SEARCH = [
   { title: 'Halima Bello', sub: 'Customer service officer · Operations, Kano · MCG-0187', to: '/hr/staff/halima' },
   { title: 'Kunle Adebisi', sub: 'Sales officer · Sales, Lagos HQ · MCG-0149', to: '/hr/staff/kunle' },
-  { title: 'Tunde Bakare', sub: 'Sales officer · Sales, Kano · MCG-0096', to: '/hr/staff/tunde' },
+  { title: 'Tunde Bakare', sub: 'Sales officer · Sales, Kano · MCG-0166', to: '/hr/staff/tunde' },
   { title: 'Aisha Lawal', sub: 'Sales officer · Sales, Kano · MCG-0231', to: '/hr/staff/aisha' },
   { title: 'Zainab Ibrahim', sub: 'Customer service supervisor · Operations, Kano · MCG-0158', to: '/hr/staff/zainab' },
   { title: 'Fatima Bako', sub: 'Customer service officer · Operations, Kano · MCG-0203', to: '/hr/staff/fatima' },
   { title: 'Peace Uche', sub: 'Sales officer · Sales, Lagos HQ · on probation', to: '/hr/staff/peace' },
-  { title: 'Ngozi Eze', sub: 'Head of Sales · Sales, Lagos HQ · MCG-0021', to: '/hr/staff/ngozi' },
-  { title: 'Bala Usman', sub: 'Head of Operations · Operations, Kano · MCG-0034', to: '/hr/staff/bala' },
+  { title: 'Ngozi Eze', sub: 'Head of Sales · Sales, Lagos HQ · MCG-0062', to: '/hr/staff/ngozi' },
+  { title: 'Bala Usman', sub: 'Head of Operations · Operations, Kano · MCG-0044', to: '/hr/staff/bala' },
 ]
 
 /** HR pages for search: title, path, section, keywords. */
@@ -529,6 +529,7 @@ export const HR_PAGES: [string, string, string, string][] = [
   ['My tasks', '/hr/tasks', 'HR manager', 'to do'],
   ['Memos', '/hr/memos', 'HR manager', 'internal memos memo circular inbox sent'],
   ['Staff', '/hr/staff', 'People', 'directory employees'],
+  ['Contracts', '/hr/staff/contracts', 'People', 'contract probation permanent fixed term notice renew'],
   ['Recruitment', '/hr/recruitment', 'People', 'jobs hiring requisition offer'],
   ['Onboarding', '/hr/onboarding', 'People', 'new starter'],
   ['Leave', '/hr/leave', 'People', 'calendar balances holiday'],

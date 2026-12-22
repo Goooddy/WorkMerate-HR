@@ -4,6 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { PackageIcon, CaretDownIcon } from '@phosphor-icons/react'
+import { slipJournals } from '../../data/payroll'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Kpi, Select, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -104,6 +105,7 @@ export function PayJournals() {
   const runOk = p.stage === 'payout' || p.stage === 'complete'
   const queued = !p.get('jv331')
   const list = [
+    ...slipJournals(p.f),
     ...repaymentJournals(p.f),
     ...(p.state('emeka') === 'approved' ? [['JV-2026-0351', '21/12/2026', '₦150,000.00', 'Salary advance paid · Emeka Obi', '/payroll/loans/emeka']] : []),
     ...(p.stage === 'complete' ? [['JV-2026-0352', '23/12/2026', '₦59,062,476.89', 'Payment entry · December salaries', '']] : []),

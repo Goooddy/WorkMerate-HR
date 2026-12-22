@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
-import { DECIDE_TEXT, FLOWS, PAY_DECIDE_AFTER, decOf, pget, sentOf, standInOutcome, type Dec, type Sent } from './state'
+import { stampOn } from '../../data/dates'
+import { DECIDE_TEXT, PAY_DECIDE_AFTER, approversOf, flowKeys, liveInfo, decOf, pget, sentOf, standInOutcome, type Dec, type Sent } from './state'
 
 const WORD: Record<string, string> = { run: 'December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'NHF remittance', society: 'Society payment', expense: 'Kunle Adebisi’s expense transfer', leave: 'Your leave', grade: 'Grade 5 change' }
 const TO: Record<string, string> = { run: '/payroll/runs/dec', corr: '/payroll/runs/dec/reverse/sent', oneoff: '/payroll/runs/oneoff/sent', settle: '/payroll/runs/leavers/tunde/sent', emeka: '/payroll/loans/emeka/sent', loan: '/payroll/loans/halima/sent', nhf: '/payroll/statutory/nhf/sent', society: '/payroll/cooperative/pay/sent', expense: '/payroll/expenses/kunle/sent', leave: '/leave', grade: '/payroll/structures/grade5/sent' }
@@ -29,11 +30,11 @@ export function PayDriver() {
       const f = cur.flags
       const now = Date.now()
       const w: Record<string, unknown> = {}
-      for (const key of Object.keys(FLOWS)) {
+      for (const key of flowKeys(f)) {
         const sent = sentOf(f, key)
         if (!sent) continue
         let prevT = sent.t
-        for (const who of FLOWS[key]) {
+        for (const who of approversOf(f, key)) {
           const d = decOf(f, key, who)
           if (d) { if (d.status !== 'approved') break; prevT = d.t; continue }
           // Olumide Bankole decides for the MD too.
@@ -43,15 +44,15 @@ export function PayDriver() {
           const out = standInOutcome(sent as Sent, who, key)
           const txt = DECIDE_TEXT[key]?.[who]
           const status: Dec['status'] = out === 'approved' ? 'approved' : key === 'run' && who === 'chidi' ? 'returned' : 'rejected'
-          w[`pay:dec:${key}:${who}`] = { status, text: status === 'approved' ? (txt?.[0] || undefined) : txt?.[1], at: txt?.[2] ?? '21/12/2026, 17:20', round: sent.round, t: now } satisfies Dec
+          w[`pay:dec:${key}:${who}`] = { status, text: status === 'approved' ? (txt?.[0] || undefined) : txt?.[1] ?? 'Please check this with me before it goes ahead.', at: txt?.[2] ?? stampOn(), round: sent.round, t: now } satisfies Dec
           break
         }
       }
       if (Object.keys(w).length) set((p) => ({ flags: { ...p.flags, ...w } }))
       // Ibrahim's device tells him when something he sent is decided.
       if (cur.persona === 'ibrahim') {
-        for (const key of Object.keys(FLOWS)) {
-          for (const who of FLOWS[key]) {
+        for (const key of flowKeys(f)) {
+          for (const who of approversOf(f, key)) {
             const d = decOf({ ...f, ...w }, key, who)
             if (!d) continue
             const id = `${key}:${who}:${d.round}:${d.status}`
@@ -60,7 +61,8 @@ export function PayDriver() {
             if (now - d.t > 15000) continue
             const name = who === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu'
             const word = d.status === 'approved' ? (key === 'run' && who === 'chidi' ? 'finance review done; it’s with the MD' : `approved by ${name}`) : d.status === 'returned' ? `sent back by ${name}` : `not approved by ${name}`
-            toast({ text: `${WORD[key]}: ${word}.`, tone: d.status === 'approved' ? 'success' : undefined, action: { label: 'View', onClick: () => nav(TO[key]) } })
+            const live = liveInfo(f, key)
+            toast({ text: `${live?.what ?? WORD[key]}: ${word}.`, tone: d.status === 'approved' ? 'success' : undefined, action: { label: 'View', onClick: () => nav(live?.to ?? TO[key]) } })
           }
         }
       }

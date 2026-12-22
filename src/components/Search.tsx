@@ -10,6 +10,7 @@ import { SLIPS } from '../screens/pay/Payslips'
 import { CIRCULAR } from '../screens/memos/Circular'
 import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
 import { Badge, Row } from './ui'
+import { addedRow, addedStaff } from '../data/contracts'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
 import { hrDecision } from '../screens/hr/state'
 import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon, StampIcon } from '@phosphor-icons/react'
@@ -29,6 +30,8 @@ const PAGES: [string, string, string, string?, string?][] = [
   ['Payslips', '/payslips', 'My pay', 'salary pay slip net'],
   ['Tax summary', '/tax', 'My pay', 'PAYE income tax'],
   ['Claim rent relief', '/tax/rent-relief', 'My pay', 'tax rent'],
+  ['Tax reliefs', '/me/tax-reliefs', 'My pay', 'life insurance mortgage home loan interest'],
+  ['My contract', '/me/contract', 'My file', 'terms notice'],
   ['Loans and advances', '/loans', 'My pay', 'loan borrow salary advance', 'full'],
   ['Apply for a staff loan', '/loans/staff', 'My pay', 'loan borrow', 'full'],
   ['Salary advance', '/loans/advance', 'My pay', 'advance borrow', 'full'],
@@ -68,6 +71,7 @@ const PAGES: [string, string, string, string?, string?][] = [
 function hrHits(s: AppState, has: (h: string) => boolean): Hit[] {
   const out: Hit[] = []
   HR_STAFF_SEARCH.forEach((p) => { if (has(`${p.title} ${p.sub}`)) out.push({ group: 'Staff', title: p.title, sub: p.sub, to: p.to, icon: <UserIcon /> }) })
+  addedStaff(s.flags).map(addedRow).forEach((r) => { if (has(`${r.name} ${r.title} ${r.staffId}`)) out.push({ group: 'Staff', title: r.name, sub: `${r.title} · ${r.dept}, ${r.branch} · ${r.staffId}`, to: `/hr/staff/${r.id}`, icon: <UserIcon /> }) })
   if (has('halima bello')) {
     HR_SEARCH_HALIMA.requests.forEach((r) => {
       const d = 'ap' in r && r.ap ? hrDecision(s, r.ap) : undefined
@@ -103,6 +107,8 @@ function recHits(s: AppState, has: (h: string) => boolean): Hit[] {
 /** Payroll and finance (S9 · 03): staff pay records, loans, bank and pay changes, and payroll pages. */
 const PAY_PAGES: [string, string, string, string][] = [
   ['Pay runs', '/payroll/runs', 'Payroll', 'december run payroll'],
+  ['Single payslips', '/payroll/runs/payslips', 'Payroll', 'one person payslip'],
+  ['Salary rules', '/payroll/structures/rules', 'Payroll', 'allowance deduction rule'],
   ['One-off payments', '/payroll/runs/oneoff', 'Payroll', 'acting allowance bonus'],
   ['Leavers', '/payroll/runs/leavers', 'Payroll', 'final settlement tunde'],
   ['Salary structures', '/payroll/structures', 'Payroll', 'grade step'],

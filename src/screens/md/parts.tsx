@@ -19,7 +19,8 @@ import { itemOf, reqItem, isMine, memo087Signed, useMd, isWaiting, type MdDec } 
 export function itemIcon(key: string): ReactNode {
   if (key === 'run') return <MoneyIcon />
   if (key === 'settle') return <UserMinusIcon />
-  if (key === 'grade') return <StackIcon />
+  if (key === 'grade' || key.startsWith('rule-')) return <StackIcon />
+  if (key.startsWith('slip-')) return <MoneyIcon />
   if (key === 'loan') return <HandCoinsIcon />
   if (key === 'emeka') return <WalletIcon />
   if (key === 'bank') return <BankIcon />

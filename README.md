@@ -52,7 +52,7 @@ Built from the six **Role · MD** pages in Figma. The MD and the Executive Direc
 
 - The **first sign-in** of each account asks for a 6-digit text code (any 6 digits work) and the privacy notice. Later sign-ins go straight to Home.
 - **Account activation** starts from "Open the invite email" on the sign-in screen. Halima's date of birth on file is 14/06/1994.
-- **Approver decisions** (head of department, HR, payroll, MD, cooperative officer) are faked: a request she sends is decided about 20 seconds later, with a notification. The story already includes requests in other states (not approved, sent back) to open from Requests.
+- **Approver decisions** (head of department, HR, payroll, MD, cooperative officer) are faked only when that approver isn't signed in: a request she sends is then decided about 20 seconds later, with a notification. The story already includes requests in other states (not approved, sent back) to open from Requests.
 - **Offline:** turn the device's connection off to see the offline banner, saved payslips and offline clock-in.
 - Five wrong passwords pause sign-in. Data is kept in the browser; signing out keeps it.
 
@@ -106,13 +106,15 @@ Story day Tuesday 22/12/2026.
 
 `/careers` lists every candidate and verifier page: applying (a file over 5 MB, no network), tracking by email link, the offer letter, accepting and the account invitation, an expired offer, the talent pool question, checking a letter (`/verify`) and opening a shared tender pack (`/shared/fct`). Withdraw the link as Amaka or the MD, and the pack stops opening.
 
-## Two devices at once (live demo rooms)
+## Several accounts at once (live demo rooms)
 
-Signed-in devices share the demo story, so a head of department on a laptop and an employee on a phone see each other's actions within about 2 seconds. For example, Ngozi approves Kunle's hotel claim and Kunle's phone shows "approved by Ngozi Eze" straight away.
+Every browser tab keeps its own account. Open `/sign-in` in a new tab to sign in as a second person, or use another device. Everyone signed in shares the demo story, so what one person sends or decides reaches the next person within about 2 seconds, with a pop-up and a bell notification, whichever page they are on. For example, Ngozi approves Kunle's hotel claim and Kunle's phone shows "approved by Ngozi Eze" straight away.
 
 - Everyone starts in the shared room. For a private test, open `/room/<any-name>` (for example `/room/goodness`) on each device. Only devices in the same room share data.
 - `/reset` clears the demo for every device in that room.
-- When the head of department who decides a request isn't signed in anywhere in the room, the request is still decided automatically about 20 seconds after it is opened, as before.
+- A request goes to its real approvers in order: manager, HR, finance, payroll, MD, cooperative or guarantor. The rules are in `src/data/live.ts`.
+- A stand-in answers after about 20 seconds, but only for someone who isn't signed in anywhere in the room (`src/screens/StandIns.tsx`). If someone later in the chain is signed in, the stand-in only covers the steps before them.
+- A tab in the background checks for news every 10 seconds instead of every 2.
 - Session details stay on each device: who is signed in, the workspace, theme and read notifications.
 - Storage is Vercel Runtime Cache (`api/sync.ts`): free on the Hobby plan, with nothing to set up, and rooms are kept for 30 days. If the sync service can't be reached, each device carries on alone.
 

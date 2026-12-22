@@ -24,12 +24,12 @@ export const STAFF: StaffRow[] = [
 /** H2 · 06: joined this month. Bello Sule is the person added in H2 · 13. */
 export const STAFF_NEW: StaffRow[] = [
   { id: 'hauwa', initials: 'HS', name: 'Hauwa Sani', title: 'HR officer', staffId: 'MCG-0264', dept: 'Human resources', branch: 'Kano', grade: 'Grade 5 · Step 1', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
-  { id: 'bello', initials: 'BS', name: 'Bello Sule', title: 'Driver', staffId: 'MCG-0265', dept: 'Operations', branch: 'Lagos HQ', grade: 'Grade 2 · Step 1', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
+  { id: 'bello', initials: 'BS', name: 'Bello Sule', title: 'Driver', staffId: 'MCG-0265', dept: 'Operations', branch: 'Lagos HQ', grade: 'Grade 3 · Step 2', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
 ]
 
 /** H2 · 07 */
 export const STAFF_LEAVING = [
-  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0118', dept: 'Sales · Kano', how: 'Resignation', last: '31/12/2026', status: 'Clearance 4 of 6', tone: 'warning' as Tone, to: '/hr/exit/tunde' },
+  { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0166', dept: 'Sales · Kano', how: 'Resignation', last: '31/12/2026', status: 'Clearance 4 of 6', tone: 'warning' as Tone, to: '/hr/exit/tunde' },
   { id: 'peter', initials: 'PO', name: 'Peter Okon', title: 'Sales officer', staffId: 'MCG-0172', dept: 'Sales · Lagos', how: 'Dismissal (panel 15/12)', last: 'To be decided', status: 'Suspended', tone: 'error' as Tone, to: '/hr/relations' },
   { id: 'sani', initials: 'SA', name: 'Sani Abdullahi', title: 'Driver', staffId: 'MCG-0009', dept: 'Operations · Kano', how: 'Retirement at 60', last: '28/02/2027', status: 'Starts 01/01/2027', tone: 'info' as Tone, to: '/hr/exit/sani' },
 ]
@@ -50,7 +50,7 @@ export const CHANGE_REQS: ChangeReq[] = [
   },
   {
     id: 'addr-musa', initials: 'MD', who: 'Musa Danjuma', line: 'Home address', date: '01/12',
-    title: 'Musa Danjuma wants to change his home address', sent: 'Sent from his phone on 01/12/2026, 08:20 · MCG-0233',
+    title: 'Musa Danjuma wants to change his home address', sent: 'Sent from his phone on 01/12/2026, 08:20 · MCG-0207',
     table: [['Home address', '22 Ibrahim Taiwo Road, Kano', '5 Sokoto Road, Nassarawa, Kano']],
     checks: [{ ok: true, title: 'He confirmed it with the code sent to his phone', sub: 'The number on his record' }],
   },
@@ -181,7 +181,7 @@ export const AISHA_TASKS = [
   ['Issue phone and motorbike', 'Assets', 'YG', 'Yusuf Garba', 'Admin', '04/05', 'Not started'],
   ['Plan first-week route', '', 'NE', 'Ngozi Eze', 'Head of Sales', '04/05', 'Not started'],
 ]
-export const AISHA_RECORD: Rows = [['Staff ID', 'MCG-0252'], ['Department', 'Human resources · Kano'], ['Grade', 'Grade 4 · Step 2'], ['Gross a month', '₦220,000'], ['Bank', 'GTBank ****4412'], ['First payroll', 'May 2026 · pay date 29/05/2026']]
+export const AISHA_RECORD: Rows = [['Staff ID', 'MCG-0231'], ['Department', 'Human resources · Kano'], ['Grade', 'Grade 4 · Step 2'], ['Gross a month', '₦220,000'], ['Bank', 'GTBank ****4412'], ['First payroll', 'May 2026 · pay date 29/05/2026']]
 export const AISHA_TAX_EX = { reason: 'Applied for a tax ID, waiting for Kano IRS', details: 'She applied at the Kano IRS Nassarawa office on 24/04/2026. Acknowledgement slip uploaded.', by: '29/05/2026' }
 export const AISHA_DOCS = {
   signed: [['Contract', 'Signed 27/04/2026 · she typed her full name'], ['Non-disclosure agreement (NDA)', 'Signed 27/04/2026']],

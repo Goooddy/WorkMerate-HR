@@ -87,7 +87,7 @@ export function FakeSeniors() {
 }
 
 /** Ids that already have their own pop-up elsewhere: her own requests, payroll's sent items and recruitment. */
-const TOLD = /^(req-|pn-(run|corr|oneoff|settle|emeka|loan|nhf|society|expense|grade)-(chidi|md)-|(rn|nh)-(hire|short|offer)-)/
+const TOLD = /^(req-|pn-(run|corr|oneoff|settle|emeka|loan|nhf|society|expense|grade|rule-.+|slip(back)?-.+)-(chidi|md)-|(rn|nh)-(hire|short|offer)-)/
 /** How long after signing in what's already waiting still counts as old news. */
 const SETTLE_MS = 5000
 

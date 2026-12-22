@@ -29,8 +29,8 @@ function users(api: A): Cell[][] {
     [['Hauwa Sani', 'MCG-0264'], asked(api, 'hauwa') && dec(api, 'hauwa')?.status !== 'rejected' ? 'HR officer · Kano' : 'Employee', asked(api, 'hauwa') ? 'Asked 02/12' : 'Yesterday', { b: st('hauwa') }],
     [['Yetunde Bakare', 'Cooperative secretary'], 'Cooperative secretary · renewal for 2027', 'Asked 01/12', { b: start(api) && !dec(api, 'yetunde') ? 'Waiting for the MD' : st('yetunde') }],
     ...(asked(api, 'oluwaseun') ? [[['Oluwaseun Adebayo', 'PKF'], 'external auditor (read only)', 'Asked by Chidi 30/11', { b: st('oluwaseun') }] as Cell[]] : []),
-    ...(api.app.s.flags['admin:invite'] === 'gone' ? [] : [[['Emeka Obi', 'MCG-0211'], 'Employee', 'Invited 26/11', { b: 'Invited, not activated' }] as Cell[]]),
-    [['Peter Okon', 'MCG-0174'], 'Employee', peter ? 'Reactivated today' : 'Since 28/11', { b: peter ? 'Active' : 'Suspended' }],
+    ...(api.app.s.flags['admin:invite'] === 'gone' ? [] : [[['Emeka Obi', 'MCG-0266'], 'Employee', 'Invited 26/11', { b: 'Invited, not activated' }] as Cell[]]),
+    [['Peter Okon', 'MCG-0172'], 'Employee', peter ? 'Reactivated today' : 'Since 28/11', { b: peter ? 'Active' : 'Suspended' }],
     [['Tunde Bakare', 'MCG-0166'], 'Employee', 'Yesterday', { b: 'Ends at exit, 31/12' }],
   ]
   return rows
@@ -104,7 +104,7 @@ export const admin: PortalDef = {
     '*|Employer profile': '~/profile', '*|Leave and holidays': '~/leave', '*|Statutory': '~/statutory', '*|Company rules': '~/company-rules', '*|Group companies': '~/group', '*|Plan and billing': '~/plan', '*|Data protection': '~/data-protection', '*|Audit log': '~/audit',
     'A0.04|Approval rules › Staff loan': '~/approval-rules/staff-loan', 'A0.04|Company rules › Loan limit': '~/company-rules', 'A0.04|Memo templates › Loan request': '~/templates?tab=Memo templates',
     '*|Invite someone': '~/users/invite', '*|Funke Adeyemi': '~/users/funke', '*|Ngozi Eze': '~/users/ngozi', '*|Hauwa Sani': '~/users/hauwa', '*|Yetunde Bakare': '~/users/yetunde', '*|Oluwaseun Adebayo': '~/users/auditor', '*|Emeka Obi': '~/users?tab=Invited', '*|Peter Okon': '~/users/peter',
-    'A1.22|Emeka Obi': 'toast:Emeka Obi · MCG-0211 · invited to his personal email on 26/11/2026.', 'A1.23|Emeka Obi': 'toast:Emeka Obi · MCG-0211 · invite sent again on 03/12/2026.',
+    'A1.22|Emeka Obi': 'toast:Emeka Obi · MCG-0266 · invited to his personal email on 26/11/2026.', 'A1.23|Emeka Obi': 'toast:Emeka Obi · MCG-0266 · invite sent again on 03/12/2026.',
     'A1.22|Resend invite': '@A1.23', 'A1.22|Cancel invite': (api) => { api.app.setFlag('admin:invite', 'gone'); api.toast('Invite to Emeka Obi cancelled. The link no longer works.'); api.nav('/hr/settings/users') },
     'A0.06|Go to dashboard': '/rec',
     'A1.29|Back to all users': '~/users',

@@ -33,7 +33,7 @@ const ORDER = (r: Req): Step[] => {
     case 'bank': return ['hr', 'md']
     case 'details': case 'letter': case 'question': return ['hr']
     case 'concern': return d.wrong ? ['md'] : ['hr']
-    case 'rent': return ['payroll']
+    case 'rent': case 'relief': return ['payroll']
     case 'cooperative': return d.kind === 'loan' ? ['guarantor', 'coop'] : ['coop']
     case 'withdrawal': return ['coop']
     case 'other': return d.kind === 'appeal' ? ['hr', 'md'] : d.kind === 'resign' || r.id === 'PIP-CHECKIN' ? ['manager'] : []
@@ -42,6 +42,8 @@ const ORDER = (r: Req): Step[] => {
 }
 const holdersOf = (r: Req, step: Step): PersonaId[] => {
   const m = managerOf(r.persona)
+  // Ibrahim can't check his own claim, so Chidi does.
+  if (step === 'payroll' && r.persona === 'ibrahim') return ['chidi']
   const all: PersonaId[] = step === 'manager' ? (m && SUPER.includes(m) ? SUPER : m ? [m] : []) : step === 'hr' ? ['funke'] : step === 'finance' ? ['chidi'] : step === 'payroll' ? ['ibrahim'] : step === 'md' ? SUPER : step === 'coop' ? ['yetunde'] : asksZainab(r) ? ['zainab'] : []
   return all.filter((p) => p !== r.persona)
 }

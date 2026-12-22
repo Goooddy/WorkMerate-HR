@@ -6,6 +6,8 @@ import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, DateFilterChip, inDateFilter, Row, Tabs, Upload, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
+import { contractOf, termsText } from '../../data/contracts'
+import { ContractRow } from '../hr/Contracts'
 import type { PersonaId } from '../../data/people'
 import { docRows } from '../memos/HrDocs'
 import { useMemo087 } from '../memos/Memo087'
@@ -78,22 +80,22 @@ export function TaxIds() {
 
 export const JOB: Record<PersonaId, { branch: string; state: string; grade: string; started: string; contract: string }> = {
   halima: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 2', started: '06/03/2023', contract: 'Permanent · 1 month’s notice' },
-  kunle: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 5 · Step 1', started: '14/01/2022', contract: 'Permanent · 1 month’s notice' },
-  tunde: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 3', started: '08/01/2022', contract: 'Permanent · leaving on 31/12/2026' },
+  kunle: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 4 · Step 3', started: '20/07/2022', contract: 'Permanent · 1 month’s notice' },
+  tunde: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 2', started: '05/12/2022', contract: 'Permanent · leaving on 31/12/2026' },
   zainab: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 5 · Step 1', started: '11/09/2022', contract: 'Permanent · 1 month’s notice' },
   aisha: { branch: 'Sales · Kano, Bompai Road', state: 'Kano', grade: 'Grade 4 · Step 2', started: '04/05/2026', contract: 'Probation until 04/11/2026 · 2 weeks’ notice' },
   peace: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 4 · Step 1', started: '18/06/2026', contract: 'Permanent from 18/12/2026 · 1 month’s notice' },
-  ngozi: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '11/02/2016', contract: 'Permanent · 3 months’ notice' },
-  bala: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 10 · Step 1', started: '03/06/2017', contract: 'Permanent · 3 months’ notice' },
-  funke: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 11 · Step 2', started: '01/06/2019', contract: 'Permanent · 3 months’ notice' },
-  tolulope: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 1', started: '02/05/2022', contract: 'Permanent · 1 month’s notice' },
-  ibrahim: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 3', started: '01/06/2021', contract: 'Permanent · 1 month’s notice' },
-  chidi: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 10 · Step 2', started: '15/01/2018', contract: 'Permanent · 3 months’ notice' },
-  adebayo: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
-  olumide: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Executive', started: '01/02/2012', contract: 'Permanent · 3 months’ notice' },
+  ngozi: { branch: 'Sales · Head office, Lagos', state: 'Lagos', grade: 'Grade 9 · Step 1', started: '11/04/2018', contract: 'Permanent · 3 months’ notice' },
+  bala: { branch: 'Operations · Kano, Bompai Road', state: 'Kano', grade: 'Grade 9 · Step 3', started: '15/08/2017', contract: 'Permanent · 3 months’ notice' },
+  funke: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 9 · Step 1', started: '01/06/2019', contract: 'Permanent · 3 months’ notice' },
+  tolulope: { branch: 'Human resources · Lagos HQ', state: 'Lagos', grade: 'Grade 6 · Step 1', started: '02/05/2022', contract: 'Permanent · 1 month’s notice' },
+  ibrahim: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 6 · Step 2', started: '14/09/2021', contract: 'Permanent · 1 month’s notice' },
+  chidi: { branch: 'Finance · Lagos HQ', state: 'Lagos', grade: 'Grade 9 · Step 2', started: '03/02/2018', contract: 'Permanent · 3 months’ notice' },
+  adebayo: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Grade 12 · Step 1', started: '02/01/2014', contract: 'Permanent · 3 months’ notice' },
+  olumide: { branch: 'Management · Lagos HQ', state: 'Lagos', grade: 'Grade 12 · Step 1', started: '01/03/2014', contract: 'Permanent · 3 months’ notice' },
   yetunde: { branch: 'Operations · Kano', state: 'Kano', grade: 'Grade 5 · Step 1', started: '14/09/2020', contract: 'Permanent · 1 month’s notice' },
   chiamaka: { branch: 'Sales · Lagos HQ', state: 'Lagos', grade: 'Grade 5 · Step 2', started: '07/07/2022', contract: 'Permanent · 1 month’s notice' },
-  amaka: { branch: 'HR · Lagos HQ', state: 'Lagos', grade: 'Grade 7 · Step 3', started: '02/03/2020', contract: 'Permanent · 1 month’s notice' },
+  amaka: { branch: 'HR · Lagos HQ', state: 'Lagos', grade: 'Grade 6 · Step 3', started: '02/03/2020', contract: 'Permanent · 1 month’s notice' },
   oluwaseun: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
   platform: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
   emekan: { branch: '—', state: '—', grade: '—', started: '—', contract: '—' },
@@ -101,12 +103,14 @@ export const JOB: Record<PersonaId, { branch: string; state: string; grade: stri
 export function JobPage() {
   const { s, person } = useApp()
   const j = JOB[s.persona]
+  const c = contractOf(s.flags, s.persona)
   return (
     <Page title="Job" back="/me" backLabel="Me" width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['Job title', person.title], ['Department and branch', j.branch], ['State of work', j.state], ['Line manager', person.manager],
-        ['Grade', j.grade], ['Started', <span className="num">{j.started}</span>], ['Staff ID', <span className="num">{person.staffId}</span>], ['Contract', j.contract],
+        ['Grade', j.grade], ['Started', <span className="num">{j.started}</span>], ['Staff ID', <span className="num">{person.staffId}</span>], ['Contract', c ? termsText(c) : j.contract],
       ]} />
+      {c && <div className="list card flush"><ContractRow c={c} /></div>}
       <Alert tone="info">Only HR can change your job details. If something is wrong, ask HR.</Alert>
       <Btn block v="secondary" to="/me/ask">Ask HR</Btn>
     </Page>

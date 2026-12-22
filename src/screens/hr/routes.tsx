@@ -14,6 +14,7 @@ import { AishaDocuments, AishaDetailsCheck, AishaOnboarding, AssetDone, MakeOffe
 import { AttImportPage, HrAttendancePage, HrLeavePage } from './Work'
 import { AddCourse, AppraisalPage, BalancePage, KunlePlan, KunlePlanDone, OutcomesMemo, OutcomesSent, PerformanceHub, ProbationPage, RatingChanged, SkillsPage, SurveyPage, TrainingPlan } from './Growth'
 import { LetterPage, LetterReturned, LettersPage, TransferLetter } from './Letters'
+import { ContractChange, ContractPage, ContractsPage } from './Contracts'
 import { AccountRequests, AddStaff, ChangeDone, ChangeRequestPage, ImportCheck, ImportDone, ImportStaff, OrgChart, StaffPage, StaffProfile } from './Staff'
 import { CircularReads, HearingBooked, IssueQuery, KunleAppeal, KunleCase, OutcomeIssued, QuerySent, RelationsPage, SendCircular } from './Relations'
 import { Certificate, ExitPage, PensionNotice, PensionSent, SaniRetirement, StartExit, TundeExit } from './Exit'
@@ -46,6 +47,9 @@ export const hrRoutes = [
   R('/hr/staff/accounts', <AccountRequests />),
   R('/hr/staff/changes/:id', <ChangeRequestPage />),
   R('/hr/staff/changes/:id/done', <ChangeDone />),
+  R('/hr/staff/contracts', <ContractsPage />),
+  R('/hr/staff/contracts/:id', <ContractPage />),
+  R('/hr/staff/contracts/:id/new', <ContractChange />),
   R('/hr/staff/:id', <StaffProfile />),
   R('/hr/onboarding', <OnboardingPage />),
   R('/hr/onboarding/aisha', <AishaOnboarding />),
