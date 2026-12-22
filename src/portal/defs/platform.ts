@@ -1,11 +1,11 @@
 // WorkMerate platform (Figma: Role · WorkMerate platform, P1–P4): Tolu Adewale (support) and Emeka Nnaji (checks tax tables). Tuesday 22/12/2026.
-import { MD_VISITS } from '../../data/md'
+import { MD_VISITS, supportUntil } from '../../data/md'
 import { mapBlocks, swap } from '../lib'
 import type { Api, Block, PortalDef, RowData } from '../types'
 import { docFrame, docSub, docTweak, pageFrame, signOutAct } from './common'
 
 type A = Pick<Api, 'app'>
-interface Support { status: 'allowed' | 'declined'; text?: string; at: string; ended?: boolean }
+interface Support { status: 'allowed' | 'declined'; text?: string; at: string; ended?: boolean; by?: string }
 interface Asked { t: number; how: string; opened?: boolean }
 const answer = (a: A) => a.app.s.flags['md:support'] as Support | undefined
 const asked = (a: A) => a.app.s.flags['platform:support'] as Asked | undefined
@@ -72,7 +72,7 @@ export const platform: PortalDef = {
     'P4.03|Ask for access': (api) => { api.put('support', { t: Date.now(), how: api.vals['For how long'] ?? '4 hours' } satisfies Asked); api.app.setFlag('md:support', undefined); api.app.setFlag('md:open:support', true); api.nav('/platform/support') },
     '*|Back to the ticket': '~/tickets/20418',
     'P4.09|Open McGeorge (read only)': (api) => api.put('support', { ...asked(api)!, opened: true }),
-    'P4.11|Leave now': (api) => { api.app.setFlag('md:support', { ...answer(api)!, ended: true }) },
+    'P4.11|Leave now': (api) => { api.app.setFlag('md:support', { ...answer(api)!, ended: true, by: 'tolu' }) },
   },
   opts: {
     'State edition': ['Kaduna State · PAYE to Kaduna State Internal Revenue Service', 'Kano State · PAYE to Kano State Internal Revenue Service', 'Lagos State · PAYE to Lagos State Internal Revenue Service'],
@@ -107,6 +107,7 @@ export const platform: PortalDef = {
     if (f === 'P4.01' && TK[v]) status(TICKET, TK[v])
     if (f === 'P-T1' && v !== 'P-SUP') body((b) => b.k === 'details' ? { ...b, rows: b.rows.map(([k, x]): [string, string] => [k, k === 'Status' ? (v === 'P4.15' ? 'Fixed in release 26.12.3 · Ibrahim Musa has been told' : v === 'P4.13' ? 'McGeorge declined access · Ibrahim Musa is sending the file by email' : TK[v]) : x]) } : b.k === 'buttons' ? (v === 'P4.15' ? null : v === 'P4.13' ? b : { k: 'buttons', items: [{ l: 'See support access', v: 'primary' }] }) : b)
     if (f === 'P4.07') side = swap(side, { '4 hours': asked(api)?.how ?? '4 hours' })
+    if (['P4.09', 'P4.11', 'P4.15'].includes(f)) side = swap(side, { '13:25': supportUntil(asked(api)?.how) })
     if (f === 'P4.13' && answer(api)?.text) body((b) => b.k === 'alert' ? { ...b, x: `Adebayo Okafor · ${answer(api)!.at}: “${answer(api)!.text}” Nothing of McGeorge’s was opened.` } : b)
     if (f === 'P-AUD') {
       const rows = [
@@ -126,7 +127,6 @@ export const platform: PortalDef = {
     const no = !!api.app.account?.accessNo
     const t = setTimeout(() => {
       api.app.setFlag('md:support', no ? { status: 'declined', text: 'Ibrahim will send the file by email instead.', at: '22/12/2026, 09:25' } : { status: 'allowed', at: '22/12/2026, 09:25' })
-      api.app.toast({ text: no ? 'McGeorge declined access.' : 'McGeorge let you in.', tone: no ? 'error' : 'success', action: { label: 'View', onClick: () => api.nav('/platform/support') } })
     }, Math.max(0, s.t + 20000 - Date.now()))
     return () => clearTimeout(t)
   },

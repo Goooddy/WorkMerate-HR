@@ -13,7 +13,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { ResultPage, PayTable } from '../pay/parts'
 import { flowState } from '../pay/state'
 import {
-  WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER,
+  WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
 } from '../../data/md'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
@@ -226,7 +226,7 @@ export function MdNhfReminded() {
 }
 
 /* ================= Tender packs (M6) ================= */
-interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean }
+interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean; by?: string }
 export function MdTenders() {
   const md = useMd()
   const t = md.get<Tender>('tender')
@@ -297,7 +297,7 @@ export function MdTenderActivity() {
       </section>
       {!t.withdrawn && <div><Btn v="danger" onClick={() => setOpen(true)}>Withdraw link</Btn></div>}
       {open && <DecideSheet danger d={{ button: 'Withdraw link', title: 'Withdraw the link?', text: 'Nobody can open the pack after this, even the named email. Amaka Obi is told.', head: '', result: '', rows: [] }}
-        onClose={() => setOpen(false)} onDone={() => { md.put('tender', { ...t, withdrawn: true }); setOpen(false); md.toast('Link withdrawn. Nobody can open the pack now.') }} />}
+        onClose={() => setOpen(false)} onDone={() => { md.put('tender', { ...t, withdrawn: true, by: 'md' }); setOpen(false); md.toast('Link withdrawn. Nobody can open the pack now.') }} />}
     </Page>
   )
 }
@@ -441,8 +441,8 @@ export function MdLocked() {
 }
 
 /* ================= Support access (M27) ================= */
-interface Support { status: 'allowed' | 'declined'; text?: string; at: string; ended?: boolean }
-const SUP_ROWS: [string, string][] = [['Why', 'Ibrahim Musa reported the Kano PAYE Excel file is missing two columns'], ['Ticket', 'WM-SUP-20418'], ['For', '4 hours · read only · hidden pay and bank details stay hidden']]
+interface Support { status: 'allowed' | 'declined'; text?: string; at: string; ended?: boolean; by?: string }
+const supRows = (how: string): [string, string][] => [['Why', 'Ibrahim Musa reported the Kano PAYE Excel file is missing two columns'], ['Ticket', 'WM-SUP-20418'], ['For', `${how} · read only · hidden pay and bank details stay hidden`]]
 function PastVisits({ extra }: { extra?: [string, string] }) {
   return (
     <section className="stack gsm">
@@ -457,34 +457,36 @@ export function MdSupport() {
   const mobile = useIsMobile()
   const [open, setOpen] = useState<'allow' | 'decline' | null>(null)
   const sp = md.get<Support>('support')
+  const visit = md.f['platform:support'] as { how: string; opened?: boolean } | undefined
+  const how = visit?.how ?? '4 hours', until = supportUntil(visit?.how)
   const asked = !!md.get('open:support') && !sp
   const done = (st: Support['status'], text?: string) => { md.put('support', { status: st, text, at: '22/12/2026, 09:25' }); nav('/md/support/done', { replace: true }) }
-  const btns = <><Btn block={mobile} onClick={() => setOpen('allow')} disabled={!md.s.online}>Allow for 4 hours</Btn><Btn block={mobile} v="secondary" onClick={() => setOpen('decline')} disabled={!md.s.online}>Decline</Btn></>
+  const btns = <><Btn block={mobile} onClick={() => setOpen('allow')} disabled={!md.s.online}>Allow for {how}</Btn><Btn block={mobile} v="secondary" onClick={() => setOpen('decline')} disabled={!md.s.online}>Decline</Btn></>
   const inNow = sp?.status === 'allowed' && !sp.ended
   return (
     <Page title="Support access" sub={inNow ? undefined : 'WorkMerate support can only see your data when you say so, for a time you choose (PRD ACC-01).'} bar={mobile && asked ? <div className="stack gsm">{btns}</div> : undefined}>
       {asked && (
         <section className="card stack gmd">
           <div className="stack g2xs"><h2 className="h4">Tolu Adewale from WorkMerate support is asking for access</h2><p className="small c2 num">Asked 22/12/2026, 09:10 · waiting for you</p></div>
-          <Details variant="stacked" rows={SUP_ROWS.map(([a, b]) => [a, <span className="num">{b}</span>])} />
+          <Details variant="stacked" rows={supRows(how).map(([a, b]) => [a, <span className="num">{b}</span>])} />
           {!mobile && <div className="row gsm">{btns}</div>}
         </section>
       )}
       {inNow && (
         <>
           <section className="card stack gmd">
-            <div className="stack g2xs"><h2 className="h4">Tolu Adewale is in now</h2><p className="small c2 num">Read only · until 13:25 · ticket WM-SUP-20418</p></div>
+            <div className="stack g2xs"><h2 className="h4">Tolu Adewale is in now</h2><p className="small c2 num">Read only · until {until} · ticket WM-SUP-20418</p></div>
             <h3 className="label c2">What he has opened</h3>
-            <div className="list flush">
+            {visit && !visit.opened ? <p className="body c2">Nothing yet.</p> : <div className="list flush">
               <Row title="Compliance › Statutory schedules › PAYE · Kano · November" end={<span className="small c2 num">09:28</span>} chevron={false} />
               <Row title="Compliance › Statutory schedules › Export to Excel" end={<span className="small c2 num">09:31</span>} chevron={false} />
-            </div>
-            <div><Btn v="danger" onClick={() => { md.put('support', { ...sp, ended: true }); md.toast('Access ended. Tolu Adewale can’t see McGeorge’s data now.') }}>End access now</Btn></div>
+            </div>}
+            <div><Btn v="danger" onClick={() => { md.put('support', { ...sp, ended: true, by: 'md' }); md.toast('Access ended. Tolu Adewale can’t see McGeorge’s data now.') }}>End access now</Btn></div>
           </section>
         </>
       )}
       <PastVisits extra={sp?.status === 'allowed' && sp.ended ? ['22/12/2026, 09:25 – 09:40 · Tolu Adewale', 'Read only · Compliance › Statutory schedules (2 pages) · WM-SUP-20418'] : undefined} />
-      {open === 'allow' && <DecideSheet d={{ button: 'Allow for 4 hours', title: 'Allow Tolu in for 4 hours?', text: 'Read only. Every page Tolu opens is logged and you can see the log. Access ends at 13:25 by itself.', head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={() => done('allowed')} />}
+      {open === 'allow' && <DecideSheet d={{ button: `Allow for ${how}`, title: `Allow Tolu in for ${how}?`, text: `Read only. Every page Tolu opens is logged and you can see the log. Access ends at ${until} by itself.`, head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={() => done('allowed')} />}
       {open === 'decline' && <DecideSheet d={{ button: 'Decline', title: 'Decline support access', text: 'Tolu Adewale sees your reason. Nothing of McGeorge’s is opened.', label: 'Reason (optional)', value: 'Ibrahim will send the file by email instead.', head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={(t) => done('declined', t)} />}
     </Page>
   )
@@ -492,8 +494,9 @@ export function MdSupport() {
 export function MdSupportDone() {
   const md = useMd()
   const sp = md.get<Support>('support')
+  const until = supportUntil((md.f['platform:support'] as { how: string } | undefined)?.how)
   if (!sp) return <Navigate to="/md/support" replace />
-  if (sp.status === 'allowed') return <ResultPage title="Access allowed" head="Access allowed" text="Tolu Adewale can see McGeorge’s data, read only, until 13:25. You can end it sooner." rows={[['Allowed', '22/12/2026, 09:25 – 13:25'], ['Ticket', 'WM-SUP-20418']]} back="/md/support" backLabel="Support access" button="Back to support access" />
+  if (sp.status === 'allowed') return <ResultPage title="Access allowed" head="Access allowed" text={`Tolu Adewale can see McGeorge’s data, read only, until ${until}. You can end it sooner.`} rows={[['Allowed', `22/12/2026, 09:25 – ${until}`], ['Ticket', 'WM-SUP-20418']]} back="/md/support" backLabel="Support access" button="Back to support access" />
   return <ResultPage title="Access declined" tone="error" head="Access declined" text="Tolu Adewale has been told. Nothing of McGeorge’s was opened." rows={[['Your reason', sp.text || 'No reason given'], ['Decided', sp.at]]} back="/md/support" backLabel="Support access" button="Back to support access" />
 }
 

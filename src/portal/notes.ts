@@ -21,9 +21,10 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
   }
   const a = { app: { s } } as never
   if (role === 'compliance') {
-    const T = tenderAt(a), d = s.flags['md:tender'] as { at: string } | undefined
-    if (T === 'K5.07') push('kn-ok', { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
-    if (T === 'K5.09') push('kn-no', { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
+    const T = tenderAt(a), d = s.flags['md:tender'] as { at: string; text?: string; withdrawn?: boolean; by?: string } | undefined, n = (s.flags['compliance:tender'] as { round: number } | undefined)?.round ?? 1
+    if (d?.withdrawn && d.by === 'md') push('kn-wd-' + n, { icon: 'XCircle', title: 'The MD withdrew the FCT Water Board link', sub: 'Nobody can open the pack now', time: 'Just now', to: '/compliance/shared-links/fct' })
+    if (T === 'K5.07') push('kn-ok-' + n, { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
+    if (T === 'K5.09') push('kn-no-' + n, { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: d!.text ? `“${d!.text}”` : 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
     push('kn-kano', { icon: 'Bank', title: 'Kano PAYE is paid: check the receipt', sub: 'From Ibrahim Musa · ₦2,148,750.00', time: '09:40', to: '/compliance/remittances/kano' }, !kano(a))
     push('kn-nhf', { icon: 'FileText', title: 'NHF for November is due on 25/12', sub: 'Memo from Ibrahim Musa (payroll)', time: '08/12', to: '/compliance/memos/nhf' }, !s.flags['compliance:memoRead'])
     push('kn-life', { icon: 'FileText', title: 'New starters on 04/01/2027: add to group life', sub: 'Memo from Funke Adeyemi (HR)', time: '07/12', to: '/compliance/memos/starters' }, false)
@@ -34,7 +35,9 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
   }
   if (role === 'platform') {
     const v = supportAt(a), tax = taxAt(a), E = s.persona === 'emekan'
-    if (!E && v !== 'P-SUP' && v !== 'P4.07') push('pn-ans', { icon: v === 'P4.13' ? 'XCircle' : 'CheckCircle', title: v === 'P4.13' ? 'McGeorge declined access' : 'McGeorge let you in', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: '09:25', to: '/platform/support' }, v !== 'P4.15')
+    const sup = s.flags['md:support'] as { ended?: boolean; by?: string } | undefined, n = (s.flags['platform:support'] as { t: number } | undefined)?.t
+    if (!E && sup?.ended && sup.by === 'md') push('pn-end-' + n, { icon: 'XCircle', title: 'McGeorge ended your access', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: 'Just now', to: '/platform/support' })
+    if (!E && v !== 'P-SUP' && v !== 'P4.07') push('pn-ans-' + n, { icon: v === 'P4.13' ? 'XCircle' : 'CheckCircle', title: v === 'P4.13' ? 'McGeorge declined access' : 'McGeorge let you in', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: '09:25', to: '/platform/support' }, v !== 'P4.15')
     if (!E && tax) push('pn-tax', { icon: tax === 'ok' ? 'CheckCircle' : 'XCircle', title: tax === 'ok' ? 'Tax tables 2027.1 are published' : 'Tax tables 2027.1 were sent back', sub: 'Checked by Emeka Nnaji', time: '10:15', to: '/platform/tax-tables/check' })
     if (!E) push('pn-tkt', { icon: 'Headset', title: 'WM-SUP-20418 needs access to McGeorge', sub: 'Ibrahim Musa: the Kano PAYE Excel file is missing two columns', time: '08:40', to: '/platform/tickets/20418' }, v === 'P-SUP')
     if (E) push('pn-chk', { icon: 'Percent', title: 'Tax tables 2027.1 are ready to check', sub: 'From Tolu Adewale', time: '21/12', to: '/platform/tax-tables/check' }, !tax)

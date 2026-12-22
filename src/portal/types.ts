@@ -46,6 +46,7 @@ export interface Api {
   app: ReturnType<typeof useApp>
   mobile: boolean
   /** is this person signed in on another device? */
+  /** Signed in elsewhere in the demo room, or not known yet. */
   here: (persona: string) => boolean
   frame: string
   /** the tab (or "Show" choice) picked on this page */

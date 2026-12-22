@@ -16,6 +16,7 @@ const ask = (w: Who) => (api: Api) => {
   api.app.setFlag('admin:sent:' + w, Date.now())
   api.app.setFlag('md:dec:' + w, undefined)
   api.app.setFlag('md:open:' + w, true)
+  if (w === 'oluwaseun') api.app.setFlag('md:auditorEnded', undefined)
 }
 
 /** Everyone in Users, with where their account stands now. */
@@ -233,7 +234,6 @@ export const admin: PortalDef = {
       api.app.setFlag('md:dec:' + w, { status: no ? 'rejected' : 'approved', text: no ? (w === 'hauwa' ? 'Give her employee access for her first month, then ask again.' : 'Ask PKF for their engagement letter first.') : undefined, at: '03/12/2026, 09:15', t: Date.now() })
       const p = w === 'hauwa' ? '/users/hauwa' : '/users/auditor'
       api.reset(p)
-      api.app.toast({ text: `${NAMES[w]}: ${no ? 'declined' : 'approved'} by the MD.`, tone: no ? 'error' : 'success', action: { label: 'View', onClick: () => api.nav('/hr/settings' + p) } })
     }, Math.max(0, sent(api, w)! + 20000 - Date.now()))
     return () => clearTimeout(t)
   },

@@ -291,7 +291,10 @@ export function payNotes(s: AppState): N[] {
     for (const w of waitingFor(s, 'md')) push('pn-md-' + w.key + (sentOf(f, w.key)?.round ?? 1), { icon: 'Stamp', title: `${w.what} waiting for your approval`, sub: `${w.amount} · from ${w.from}`, time: 'Today', to: w.to })
     return out
   }
+  const nudge = f['md:nhfReminded'] as { text: string; at: string } | undefined
+  if (nudge) push('pn-nudge', { icon: 'Warning', title: 'The MD asked about NHF for November', sub: `“${nudge.text}”`, time: nudge.at.slice(0, 5), to: '/payroll/statutory/nhf' })
   if (persona === 'chidi') {
+    if (f['md:auditorEnded']) push('pn-aud', { icon: 'XCircle', title: 'The MD ended Oluwaseun Adebayo’s access', sub: 'Auditor (read only) · PKF', time: 'Just now', to: '/payroll' })
     for (const w of waitingFor(s, 'chidi')) push('pn-chidi-' + w.key + (sentOf(f, w.key)?.round ?? 1), { icon: 'Stamp', title: `${w.what}`, sub: `${w.amount === '—' ? w.sub : w.amount} · from ${w.from}`, time: w.since.slice(0, 5), to: w.to })
     if (!pget(f, 'nhf:paid')) push('pn-chidi-nhf5', { icon: 'Warning', title: 'Reminder: NHF for November is due in 5 days', sub: 'Sent to Ibrahim Musa · 20/12, 08:00', time: '20/12', to: '/payroll/statutory/overdue' }, false)
     return out

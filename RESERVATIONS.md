@@ -324,3 +324,6 @@
 | 378 | Employee · Raise a concern | No Figma screen for a reply typed by HR or the MD | The reply shows on the concern, marked Closed | should fix |
 | 379 | MD · Anonymous report | Figma shows a fixed conversation | Messages typed on either side join the same conversation. The MD never sees who sent it | nice to have |
 | 380 | Zainab · Guarantee a loan | Figma only covers one sample request | Works for any colleague who names Zainab, with their figures and pronouns | nice to have |
+| 381 | MD · Tender packs, support access, admin accounts | Figma has no bell note for these arriving | A note and pop-up now show when one is sent, and the sender gets one when it’s decided, withdrawn or ended | should fix |
+| 382 | MD and WorkMerate support · Support access | Figma only draws 4 hours, but support can ask for 2 hours or 1 working day | The MD’s buttons, texts and end time follow what was asked | should fix |
+| 383 | Auditor · Access ended | Figma only covers access that ran out | When the MD ends it early, the page says so | nice to have |

@@ -1,5 +1,5 @@
 // Auditor (Figma: Role · Auditor, U1–U4): Oluwaseun Adebayo of PKF, read only. Story day Tuesday 29/12/2026.
-import { mapBlocks } from '../lib'
+import { mapBlocks, swap } from '../lib'
 import type { Api, Block, Cell, Frame, PageDef, PortalDef } from '../types'
 import { docFrame, docSub, docTweak, pageFrame, reportsFrame, signOutAct, type Doc } from './common'
 
@@ -70,7 +70,7 @@ const pages: PageDef[] = [
 export const auditor: PortalDef = {
   id: 'auditor', base: '/auditor', load: () => import('../data/auditor.json'),
   // Once the access has ended, every page says so.
-  pages: pages.map((p) => ({ ...p, live: true, start: (a) => (access(a) === 'ended' ? 'U1.07' : undefined) })),
+  pages: pages.map((p) => ({ ...p, live: true, start: (a) => (access(a) === 'ended' || a.app.s.flags['md:auditorEnded'] ? 'U1.07' : undefined) })),
   extra: {
     'U-LOG': docFrame('Audit log'), 'U-STAFF': docFrame('Staff records'), 'U-JV': docFrame('Journals'), 'U-RCPT': docFrame('Remittances'), 'U-ASK': ask,
     'U-OCT': pageFrame('Audit pack · October 2026', 'Audit pack', [{ k: 'details', rows: [['Closed', '13/11/2026 by Chidi Nwosu'], ['What’s in it', 'Pay register, payslips, journals, remittance receipts, explanations, approvals and minutes'], ['Pay run', 'MCG/FIN/2026/377 · 201 staff']] }, { k: 'buttons', items: [{ l: 'Download (ZIP)', v: 'primary' }] }]),
@@ -106,6 +106,7 @@ export const auditor: PortalDef = {
   tweak: (side0, api) => {
     let side = side0
     const f = api.frame
+    if (f === 'U1.07' && api.app.s.flags['md:auditorEnded']) side = swap(side, { 'closed on 31/03/2027': 'was ended by the MD' })
     if (f.startsWith('U-')) side = { ...side, body: docTweak(side.body) }
     if (f === 'U2.01') {
       const who = api.vals.Who ?? 'Everyone', when = api.vals.When ?? '01/12/2026 – 29/12/2026', [a, b] = when.split(' – ').map(time)

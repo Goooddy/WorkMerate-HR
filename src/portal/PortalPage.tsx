@@ -5,7 +5,7 @@ import { Page } from '../components/Shell'
 import { Sheet, Skeleton, useLoading, type Opt } from '../components/ui'
 import { useIsMobile } from '../components/useIsMobile'
 import { useApp } from '../store/app'
-import { usePresence } from '../store/sync'
+import { usePresence, usePresenceKnown } from '../store/sync'
 import { Blocks, BlocksProvider, Buttons, isSearch, type BlockCtx } from './Blocks'
 import { activeTab, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
 import type { Act, Api, Block, BtnData, PageDef, PortalData, PortalDef, Side } from './types'
@@ -28,6 +28,7 @@ export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDe
   const mobile = useIsMobile()
   const nav = useNavigate()
   const present = usePresence()
+  const known = usePresenceKnown()
   const key = (k: string) => `${def.id}:${k}`
   const atOf = (p: string) => {
     const a = app.s.flags[key('at:' + def.base + p)] as At | undefined
@@ -35,7 +36,7 @@ export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDe
     return a && (!it || a.key === it.key) ? a : undefined
   }
   const self: Api = {
-    app, mobile, here: (x) => present.some((p) => p.persona === x), vals, frame: extra.frame, view: extra.view,
+    app, mobile, here: (x) => !known || present.some((p) => p.persona === x), vals, frame: extra.frame, view: extra.view,
     get: (k) => app.s.flags[key(k)] as never,
     put: (k, v) => app.setFlag(key(k), v),
     at: (p) => atOf(p)?.f,

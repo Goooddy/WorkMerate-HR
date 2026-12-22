@@ -405,6 +405,8 @@ export const MD_VISITS: [string, string][] = [
 ]
 
 /* ---------------- Tender packs (M6) ---------------- */
+/** When WorkMerate support's access ends, for the time they asked for (allowed at 09:25). */
+export const supportUntil = (how = '4 hours') => (how === '2 hours' ? '11:25' : how === '1 working day' ? '09:25 on 23/12/2026' : '13:25')
 export const TENDER = {
   title: 'FCT Water Board · consultancy services', to: 'procurement@fctwaterboard.gov.ng', until: '18/12/2026', at: '09/12/2026, 16:20',
   reason: 'Use the audited 2025 accounts, not the draft.',

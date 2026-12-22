@@ -146,10 +146,25 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
     const id = `md-n-live-${w.key}`
     out.push({ id, icon: 'Stamp', title: `${w.title} is waiting for you`, sub: w.line, time: 'Today', to: w.to, unread: !s.readNotes.includes(id), group: 'Today' })
   }
+  // Requests that wait on their own pages, not in Approvals. Sample ones aren't news, so only those sent in the demo.
+  const ask = (key: string, sentAt: number | undefined, n: Pick<Note, 'icon' | 'title' | 'sub' | 'to'>) => {
+    if (!sentAt || !f['md:open:' + key]) return
+    const id = `md-n-${key}-${sentAt}`
+    out.push({ ...n, id, time: 'Today', unread: !s.readNotes.includes(id), group: 'Today' })
+  }
+  const pack = f['compliance:tender'] as { t: number; fixed?: boolean } | undefined
+  if (!f['md:tender'] && !pack?.fixed) ask('tender', pack?.t, { icon: 'Stamp', title: 'Tender pack · FCT Water Board is waiting for you', sub: 'From Amaka Obi · tender closes 15/12/2026', to: '/md/tender-packs/fct' })
+  if (!f['md:support']) ask('support', (f['platform:support'] as { t: number } | undefined)?.t, { icon: 'Stamp', title: 'WorkMerate support is asking for access', sub: 'Tolu Adewale · ticket WM-SUP-20418', to: '/md/support' })
+  for (const it of accountsWaiting(s)) ask(it.key, f['admin:sent:' + it.key] as number | undefined, { icon: 'Stamp', title: `${it.title} is waiting for you`, sub: it.line, to: pathOf(it) })
+  const wd = f['md:tender'] as { withdrawn?: boolean; by?: string } | undefined
+  if (wd?.withdrawn && wd.by === 'amaka') ask('tender', (pack?.t ?? 0) + 1, { icon: 'XCircle', title: 'Amaka Obi withdrew the FCT Water Board link', sub: 'Nobody can open the pack now', to: '/md/tender-packs/fct/activity' })
   for (const n of toldNotes(s, s.persona)) out.push({ ...(n as Note), unread: !s.readNotes.includes(n.id), group: 'Today' })
   for (const n of MD_NOTES_BASE) {
     if (n.key && !waiting.has(n.key)) continue
-    out.push({ ...(n as unknown as Note), unread: n.unread && !s.readNotes.includes(n.id), group: n.group })
+    // Reviewed or sent in the demo rather than in the sample story: news again, even if he saw the sample note.
+    const t = n.key === 'run' ? decOf(f, 'run', 'chidi')?.t : n.key === 'settle' ? sentOf(f, 'settle')?.t : 0
+    const id = t ? `${n.id}-${t}` : n.id
+    out.push({ ...(n as unknown as Note), id, unread: (n.unread || !!t) && !s.readNotes.includes(id), group: t ? 'Today' : n.group, ...(t ? { time: 'Today' } : {}) })
   }
   if (mget(f, 'day') === '26/12' || (s.flags.space === 'md' && mdDay(s) === '26/12')) out.unshift({ id: 'md-n-overdue', icon: 'Warning', title: 'NHF for November is overdue', sub: 'Due 25/12/2026 · no payment recorded · 08:00', time: '26/12/2026', to: '/md/compliance/nhf', unread: !s.readNotes.includes('md-n-overdue'), group: 'Today' })
   return out

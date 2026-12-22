@@ -20,6 +20,7 @@ export function PayDriver() {
   const pres = useRef(present); pres.current = present
   const ready = useRef(known); ready.current = known
   const [, tick] = useState(0)
+  const firstSeen = useRef<Record<string, number>>({})
   const seen = useRef<Set<string>>(new Set())
   const on = s.signedIn
 
@@ -30,6 +31,9 @@ export function PayDriver() {
       const f = cur.flags
       const now = Date.now()
       const w: Record<string, unknown> = {}
+      // The MD's logins start with a sample finance review done. When Chidi is really here, the pay run is his to review.
+      const sample = decOf(f, 'run', 'chidi')
+      if (cur.persona === 'chidi' && sample && !sample.t && !decOf(f, 'run', 'md')) w['pay:dec:run:chidi'] = undefined
       for (const key of flowKeys(f)) {
         const sent = sentOf(f, key)
         if (!sent) continue
@@ -40,6 +44,13 @@ export function PayDriver() {
           // Olumide Bankole decides for the MD too.
           const who2 = who === 'md' ? ['adebayo', 'olumide'] : ['chidi']
           if (!ready.current || who2.includes(cur.persona) || pres.current.some((p) => who2.includes(p.persona))) break
+          // Sample items (t: 0) are there for Chidi and the MD to decide. Only Ibrahim, who is waiting for the answer,
+          // gets a stand-in for them, 20 seconds after this device first sees them.
+          if (!prevT) {
+            if (cur.persona !== 'ibrahim') break
+            const at = `${key}:${who}:${sent.round}`
+            prevT = firstSeen.current[at] ??= now
+          }
           if (now < prevT + PAY_DECIDE_AFTER) break
           const out = standInOutcome(sent as Sent, who, key)
           const txt = DECIDE_TEXT[key]?.[who]

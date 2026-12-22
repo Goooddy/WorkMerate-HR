@@ -122,7 +122,7 @@ export function MdMe() {
     [FlagIcon, 'Company rules', 'Second approvers and limits', '/md/rules'],
     [UserGearIcon, 'Admin users', `${MD_ADMINS.length} people`, '/md/admin-users'],
     [CreditCardIcon, 'Plan and billing', 'Compliance plan', '/md/plan'],
-    [LifebuoyIcon, 'Support access', 'WorkMerate asks before it looks', '/md/support'],
+    [LifebuoyIcon, 'Support access', md.get('open:support') && !md.get('support') ? '1 waiting' : 'WorkMerate asks before it looks', '/md/support'],
     [ClockCounterClockwiseIcon, 'Audit log', 'Everything super admins signed', '/md/audit'],
   ]
   return (

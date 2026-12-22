@@ -132,6 +132,13 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }
   }
+  // Super admins' answers on admin accounts.
+  for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor']]) {
+    const d = s.flags['md:dec:' + w] as { status: string; text?: string; t: number } | undefined
+    if (!d) continue
+    const ok = d.status === 'approved', id = `hr-acc-${w}-${d.t}`
+    out.push({ id, icon: ok ? 'CheckCircle' : 'XCircle', title: `The MD ${ok ? 'approved' : 'declined'} ${who}’s admin account`, sub: d.text ? `“${d.text}”` : 'Second approval · MD', time: 'Just now', to: '/hr/settings/users/' + to, unread: !s.readNotes.includes(id) })
+  }
   // Contracts signed in the prototype (paper copies HR recorded aren't news to HR).
   for (const c of contractsOf(s.flags)) if (s.flags['hr:contract:' + c.id] && c.status === 'Running' && !c.pending && c.log[0][2] === c.name) {
     const id = `hr-ct-${c.id}-${c.signed}`

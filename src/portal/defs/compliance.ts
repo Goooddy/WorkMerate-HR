@@ -6,7 +6,7 @@ import { docFrame, docSub, docTweak, mySpaceAct, pageFrame, reportsFrame, signOu
 
 const load = () => import('../data/compliance.json')
 type A = Pick<Api, 'app'>
-interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean }
+interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean; by?: string }
 interface Sent { t: number; round: number; fixed?: boolean; to?: string; until?: string }
 const md = (a: A) => a.app.s.flags['md:tender'] as Tender | undefined
 const sent = (a: A) => a.app.s.flags['compliance:tender'] as Sent | undefined
@@ -153,7 +153,7 @@ export const compliance: PortalDef = {
     'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Send it to the MD again.') },
     'K5.07|See who opens it': '~/shared-links/fct',
     '*|FCT Water Board': (api) => api.nav('/compliance' + (api.frame === 'K6.07' ? '/shared-links/fct' : '/tender-packs/fct')),
-    'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true }); api.close() },
+    'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true, by: 'amaka' }); api.close() },
     '*|Report a work injury': '~/injuries/report', 'K7.01|Emeka Obi': '~/injuries/emeka', 'K7.03|Save and prepare the notice': '@K7.09',
     'K7.09|Download file': 'toast:Case file MCG/CMP/2026/011 downloaded (PDF).',
     'K8.01|Send list to Leadway': '@K8.03', '*|Add a policy': '~/insurance/add',
@@ -235,6 +235,7 @@ export const compliance: PortalDef = {
       if (f === 'K5.09' && d?.text) body((b) => b.k === 'alert' ? { ...b, x: `${d.at}: “${d.text}” Nothing was sent.` } : b)
     }
     if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To fix' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
+    if (f === 'K6.05' && md(api)?.by === 'md') side = swap(side, { 'The MD has been told': 'The MD withdrew it' })
     if (f === 'K6.07') {
       if (T !== 'K5.07') body((b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => r[0] !== TENDER.title) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => r.t !== TENDER.title) } : b)
       else if (md(api)?.withdrawn) badge(TENDER.title, 'Withdrawn', 'Withdrawn 12/12/2026, 09:15')
@@ -265,7 +266,6 @@ export const compliance: PortalDef = {
     const no = !!api.app.account?.packNo && s.round === 1
     const t = setTimeout(() => {
       api.app.setFlag('md:tender', no ? { status: 'rejected', text: TENDER.reason, at: TENDER.at } : { status: 'approved', at: TENDER.at })
-      api.app.toast({ text: `FCT Water Board pack: ${no ? 'rejected' : 'approved'} by the MD.`, tone: no ? 'error' : 'success', action: { label: 'View', onClick: () => api.nav('/compliance/tender-packs/fct') } })
     }, Math.max(0, s.t + 20000 - Date.now()))
     return () => clearTimeout(t)
   },
