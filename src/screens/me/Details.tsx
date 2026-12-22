@@ -122,6 +122,7 @@ export function PhoneOutcome() {
   )
 }
 
+const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 export function ChangeDetails() {
   const { s, person, addRequest, setFlag, toast } = useApp()
   const nav = useNavigate()
@@ -130,7 +131,10 @@ export function ChangeDetails() {
   const [street, setStreet] = useState(i.street)
   const [state, setState] = useState(i.state)
   const [lga, setLga] = useState(i.lga)
-  const [kin, setKin] = useState(i.kin)
+  const [kinName0, kinRel0] = i.kin.split(' · ')
+  const [kinName, setKinName] = useState(kinName0)
+  const [kinRel, setKinRel] = useState(kinRel0 ? kinRel0[0].toUpperCase() + kinRel0.slice(1) : '')
+  const kin = kinRel ? `${kinName.trim()} · ${kinRel.toLowerCase()}` : kinName.trim()
   const [kinPhone, setKinPhone] = useState(i.kinPhoneFull)
   const [err, setErr] = useState<Record<string, string>>({})
   const phoneOk = (v: string) => /^\+234\s?\d{3}\s?\d{3}\s?\d{4}$/.test(v.trim())
@@ -138,6 +142,7 @@ export function ChangeDetails() {
     const e: Record<string, string> = {}
     if (!phoneOk(phone)) e.phone = 'Enter a Nigerian number, like +234 812 334 9020.'
     if (!lga.trim()) e.lga = 'Choose your Local Government Area.'
+    if (!kinName.trim()) e.kin = 'Enter your next of kin’s name.'
     if (!phoneOk(kinPhone)) e.kinPhone = 'Enter a Nigerian number, like +234 806 221 1190.'
     setErr(e)
     if (Object.keys(e).length) return
@@ -169,8 +174,9 @@ export function ChangeDetails() {
         <Field className="full" label="Street address" value={street} onChange={setStreet} />
         <Select label="State" required value={state} onChange={(v) => { setState(v); if (v !== state) { setLga(''); setErr({ ...err, lga: '' }) } }} options={STATE_OPTIONS} title="State" />
         <Select label="Local Government Area (LGA)" required value={lga} onChange={(v) => { setLga(v); setErr({ ...err, lga: '' }) }} options={lgaOptions(state)} title={`Local Government Area (LGA) in ${state}`} error={err.lga} />
-        <Field label="Next of kin" value={kin} onChange={setKin} />
-        <Field label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
+        <Field label="Next of kin’s name" value={kinName} onChange={(v) => { setKinName(v); setErr({ ...err, kin: '' }) }} error={err.kin} />
+        <Select label="Relationship" value={kinRel} onChange={setKinRel} options={RELS} title="Relationship" />
+        <Field className="full" label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
       </div>
       <Alert tone="info">HR checks the change, then updates your record. We’ll text your old and new numbers.</Alert>
     </Page>

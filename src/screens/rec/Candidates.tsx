@@ -65,6 +65,8 @@ const DEFAULTS: Record<string, Record<string, { result: string; who: string; dat
   khadija: { ref: { result: 'Confirmed', who: 'Sadiq Bello, area manager', date: '08/12/2026', said: 'Reliable and honest. Top van-sales rep in Kano Central for 2025. Would employ her again.', file: 'NBC reference form.pdf' } },
   grace: { diploma: { result: 'Not confirmed', who: 'University of Jos registry', date: '07/12/2026', said: 'No record of certificate number UJ/DM/2016/0441.' } },
 }
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+const lowFirst = (x: string) => (/^[A-Z][a-z]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x)
 export function RecordCheck() {
   const { id = '' } = useParams()
   const [sp] = useSearchParams()
@@ -76,7 +78,9 @@ export function RecordCheck() {
   const d = DEFAULTS[id]?.[first ?? ''] ?? { result: 'Confirmed', who: '', date: '09/12/2026', said: '' }
   const [check, setCheck] = useState(first ?? '')
   const [result, setResult] = useState(d.result)
-  const [who, setWho] = useState(d.who)
+  // Kept together as "name, job title" wherever the result shows.
+  const [who, setWho] = useState(d.who.split(', ')[0])
+  const [job, setJob] = useState(cap(d.who.split(', ')[1] ?? ''))
   const [date, setDate] = useState(d.date)
   const [said, setSaid] = useState(d.said)
   const [file, setFile] = useState<string | undefined>(d.file)
@@ -88,7 +92,7 @@ export function RecordCheck() {
   const save = () => {
     setTried(true)
     if (!who.trim() || !date) return
-    r.put(`chk:${id}:${check}`, { result, who: who.trim(), date, said: said.trim(), at: '09/12/2026', file })
+    r.put(`chk:${id}:${check}`, { result, who: [who.trim(), lowFirst(job.trim())].filter(Boolean).join(', '), date, said: said.trim(), at: '09/12/2026', file })
     nav(`/rec/candidates/${id}`, { replace: true })
     const all = r.checks(id).filter((c) => c.key !== check && c.ok === 'pending').length === 0
     r.toast(failed ? 'Result saved. Ngozi can see it.' : check === 'ref' ? `Reference recorded.${all ? ` All ${opts.length} checks are done.` : ''}` : 'Result saved.')
@@ -97,9 +101,10 @@ export function RecordCheck() {
   return (
     <Page title="Record a check" dTitle={`Record a check · ${name}`} back={`/rec/candidates/${id}`} backLabel={name} width="form" bar={mobile ? btns : undefined}>
       <div className="form-grid">
-        <div className="full"><Select label="Check" required value={check} onChange={setCheck} options={opts} /></div>
+        <Select label="Check" required value={check} onChange={setCheck} options={opts} />
         <Select label="Result" required value={result} onChange={setResult} options={RESULT_OPTS} />
         <Field label={failed ? 'Who we asked' : 'Who confirmed it'} required value={who} onChange={setWho} error={tried && !who.trim() ? 'Enter who you spoke to.' : undefined} />
+        <Field label="Their job title" optional value={job} onChange={setJob} />
         <DateField label="Date" required value={date} onChange={setDate} max={new Date(2026, 11, 9)} />
         <div className="full"><Field label="What they said" multiline value={said} onChange={setSaid} maxLength={500} count /></div>
         {!failed && <div className="full"><Upload label="Reference form or letter" hint="PDF or photo, up to 5 MB" file={file} onFile={setFile} /></div>}

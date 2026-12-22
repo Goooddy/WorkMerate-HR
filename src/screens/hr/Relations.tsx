@@ -25,8 +25,12 @@ import { review } from '../../docs'
 const P = '/hr/relations'
 type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
 /** Kunle's case: replied (H6 · 03) → hearing booked (H6 · 16) → closed with an outcome (H6 · 05, 14, 17). */
-interface CaseState { stage: 'replied' | 'hearing' | 'closed'; outcome?: Outcome | 'accepted' | 'nohearing' }
+interface CaseState { stage: 'replied' | 'hearing' | 'closed'; outcome?: Outcome | 'accepted' | 'nohearing'; when?: string; where?: string }
 const useCase = () => useHr().get<CaseState>('case:kunle') ?? { stage: 'replied' as const }
+/** Half hours in the working day, and a date with its weekday, as the memos write it. */
+const TIMES = Array.from({ length: 19 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((x) => ({ value: x, label: x }))
+const dayDate = (d: string) => { const [a, b, c] = d.split('/').map(Number); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(c, b - 1, a).getDay()]} ${d}` }
+const HEARING_AT = { when: 'Wed 09/12/2026, 10:00', where: 'Board room, Lagos HQ' }
 interface Circ { reminded?: boolean }
 
 /* ---------------- The list (H6 · 01, 06, 09) ---------------- */
@@ -150,8 +154,9 @@ export function IssueQuery() {
   const [subject, setSubject] = useState(QUERY.subject)
   const [what, setWhat] = useState(QUERY.body)
   const [by, setBy] = useState('04/12/2026')
+  const [byTime, setByTime] = useState('17:00')
   const [tried, setTried] = useState(false)
-  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) nav(`${P}/query/sent`, { replace: true }) }
+  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) { h.put('query:by', `${dayDate(by)}, ${byTime}`); nav(`${P}/query/sent`, { replace: true }) } }
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
       <Btn v="secondary" block={mobile} onClick={() => h.toast('Draft saved. Only you can see it.')}>Save draft</Btn>
@@ -171,7 +176,8 @@ export function IssueQuery() {
           </div>
           <div className="form-grid">
             <DateField label="Reply by" required value={by} onChange={setBy} help="At least 48 hours, as your policy sets" />
-            <Select label="Copy to" required value="ngozi" onChange={() => undefined} options={[{ value: 'ngozi', label: 'Ngozi Eze · Head of Sales' }]} />
+            <Select label="Time" required value={byTime} onChange={setByTime} options={TIMES} />
+            <Select className="full" label="Copy to" required value="ngozi" onChange={() => undefined} options={[{ value: 'ngozi', label: 'Ngozi Eze · Head of Sales' }]} />
           </div>
           {btns}
         </section>
@@ -185,10 +191,11 @@ export function IssueQuery() {
 }
 
 export function QuerySent() {
+  const by = useHr().get<string>('query:by') ?? 'Fri 04/12/2026, 17:00'
   return (
     <Page title="Query" back={P} backLabel="Employee relations" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He’s told by app, email and SMS (text message), and replies in the app. Ngozi Eze gets a copy.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', QUERY.subject], ['Reply by', <span className="num">Fri 04/12/2026, 17:00</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
+      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', QUERY.subject], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
       <Btn block to={P}>Back to employee relations</Btn>
     </Page>
   )
@@ -208,14 +215,15 @@ function Event({ initials, who, at, children, file }: { initials: string; who: s
   )
 }
 function History() {
-  const { s } = useHr()
+  const { s, get } = useHr()
+  const by = get<string>('query:by') ?? 'Fri 04/12/2026, 17:00'
   // Kunle's own reply, when he sent it in this demo room (E10 · 06).
   const reply = (s.flags['kunle:queryReplyText'] as string | undefined) ?? KUNLE_REPLY
   return (
   <section className="card pad-xl stack gmd">
     <h2 className="h3">What has happened</h2>
     <ul className="stack glg" role="list">
-      <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by Fri 04/12/2026, 17:00.</Event>
+      <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by {by}.</Event>
       <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{reply}</Event>
       <Event initials="NE" who="Ngozi Eze added a minute" at="04/12/2026, 16:05">{NGOZI_MINUTE}</Event>
     </ul>
@@ -238,10 +246,16 @@ function CaseReplied() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [choice, setChoice] = useState('panel')
-  const [when, setWhen] = useState('Wed 09/12/2026, 10:00 · Board room, Lagos HQ')
+  const [date, setDate] = useState('09/12/2026')
+  const [time, setTime] = useState('10:00')
+  const [where, setWhere] = useState('Board room, Lagos HQ')
+  const [tried, setTried] = useState(false)
   const label = choice === 'panel' ? 'Book the hearing and tell Kunle' : choice === 'warn' ? 'Give the warning' : 'Close the case'
   const go = () => {
-    if (choice === 'panel') { h.put('case:kunle', { stage: 'hearing' }); nav(`${P}/kunle/booked`); return }
+    if (choice === 'panel') {
+      setTried(true)
+      if (!date || !where.trim()) return
+      h.put('case:kunle', { stage: 'hearing', when: `${dayDate(date)}, ${time}`, where: where.trim() } satisfies CaseState); nav(`${P}/kunle/booked`); return }
     h.put('case:kunle', { stage: 'closed', outcome: choice === 'warn' ? 'nohearing' : 'accepted' })
     h.toast(choice === 'warn' ? 'Warning issued to Kunle and filed. Case closed.' : 'Case closed. Nothing goes on Kunle’s record.')
     nav(P)
@@ -260,7 +274,11 @@ function CaseReplied() {
           {choice === 'panel' && (
             <>
               <Select label="Panel" required value="p1" onChange={() => undefined} help="3 people; the line manager can’t chair" options={[{ value: 'p1', label: 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi' }]} />
-              <Select label="Hearing" required value={when} onChange={setWhen} options={['Wed 09/12/2026, 10:00 · Board room, Lagos HQ', 'Thu 10/12/2026, 14:00 · Board room, Lagos HQ'].map((x) => ({ value: x, label: x }))} />
+              <div className="form-grid">
+                <DateField label="Hearing date" required value={date} onChange={setDate} error={tried && !date ? 'Enter a date.' : undefined} />
+                <Select label="Time" required value={time} onChange={setTime} options={TIMES} />
+                <Field className="full" label="Where" required value={where} onChange={setWhere} error={tried && !where.trim() ? 'Enter where it takes place.' : undefined} />
+              </div>
             </>
           )}
           <Btn block disabled={!h.s.online} icon={choice === 'panel' ? <CalendarCheckIcon /> : undefined} onClick={go}>{label}</Btn>
@@ -271,10 +289,11 @@ function CaseReplied() {
 }
 
 export function HearingBooked() {
+  const c = useCase()
   return (
     <Page title="Kunle Adebisi · absent without permission" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CalendarCheckIcon />} title="Hearing booked">Kunle has been told by app, email and SMS (text message). He can bring a colleague and speak at the hearing.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['When', <span className="num">Wed 09/12/2026, 10:00</span>], ['Where', 'Board room, Lagos HQ'], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)'], ['Memo', <span className="num">MCG/HRM/2026/411</span>]]} />
+      <Details variant="stacked-boxed" rows={[['When', <span className="num">{c.when ?? HEARING_AT.when}</span>], ['Where', c.where ?? HEARING_AT.where], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)'], ['Memo', <span className="num">MCG/HRM/2026/411</span>]]} />
       <Btn block to={`${P}/kunle`}>Back to the case</Btn>
     </Page>
   )
@@ -282,6 +301,7 @@ export function HearingBooked() {
 
 const OUT: Outcome[] = ['none', 'warning', 'final', 'suspension', 'demotion', 'dismissal']
 function HearingMinutes() {
+  const c = useCase()
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
@@ -306,7 +326,7 @@ function HearingMinutes() {
   }
   const x = extra[dec]
   return (
-    <Page title="Disciplinary hearing" back={P} backLabel="Kunle Adebisi · absent without permission" sub="Wed 09/12/2026, 10:00 · Board room, Lagos HQ · memo MCG/HRM/2026/411" actions={!mobile ? <Badge tone="info">Hearing held</Badge> : undefined}>
+    <Page title="Disciplinary hearing" back={P} backLabel="Kunle Adebisi · absent without permission" sub={`${c.when ?? HEARING_AT.when} · ${c.where ?? HEARING_AT.where} · memo MCG/HRM/2026/411`} actions={!mobile ? <Badge tone="info">Hearing held</Badge> : undefined}>
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <h2 className="h3">Minutes</h2>

@@ -43,3 +43,5 @@ export function addMonths(s: string, n: number): string {
   const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
   return fmtDate(new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last)))
 }
+/** What a typed amount such as "280,000" is worth. */
+export const amountOf = (s: string) => Number(s.replace(/[^\d]/g, ''))

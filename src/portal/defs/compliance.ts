@@ -174,7 +174,7 @@ export const compliance: PortalDef = {
     '*|Download': (api) => api.record('The download is in the audit log.'),
   },
   opts: {
-    'First reminder': ['7 days before', '5 days before', '3 days before'], 'Second reminder': ['3 days before', '2 days before', '1 day before'], 'Who is reminded': ['Ibrahim Musa, Chidi Nwosu and me', 'Ibrahim Musa and Chidi Nwosu', 'Only me'],
+    Branch: ['Kano', 'Lagos HQ'], 'First reminder': ['7 days before', '5 days before', '3 days before'], 'Second reminder': ['3 days before', '2 days before', '1 day before'], 'Who is reminded': ['Ibrahim Musa, Chidi Nwosu and me', 'Ibrahim Musa and Chidi Nwosu', 'Only me'],
     Downloads: ['Allowed · every open and download is recorded', 'View only · no downloads'],
   },
   noFilter: ['Month'],

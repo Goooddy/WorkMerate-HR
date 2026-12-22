@@ -10,6 +10,7 @@ import { addedRow, addedStaff } from '../../data/contracts'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Field, Kpi, Select, Sheet, Skeleton, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import {
   AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS as JOBS0, JOB_029_LIVE, JOB_POST, OFFER_LETTER, OFFER_PAY, ONBOARDING, REC_KPIS as REC_KPIS0, REQUISITIONS, TALENT,
@@ -296,7 +297,9 @@ export function PostJob() {
   const [title, setTitle] = useState('Sales officer')
   const [loc, setLoc] = useState('Kano')
   const [type, setType] = useState('Full-time')
-  const [pay, setPay] = useState('₦200,000 – ₦280,000 a month')
+  const [low, setLow] = useState('200,000')
+  const [high, setHigh] = useState('280,000')
+  const payBad = amountOf(low) > amountOf(high)
   const [closes, setCloses] = useState('23/12/2026')
   const [showPay, setShowPay] = useState(true)
   const [about, setAbout] = useState(JOB_POST.about)
@@ -309,7 +312,7 @@ export function PostJob() {
   const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
   const post = () => {
     setTried(true)
-    if (![title, loc, type, pay, closes, about, need].every((v) => v.trim())) return
+    if (![title, loc, type, low, high, closes, about, need].every((v) => v.trim()) || payBad) return
     navigator.clipboard?.writeText(CAREERS_LINK).catch(() => {})
     h.put('job:posted', true)
     h.toast({ text: `Job posted. Link copied: ${CAREERS_LINK}`, action: { label: 'Open job', onClick: () => nav('/hr/recruitment') } })
@@ -322,10 +325,11 @@ export function PostJob() {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">The job</h2>
         <div className="form-grid">
-          <Field label="Job title" required value={title} onChange={setTitle} error={req(title)} />
+          <Field className="full" label="Job title" required value={title} onChange={setTitle} error={req(title)} />
           <Select label="Location" required value={loc} onChange={setLoc} options={['Kano', 'Lagos HQ', 'Abuja'].map((x) => ({ value: x, label: x }))} />
           <Select label="Job type" required value={type} onChange={setType} options={['Full-time', 'Part-time', 'Contract'].map((x) => ({ value: x, label: x }))} />
-          <Field label="Pay range" required value={pay} onChange={setPay} help="Grade 4 band" error={req(pay)} />
+          <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help="Grade 4 band" error={req(low)} />
+          <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
           <DateField label="Applications close" required value={closes} onChange={setCloses} help="At least 14 days from posting" />
           <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
           <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
@@ -349,7 +353,7 @@ export function PostJob() {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Where it goes</h2>
         <Toggle checked={listed} onChange={setListed} label="List on your careers page" />
-        <Details className="hr-kv" rows={[['Share link', <span className="ellipsis">{CAREERS_LINK}</span>]]} />
+        <Details className="hr-kv" rows={[['Share link', <span style={{ overflowWrap: 'anywhere' }}>{CAREERS_LINK}</span>]]} />
         <p className="small c2">Works once the job is posted. Share it on WhatsApp, LinkedIn or job boards.</p>
       </section>
       <section className="card pad-xl stack gmd">

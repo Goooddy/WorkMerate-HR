@@ -7,6 +7,7 @@ import {
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, TextLink, Check, DateField, Details, Field, Kpi, Row, Select, Sheet, Skeleton, Empty, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import { Who } from '../hr/parts'
 import { CAREERS, CLOSE_WHY, JOB_LINK_029, JOB_TYPES, POST_029, REQ_029, REQ_SUPERVISOR, REQUISITIONS, SHARE_TO, type Requisition } from '../../data/rec'
@@ -120,10 +121,13 @@ export function PostJob() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [title, setTitle] = useState('Sales officer')
-  const [loc, setLoc] = useState('Kano · Bompai Road office')
+  const [branch, setBranch] = useState('Kano')
+  const [office, setOffice] = useState('Bompai Road')
   const [type, setType] = useState('Full-time')
   const [places, setPlaces] = useState('1')
-  const [pay, setPay] = useState('₦200,000 – ₦280,000 a month')
+  const [low, setLow] = useState('200,000')
+  const [high, setHigh] = useState('280,000')
+  const payBad = amountOf(low) > amountOf(high)
   const [closes, setCloses] = useState('23/12/2026')
   const [showPay, setShowPay] = useState(true)
   const [about, setAbout] = useState(POST_029.about)
@@ -136,7 +140,7 @@ export function PostJob() {
   const tooSoon = parseD(closes) < new Date(2026, 11, 23)
   const post = () => {
     setTried(true)
-    if (![title, loc, type, places, pay, closes, about, need].every((v) => v.trim()) || tooSoon) return
+    if (![title, office, type, places, low, high, closes, about, need].every((v) => v.trim()) || tooSoon || payBad) return
     r.put('posted029', { at: '09/12/2026, 09:30', closes, by: 'Tolulope Ade' })
     nav('/rec/jobs/029/posted', { replace: true })
   }
@@ -146,10 +150,12 @@ export function PostJob() {
       <Alert><span className="num">From requisition MCG/SAL/2026/029, approved by Adebayo Okafor (MD) on 08/12/2026.</span></Alert>
       <div className="form-grid">
         <Field label="Job title" required value={title} onChange={setTitle} error={req(title)} />
-        <Field label="Location" required value={loc} onChange={setLoc} error={req(loc)} />
         <Select label="Job type" required value={type} onChange={setType} options={JOB_TYPES} />
+        <Select label="Branch" required value={branch} onChange={setBranch} options={['Kano', 'Lagos HQ', 'Abuja'].map((x) => ({ value: x, label: x }))} />
+        <Field label="Office address" required value={office} onChange={setOffice} error={req(office)} />
+        <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help="Grade 4 band" error={req(low)} />
+        <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
         <Field label="Places" required value={places} onChange={(v) => setPlaces(v.replace(/\D/g, ''))} inputMode="numeric" error={req(places)} />
-        <Field label="Pay range" required value={pay} onChange={setPay} help="Grade 4 band" error={req(pay)} />
         <DateField label="Applications close" required value={closes} onChange={setCloses} min={new Date(2026, 11, 23)} help="At least 14 days from posting" error={tried && tooSoon ? 'Pick a date at least 14 days from today.' : undefined} />
         <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
         <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>

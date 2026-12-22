@@ -12,6 +12,7 @@ import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { COMPANY } from '../../data/people'
+import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 import { OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { useRec } from './state'
@@ -123,12 +124,12 @@ export function CareersJob() {
 }
 
 /* ---------------- X4 · 02 – 03 Apply ---------------- */
-const LGAS = ['Tarauni', 'Nassarawa', 'Fagge', 'Gwale', 'Kano Municipal', 'Dala', 'Ungogo', 'Kumbotso']
 export function CareersApply() {
   const nav = useNavigate()
   const [name, setName] = useState('Khadija Umar')
   const [email, setEmail] = useState('khadija.umar@gmail.com')
   const [phone, setPhone] = useState('806 412 3318')
+  const [state, setState] = useState('Kano')
   const [lga, setLga] = useState('Tarauni')
   const [cv, setCv] = useState<string | undefined>('Khadija Umar CV.pdf')
   const [cert, setCert] = useState<string | undefined>('BSc certificate.jpg')
@@ -157,7 +158,7 @@ export function CareersApply() {
   }
   const send = () => {
     setTried(true)
-    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g, '').length !== 10 || !cv || (cert && pct < 100)) return
+    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g, '').length !== 10 || !lga || !cv || (cert && pct < 100)) return
     if (!online) { setWaiting(true); return }
     nav('/careers/jobs/021/sent', { state: { first: name.trim().split(' ')[0], keep } })
   }
@@ -173,8 +174,8 @@ export function CareersApply() {
         <Field label="Full name" required value={name} onChange={setName} error={err.name} autoComplete="name" />
         <Field label="Email" required type="email" value={email} onChange={setEmail} help="We’ll send updates here." error={err.email} autoComplete="email" />
         <Field label="Phone" required prefix="+234" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
-        <Select label="Where do you live?" required value={lga} onChange={setLga} title="Where do you live?"
-          options={LGAS.map((l) => ({ value: l, label: `Kano · ${l} Local Government Area (LGA)` }))} />
+        <Select label="State you live in" required value={state} onChange={(v) => { if (v !== state) setLga(''); setState(v) }} options={STATE_OPTIONS} title="State you live in" />
+        <Select label="Local Government Area (LGA)" required value={lga} onChange={setLga} options={lgaOptions(state)} title={`Local Government Area (LGA) in ${state}`} error={tried && !lga ? 'Choose your Local Government Area.' : undefined} />
         <div className="field">
           <span className="field-label">CV</span>
           {cv ? (

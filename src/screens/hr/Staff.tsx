@@ -601,8 +601,8 @@ function History() {
 }
 
 /* ---------------- Add staff (H2 · 13 – 14) ---------------- */
-const BELLO = { first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', where: 'Operations · Lagos HQ', manager: 'Bala Usman', grade: 'Grade 3 · Step 2', start: '01/12/2026', probation: '6' }
-const BLANK = { first: '', last: '', phone: '+234 ', email: '', dob: '', state: '', position: '', where: '', manager: '', grade: '', start: '', probation: '6' }
+const BELLO = { first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', dept: 'Operations', branch: 'Lagos HQ', manager: 'Bala Usman', grade: 'Grade 3 · Step 2', start: '01/12/2026', probation: '6' }
+const BLANK = { first: '', last: '', phone: '+234 ', email: '', dob: '', state: '', position: '', dept: '', branch: '', manager: '', grade: '', start: '', probation: '6' }
 const DEPTS = ['Operations', 'Sales', 'Finance', 'Human resources', 'Management']
 export function AddStaff() {
   const h = useHr()
@@ -625,8 +625,7 @@ export function AddStaff() {
     setTried(true)
     if (Object.entries(f).some(([k, v]) => k !== 'email' && !v.trim()) || !phoneOk || !mailOk || !old) return
     const id = isBello ? 'bello' : `n${staffId.slice(4)}`
-    const [dept, branch] = f.where.split(' · ')
-    const rec: AddedStaff = { id, staffId, first: f.first.trim(), last: f.last.trim(), phone: f.phone.trim(), email: f.email.trim(), dob: f.dob, state: f.state, position: f.position.trim(), dept, branch, manager: f.manager, grade: f.grade, start: f.start, probation: f.probation, at: stampOn(CONTRACT_TODAY), t: Date.now() }
+    const rec: AddedStaff = { id, staffId, first: f.first.trim(), last: f.last.trim(), phone: f.phone.trim(), email: f.email.trim(), dob: f.dob, state: f.state, position: f.position.trim(), dept: f.dept, branch: f.branch, manager: f.manager, grade: f.grade, start: f.start, probation: f.probation, at: stampOn(CONTRACT_TODAY), t: Date.now() }
     h.put(`staff:${id}`, rec)
     h.toast({ text: `${rec.first} ${rec.last} added as ${staffId}. The invite has gone out by SMS.`, action: { label: 'Open profile', onClick: () => nav(`/hr/staff/${id}`) } })
     nav(`/hr/staff?tab=new&added=${id}`)
@@ -651,8 +650,9 @@ export function AddStaff() {
         <h2 className="h3">Job</h2>
         <div className="form-grid">
           <Field label="Position" required value={f.position} onChange={set('position')} error={err('position', 'Enter their position.')} />
-          <Select label="Department · branch" required value={f.where} onChange={set('where')} options={DEPTS.flatMap((d) => ['Lagos HQ', 'Kano'].map((b) => `${d} · ${b}`)).map((x) => ({ value: x, label: x }))} error={err('where', 'Select a department.')} />
           <Select label="Line manager" required value={f.manager} onChange={set('manager')} options={['Bala Usman', 'Ngozi Eze', 'Chidi Nwosu', 'Funke Adeyemi', 'Adebayo Okafor'].map((x) => ({ value: x, label: x }))} error={err('manager', 'Select a line manager.')} />
+          <Select label="Department" required value={f.dept} onChange={set('dept')} options={DEPTS.map((x) => ({ value: x, label: x }))} error={err('dept', 'Select a department.')} />
+          <Select label="Branch" required value={f.branch} onChange={set('branch')} options={['Lagos HQ', 'Kano'].map((x) => ({ value: x, label: x }))} error={err('branch', 'Select a branch.')} />
           <Select label="Grade" required value={f.grade} onChange={set('grade')} help="Pay comes from the grade" options={Object.entries(GRADE_STEPS).flatMap(([g, st]) => st.map((_, i) => ({ value: `${g} · Step ${i + 1}`, label: `${g} · Step ${i + 1}` })))} error={err('grade', 'Select a grade.')} />
           <DateField label="Start date" required value={f.start} onChange={set('start')} error={err('start', 'Select their start date.')} />
           <Select label="Probation" required value={f.probation} onChange={set('probation')} options={[{ value: '6', label: `6 months${end(6)}` }, { value: '3', label: `3 months${end(3)}` }, { value: 'none', label: 'No probation' }]} />
