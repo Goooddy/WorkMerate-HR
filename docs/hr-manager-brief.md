@@ -260,7 +260,7 @@ Keep using `src/data/story.ts` and add the HR data. **Where a screen shows a fig
 - **Outcomes:**
   - written warning MCG/HR/2026/0151, until 10/12/2027;
   - suspension 0152, 14/12 – 18/12/2026, ₦63,636.36 less in December pay;
-  - demotion 0153, ₦280,000 → ₦245,000 a month from January 2027.
+  - demotion 0153, ₦280,000 → ₦220,000 a month from January 2027.
 - **Appeal** (11/12/2026, 14:10): "I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note."
 - **MD's decision** (14/12/2026, 11:30): upheld, "The hospital note confirms the emergency and Ngozi was told that morning."; not upheld, "The note covers 24/11 but not 25/11, when you didn't call in."
 - **Improvement plan:** 04/01 – 31/03/2027. The final review with Ngozi and HR is on 31/03/2027, 10:00. It ends closed (all targets met) or extended to 30/04/2027 (CRM (customer records) logging was 89% in March).

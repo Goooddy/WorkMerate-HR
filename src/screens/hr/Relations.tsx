@@ -293,7 +293,7 @@ function HearingMinutes() {
     warning: ['Stays on his file for', '12 months'],
     final: ['Stays on his file for', '12 months'],
     suspension: ['Suspension days', '5 working days · Mon 14/12 – Fri 18/12/2026'],
-    demotion: ['New grade from 01/01/2027', 'Grade 6 · ₦245,000 a month'],
+    demotion: ['New grade and step from 01/01/2027', 'Grade 4 · Step 2 · ₦220,000 a month'],
     dismissal: ['Last working day', '11/12/2026'],
   }
   const sign = () => {
@@ -392,7 +392,7 @@ export function OutcomeIssued() {
       </ResultHead>
       <Details variant="stacked-boxed" rows={sus
         ? [['Letter', <span className="num">MCG/HR/2026/0152</span>], ['Suspension days', <span className="num">Mon 14/12 – Fri 18/12/2026</span>], ['Pay effect', <span className="num">₦63,636.36 less in his December pay (5 of 22 working days) · sent to payroll</span>], ['Appeal by', <span className="num">Fri 11/12/2026, to Adebayo Okafor (MD)</span>]]
-        : [['Letter', <span className="num">MCG/HR/2026/0153</span>], ['From', <span className="num">01/01/2027</span>], ['Pay effect', <span className="num">₦280,000 → ₦245,000 a month, from his January 2027 pay · sent to payroll</span>], ['Appeal by', <span className="num">Thu 17/12/2026, to Adebayo Okafor (MD)</span>]]} />
+        : [['Letter', <span className="num">MCG/HR/2026/0153</span>], ['From', <span className="num">01/01/2027</span>], ['Pay effect', <span className="num">₦280,000 → ₦220,000 a month, from his January 2027 pay · sent to payroll</span>], ['Appeal by', <span className="num">Thu 17/12/2026, to Adebayo Okafor (MD)</span>]]} />
       <Btn block to={P}>Back to employee relations</Btn>
     </Page>
   )
