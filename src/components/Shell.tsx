@@ -37,7 +37,7 @@ const NAV: { group?: string; items: NavItem[] }[] = [
   ] },
   { group: 'My pay', items: [
     { to: '/payslips', label: 'Payslips', icon: ReceiptIcon, match: ['/tax'] },
-    { to: '/loans', label: 'Loans & cooperative', icon: HandCoinsIcon, full: true, match: ['/cooperative'] },
+    { to: '/loans', label: 'Loans & Cooperative', icon: HandCoinsIcon, full: true, match: ['/cooperative'] },
     { to: '/expenses', label: 'Expenses', icon: CurrencyNgnIcon },
     { to: '/passport', label: 'Contribution passport', icon: ListChecksIcon },
   ] },
@@ -554,9 +554,9 @@ export function Page({ title, noH1, section, back, backLabel, tab, noHeading, he
   }
   const toSettings = (back === '/me' || back === '/hod/me' || back === '/hr/me' || back === '/rec/me' || back === '/payroll/me' || back === '/md/me' || (!!back && portalOf(space)?.base + '/me' === back)) && inSettings(here) && here !== '/me/settings'
   const dBack = top || TOP_PATHS.has(here) ? undefined : toSettings ? '/me/settings' : back
-  // Loans & cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
+  // Loans & Cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
-  const h1 = dTitle ?? (noHeading ? (money ? 'Loans & cooperative' : title) : heading ?? title)
+  const h1 = dTitle ?? (noHeading ? (money ? 'Loans & Cooperative' : title) : heading ?? title)
   const showH = !noH1 && (!noHeading || !!dBack || money)
   const subD = dSub ?? (noHeading ? undefined : sub)
   const boxed = !bare && ((dBack && width !== 'full') || money || boxedProp)

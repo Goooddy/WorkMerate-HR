@@ -103,7 +103,7 @@ export function HrMemos() {
       <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'waiting', label: 'Waiting for you' }, { value: 'done', label: 'Confirmed or approved' }]} />
     </div>
   )
-  const action = <Btn icon={<NotePencilIcon />} onClick={() => nav(`${P}/new`)}>Write an HR memo</Btn>
+  const action = <Btn icon={<NotePencilIcon />} onClick={() => nav(`${P}/new`)}>New internal memo</Btn>
   const empty = tab === 'archived'
     ? <Empty icon={<FileTextIcon />} title="Nothing archived">Memos you archive are kept here, and stay in each person’s file.</Empty>
     : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
@@ -128,7 +128,7 @@ export function HrMemos() {
     </div>
   )
   return (
-    <Page title="Memos" tab noHeading={mobile} sub="Memos sent to you or through you, and the HR memos you send." actions={!mobile ? action : undefined}>
+    <Page title="Internal Memos" tab noHeading={mobile} sub="Memos sent to you or through you, and the HR memos you send." actions={!mobile ? action : undefined}>
       {tabs}
       {filters}
       {body}
@@ -140,7 +140,7 @@ export function HrMemos() {
 /** The MD's Christmas closure circular, already confirmed. */
 export function HrMemoRead() {
   return (
-    <Page title="Memo" back={P} backLabel="Memos" width="narrow" noHeading>
+    <Page title="Internal Memo" back={P} backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm">
         <Badge tone="success">Confirmed on 26/11/2026</Badge>
         <h1 className="h2">Christmas closure: 24/12/2026 to 01/01/2027</h1>
@@ -237,7 +237,7 @@ export function WriteMemo() {
     </div>
   )
   return (
-    <Page title="Write an HR memo" back={P} backLabel="Memos">
+    <Page title="New internal memo" back={P} backLabel="Memos">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <div className="form-grid">
@@ -269,7 +269,7 @@ export function MemoSent() {
   if (!m) return <Navigate to={`${P}/new`} replace />
   const who = audienceLabel(m.to)
   return (
-    <Page title="HR memo" back={P} backLabel="Memos" width="narrow" noHeading>
+    <Page title="Internal Memo" back={P} backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Memo sent to ${who}`}>
         {n === '0170' ? (m.by ? `She has it in her Memos and by email, and is asked to confirm she’s read it by ${m.by}.` : 'She has it in her Memos and by email.')
           : m.by ? `${who} has it in Memos and by email, and is asked to confirm it’s been read by ${m.by}.` : `${who} has it in Memos and by email.`}

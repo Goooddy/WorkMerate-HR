@@ -66,7 +66,7 @@ const monthRows = (m: string): Cell[][] => {
     [['NSITF (employee compensation)', 'Nigeria Social Insurance Trust Fund'], nsi, x.due[3], 'Paid ' + x.paid[4], { b: 'Confirmed' }],
   ]
 }
-const memo = (title: string, from: string, text: string[], btn: string) => pageFrame('Memo', 'Memos', [{ k: 'card', body: text.map((x): Block => ({ k: 'body', x })) }, { k: 'buttons', items: [{ l: btn, v: 'primary' }] }], { h1: title, sub: from })
+const memo = (title: string, from: string, text: string[], btn: string) => pageFrame('Internal Memo', 'Memos', [{ k: 'card', body: text.map((x): Block => ({ k: 'body', x })) }, { k: 'buttons', items: [{ l: btn, v: 'primary' }] }], { h1: title, sub: from })
 
 const saveCert = (api: Api) => {
   const v = (k: string, d: string) => api.vals[k] ?? d

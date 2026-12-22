@@ -287,7 +287,7 @@ export function HodOffer() {
   const name = OFFER_NAME.khadija
   const bar = <><Btn block={mobile} v="secondary" onClick={() => setBack(true)}>Send back</Btn><Btn block={mobile} onClick={() => setApprove(true)}>Approve</Btn></>
   return (
-    <HodPage title="Memo" dTitle={`Offer of employment: ${name}`} bar={<div className="row gsm ap-bar">{bar}</div>}>
+    <HodPage title="Internal Memo" dTitle={`Offer of employment: ${name}`} bar={<div className="row gsm ap-bar">{bar}</div>}>
       <OfferMemo o={o} />
       {approve && (
         <Sheet title="Approve and sign" onClose={() => setApprove(false)}>

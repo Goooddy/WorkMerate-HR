@@ -301,3 +301,5 @@
 | 355 | Payroll · Musa Danjuma | Figma’s ₦250,000.00 left and 05/2027 end only fit if one instalment was already settled | December shown as settled early on 30/11/2026 | nice to have |
 | 356 | Live sync | A device joining a room could send its old copy over everyone else’s work | Fixed: data and sync notes are saved together, and a device that is behind fetches the room again | should fix |
 | 357 | HR · Write a memo, Send a circular, and one more Employee relations page on the computer | The side panel was squeezed to one letter a line | These pages now use the full width | should fix |
+| 358 | All roles · Memos | Figma titles these pages “Memos”, “Memo” and “HR memo”, and HR’s button “Write an HR memo” | Changed: page titles and the printed document say “Internal Memo(s)” and the button says “New internal memo” (Goodness, 22/12). Side menu and phone tabs stay “Memos” | should fix |
+| 359 | Employee · Loans & Cooperative | Figma writes the menu item and page title “Loans & cooperative” | Changed: capital C, “Loans & Cooperative”, also on the Home shortcuts (Goodness, 22/12) | nice to have |

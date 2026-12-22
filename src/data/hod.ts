@@ -206,7 +206,7 @@ export const APPROVALS: ApItem[] = [
   },
   {
     id: 'memo-087', owner: 'bala', group: 'Memos', who: 'Zainab Ibrahim', initials: 'ZI', role: 'Customer service supervisor · Operations',
-    line: 'Memo · Temporary staff for December', date: 'Today', topTitle: 'Memo', blocks: [],
+    line: 'Memo · Temporary staff for December', date: 'Today', topTitle: 'Internal Memo', blocks: [],
     approvedToast: 'Memo approved and signed. It goes to Funke Adeyemi (HR) next.',
     rejectedToast: 'Memo rejected. Zainab Ibrahim can see your reason.',
   },

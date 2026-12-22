@@ -89,7 +89,7 @@ export function Home() {
   const quickDesktop = [
     { label: 'Request leave', icon: <CalendarBlankIcon />, to: '/leave/new' },
     { label: 'Request a letter', icon: <CertificateIcon />, to: '/requests/new/letter' },
-    ...(full ? [{ label: 'Loans and cooperative', icon: <HandCoinsIcon />, to: '/loans' }] : []),
+    ...(full ? [{ label: 'Loans and Cooperative', icon: <HandCoinsIcon />, to: '/loans' }] : []),
     { label: 'Payslips and tax summary', icon: <ReceiptIcon />, to: '/payslips' },
   ]
 

@@ -89,7 +89,7 @@ export function HrDocPage({ n, back }: { n: string; back: string }) {
   const open = wants(d) && !read
   const word = d.kind === 'circular' ? 'circular' : 'memo'
   return (
-    <Page title={d.kind === 'circular' ? 'Circular' : 'HR memo'} back={back} backLabel="Memos" width="narrow" noHeading>
+    <Page title={d.kind === 'circular' ? 'Circular' : 'Internal Memo'} back={back} backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm">
         {read ? <Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>Confirmed on {read}</Badge> : open ? <Badge tone="warning">Please confirm by {d.by}</Badge> : <Badge icon={d.kind === 'circular' ? <MegaphoneIcon /> : <FileTextIcon />} dot={false}>For your information</Badge>}
         <h1 className="h2 wrap-any">{d.subject}</h1>
