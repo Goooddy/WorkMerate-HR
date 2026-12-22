@@ -19,6 +19,7 @@ import { MD_CIRCULAR, MD_ADMINS } from '../../data/md'
 import { DelegAlert } from './Approvals'
 import { DecideSheet } from './parts'
 import { isWaiting, itemOf, useMd } from './state'
+import { review } from '../../docs'
 
 /* ================= Memos (M1 · 24, 27, 29, 31) ================= */
 export function MdMemos() {
@@ -77,10 +78,10 @@ export function MdMemo031() {
   const { toast } = useMd()
   const mobile = useIsMobile()
   return (
-    <Page title="Sales team end-of-year review day" back="/md/memos" backLabel="Memos" bar={mobile ? <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('MCG-SAL-2026-031.pdf downloaded.')}>Download signed PDF</Btn> : undefined}>
+    <Page title="Sales team end-of-year review day" back="/md/memos" backLabel="Memos" bar={mobile ? <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('memo-031')}>Download signed PDF</Btn> : undefined}>
       <Alert tone="success" title="Approved and signed on your behalf"><span className="num">Signed by Funke Adeyemi (acting MD, 15/12/2026 – 02/01/2027) on 17/12/2026 at 08:40.</span></Alert>
       <section className="card"><Details variant="stacked" rows={[['Registry number', 'MCG/SAL/2026/031'], ['From', 'Ngozi Eze, Head of Sales'], ['To', 'Adebayo Okafor, Managing Director'], ['Through', 'Funke Adeyemi (HR)']]} /></section>
-      {!mobile && <div><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('MCG-SAL-2026-031.pdf downloaded.')}>Download signed PDF</Btn></div>}
+      {!mobile && <div><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('memo-031')}>Download signed PDF</Btn></div>}
     </Page>
   )
 }

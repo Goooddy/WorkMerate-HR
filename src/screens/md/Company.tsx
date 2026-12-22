@@ -17,6 +17,7 @@ import {
 } from '../../data/md'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
+import { download, review } from '../../docs'
 
 const MD_NAME = (olumide: boolean) => (olumide ? 'Olumide Bankole' : 'Adebayo Okafor')
 const MD_ROLE = (olumide: boolean) => (olumide ? 'Executive Director' : 'Managing Director')
@@ -169,7 +170,7 @@ export function MdCompliance() {
 export function MdCertificate() {
   const { toast } = useMd()
   const mobile = useIsMobile()
-  const btns = <><Btn block={mobile} icon={<DownloadSimpleIcon />} onClick={() => toast('NSITF_certificate_2026-12.pdf downloaded.')}>Download</Btn><Btn block={mobile} v="secondary" onClick={() => toast('Reminder sent to Amaka Obi.')}>Remind Amaka</Btn></>
+  const btns = <><Btn block={mobile} icon={<DownloadSimpleIcon />} onClick={() => review('nsitf-cert')}>Download</Btn><Btn block={mobile} v="secondary" onClick={() => toast('Reminder sent to Amaka Obi.')}>Remind Amaka</Btn></>
   return (
     <Page title="NSITF certificate" back="/md/compliance" backLabel="Compliance" sub="Renewed on 08/12/2026 after November’s contribution was paid." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={[
@@ -506,7 +507,7 @@ export function MdReports() {
   return (
     <Page title="Reports" sub="Every report filters by branch, department and dates, and downloads as Excel or PDF.">
       <div className="list card flush">
-        {MD_REPORTS.map(([a, b, to]) => <Row key={a} lead={<ChartBarIcon />} leadPlain title={a} sub={b} to={to} onClick={to ? undefined : () => md.toast(`${a} downloaded as Excel.`)} />)}
+        {MD_REPORTS.map(([a, b, to], i) => <Row key={a} lead={<ChartBarIcon />} leadPlain title={a} sub={b} to={to} onClick={to ? undefined : () => download('md-report', String(i))} />)}
       </div>
     </Page>
   )
@@ -518,7 +519,7 @@ export function MdCostReport() {
   const [dept, setDept] = useState('all')
   const rows = MD_COST.filter((r) => dept === 'all' || r[0].startsWith(dept) || ((dept === 'HR' || dept === 'Finance') && r[0] === 'Other departments'))
   const all = dept === 'all'
-  const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => md.toast('Payroll cost · December 2026 downloaded as PDF.')}>Download PDF</Btn><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => md.toast('Payroll cost · December 2026 downloaded as Excel.')}>Download Excel</Btn></>
+  const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('cost-pdf', `${dept},dec`)}>Download PDF</Btn><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('cost-xlsx', `${dept},dec`)}>Download Excel</Btn></>
   return (
     <Page title="Payroll cost · December 2026" back="/md/reports" backLabel="Reports" sub="By department · employer pension (10%) shown; NSITF and ITF are in the journal">
       <div className="row gsm wrap-row">
@@ -560,7 +561,7 @@ export function MdAudit() {
       {list.length === 0 ? <div className="card"><p className="body c2">Nothing signed in this time.</p></div> : (
         <div className="list card flush">{list.map((a, i) => <Row key={i} title={a.title} sub={<span className="num">{a.sub}</span>} chevron={false} />)}</div>
       )}
-      <div><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => md.toast('Audit log downloaded as CSV.')}>Download as CSV</Btn></div>
+      <div><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('audit-csv', JSON.stringify({ who: who === 'support' ? 'WorkMerate support' : who === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor', rows: list.map((a) => [a.title, a.sub]) }))}>Download as CSV</Btn></div>
     </Page>
   )
 }

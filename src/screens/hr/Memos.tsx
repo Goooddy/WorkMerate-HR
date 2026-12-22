@@ -14,6 +14,7 @@ import { HR_TODAY, MEMO_TO, STEP_WORD, audienceLabel, countOf, draftsOf, hrDoc, 
 import { useMemo087 } from '../memos/Memo087'
 import { RouteTabs, Who } from './parts'
 import { mdState, useHr, type HrDecision } from './state'
+import { download } from '../../docs'
 
 const P = '/hr/memos'
 const NGOZI = 'hod:ngozi.eze@mcgeorgeconsulting.com:memoConfirmed'
@@ -378,7 +379,7 @@ function DocReads({ d }: { d: HrDoc }) {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">{circular ? 'The circular' : 'The memo'}</h2>
         <p className="body wrap-any pre-line">{d.body}</p>
-        {d.file && <div className="file-row"><FileTextIcon /><span className="grow ellipsis body">{d.file}</span><TextLink onClick={() => h.toast(`Downloading ${d.file}…`)}>Download</TextLink></div>}
+        {d.file && <div className="file-row"><FileTextIcon /><span className="grow ellipsis body">{d.file}</span><TextLink onClick={() => download('attachment', `${d.n}|${d.file}`)}>Download</TextLink></div>}
       </section>
       <section className="stack gsm">
         <h2 className="label c2">{d.by ? 'Who has confirmed' : 'Sent to'}</h2>

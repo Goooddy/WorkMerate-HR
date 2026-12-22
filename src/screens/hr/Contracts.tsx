@@ -14,6 +14,7 @@ import { workOut } from '../../data/payroll'
 import { InfoCard, ReasonSheet, RouteTabs, ShowValue, Who } from './parts'
 import { useHr } from './state'
 import { ResultHead } from '../common'
+import { review } from '../../docs'
 
 type Tab = 'all' | 'new' | 'running' | 'expired' | 'cancelled'
 const STATUS: Record<Exclude<Tab, 'all'>, ContractStatus> = { new: 'New', running: 'Running', expired: 'Expired', cancelled: 'Cancelled' }
@@ -112,7 +113,7 @@ export function ContractPage() {
             ]} />
           )}
           <InfoCard title="History"><div className="list flush">{c.log.map((l, i) => <div key={i} className="lrow"><span className="t"><span className="n">{l[1]}</span><span className="s num">{l[0]} · {l[2]}</span></span></div>)}</div></InfoCard>
-          <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast(`${c.name}’s contract is downloading as a PDF.`)}>Download contract</Btn>
+          <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('contract', c.id)}>Download contract</Btn>
         </div>
       </div>
       {!mobile && live && <div className="row gsm">{actions}</div>}
@@ -221,7 +222,7 @@ export function MyContract() {
         <Field label="Type your full name to sign" required value={name} onChange={setName} placeholder={full} error={tried && wrong ? `Type your name as it is on your record: ${full}.` : undefined} />
         {!mobile && <div>{btn}</div>}
       </>}
-      {!n && <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={() => toast('Your contract is downloading as a PDF.')}>Download contract</Btn>}
+      {!n && <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={() => review('contract')}>Download contract</Btn>}
       {n && <p className="small c2">Not sure about something? <button className="link" onClick={() => toast('Ask HR on +234 700 626 4367 or hr@mcgeorgeconsulting.com.')}>Ask HR</button> before you sign.</p>}
     </Page>
   )

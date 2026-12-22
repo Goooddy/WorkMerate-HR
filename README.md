@@ -132,6 +132,7 @@ npm run build    # static site in dist/
 - Design tokens from the Figma variables are in `src/styles/tokens.css` (light/dark, desktop/mobile modes).
 - Sample data: `src/data/` (`people.ts` accounts and people, `story.ts` per-person figures, `requests.ts`, `notifications.ts`).
 - Shared components: `src/components/ui.tsx`; navigation shell: `src/components/Shell.tsx`.
+- Downloads: `src/docs/`. Each file is described once in `src/docs/catalog/` and drawn by `pdf.tsx` or `make.ts`. Buttons call `download(key, arg)` (saves at once) and `review(key, arg)` (opens the review window, with Download inside).
 - **Adding other roles later:** add an account with its `role` in `src/data/people.ts` and its routes. Employee requests live in one shared store (`src/data/requests.ts`, `status` and `waitingOn`), so approver screens can act on the same requests and the employee sees the outcome.
 
 ## Reservations log

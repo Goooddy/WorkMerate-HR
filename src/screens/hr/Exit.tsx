@@ -11,6 +11,7 @@ import { HR_SETTLE_SANI, HR_SETTLE_TUNDE } from '../../data/hr'
 import { ACCESS_ENDS, CERT_TEXT, CLEARANCE, EXITS, RETIRE_CHECKLIST } from '../../data/hrCases'
 import { InfoCard, ReasonSheet, TickList } from './parts'
 import { mdState, useHr, type HrDecision } from './state'
+import { review } from '../../docs'
 
 const P = '/hr/exit'
 interface TundeState { interview?: boolean; accessEnded?: boolean; pension?: boolean; cert?: boolean }
@@ -164,7 +165,7 @@ export function Certificate() {
   const [text, setText] = useState(CERT_TEXT)
   const issue = () => { h.put('exit:tunde', { ...t, cert: true }); h.toast('Certificate of service MCG/HR/2026/0164 issued, filed and emailed to Tunde.') }
   const btns = t.cert
-    ? <Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => h.toast('Downloading MCG-HR-2026-0164.pdf…')}>Download PDF</Btn>
+    ? <Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('service-cert', text)}>Download PDF</Btn>
     : (
       <div className={mobile ? 'stack gsm' : 'row gsm'}>
         <Btn block={mobile} v="secondary" icon={<NotePencilIcon />} onClick={() => setEdit(true)}>Edit wording</Btn>

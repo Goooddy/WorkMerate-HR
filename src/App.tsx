@@ -24,6 +24,7 @@ import { payRoutes } from './screens/pay/routes'
 import { portalRoutes } from './portal/routes'
 import { mdRoutes } from './screens/md/routes'
 import { PayDriver } from './screens/pay/Driver'
+import { DocHost } from './docs/Host'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { s } = useApp()
@@ -123,6 +124,7 @@ function Root() {
           {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth><MySpaceGate path={r.path}>{r.element}</MySpaceGate></RequireAuth>} />)}
           <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
         </Routes>
+        <DocHost />
         <Toasts />
       </LiveSync>
   )

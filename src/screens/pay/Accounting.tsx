@@ -12,6 +12,7 @@ import { DEC_JOURNAL_TOTAL } from '../../data/pay'
 import { repaymentJournals } from '../../data/loans'
 import { usePay } from './state'
 import { PayTable, ResultPage, Section, Two } from './parts'
+import { download } from '../../docs'
 
 /* ================= Account mapping (F12 · 02, 04, 08) ================= */
 const MAP = [
@@ -116,16 +117,16 @@ export function PayJournals() {
     ...(p.state('loan') === 'approved' ? [['JV-2026-0327', '09/12/2026', '₦600,000.00', 'Staff loan paid · Halima Bello', '/payroll/loans/halima']] : []),
     ['JV-2026-0322', '27/11/2026', '₦1,335,000.00', 'Cooperative paid · November', ''],
   ]
-  const exp = (name: string, file: string) => { setOpen(false); p.toast(`Downloaded ${file} for ${name}.`) }
+  const exp = (name: string) => { setOpen(false); download('journals', name) }
   const exportBtn = (
     <div className="pay-export">
       <Btn v="secondary" block={mobile} iconEnd={<CaretDownIcon />} onClick={() => setOpen(!open)} aria-expanded={open}>Export for other accounting software</Btn>
       {open && (
         <div className="menu pay-export-menu" role="menu">
           <button type="button" className="menu-item" role="menuitem" disabled><span className="stack g2xs"><span>Workmerate ERP</span><span className="small c2">Posted automatically</span></span></button>
-          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('QuickBooks', 'Journals_QuickBooks_Dec-2026.csv')}><span className="stack g2xs"><span>QuickBooks</span><span className="small c2">Journal import file (.csv)</span></span></button>
-          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('Sage', 'Journals_Sage_Dec-2026.csv')}><span className="stack g2xs"><span>Sage</span><span className="small c2">Journal import file (.csv)</span></span></button>
-          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('Xero', 'Journals_Xero_Dec-2026.csv')}><span className="stack g2xs"><span>Xero</span><span className="small c2">Manual journal import (.csv)</span></span></button>
+          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('QuickBooks')}><span className="stack g2xs"><span>QuickBooks</span><span className="small c2">Journal import file (.csv)</span></span></button>
+          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('Sage')}><span className="stack g2xs"><span>Sage</span><span className="small c2">Journal import file (.csv)</span></span></button>
+          <button type="button" className="menu-item" role="menuitem" onClick={() => exp('Xero')}><span className="stack g2xs"><span>Xero</span><span className="small c2">Manual journal import (.csv)</span></span></button>
         </div>
       )}
     </div>
@@ -165,7 +166,7 @@ export function JournalDec() {
   const p = usePay()
   const mobile = useIsMobile()
   if (!(p.stage === 'payout' || p.stage === 'complete')) return <Navigate to="/payroll/journals" replace />
-  const dl = <Btn v="secondary" block={mobile} onClick={() => p.toast('Downloaded JV-2026-0347.xlsx')}>Download (Excel)</Btn>
+  const dl = <Btn v="secondary" block={mobile} onClick={() => download('jv-347')}>Download (Excel)</Btn>
   return (
     <Page title="JV-2026-0347 · December 2026 pay run" back="/payroll/journals" backLabel="Journals" sub={<Badge tone="success">Posted to Workmerate ERP</Badge>} actions={!mobile ? dl : undefined}>
       <Details variant="stacked-boxed" rows={[
@@ -305,7 +306,7 @@ export function PayAudit() {
     <Page title="Audit pack" tab section="Accounting" sub="One download per closed period: payroll register, journals, statutory schedules, receipts, reconciliation and approval history.">
       <div className="list card flush">
         {rows.map((r) => (
-          <button key={r.key} type="button" className="lrow" disabled={!r.to && r.key !== 'oct'} onClick={() => (r.to ? nav(r.to) : r.key === 'oct' ? p.toast('Downloaded MCG_audit_pack_2026-10.zip (16.9 MB)') : undefined)}>
+          <button key={r.key} type="button" className="lrow" disabled={!r.to && r.key !== 'oct'} onClick={() => (r.to ? nav(r.to) : r.key === 'oct' ? download('audit-pack', 'oct') : undefined)}>
             <span className="t"><span className="n">{r.name}</span><span className="s num">{r.sub}</span></span>
             <span className="end"><Badge tone={r.st[1]}>{r.st[0]}</Badge></span>
           </button>
@@ -330,7 +331,7 @@ export function AuditNov() {
   const put = p.put
   useEffect(() => {
     if (state !== 'making') return
-    const t = setTimeout(() => { setState('done'); put('audit:nov', true) }, 2500)
+    const t = setTimeout(() => { download('audit-pack', 'nov'); setState('done'); put('audit:nov', true) }, 2500)
     return () => clearTimeout(t)
   }, [state, put])
   if (!p.get('closed:nov')) return <Navigate to="/payroll/audit" replace />

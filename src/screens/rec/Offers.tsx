@@ -10,6 +10,7 @@ import { EARLIER_OFFERS, GRADES, OFFER_PAY, OFFER_REF, PROBATION, REPORTS_TO, TE
 import { RecLocked } from './Jobs'
 import { REC_DECIDE_AFTER, TERMS, type Offer, type OfferStage, type OfferTerms } from './story'
 import { useRec } from './state'
+import { review } from '../../docs'
 
 type Who = 'khadija' | 'aminu'
 export const OFFER_NAME: Record<Who, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
@@ -57,7 +58,7 @@ export function OfferMemo({ o }: { o: Offer }) {
         <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title="Credential checks · 3 of 3 confirmed" sub="Degree, National Youth Service Corps (NYSC) certificate and reference" chevron={false} />
       </div>
       {o.note && <Alert><span className="num">Tolulope’s note: {o.note}</span></Alert>}
-      <div className="list"><Row lead={<FileTextIcon />} title={`Offer letter · ${name}.pdf`} sub="Draft · gets its QR code when the MD approves" onClick={() => r.toast(`Opening the draft offer letter for ${name} (PDF)…`)} /></div>
+      <div className="list"><Row lead={<FileTextIcon />} title={`Offer letter · ${name}.pdf`} sub="Draft · gets its QR code when the MD approves" onClick={() => review('offer', `${o.who}|draft`)} /></div>
     </div>
   )
 }

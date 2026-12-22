@@ -24,7 +24,7 @@ export interface HrResult {
   text: string
   rows: [string, string][]
   /** extra button under "Back to approvals" */
-  more?: { label: string; to?: string; toast?: string }
+  more?: { label: string; to?: string; toast?: string; doc?: 'probation-letter' }
 }
 
 export type HrGroup = 'Leave' | 'Loans' | 'Staff changes' | 'Probation' | 'Hiring' | 'Transfers' | 'Training' | 'Memos' | 'Letters' | 'Questions and concerns' | 'Accounts'
@@ -265,7 +265,7 @@ export const HR_APPROVALS: HrItem[] = [
     approve: { title: 'Confirm Peace Uche', text: 'Peace and Ngozi are told, and the letter is issued with your signature.', label: 'Minute', value: 'Agreed with Ngozi’s review.', button: 'Confirm and issue letter' },
     reject: { title: 'Send the review back to Ngozi', text: 'Ngozi sees what to fix. Peace isn’t told until you confirm.', label: 'What to fix', required: true, value: 'Add one thing Peace should work on next, so her first appraisal has a goal.', button: 'Send back' },
     approved: { title: 'Peace Uche is confirmed', text: 'She is permanent from 18/12/2026. Her confirmation letter is filed and sent to her. Ngozi has been told.',
-      rows: [['Signed', 'Funke Adeyemi (HR) · 07/12/2026, 09:50']], more: { label: 'View the letter', toast: 'Opening MCG-HR-2026-0181.pdf…' } },
+      rows: [['Signed', 'Funke Adeyemi (HR) · 07/12/2026, 09:50']], more: { label: 'View the letter', doc: 'probation-letter' } },
     rejected: { title: 'Sent back to Ngozi', text: 'Ngozi edits her review and sends it again. Peace stays on probation until you confirm.',
       rows: [['What to fix', 'Add one thing Peace should work on next, so her first appraisal has a goal.'], ['Probation ends', '18/12/2026']] },
     approvedToast: 'Peace Uche is confirmed. Her letter is filed and Ngozi has been told.',

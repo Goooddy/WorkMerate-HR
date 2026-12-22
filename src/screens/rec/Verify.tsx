@@ -7,6 +7,7 @@ import { COMPANY } from '../../data/people'
 import { TENDER } from '../../data/md'
 import { useApp } from '../../store/app'
 import { CareersShell, VerifyShell } from './Careers'
+import { download, review } from '../../docs'
 
 /* ---------------- V3 · 01 – 09 Check a letter ---------------- */
 export function VerifyStart() {
@@ -90,13 +91,13 @@ export function SharedPack() {
       <div className="stack g2xs"><h1 className="h2">Tender pack for FCT Water Board</h1><p className="body c2 num">Works until {TENDER.until} · your visits are recorded</p></div>
       <div className="list card flush">
         {FILES.map(([t, sub]) => (
-          <button type="button" key={t} className="lrow" onClick={() => toast(`${t} opened. Every page carries the watermark.`)}>
+          <button type="button" key={t} className="lrow" onClick={() => review('tender-file', t)}>
             <span className="lead plain"><FileTextIcon /></span><span className="t"><span className="n num">{t}</span><span className="s num">{sub}</span></span><CaretRightIcon className="c2" aria-hidden />
           </button>
         ))}
       </div>
       <p className="small c2 num">Every page is watermarked “For FCT Water Board tender FCTWB/PS/2026/044 only”.</p>
-      <Btn block onClick={() => toast('McGeorge_tender_pack_FCTWB-PS-2026-044.zip downloaded.')}>Download all (ZIP)</Btn>
+      <Btn block onClick={() => download('tender-pack')}>Download all (ZIP)</Btn>
     </CareersShell>
   )
 }

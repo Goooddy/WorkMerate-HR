@@ -7,6 +7,7 @@ import { useApp } from '../../store/app'
 import { OFFER_REF } from '../../data/rec'
 import { CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
 import { useRec } from './state'
+import { review } from '../../docs'
 
 /* ---------------- X5 · 05 – 07 Track by email link ---------------- */
 const PEOPLE_AT: Record<string, string> = { 'khadija.umar@gmail.com': 'khadija', 'joy.eke@gmail.com': 'joy', 'ibrahim.yakubu@gmail.com': 'ibrahim' }
@@ -121,7 +122,7 @@ export function OfferLetter() {
   if (!o) return <Navigate to={`/careers/offer/${w}`} replace />
   const ref = OFFER_REF[w]
   return (
-    <CareersShell page careers={false} bar={<><Btn block v="secondary" onClick={() => toast('Offer letter.pdf downloaded.')}>Download (PDF)</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
+    <CareersShell page careers={false} bar={<><Btn block v="secondary" onClick={() => review('offer', w)}>Download (PDF)</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
       <Head title="Offer letter" sub={`${ref.letter} · signed by Adebayo Okafor, MD · 10/12/2026`} />
       <section className="card stack gmd">
         <p className="body">Dear {NAME[w]},</p>

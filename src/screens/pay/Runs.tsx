@@ -15,6 +15,7 @@ import { usePay } from './state'
 import { slipName, slipState, slipsOf } from '../../data/payroll'
 import { Issue, PayTable, ResultPage, Section, Stepper, Totals, Two, TwoCol, runSteps } from './parts'
 import { CORR_ROWS, SettleRows } from './Approvals'
+import { download, review } from '../../docs'
 
 /* ---------------- Tabs shared by the three lists ---------------- */
 export function RunTabs({ value }: { value: 'runs' | 'payslips' | 'oneoff' | 'leavers' }) {
@@ -177,7 +178,7 @@ export function RunPage() {
     </>, undefined, <div className="stack gsm">{btns}</div>)
   }
   if (st === 'payout') {
-    const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded NIBSS_McGeorge_Dec2026.txt · 207 payments')}>Download bank file</Btn><Btn block={mobile} onClick={() => nav('/payroll/runs/dec/paid')}>Mark bank file as paid</Btn></>
+    const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('bank-file')}>Download bank file</Btn><Btn block={mobile} onClick={() => nav('/payroll/runs/dec/paid')}>Mark bank file as paid</Btn></>
     return page(`Approved ${m?.at.slice(0, 10)} · pay date Thursday 24/12/2026`, <>
       <Alert tone="success" title={`Approved by Adebayo Okafor on ${m?.at.replace(', ', ' at ')}`}>Registry number MCG/FIN/2026/471. The journal posted itself; finish the bank file and payslips.</Alert>
       <div className="list card flush">
@@ -189,7 +190,7 @@ export function RunPage() {
     </>, undefined, <div className="stack gsm">{btns}</div>)
   }
   // complete: the locked run (F7 · 19)
-  const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Pay_run_December_2026_summary.pdf')}>Download summary</Btn><Btn block={mobile} onClick={() => nav('/payroll/runs/dec/reverse')}>Reverse a payslip</Btn></>
+  const btns = <><Btn block={mobile} v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('run-summary', 'dec')}>Download summary</Btn><Btn block={mobile} onClick={() => nav('/payroll/runs/dec/reverse')}>Reverse a payslip</Btn></>
   return page('Complete · locked 24/12/2026', <>
     <Alert tone="info" icon={<LockIcon />} title="This pay period is locked">Approved 22/12/2026 and paid 24/12/2026. To correct someone’s pay, reverse their payslip and pay the right amount in a correction run. Nothing is edited.</Alert>
     <div className="pay-minis">
@@ -333,7 +334,7 @@ export function Register() {
   const rows = REGISTER.filter((r) => show === 'all' || r.groups.includes(show))
   return (
     <Page title="Register · December 2026" back="/payroll/runs/dec" backLabel={p.stage === 'checks' ? 'Pre-run checks' : 'Pay run · December 2026'} sub="Every employee’s pay, coloured by change from November."
-      actions={!mobile ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Register_December_2026.xlsx · 207 staff')}>Download Excel</Btn> : undefined}>
+      actions={!mobile ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('register', 'dec')}>Download Excel</Btn> : undefined}>
       <div className="row gmd wrap-row">
         <FilterChip label="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All staff · 207' }, { value: 'more20', label: 'Changed by more than 20% · 33' }, { value: 'new', label: 'New staff · 2' }, { value: 'leaving', label: 'Leaving · 1' }, { value: 'hr', label: 'Pay effects from HR · 1' }]} />
       </div>
@@ -346,7 +347,7 @@ export function Register() {
         rows={rows.map((r) => ({ key: r.name, title: r.name, sub: `${r.dept} · ${r.nov} → ${r.dec} · ${r.why}`, end: <Badge tone={r.tone}>{r.change}</Badge>,
           cells: [r.name, r.dept, r.nov, r.dec, <Badge tone={r.tone}>{r.change}</Badge>, <span className="small c2">{r.why}</span>] }))} />
       <p className="small c2">… and 201 more. Blue is a rise, amber a fall of more than 20%, grey no big change. Download the full register as Excel.</p>
-      {mobile && <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Register_December_2026.xlsx · 207 staff')}>Download Excel</Btn>}
+      {mobile && <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('register', 'dec')}>Download Excel</Btn>}
     </Page>
   )
 }
@@ -485,14 +486,14 @@ export function NovRun() {
   const mobile = useIsMobile()
   const steps = ['Done 20/11', '0 to fix', 'Ibrahim · 20/11', 'Chidi · 23/11', 'Adebayo · 24/11', 'JV-2026-0318', 'Sent 24/11', 'Sent 24/11']
   return (
-    <Page title="Pay run · November 2026" back="/payroll/runs" backLabel="Pay runs" actions={!mobile ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Pay_run_November_2026_summary.pdf')}>Download summary</Btn> : undefined}>
+    <Page title="Pay run · November 2026" back="/payroll/runs" backLabel="Pay runs" actions={!mobile ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('run-summary', 'nov')}>Download summary</Btn> : undefined}>
       <p className="body c2 num">Complete · paid 25/11/2026 · locked</p>
       <Alert tone="success" title="November 2026 pay run is complete"><span className="num">205 staff paid ₦54,427,550.00 on 25/11/2026. Locked since 24/11/2026.</span></Alert>
       {!mobile && <Stepper steps={['Prepare', 'Checks', 'Submit', 'Finance review', 'Second approval', 'Journal', 'Bank file', 'Payslips'].map((l, i) => ({ label: l, sub: steps[i], state: 'done' }))} />}
       <TwoCol
         main={<Totals title="November 2026" rows={[['Gross pay', '₦68,450,000.00'], ['PAYE (income tax)', '₦6,061,150.00'], ['Pension (8% + 10%)', '₦9,240,300.00'], ['National Housing Fund (NHF)', '₦640,500.00'], ['Employee compensation (NSITF)', '₦684,500.00']]} total={['Net pay · 205 staff', '₦54,427,550.00']} />}
         aside={<Details variant="stacked-boxed" rows={[['Signed approval · MCG/FIN/2026/412', <span className="num">Adebayo Okafor · 24/11/2026, 08:52</span>], ['Journal JV-2026-0318', <span className="num">Posted 24/11/2026 · balanced</span>], ['Payslips · 205', <span className="num">Sent 24/11/2026, 10:15 · 131 opened in the first week</span>]]} />} />
-      {mobile && <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Pay_run_November_2026_summary.pdf')}>Download summary</Btn>}
+      {mobile && <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('run-summary', 'nov')}>Download summary</Btn>}
     </Page>
   )
 }
@@ -636,7 +637,7 @@ export function TundeSettlement() {
   const mobile = useIsMobile()
   const st = p.state('settle')
   if (st === 'md' || st === 'approved') return <Navigate to="/payroll/runs/leavers/tunde/sent" replace />
-  const btns = <><Btn v="secondary" block={mobile} icon={<DownloadSimpleIcon />} onClick={() => p.toast('Downloaded Final_settlement_Tunde_Bakare.pdf')}>Download breakdown (PDF)</Btn><Btn block={mobile} onClick={() => { p.send('settle', '21/12/2026, 14:30'); nav('/payroll/runs/leavers/tunde/sent', { replace: true }) }}>{st === 'rejected' ? 'Send again' : 'Send to the MD for approval'}</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} icon={<DownloadSimpleIcon />} onClick={() => review('settlement', 'payroll')}>Download breakdown (PDF)</Btn><Btn block={mobile} onClick={() => { p.send('settle', '21/12/2026, 14:30'); nav('/payroll/runs/leavers/tunde/sent', { replace: true }) }}>{st === 'rejected' ? 'Send again' : 'Send to the MD for approval'}</Btn></>
   return (
     <Page title="Final settlement · Tunde Bakare" back="/payroll/runs/leavers" backLabel="Leavers" sub={<span className="num">Sales officer · Kano · last working day 31/12/2026 · exit clearance done 18/12/2026</span>} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <TwoCol

@@ -522,6 +522,15 @@ interface PageProps {
   bar?: ReactNode
 }
 
+/** The bar at the foot of a phone page can hold one, two or three buttons: the page ends that much higher, so nothing stays under it. */
+function keepClear(el: HTMLDivElement | null) {
+  const shell = el?.parentElement
+  if (!el || !shell) return
+  const ro = new ResizeObserver(() => shell.style.setProperty('--bar-h', el.offsetHeight + 'px'))
+  ro.observe(el)
+  return () => ro.disconnect()
+}
+
 export function Page({ title: title0, noH1, section, back, backLabel: back0, tab, noHeading, heading: heading0, sub, actions, width = 'full', children, bar, bare, top, dTitle: dTitle0, dSub, boxed: boxedProp }: PageProps) {
   const title = menuName(title0), dTitle = menuName(dTitle0), heading = menuName(heading0), backLabel = menuName(back0)
   const here = useLocation().pathname
@@ -550,7 +559,7 @@ export function Page({ title: title0, noH1, section, back, backLabel: back0, tab
           {((heading && heading !== title) || sub) && !noHeading && <div className="stack g2xs">{heading && heading !== title && <h1 className="h2">{heading}</h1>}{sub && <p className="body c2">{sub}</p>}</div>}
           {children}
         </main>
-        {bar && <div className="actionbar">{bar}</div>}
+        {bar && <div className="actionbar" ref={keepClear}>{bar}</div>}
         {tab && <BottomNav />}
         {switching && <SwitchSheet onClose={() => setSwitching(false)} />}
       </div>

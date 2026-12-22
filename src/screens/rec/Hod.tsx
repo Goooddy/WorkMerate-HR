@@ -14,6 +14,7 @@ import { HIRE_CHANGES, NGOZI_BACK, NGOZI_MINUTE, SCORES, SHORTLIST_POOL, SWAP_IN
 import { OfferMemo, OFFER_NAME } from './Offers'
 import { REC_DECIDE_AFTER, type HireDec, type ShortlistDec } from './story'
 import { useRec } from './state'
+import { review } from '../../docs'
 
 const NAME: Record<string, string> = Object.fromEntries(SHORTLIST_POOL.map((x) => [x.id, x.name]))
 
@@ -141,7 +142,7 @@ export function KhadijaScorecard() {
   const missing = SCORE_CRITERIA.some((c) => !scores[c.key]) || !rec
   const submit = () => { setTried(true); if (missing) return; r.put('ngoziScore', { scores, rec, notes: notes.trim() }); r.put('ngoziDraft', undefined); nav('/hod/scorecard/khadija/sent', { replace: true }) }
   const later = () => { r.put('ngoziDraft', { scores, rec, notes }); r.toast('Saved. Finish your scorecard before the panel meets.'); nav('/hod') }
-  const cv = () => r.toast('Opening Khadija Umar’s CV (PDF)…')
+  const cv = () => review('cv', 'khadija')
   const body = (
     <>
       {SCORE_CRITERIA.map((c) => <Scale key={c.key} label={c.title} sub={c.sub} value={scores[c.key]} onChange={(n) => setScores({ ...scores, [c.key]: n })} />)}

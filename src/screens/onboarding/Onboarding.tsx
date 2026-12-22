@@ -6,6 +6,7 @@ import { Alert, Btn, Check, DateField, Details, Field, Progress, RadioCards, Sel
 import { ContactHrSheet } from '../auth/Activate'
 import { useApp } from '../../store/app'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
+import { download, review } from '../../docs'
 
 const STEPS = ['About you', 'IDs for payroll', 'Pension', 'Bank account', 'Documents', 'Your choices', 'Sign', 'Check and send']
 
@@ -83,13 +84,13 @@ function Nav({ step, onNext, nextLabel = 'Continue', noLater, disabled }: { step
   )
 }
 
-function Attachment({ name, meta, onRemove }: { name: string; meta: string; onRemove?: () => void }) {
+function Attachment({ name, meta, sign, onRemove }: { name: string; meta: string; /** something to read before signing */ sign?: boolean; onRemove?: () => void }) {
   const { toast } = useApp()
   return (
     <div className="file-row">
       <span className="chip"><FileTextIcon /></span>
       <span className="stack g2xs grow" style={{ minWidth: 0 }}><span className="label ellipsis">{name}</span><span className="small c2">{meta}</span></span>
-      <button className="icon-btn" aria-label={`Download ${name}`} onClick={() => toast(`${name} downloaded.`)}><DownloadSimpleIcon /></button>
+      <button className="icon-btn" aria-label={`Download ${name}`} onClick={() => (sign ? review : download)('own-file', name)}><DownloadSimpleIcon /></button>
       {onRemove && <button className="icon-btn" aria-label={`Remove ${name}`} onClick={onRemove}><XIcon /></button>}
     </div>
   )
@@ -325,9 +326,9 @@ export function OnboardingStep() {
     <CareersLayout step={7}>
       <Head title="Read and sign">Open each document before you sign. You get a copy by email.</Head>
       <div className="stack gsm">
-        <Attachment name="Employment contract.pdf" meta="PDF · 7 pages" />
-        <Attachment name="Non-disclosure agreement.pdf" meta="PDF · 2 pages" />
-        <Attachment name="Staff handbook.pdf" meta="PDF · 24 pages" />
+        <Attachment sign name="Employment contract.pdf" meta="PDF · 7 pages" />
+        <Attachment sign name="Non-disclosure agreement.pdf" meta="PDF · 2 pages" />
+        <Attachment sign name="Staff handbook.pdf" meta="PDF · 24 pages" />
       </div>
       <div className="card stack gmd">
         <h2 className="h4">Your signature</h2>
@@ -371,7 +372,7 @@ export function OnboardingStep() {
 
 function DownloadBtn({ label }: { label: string }) {
   const { toast } = useApp()
-  return <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => toast('Guarantor form downloaded.')}>{label}</Btn>
+  return <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('guarantor-form')}>{label}</Btn>
 }
 function UploadBtn({ label, onFile }: { label: string; onFile: (n: string) => void }) {
   const id = 'up-' + label.replace(/\W/g, '')
