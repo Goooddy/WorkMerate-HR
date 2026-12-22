@@ -69,7 +69,8 @@ export default function Viewer({ doc, onClose, onSave }: { doc: Doc; onClose: ()
   )
 }
 
-function PdfPages({ d, onPages, onFile }: { d: PdfDoc; onPages: (n: number) => void; onFile: (b: Blob | null) => void }) {
+/** The real pages of a PDF, one under the other. Also used by the MD's tender pack preview. */
+export function PdfPages({ d, onPages, onFile }: { d: PdfDoc; onPages: (n: number) => void; onFile: (b: Blob | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'busy' | 'ready' | 'error'>('busy')
   useEffect(() => {

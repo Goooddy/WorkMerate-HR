@@ -38,7 +38,7 @@ export const HEARING = {
   said: 'He travelled to Ibadan on 23/11 for a family emergency and couldn’t reach anyone. He accepts he should have called or messaged before leaving and says it won’t happen again.',
   found: 'He was absent for two working days without asking or telling his manager. The reason was genuine but he had time to send a message. First offence in 3 years.',
 }
-export const PANEL_DECISIONS = ['No action', 'Written warning', 'Final written warning', 'Suspension without pay', 'Demotion by one grade', 'Dismissal']
+export const PANEL_DECISIONS = ['No action', 'Written warning', 'Final written warning', 'Suspension without pay', 'Demotion by two steps', 'Dismissal']
 export const WARNING_LETTER = 'After the disciplinary hearing on 09/12/2026, the panel found that you were absent from work on 24/11 and 25/11/2026 without permission and without telling your manager. This letter is a written warning. It stays on your file for 12 months, until 10/12/2027. Any further absence without permission in that time may lead to a final written warning. You can appeal to the Managing Director by Thursday 17/12/2026, in the app or in writing.'
 export const APPEAL = {
   words: 'I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note.',

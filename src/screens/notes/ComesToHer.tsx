@@ -97,8 +97,8 @@ export const OUTCOMES = {
   },
   demotion: {
     title: 'Demotion', ref: 'MCG/HR/2026/0153', file: 'Demotion letter.pdf',
-    text: 'After the hearing on 09/12/2026, the panel moved you down one grade for repeated absence without permission. Your job stays the same.',
-    rows: [['From', '01/01/2027'], ['Pay effect', `${naira(280000, 0)} → ${naira(245000, 0)} a month, from your January 2027 pay`]], by: 'Thu 17/12/2026', stays: 'The demotion goes ahead from 01/01/2027.', removed: 'The demotion is cancelled. Your grade and pay stay the same.',
+    text: 'After the hearing on 09/12/2026, the panel moved you down two steps, to Grade 4 · Step 2, for repeated absence without permission. Your job stays the same.',
+    rows: [['From', '01/01/2027'], ['Pay effect', `${naira(280000, 0)} → ${naira(220000, 0)} a month, from your January 2027 pay`]], by: 'Thu 17/12/2026', stays: 'The demotion goes ahead from 01/01/2027.', removed: 'The demotion is cancelled. Your grade and pay stay the same.',
   },
 } as const
 type OutcomeKind = keyof typeof OUTCOMES

@@ -30,10 +30,10 @@ const accounts = (y: number): PdfDoc => {
     kind: 'pdf', look: 'report', file: `Audited_accounts_${y}.pdf`, title: `Audited accounts ${y}`, sub: `Year ended 31/12/${y}`, mark: 'Sample figures',
     blocks: [
       h('Independent auditor’s report'), p(`To the members of McGeorge Consulting Ltd. We have audited the financial statements for the year ended 31/12/${y}. In our opinion they give a true and fair view of the company’s position on that date and of its result for the year, under International Financial Reporting Standards (IFRS) and the Companies and Allied Matters Act 2020.`),
-      { k: 'sign', who: [{ name: 'Oluwaseun Adebayo', role: 'For the external auditor', when: `30/03/${y + 1}` }] },
+      { k: 'sign', who: [{ name: 'Oluwaseun Adebayo', role: 'For the external auditor', when: y === 2025 ? '30/06/2026' : `30/03/${y + 1}` }] },
       { k: 'table', title: 'Profit or loss', cols: [{ t: `Year ended 31/12/${y}`, w: 3 }, { t: 'Amount', r: true, w: 1.4 }], rows: [['Revenue', n2(rev)], ['Staff costs', minus(staff)], ['Other running costs', minus(other)], ['Depreciation', minus(dep)], ['Profit before tax', n2(pbt)], ['Tax', minus(tax)]], total: ['Profit for the year', n2(pat)] },
       { k: 'table', title: 'Financial position', cols: [{ t: `On 31/12/${y}`, w: 3 }, { t: 'Amount', r: true, w: 1.4 }], rows: [['Property and equipment', n2(fixed)], ['Money owed by clients', n2(debtors)], ['Cash and bank', n2(cash)], ['Money owed to suppliers and tax offices', minus(cred)], ['Net assets', n2(fixed + debtors + cash - cred)], ['Share capital', n2(cap)]], total: ['Retained profit', n2(kept)] },
-      h('Approved by the board'), { k: 'sign', who: [{ ...MD, when: `28/03/${y + 1}` }, { ...CHIDI, when: `28/03/${y + 1}` }] },
+      h('Approved by the board'), { k: 'sign', who: [{ ...MD, when: y === 2025 ? '26/06/2026' : `28/03/${y + 1}` }, { ...CHIDI, when: y === 2025 ? '26/06/2026' : `28/03/${y + 1}` }] },
     ],
   }
 }
@@ -42,11 +42,16 @@ const marked = (d: PdfDoc): PdfDoc => ({ ...d, watermark: MARK })
 export const TENDER_FILES: [string, () => PdfDoc[]][] = [
   ['Certificate of incorporation', () => [NAIJA.cac()]], ['Tax clearance 2024–2026', () => [2024, 2025, 2026].map(tcc)], ['PenCom compliance certificate', () => [NAIJA.pencom()]], ['NSITF compliance certificate', () => [NAIJA.nsitf()]], ['ITF compliance certificate', () => [NAIJA.itf()]], ['BPP registration (IRR)', () => [NAIJA.bpp()]], ['Audited accounts 2023–2025', () => [2023, 2024, 2025].map(accounts)],
 ]
-const cover = (): PdfDoc => marked({
-  kind: 'pdf', look: 'report', file: 'Contents.pdf', title: 'Tender documents', sub: TENDER.title, ref: 'FCTWB/PS/2026/044',
-  blocks: [facts([['From', 'McGeorge Consulting Ltd · RC 1184207'], ['To', 'FCT Water Board, procurement'], ['Tender', TENDER.title], ['Approved by', 'Adebayo Okafor, Managing Director'], ['Link works until', TENDER.until]]), h('What’s in this pack'), { k: 'table', cols: [{ t: 'No.', w: 0.4 }, { t: 'What you asked for', w: 2.4 }, { t: 'File', w: 2.6 }], rows: TENDER_FILES.flatMap(([t, f], i) => f().map((d, j) => [j ? '' : String(i + 1), j ? '' : t, d.file])) }],
+/** The front page and the contents. `draft`: the MD is still reading it, so it isn't approved yet. */
+const cover = (draft: boolean): PdfDoc => marked({
+  kind: 'pdf', look: 'report', file: 'Cover_and_contents.pdf', title: 'Tender documents', sub: TENDER.title, ref: 'FCTWB/PS/2026/044',
+  blocks: [
+    facts([['From', 'McGeorge Consulting Ltd · RC 1184207'], ['To', 'FCT Water Board, procurement'], ['Tender', TENDER.title], ['Tender closes', '15/12/2026'], ['Prepared by', 'Amaka Obi, Compliance officer'], ['Approved by', draft ? 'Waiting for the Managing Director' : 'Adebayo Okafor, Managing Director'], ['Link works until', TENDER.until]]),
+    p('These documents are for this tender only. Please don’t copy them or pass them on for any other use.'), { k: 'break' },
+    h('What’s in this pack'), { k: 'table', cols: [{ t: 'No.', w: 0.4 }, { t: 'What you asked for', w: 2.4 }, { t: 'File', w: 2.6 }], rows: TENDER_FILES.flatMap(([t, f], i) => f().map((d, j) => [j ? '' : String(i + 1), j ? '' : t, d.file])) },
+  ],
 })
-const tenderPack: Make = (): ZipDoc => ({ kind: 'zip', file: 'McGeorge_tender_pack_FCTWB-PS-2026-044.zip', title: 'Tender pack · FCT Water Board', files: [{ path: '', doc: cover() }, ...TENDER_FILES.flatMap(([t, f], i) => f().map((d) => ({ path: `${i + 1} ${t}/`, doc: marked(d) })))] })
+const tenderPack: Make = (_a, view): ZipDoc => ({ kind: 'zip', file: 'McGeorge_tender_pack_FCTWB-PS-2026-044.zip', title: 'Tender pack · FCT Water Board', files: [{ path: '', doc: cover(view === 'preview') }, ...TENDER_FILES.flatMap(([t, f], i) => f().map((d) => ({ path: `${i + 1} ${t}/`, doc: marked(d) })))] })
 const tenderFile: Make = (_a, t): Doc => {
   const fs = (TENDER_FILES.find((x) => x[0] === t) ?? TENDER_FILES[0])[1]().map(marked)
   return fs.length === 1 ? fs[0] : { kind: 'zip', file: `${slug(t)}.zip`, title: t, files: fs.map((doc) => ({ path: '', doc })) }

@@ -18,6 +18,7 @@ import {
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
 import { download, review } from '../../docs'
+import { TenderSheets, type Tender } from './TenderPreview'
 
 const MD_NAME = (olumide: boolean) => (olumide ? 'Olumide Bankole' : 'Adebayo Okafor')
 const MD_ROLE = (olumide: boolean) => (olumide ? 'Executive Director' : 'Managing Director')
@@ -227,7 +228,6 @@ export function MdNhfReminded() {
 }
 
 /* ================= Tender packs (M6) ================= */
-interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean; by?: string }
 export function MdTenders() {
   const md = useMd()
   const t = md.get<Tender>('tender')
@@ -251,13 +251,11 @@ export function MdTenders() {
 const tenderRows = (): [ReactNode, ReactNode][] => [['Tender', TENDER.title], ['Goes to', TENDER.to], ['Link works until', <span className="num">{TENDER.until}</span>], ['Documents', '7 items, 11 files · watermarked · downloads allowed']]
 export function MdTender() {
   const md = useMd()
-  const nav = useNavigate()
   const mobile = useIsMobile()
   const [open, setOpen] = useState<'approve' | 'reject' | null>(null)
   const t = md.get<Tender>('tender')
   if (t) return <Navigate to="/md/tender-packs/fct/done" replace />
   const btns = <><Btn block={mobile} onClick={() => setOpen('approve')} disabled={!md.s.online}>Approve</Btn><Btn block={mobile} v="danger" onClick={() => setOpen('reject')} disabled={!md.s.online}>Reject</Btn></>
-  const done = (st: Tender['status'], text?: string) => { md.put('tender', { status: st, text, at: TENDER.at }); nav('/md/tender-packs/fct/done', { replace: true }) }
   return (
     <Page title="Tender pack · FCT Water Board" back="/md/tender-packs" backLabel="Tender packs" sub="From Amaka Obi · 09/12/2026 · tender closes 15/12/2026" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={tenderRows().map(([a, b]) => [a, <span className="num">{b}</span>])} /></section>
@@ -266,10 +264,9 @@ export function MdTender() {
           <div key={x} className="row gsm"><span className="ring sm success"><ShieldCheckIcon weight="fill" /></span><span className="body num">{x}</span></div>
         ))}
       </section>
-      <div><Btn v="secondary" block={mobile} onClick={() => md.toast('The pack opens as the tender board will see it, watermarked.')}>Preview the pack</Btn></div>
+      <div><Btn v="secondary" block={mobile} to="/md/tender-packs/fct/preview">Preview the pack</Btn></div>
       {!mobile && <div className="row gsm">{btns}</div>}
-      {open === 'approve' && <DecideSheet d={{ button: 'Approve', title: 'Send this pack?', text: `The link goes to ${TENDER.to} when you approve. You’ll see every time it’s opened.`, head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={() => done('approved')} />}
-      {open === 'reject' && <DecideSheet danger d={{ button: 'Reject', title: 'Reject this pack', text: 'Nothing is sent. Amaka Obi sees your reason.', label: 'Reason (needed)', required: true, value: TENDER.reason, head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={(x) => done('rejected', x)} />}
+      {open && <TenderSheets open={open} files={[]} onClose={() => setOpen(null)} />}
     </Page>
   )
 }
@@ -278,7 +275,7 @@ export function MdTenderDone() {
   const t = md.get<Tender>('tender')
   if (!t) return <Navigate to="/md/tender-packs/fct" replace />
   if (t.status === 'approved') return <ResultPage title="Tender pack approved" head="Tender pack approved" text={`The link has gone to ${TENDER.to}. You’ll see every time it’s opened.`} rows={[['Tender', TENDER.title], ['Approved', t.at], ['Link works until', TENDER.until]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" second="Who opened the link" secondTo="/md/tender-packs/fct/activity" />
-  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been told and can fix the pack." rows={[['Your reason', t.text ?? ''], ['Decided', t.at]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" />
+  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been told and can fix the pack." rows={[['Your reason', t.text ?? ''], ...(t.files?.length ? [[t.files.length === 1 ? 'File to fix' : 'Files to fix', t.files.map((f) => f.title).join(', ')] as [string, string]] : []), ['Decided', t.at]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" />
 }
 export function MdTenderActivity() {
   const md = useMd()

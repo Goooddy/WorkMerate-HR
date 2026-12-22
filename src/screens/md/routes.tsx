@@ -10,6 +10,7 @@ import {
   MdTenders, MdTender, MdTenderDone, MdTenderActivity, MdRules, MdRuleChange, MdAdmins, MdAuditor, MdPlan, MdLocked,
   MdSupport, MdSupportDone, MdReports, MdCostReport, MdAudit,
 } from './Company'
+import { MdTenderPreview } from './TenderPreview'
 import { MdMemos, MdMemo031, MdCircular, MdMe, MdSettings, MdDelegate, MdDelegateDone, MdDelegateStopped } from './Me'
 
 export function MdOnly({ children }: { children: ReactNode }) {
@@ -41,6 +42,7 @@ export const mdRoutes = [
   R('/md/compliance/nhf/reminded', <MdNhfReminded />),
   R('/md/tender-packs', <MdTenders />),
   R('/md/tender-packs/fct', <MdTender />),
+  R('/md/tender-packs/fct/preview', <MdTenderPreview />),
   R('/md/tender-packs/fct/done', <MdTenderDone />),
   R('/md/tender-packs/fct/activity', <MdTenderActivity />),
   R('/md/reports', <MdReports />),

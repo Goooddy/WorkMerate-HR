@@ -10,3 +10,14 @@
 }
 .sheet-btns { flex-wrap: wrap; }
 .md-checks { list-style: none; margin: 0; padding: 0; }
+
+/* Preview of a tender pack: files on the left, the document on the right. On a phone these are two pages. */
+.tp { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: var(--gap-lg); height: max(520px, calc(100vh - 260px)); }
+.tp-list { overflow-y: auto; min-height: 0; padding: 2px; }
+.tp-read { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-bg-surface); }
+.tp-bar { display: flex; align-items: center; gap: var(--gap-sm); padding: var(--inset-md) var(--inset-lg); border-bottom: 1px solid var(--color-border-subtle); }
+.tp-paper { flex: 1; min-height: 0; overflow: auto; padding: var(--inset-lg); background: var(--color-bg-canvas); }
+.tp-paper:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+.tp-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp .lrow.tp-on { background: var(--color-bg-brand-subtle); }
+.tp .icon-btn:disabled, .m-content .icon-btn:disabled { opacity: .35; }

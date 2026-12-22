@@ -6,8 +6,10 @@ import { docFrame, docSub, docTweak, mySpaceAct, pageFrame, reportsFrame, signOu
 
 const load = () => import('../data/compliance.json')
 type A = Pick<Api, 'app'>
-interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean; by?: string }
-interface Sent { t: number; round: number; fixed?: boolean; to?: string; until?: string }
+interface Marked { title: string; file: string }
+/** `files`: the ones the MD marked as wrong while reading the preview. */
+interface Tender { status: 'approved' | 'rejected'; text?: string; at: string; withdrawn?: boolean; by?: string; files?: Marked[] }
+interface Sent { t: number; round: number; fixed?: boolean; files?: Marked[]; to?: string; until?: string }
 const md = (a: A) => a.app.s.flags['md:tender'] as Tender | undefined
 const sent = (a: A) => a.app.s.flags['compliance:tender'] as Sent | undefined
 export const tenderAt = (a: A) => { const d = md(a), s = sent(a); return d?.status === 'approved' ? 'K5.07' : s?.fixed ? 'K5.11' : d ? 'K5.09' : s ? 'K5.05' : 'K5.01' }
@@ -82,6 +84,11 @@ const sendPack = (api: Api) => {
   api.app.setFlag('md:tender', undefined); api.app.setFlag('md:open:tender', true)
   api.nav('/compliance/tender-packs/fct')
 }
+const changeMarked = (api: Api) => {
+  const fs = md(api)?.files ?? []
+  api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true, files: fs })
+  api.toast(`${fs.length === 1 ? `${fs[0].title} changed` : `${fs.length} files changed`}. Send it to the MD again.`)
+}
 const go2 = (p: string) => '~' + p
 
 export const compliance: PortalDef = {
@@ -151,6 +158,7 @@ export const compliance: PortalDef = {
     'K5.01|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') }, 'K5.11|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') },
     'K5.01|Send to the MD for approval': sendPack, 'K5.11|Send to the MD again': sendPack, 'K5.11|Send to the MD for approval': sendPack,
     'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Send it to the MD again.') },
+    'K5.09|Change this file': changeMarked, 'K5.09|Change these files': changeMarked,
     'K5.07|See who opens it': '~/shared-links/fct',
     '*|FCT Water Board': (api) => api.nav('/compliance' + (api.frame === 'K6.07' ? '/shared-links/fct' : '/tender-packs/fct')),
     'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true, by: 'amaka' }); api.close() },
@@ -206,7 +214,7 @@ export const compliance: PortalDef = {
     if (f.startsWith('K-')) side = { ...side, body: docTweak(side.body) }
     if (f === 'K1.01') {
       body((b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => x.l === 'November remittances' && k ? { ...x, v: k === 'ok' ? '4 of 5 paid' : x.v, m: k === 'ok' ? 'NHF due 25/12' : 'PAYE Kano back with payroll' } : x.l === 'Tender packs' && T !== 'K5.01' ? { ...x, v: T === 'K5.05' ? '1 with the MD' : T === 'K5.07' ? '1 sent' : '1 to fix' } : x.l === 'Certificates' && renewing(api).length ? { ...x, m: `${renewing(api).length} being renewed` } : x) } : b)
-      rows((r) => r.t === 'Build the FCT Water Board tender pack' && T !== 'K5.01' ? { ...r, t: 'FCT Water Board · fix the pack', s: 'Rejected by the MD · use the audited 2025 accounts', badge: ['error', 'To fix'] } : r.t === 'PAYE Lagos, pension and NSITF' && k === 'ok' ? { ...r, t: 'PAYE Lagos and Kano, pension and NSITF' } : r.t === 'Memos' && api.get('memoRead') ? { ...r, s: 'Nothing new' } : r, (r) => r)
+      rows((r) => r.t === 'Build the FCT Water Board tender pack' && T !== 'K5.01' ? { ...r, t: 'FCT Water Board · fix the pack', s: md(api)?.files?.length ? `Rejected by the MD · ${md(api)!.files!.length === 1 ? md(api)!.files![0].title : `${md(api)!.files!.length} files to fix`}` : md(api)?.text && md(api)!.text !== TENDER.reason ? 'Rejected by the MD · see the reason' : 'Rejected by the MD · use the audited 2025 accounts', badge: ['error', 'To fix'] } : r.t === 'PAYE Lagos, pension and NSITF' && k === 'ok' ? { ...r, t: 'PAYE Lagos and Kano, pension and NSITF' } : r.t === 'Memos' && api.get('memoRead') ? { ...r, s: 'Nothing new' } : r, (r) => r)
     }
     if (f === 'K2.01') {
       const m = api.vals.Month
@@ -232,6 +240,10 @@ export const compliance: PortalDef = {
       const s = sent(api), d = md(api)
       if (s?.to || s?.until) side = swap(side, { ...(s.to ? { 'procurement@fctwaterboard.gov.ng': s.to } : {}), ...(s.until && f === 'K5.07' ? { '18/12/2026': s.until.startsWith('Until') ? '15/12/2026' : s.until.startsWith('30') ? '08/01/2027' : '18/12/2026' } : {}) })
       if (f === 'K5.07' && d) body((b) => b.k === 'hero' ? { ...b, x: b.x.replace('09/12/2026, 16:20', d.at) } : b.k === 'details' && d.withdrawn ? { ...b, rows: b.rows.map(([a, c]): [string, string] => [a, a === 'Link works until' ? 'Withdrawn' : c]) } : b)
+      if (f === 'K5.09' && d?.files?.length) {
+        const fs = d.files
+        body((b) => b.k === 'alert' ? [b, { k: 'label', x: fs.length === 1 ? 'File to fix' : 'Files to fix' }, { k: 'list', rows: fs.map((x) => ({ icon: 'FileText', t: x.title, s: x.file, badge: ['error', 'To fix'] as [string, string] })) }] : b.k === 'buttons' ? { ...b, items: b.items.map((x) => ({ ...x, l: fs.length === 1 ? 'Change this file' : 'Change these files' })) } : b)
+      }
       if (f === 'K5.09' && d?.text) body((b) => b.k === 'alert' ? { ...b, x: `${d.at}: “${d.text}” Nothing was sent.` } : b)
     }
     if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To fix' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
