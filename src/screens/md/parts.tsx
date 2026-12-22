@@ -4,15 +4,16 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
   NotePencilIcon, CheckCircleIcon, ChatTextIcon, MoneyIcon, UserMinusIcon, StackIcon, HandCoinsIcon, WalletIcon, BankIcon,
-  FilePlusIcon, UsersIcon, FileTextIcon, CalendarBlankIcon, GavelIcon, UserGearIcon, CertificateIcon, InfoIcon, SignatureIcon,
+  FilePlusIcon, UsersIcon, FileTextIcon, CalendarBlankIcon, GavelIcon, UserGearIcon, CertificateIcon, InfoIcon, SignatureIcon, PaperPlaneTiltIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Details, Field, Sheet, cx } from '../../components/ui'
+import { Alert, Badge, Btn, Details, Field, Sheet, TextLink, cx } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultPage } from '../pay/parts'
 import type { AppState } from '../../store/app'
 import type { Minute, MdDialog, MdItem, MdChoice } from '../../data/md'
-import { itemOf, leaveItem, useMd, isWaiting, type MdDec } from './state'
+import { ForwardDialog, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
+import { itemOf, leaveItem, memo087Signed, useMd, isWaiting, type MdDec } from './state'
 
 /** The icon for an item in the waiting and done lists (Figma M1 · 06). */
 export function itemIcon(key: string): ReactNode {
@@ -87,15 +88,21 @@ export function ItemPage({ k }: { k: string }) {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [open, setOpen] = useState<MdChoice | null>(null)
+  const [side, setSide] = useState<'forward' | 'minute' | null>(null)
+  const m087 = useMemo087()
+  const memo087 = k === 'memo087'
   const it = itemFor(md.s, k)
   if (!it) return <Navigate to="/md/approvals" replace />
   const req = k.startsWith('lv-') ? md.s.requests.find((x) => x.id === k.slice(3)) : undefined
   const waiting = req ? req.status === 'waiting' : isWaiting(md.s, it)
-  if (!waiting) return <Navigate to={`/md/done/${k}`} replace />
+  if (!waiting) return <Navigate to={memo087 ? '/md/memos/087' : `/md/done/${k}`} replace />
   const [back, backLabel] = backFor(it)
   const offline = !md.s.online
   const go = (status: MdChoice, text: string) => {
-    md.decide(it, status, text, req)
+    if (memo087) {
+      m087.act('md', status === 'approved' ? 'approved' : 'returned', { text: text || undefined })
+      md.decide({ ...it, at: m087.timeFor('md', status === 'approved' ? 'approved' : 'returned') }, status, text)
+    } else md.decide(it, status, text, req)
     setOpen(null)
     nav(`/md/done/${k}`, { replace: true, state: { fresh: true } })
   }
@@ -105,6 +112,8 @@ export function ItemPage({ k }: { k: string }) {
       <Btn block={mobile} icon={/sign/i.test(it.approve.button) ? <SignatureIcon /> : undefined} disabled={offline} onClick={() => setOpen('approved')}>{it.approve.button}</Btn>
       {it.back && <Btn block={mobile} v="secondary" disabled={offline} onClick={() => setOpen('returned')}>{it.back.button}</Btn>}
       <Btn block={mobile} v={softReject ? 'secondary' : 'danger'} disabled={offline} onClick={() => setOpen('rejected')}>{it.reject.button}</Btn>
+      {memo087 && <Btn block={mobile} v="secondary" icon={<PaperPlaneTiltIcon />} disabled={offline} onClick={() => setSide('forward')}>Forward</Btn>}
+      {memo087 && <Btn block={mobile} v="secondary" icon={<ChatTextIcon />} disabled={offline} onClick={() => setSide('minute')}>Add minute</Btn>}
     </>
   )
   return (
@@ -137,13 +146,15 @@ export function ItemPage({ k }: { k: string }) {
             </ul>
           </section>
         )}
-        {it.minutes && <Trail title={it.minutesTitle} items={it.minutes} />}
+        {memo087 ? <section className="card pad-xl"><MemoSide log={m087.log} /></section> : it.minutes && <Trail title={it.minutesTitle} items={it.minutes} />}
         {it.note && <Alert tone="info" icon={<InfoIcon />}>{it.note}</Alert>}
         {offline && <Alert tone="warning">You’re offline. You can read this, but deciding needs a connection.</Alert>}
         {!mobile && <div className="row gsm">{btns}</div>}
       </div>
       {open && <DecideSheet d={open === 'approved' ? it.approve : open === 'returned' ? it.back! : it.reject} danger={open === 'rejected' && !softReject}
         onClose={() => setOpen(null)} onDone={(t) => go(open, t)} />}
+      {side === 'forward' && <ForwardDialog who="md" onClose={() => setSide(null)} />}
+      {side === 'minute' && <MinuteDialog who="md" onClose={() => setSide(null)} />}
     </Page>
   )
 }
@@ -154,6 +165,8 @@ export function ItemOutcome({ k }: { k: string }) {
   const it = itemFor(md.s, k)
   if (!it) return <Navigate to="/md/approvals?tab=done" replace />
   const live = md.dec(k)
+  // Memo 087 only counts as signed when it is; otherwise its own page says who has it.
+  if (k === 'memo087' && (!live || !live.at) && !memo087Signed(md.s)) return <Navigate to="/md/memos/087" replace />
   const d: MdDec | undefined = live ?? (it.base ? { status: it.base, text: it.approve.value, at: it.at, t: 0, by: 'adebayo' } : undefined)
   if (!d) return <Navigate to={`/md/approvals/${k}`} replace />
   const dlg = d.status === 'approved' ? it.approve : d.status === 'returned' ? it.back ?? it.reject : it.reject
@@ -161,6 +174,7 @@ export function ItemOutcome({ k }: { k: string }) {
   const by = d.by === 'olumide' ? 'Olumide Bankole (Executive Director)' : undefined
   const rows: [ReactNode, ReactNode][] = dlg.rows.map(([a, b]) => [a, fill(b, d)])
   if (by) rows.push(['Decided by', by])
+  if (k === 'memo087') rows.push(['Memo', <TextLink to="/md/memos/087">View the {d.status === 'approved' ? 'signed memo' : 'memo'}</TextLink>])
   return <ResultPage title={dlg.head} tone={dlg.tone ?? 'success'} head={dlg.head} text={dlg.result} rows={rows}
     back={it.section === 'Approvals' ? '/md/approvals' : back} backLabel={backLabel} button={it.section === 'Memos' ? 'Back to memos' : it.section === 'Admin users' ? 'Back to admin users' : 'Back to approvals'} buttonTo={it.section === 'Admin users' ? '/md/admin-users' : back} />
 }

@@ -1,6 +1,10 @@
 // HR manager · Staff (Figma "Role · HR manager · 4"): the directory and its tabs (H2 · 01, 05 – 07), Halima's
 // profile tab by tab (H2 · 02, 08 – 12, 16 – 20) and change history (H2 · 04), change requests (H2 · 03, 15,
 // 21 – 23), Add staff (H2 · 13 – 14), Org chart (H2 · 24), Import (H2 · 25 – 27) and Account requests (S2 · 10 – 13).
+import { useApp } from '../../store/app'
+import { useMemo087 } from '../memos/Memo087'
+import { docsFor, readOn } from '../../data/memos'
+import { PEOPLE, type PersonaId } from '../../data/people'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -8,7 +12,7 @@ import {
   FileArrowUpIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, InfoIcon, UserCheckIcon, UploadSimpleIcon, WarningCircleIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Select, Skeleton, TextLink, Upload, cx, useLoading } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Select, Skeleton, TextLink, Upload, cx, useLoading, Row } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { Checks } from '../hod/parts'
@@ -73,15 +77,16 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   const [status, setStatus] = useState('Active')
   const [grade, setGrade] = useState('all')
   const added = !!h.get('added:bello')
-  const base: StaffRow[] = tab === 'new' ? STAFF_NEW : STAFF
   const term = q.trim().toLowerCase()
+  const anyFilter = dept !== 'all' || branch !== 'all' || status !== 'Active' || grade !== 'all' || !!term
+  // The first page of the A to Z list ends before Zainab Ibrahim. Searching or filtering looks through everyone here.
+  const base: StaffRow[] = tab === 'new' ? STAFF_NEW : anyFilter ? STAFF : STAFF.filter((m) => m.id !== 'zainab')
   const rows = base
     .filter((m) => !term || `${m.name} ${m.staffId} ${m.title}`.toLowerCase().includes(term))
     .filter((m) => dept === 'all' || m.dept === dept)
     .filter((m) => branch === 'all' || m.branch === branch)
     .filter((m) => status === 'all' || (status === 'Active' ? m.status !== 'Left' : status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
     .filter((m) => grade === 'all' || m.grade.startsWith(grade + ' ·'))
-  const anyFilter = dept !== 'all' || branch !== 'all' || status !== 'Active' || grade !== 'all' || !!term
   const clear = () => { setQ(''); setDept('all'); setBranch('all'); setStatus('Active'); setGrade('all') }
   const go = (id: string) => nav(`/hr/staff/${id}`)
   const filters = tab !== 'leaving' && (
@@ -401,6 +406,7 @@ export function StaffProfile() {
       <div className="hr-profile-grid">
         <div className="stack glg">
           <InfoCard title="Job" rows={[['Position', row.title], ['Department · branch', `${row.dept} · ${row.branch}`], ['Grade', row.grade], ['Joined', row.joined]]} />
+          <MemosOnFile id={row.id} />
         </div>
         <Alert tone="info">This prototype shows Halima Bello’s full record. Open her profile to see every tab.</Alert>
       </div>
@@ -417,6 +423,7 @@ export function StaffProfile() {
         <div className="stack glg">
           <InfoCard title="Right now" rows={rowsOf(o.now)} />
           <InfoCard title="Record complete?"><TickList items={o.complete} /></InfoCard>
+          <MemosOnFile id="halima" />
         </div>
       </div>
     )
@@ -433,6 +440,24 @@ export function StaffProfile() {
       {body}
       {mobile && <div className="stack gsm"><Btn block v="secondary" icon={<CertificateIcon />} onClick={() => nav('/hr/letters')}>Issue a letter</Btn>{halima && <Btn block v="secondary" onClick={() => nav('/hr/staff/halima?tab=history')}>Change history</Btn>}</div>}
     </Page>
+  )
+}
+
+/** Memos filed on a person's record: the ones HR sent them, and their own once every approver has signed. */
+function MemosOnFile({ id }: { id: string }) {
+  const { s } = useApp()
+  const m087 = useMemo087()
+  if (!(id in PEOPLE)) return null
+  const p = id as PersonaId
+  const rows = [
+    ...docsFor(s.flags, p).map((d) => ({ key: d.n, title: d.subject, sub: `${d.ref} · ${d.date}${d.by ? (readOn(s.flags, d.n, p) ? ` · confirmed ${readOn(s.flags, d.n, p)}` : ' · not confirmed yet') : ''}`, to: `/hr/memos/${d.n}` })),
+    ...(id === 'zainab' && m087.step === 'signed' ? [{ key: '087', title: 'Temporary staff for December', sub: `MCG/OPS/2026/087 · signed ${m087.last?.at.slice(0, 10)}`, to: '/hr/memos/087' }] : []),
+    ...(id === 'ngozi' && s.flags['hr:memo:0170'] ? [{ key: '0170', title: 'Appraisal outcomes 2026: Sales', sub: 'MCG/HR/2026/0170 · 02/12/2026', to: '/hr/memos/0170' }] : []),
+  ]
+  return (
+    <InfoCard title="Memos on file">
+      {rows.length ? <div className="list">{rows.map((r) => <Row key={r.key} title={r.title} sub={<span className="num">{r.sub}</span>} to={r.to} />)}</div> : <p className="body c2">No memos on file yet.</p>}
+    </InfoCard>
   )
 }
 

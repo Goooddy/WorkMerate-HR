@@ -1,4 +1,5 @@
 // The story: sample data for each demo person. Where a Figma screen shows a figure, the screen wins.
+import { docsFor, readOn } from './memos'
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
 import { leaveFor } from './leave'
@@ -37,6 +38,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
   if (p === 'halima' || p === 'zainab') {
     if (!f[p + ':circularConfirmed']) todo.push({ key: 'circular', title: 'Read and confirm a circular', sub: 'MCG/ADM/2026/208 · confirm by 11/12', titleDesktop: 'Read and confirm circular MCG/ADM/2026/208', subDesktop: 'New closing time for the Kano branch · confirm by 11/12', to: '/memos/MCG-ADM-2026-208', action: 'Read' })
   }
+  for (const d of docsFor(f, p)) if (d.by && !readOn(f, d.n, p)) todo.push({ key: 'doc-' + d.n, title: `Read and confirm: ${d.subject}`, sub: `${d.ref} · confirm by ${d.by.slice(0, 5)}`, to: `/memos/hr-${d.n}`, action: 'Read' })
   if (p === 'halima' && bank && bank.status === 'waiting') {
     todo.push({ key: 'bank', title: 'Bank change to Access Bank', sub: 'With HR, then the MD', to: '/requests/BNK-0412', badge: 'In progress' })
   }
@@ -44,7 +46,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
 
   switch (p) {
     case 'aisha':
-      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · nothing booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [{ title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }] }
+      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · nothing booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, { title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }] }
     case 'kunle':
       return { date: DATE, clockIn: '08:02', leaveLeft: '11 days', leaveMeta: 'Annual · nothing booked', lastPay: '₦206,153.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', todo }
     case 'tunde':

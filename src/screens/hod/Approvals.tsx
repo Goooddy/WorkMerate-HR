@@ -11,12 +11,13 @@ import { Page } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Empty, Field, Select, Sheet, Skeleton, Tabs, TextLink, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { ACTING, ACTING_HR, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, FORWARD_TO, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
+import { ACTING, ACTING_HR, ACTING_SCOPES, APPROVALS, DONE_BALA, DONE_NGOZI, GROUP_ORDER, MEMO_087, type ApItem } from '../../data/hod'
 import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
 import { hrOn, hrWord, useHod } from './state'
 import { ResultHead } from '../common'
 import { RecHodList, useRecHodItems } from '../rec/Hod'
+import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 
 const groupsOf = (list: ApItem[]) => GROUP_ORDER.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
 
@@ -216,7 +217,7 @@ export function ApprovalPage() {
   const { dlg, buttons, minuteField } = useDecide(it, done)
   if (!it) return <Navigate to="/hod/approvals" replace />
   if (it.id === 'memo-087') return <MemoPage />
-  if (h.decided[it.id]) return <Navigate to={fromHome ? '/hod' : '/hod/approvals'} replace />
+  if (h.decided[it.id] && it.id !== 'memo-087') return <Navigate to={fromHome ? '/hod' : '/hod/approvals'} replace />
   // Computer, from the Approvals list: the list and the request side by side
   if (!mobile && !fromHome && it.id !== 'rs-tunde') return <ApprovalsPage selected={it.id} fromEmail={fromEmail} />
   const dTitle = it.id === 'rs-tunde' ? 'Resignation · Tunde Bakare' : it.id === 'ex-kunle' ? 'Expense claim' : it.topTitle
@@ -438,83 +439,34 @@ type MemoDlg = 'approve' | 'reject' | 'return' | 'forward' | 'minute' | 'more' |
 
 export function MemoPage() {
   const h = useHod()
+  const m = useMemo087()
   const mobile = useIsMobile()
   const nav = useNavigate()
   const [dlg, setDlg] = useState<MemoDlg>(null)
   const it = APPROVALS.find((x) => x.id === 'memo-087')!
   const d = h.decided['memo-087']
-  const minutes = h.get<{ text: string; at: string; file?: string }[]>('memoMinutes') ?? []
-  const approved = d?.status === 'approved'
   const [read, setRead] = useState(false)
-  const [fwd, setFwd] = useState('Kemi Adebayo')
-  const [file, setFile] = useState(false)
-  if (d && !approved) return <Navigate to="/hod/approvals" replace />
-  const leave = (status: 'rejected' | 'returned' | 'forwarded', text: string, toast: string) => {
-    h.decide(it, status, text); h.toast(toast); nav('/hod/approvals', { replace: true })
+  // Once it has left Bala (or come back from someone else), the shared page shows where it is.
+  if (m.step !== 'bala' && !(d?.status === 'approved' && m.step === 'funke')) return <Navigate to="/hod/memos/087" replace />
+  const approved = m.step === 'funke'
+  const at = [...m.log].reverse().find((e) => e.by === 'bala' && e.k === 'approved')?.at ?? '04/12/2026, 09:40'
+  const leave = (status: 'rejected' | 'returned', text: string, toast: string) => {
+    m.act('bala', status, { text }); h.decide(it, status, text); h.toast(toast); nav('/hod/approvals', { replace: true })
   }
-  const download = () => h.toast(`Downloading MCG-OPS-2026-087${approved ? '-signed' : ''}.pdf…`)
-  const trail = [
-    ...MEMO_087.trail.map((t) => ({ ...t, icon: <NotePencilIcon />, badge: 'Created' })),
-    ...minutes.map((m) => ({ who: 'Bala Usman', role: 'Head of Operations', action: 'Minute', when: m.at, text: m.text, icon: <ChatTextIcon />, badge: 'Minute' })),
-    ...(approved ? [{ who: 'Bala Usman', role: 'Head of Operations', action: 'Approved · signed', when: '04/12/2026, 09:40', text: d.text || 'Approved.', icon: <CheckCircleIcon />, badge: 'Approved · signed' }] : []),
-  ]
+  const download = () => h.toast('Downloading MCG-OPS-2026-087.pdf…')
   // Phone: after approving, a done screen (D1 · 25 phone)
   if (approved && mobile) {
     return (
       <Page title="Memo" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Approved and sent on">It now goes to Funke Adeyemi (HR), then Adebayo Okafor (MD). Zainab Ibrahim has been told.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Registry number', <span className="num">{MEMO_087.ref}</span>], ['Signed', <span className="num">04/12/2026, 09:40</span>], ['Next step', 'HR review · Funke Adeyemi']]} />
+        <Details variant="stacked-boxed" rows={[['Registry number', <span className="num">{MEMO_087.ref}</span>], ['Signed', <span className="num">{at}</span>], ['Next step', 'HR review · Funke Adeyemi']]} />
         <div className="stack gsm">
           <Btn block to="/hod/approvals">Back to approvals</Btn>
-          <Btn block v="tertiary" onClick={download}>View the signed memo</Btn>
+          <Btn block v="tertiary" to="/hod/memos/087">View the signed memo</Btn>
         </div>
       </Page>
     )
   }
-  const memo = (
-    <article className="card pad-xl stack glg memo-view">
-      <div className="stack gsm">
-        <div className="row gsm wrap-row">
-          <span className="small c2 num">{MEMO_087.ref}</span>
-          <Badge tone="" dot={false} icon={<LockIcon />}>Internal</Badge>
-          {approved ? <Badge tone="success">Approved</Badge> : <Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>}
-        </div>
-        <h1 className="h2">{MEMO_087.title}</h1>
-      </div>
-      <Details rows={MEMO_087.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
-      <div className="stack gmd">{MEMO_087.body.map((p, i) => <p key={i} className="body num">{p}</p>)}</div>
-      <div className="stack gsm">
-        <h2 className="label">Attachments (2)</h2>
-        {MEMO_087.files.map((f, i) => (
-          <div key={f.name} className="file-row">
-            {i === 0 ? <FilesIcon /> : <FileTextIcon />}
-            <span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{f.name}</span><span className="small c2">{f.meta}</span></span>
-            <button className="icon-btn" aria-label={`Download ${f.name}`} onClick={() => h.toast(`Downloading ${f.name}…`)}><DownloadSimpleIcon /></button>
-          </div>
-        ))}
-      </div>
-      <hr className="divider" />
-      <div className="row gmd"><span className="ring neutral sm"><SignatureIcon /></span><span className="stack g2xs"><span className="label">Signed by {MEMO_087.signed.by}</span><span className="small c2 num">{MEMO_087.signed.when}</span></span></div>
-    </article>
-  )
-  const trailView = (
-    <section className="stack gmd" aria-label="Minute trail">
-      <h2 className="h4">Minute trail</h2>
-      <ol className="trail">
-        {trail.map((t, i) => (
-          <li key={i} className="trail-item">
-            <span className="trail-dot">{t.icon}</span>
-            <div className="stack gxs" style={{ minWidth: 0 }}>
-              <div className="row gsm wrap-row"><span className="label">{t.who}</span><span className="small c2">{t.role}</span></div>
-              <div><Badge tone={t.badge.startsWith('Approved') ? 'success' : ''}>{t.badge}</Badge></div>
-              <span className="small c3 num">{t.when}</span>
-              <p className="trail-note small">{t.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
   const offline = !h.s.online
   const deskBar = !approved && (
     <div className="memo-bar">
@@ -536,12 +488,15 @@ export function MemoPage() {
   return (
     <Page title="Memo" dTitle={MEMO_087.title} noHeading back="/hod/approvals" backLabel="Approvals" bare bar={mobile ? phoneBar : undefined}>
       {approved && (
-        <Alert tone="success" title={`Approved and sent on · ${MEMO_087.ref}`} action={<button className="link" onClick={download}>Download signed PDF</button>}>
-          You signed on 04/12/2026 at 09:40. It now goes to Funke Adeyemi (HR), then the MD. Zainab Ibrahim has been told.
+        <Alert tone="success" title={`Approved and sent on · ${MEMO_087.ref}`} action={<TextLink to="/hod/memos/087">View the signed memo</TextLink>}>
+          <span className="num">You signed on {at.replace(', ', ' at ')}. It now goes to Funke Adeyemi (HR), then the MD. Zainab Ibrahim has been told.</span>
         </Alert>
       )}
       {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can act on this memo again when you’re back online.</Alert>}
-      <div className="memo-grid">{memo}{trailView}</div>
+      <div className="memo-grid">
+        <MemoDoc log={m.log} badge={approved ? <Badge tone="success">Approved</Badge> : <Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>} />
+        <MemoSide log={m.log} />
+      </div>
       {!mobile && deskBar}
 
       {dlg === 'more' && (
@@ -558,7 +513,7 @@ export function MemoPage() {
         <DecideDialog extraValid={read}
           d={{ title: 'Approve and sign', text: `You’re approving “${MEMO_087.title}”: ₦195,000.00 for one temporary officer. It goes to Funke Adeyemi (HR) next, then the MD.`, label: 'Add a minute', value: '', placeholder: 'e.g. Supported. The desk needs the cover over Christmas.', button: 'Approve and sign' }}
           onClose={() => { setDlg(null); setRead(false) }}
-          onDone={(t) => { h.decide(it, 'approved', t || 'Approved.'); setDlg(null); h.toast(it.approvedToast) }}>
+          onDone={(t) => { m.act('bala', 'approved', { text: t || undefined }); h.decide(it, 'approved', t || 'Approved.'); setDlg(null); h.toast(it.approvedToast) }}>
           <p className="small c2 row gsm"><SignatureIcon />Your signature on file · {h.person.first} {h.person.last}</p>
           {/* Consent wording made explicit and the button stays off until ticked (RESERVATIONS: consent checkboxes) */}
           <Check checked={read} onChange={setRead}>I have read the memo and both attachments, and I approve it with my signature.</Check>
@@ -572,20 +527,8 @@ export function MemoPage() {
         <DecideDialog d={{ title: 'Return for correction', text: 'The memo goes back to Zainab Ibrahim to fix. It comes back to you when she sends it again.', label: 'What needs fixing?', required: true, value: 'Please add last December’s call numbers by week, not just the month.', button: 'Return to sender' }}
           onClose={() => setDlg(null)} onDone={(t) => leave('returned', t, 'Returned to Zainab Ibrahim to fix.')} />
       )}
-      {dlg === 'forward' && (
-        <DecideDialog d={{ title: 'Forward to someone', text: 'They can read the memo and add a minute. It stays with you to approve.', label: 'Minute', value: '', placeholder: 'Tell them what you need', button: 'Forward' }}
-          onClose={() => setDlg(null)} onDone={(t) => leave('forwarded', t, `Forwarded to ${fwd}.`)}>
-          <Select label="Forward to" required value={fwd} onChange={setFwd} options={FORWARD_TO} />
-        </DecideDialog>
-      )}
-      {dlg === 'minute' && (
-        <DecideDialog d={{ title: 'Add a minute', text: 'Everyone on this memo will see your minute. It can’t be edited after you post it.', label: 'Minute', required: true, value: 'Please confirm the overtime figures for Operations before I approve.', button: 'Post minute' }}
-          onClose={() => { setDlg(null); setFile(false) }}
-          onDone={(t) => { h.put('memoMinutes', [...minutes, { text: t, at: '04/12/2026, 09:32', file: file ? 'Overtime – Operations.xlsx' : undefined }]); setDlg(null); setFile(false); h.toast('Minute added. Everyone on the memo can see it.') }}>
-          {file ? <div className="file-row"><PaperclipIcon /><span className="grow ellipsis body">Overtime – Operations.xlsx</span><button className="link" onClick={() => setFile(false)}>Remove</button></div>
-            : <Btn v="tertiary" icon={<PaperclipIcon />} onClick={() => setFile(true)}>Attach a file</Btn>}
-        </DecideDialog>
-      )}
+      {dlg === 'forward' && <ForwardDialog who="bala" onClose={() => setDlg(null)} />}
+      {dlg === 'minute' && <MinuteDialog who="bala" value="Please confirm the overtime figures for Operations before I approve." onClose={() => setDlg(null)} />}
     </Page>
   )
 }

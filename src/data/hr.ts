@@ -389,7 +389,7 @@ export const HR_APPROVALS: HrItem[] = [
     approve: { title: 'Approve and sign', text: 'You’re approving “Temporary staff for December” (₦195,000.00). It goes to Adebayo Okafor (MD) next.', label: 'Add a minute', value: 'Supported. Within the 2026 budget for temporary staff.', button: 'Approve and sign' },
     reject: { title: 'Return for correction', text: 'The memo goes back to Zainab Ibrahim to fix. It comes back to you when she sends it again.', label: 'What needs fixing?', required: true, value: 'Please confirm the agency checks references before the officer starts.', button: 'Return to sender' },
     approved: { title: 'Approved and sent on', text: 'It now goes to Adebayo Okafor (MD). Zainab Ibrahim and Funke Adeyemi have been told.',
-      rows: [['Registry number', 'MCG/OPS/2026/087'], ['Signed', '07/12/2026, 10:20'], ['Next step', 'MD approval · Adebayo Okafor']], more: { label: 'View the signed memo', toast: 'Downloading MCG-OPS-2026-087-signed.pdf…' } },
+      rows: [['Registry number', 'MCG/OPS/2026/087'], ['Signed', '07/12/2026, 10:20'], ['Next step', 'MD approval · Adebayo Okafor']], more: { label: 'View the signed memo', to: '/hr/memos/087' } },
     rejected: { title: 'Returned to Zainab', text: 'Zainab Ibrahim fixes it and sends it again. It comes back through Bala Usman, then you.',
       rows: [['What needs fixing', 'Please confirm the agency checks references before the officer starts.'], ['Memo', 'MCG/OPS/2026/087 · Temporary staff for December']] },
     approvedToast: 'Memo approved and sent on to Adebayo Okafor (MD).',

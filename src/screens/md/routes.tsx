@@ -2,6 +2,7 @@
 // The pay run, settlement and grade change pages live with payroll (/md/approvals/md-*, see pay/routes.tsx).
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
+import { Memo087Page } from '../memos/Memo087'
 import { useApp } from '../../store/app'
 import { MdHome, MdApprovals, MdAccountsWaiting, MdItemRoute, MdOutcomeRoute } from './Approvals'
 import {
@@ -26,6 +27,7 @@ export const mdRoutes = [
   R('/md/memos', <MdMemos />),
   R('/md/memos/031', <MdMemo031 />),
   R('/md/memos/circular', <MdCircular />),
+  R('/md/memos/087', <Memo087Page from="md" />),
   R('/md/memos/:key', <MdItemRoute />),
   R('/md/people', <MdPeople />),
   R('/md/people/wb', <MdWb />),

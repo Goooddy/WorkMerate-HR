@@ -6,6 +6,8 @@ import { CheckCircleIcon, MegaphoneIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, Details, Field } from '../../components/ui'
 import { useApp } from '../../store/app'
+import { HrDocPage } from './HrDocs'
+import { Memo087Page } from './Memo087'
 import { fmtDate, TODAY } from '../../data/dates'
 import { DECIDE_AFTER, type Req } from '../../data/requests'
 
@@ -37,6 +39,8 @@ export function CircularPage() {
   const confirmed = pflag<string>('circularConfirmed')
   const [read, setRead] = useState(!!confirmed)
   const [err, setErr] = useState(false)
+  if (id === '087') return <Memo087Page from="me" />
+  if (id?.startsWith('hr-')) return <HrDocPage n={id.slice(3)} back="/memos" />
   if (id !== CIRCULAR.id) return <Page title="Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
   const confirm = () => {
     if (!read) { setErr(true); return }

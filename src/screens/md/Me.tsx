@@ -1,4 +1,6 @@
 // MD Memos (M1 · 24–31), Me (M1 · 25), Settings (M29), Delegation (M28) and My space (M30).
+import { useMemo087 } from '../memos/Memo087'
+import { STEP_WORD } from '../../data/memos'
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -31,6 +33,8 @@ export function MdMemos() {
   ]
   const memo087 = itemOf('memo087')!
   const d087 = md.dec('memo087')
+  const m087 = useMemo087()
+  const signed087 = m087.step === 'signed'
   const reminded = md.get<boolean>('circReminded')
   return (
     <Page title="Memos" tab>
@@ -53,7 +57,7 @@ export function MdMemos() {
           <section className="stack gsm">
             <h2 className="label c2">Earlier</h2>
             <div className="list card flush">
-              {!isWaiting(md.s, memo087) && <Row lead={<FileTextIcon />} leadPlain title={memo087.title} sub={<span className="num">MCG/OPS/2026/087 · {d087 ? (d087.status === 'approved' ? `you signed ${d087.at}` : `you returned it ${d087.at}`) : 'you signed 08/12/2026'}</span>} to="/md/done/memo087" />}
+              {!isWaiting(md.s, memo087) && <Row lead={<FileTextIcon />} leadPlain title={memo087.title} sub={<span className="num">MCG/OPS/2026/087 · {d087 ? (d087.status === 'approved' ? `you signed ${d087.at}` : `you returned it ${d087.at}`) : signed087 ? `you signed ${m087.last?.at.slice(0, 10)}` : 'on its way to you'}</span>} end={signed087 || d087 ? undefined : <Badge tone={STEP_WORD[m087.step][1]}>{STEP_WORD[m087.step][0]}</Badge>} to={signed087 || d087 ? '/md/done/memo087' : '/md/memos/087'} />}
               <Row lead={<FileTextIcon />} leadPlain title="Overtime policy 2026" sub={<span className="num">Funke Adeyemi · 19/11/2026</span>} chevron={false} />
             </div>
           </section>

@@ -2,6 +2,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { CircQuestionPage, CircReplyPage, GrievancePage, GrievanceReplyPage } from './Questions'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { Memo087Page } from '../memos/Memo087'
 import { useApp } from '../../store/app'
 import { Page } from '../../components/Shell'
 import { Alert, Btn } from '../../components/ui'
@@ -101,6 +102,7 @@ export const hrRoutes = [
   R('/hr/memos/new', <WriteMemo />),
   R('/hr/memos/new/sent', <MemoSent />),
   R('/hr/memos/christmas', <HrMemoRead />),
+  R('/hr/memos/087', <Memo087Page from="hr" />),
   R('/hr/memos/:id', <MemoReads />),
   R('/hr/*', <HrComingSoon />),
 ]

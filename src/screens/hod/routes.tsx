@@ -1,6 +1,7 @@
 // Head of department routes, workspace switching by path, and the stand-in for HR and the MD.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Memo087Page } from '../memos/Memo087'
 import { useApp } from '../../store/app'
 import { ApprovalsPage, ApprovalPage, MaternityApproved, ApprovalEmail, DelegatePage, DelegateDone } from './Approvals'
 import { HodHome, MySpaceHome, HodMe, NotInMySpace } from './Home'
@@ -32,6 +33,7 @@ export const hodRoutes = [
   R('/hod/delegate', <DelegatePage />),
   R('/hod/delegate/done', <DelegateDone />),
   R('/hod/memos', <HodMemos />),
+  R('/hod/memos/087', <Memo087Page from="hod" />),
   R('/hod/memos/:id', <HodMemo />),
   R('/hod/team', <TeamPage />),
   R('/hod/team/:id', <MemberPage />),

@@ -6,16 +6,17 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   TrayIcon, WarningCircleIcon, WifiSlashIcon, UserSwitchIcon, CaretRightIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon,
-  LockIcon, HourglassMediumIcon, FilesIcon, FileTextIcon, DownloadSimpleIcon, SignatureIcon, NotePencilIcon, CalendarCheckIcon,
+  HourglassMediumIcon, FileTextIcon, DownloadSimpleIcon, SignatureIcon, ChatTextIcon, DotsThreeIcon, PaperPlaneTiltIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Logo } from '../../components/Logo'
-import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Empty, Field, Skeleton, Tabs, TextLink, cx, useLoading } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Empty, Field, Sheet, Skeleton, Tabs, TextLink, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { HR_APPROVALS, HR_DONE_BASE, HR_GROUPS, HR_MEMO_087, type HrBlock, type HrItem } from '../../data/hr'
 import { Checks, DecideDialog, PersonHead } from '../hod/parts'
 import { ResultHead } from '../common'
 import { mdState, useHr } from './state'
+import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 
 const groupsOf = (list: HrItem[]) => HR_GROUPS.map((g) => [g, list.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
 const pathOf = (it: HrItem) => it.opens ?? `/hr/approvals/${it.id}`
@@ -233,7 +234,7 @@ export function HrApprovalPage() {
   if (!it) return <Navigate to="/hr/approvals" replace />
   if (it.opens) return <Navigate to={it.opens} replace />
   if (h.decided[it.id]) return <Navigate to={`/hr/approvals/${it.id}/done`} replace />
-  if (it.id === 'memo-087') return <HrMemoPage fromHome={fromHome} />
+  if (it.id === 'memo-087') return h.waiting.some((x) => x.id === it.id) ? <HrMemoPage fromHome={fromHome} /> : <Navigate to="/hr/memos/087" replace />
   if (!mobile && !fromHome) return <HrApprovalsPage selected={it.id} fromEmail={q.get('from') === 'email'} />
   const back = fromHome ? '/hr' : '/hr/approvals'
   return (
@@ -262,6 +263,8 @@ export function HrApprovalDone() {
   if (it.id === 'trn-halima' && d.data?.start) rows = rows.map(([k, v]) => (k === 'Starts' ? [k, v.replace('01/02/2027', String(d.data!.start))] : [k, v]))
   if (it.rejected && d.status !== 'approved' && d.text) rows = rows.map(([k, v]) => (/reason|fix/i.test(k) ? [k, d.text!] : [k, v]))
   if (it.rejected && d.status !== 'approved' && !rows.some(([k]) => /reason|fix/i.test(k)) && d.text) rows = [['What to fix', d.text], ...rows]
+  // The memo can come round again, so its result shows when it was signed this time.
+  if (it.id === 'memo-087') rows = rows.map(([k, v]) => (k === 'Signed' ? [k, d.at] : [k, v]))
   const tone = d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning'
   const icon = d.status === 'approved' ? <CheckCircleIcon weight="fill" /> : d.status === 'rejected' ? <XCircleIcon weight="fill" /> : <ArrowUUpLeftIcon />
   return (
@@ -399,79 +402,52 @@ export function HrApprovalEmail() {
 /* ---------------- Memo through HR (H16 · 01 – 05) ---------------- */
 function HrMemoPage({ fromHome }: { fromHome: boolean }) {
   const h = useHr()
+  const m = useMemo087()
   const mobile = useIsMobile()
   const nav = useNavigate()
-  const [dlg, setDlg] = useState<'approve' | 'return' | null>(null)
+  const [dlg, setDlg] = useState<'approve' | 'return' | 'forward' | 'minute' | 'more' | null>(null)
   const [read, setRead] = useState(false)
   const it = HR_APPROVALS.find((x) => x.id === 'memo-087')!
-  const M = HR_MEMO_087
   const offline = !h.s.online
   const finish = (status: 'approved' | 'returned', text: string) => {
-    h.decide(it, status, text)
+    m.act('funke', status, { text: text || undefined })
+    h.decide({ ...it, at: m.timeFor('funke', status) }, status, text)
     h.toast(status === 'approved' ? it.approvedToast : it.rejectedToast!)
     nav('/hr/approvals/memo-087/done', { replace: true })
   }
-  const download = (name: string) => h.toast(`Downloading ${name}…`)
-  const memo = (
-    <article className="card pad-xl stack glg memo-view">
-      <div className="stack gsm">
-        <div className="row gsm wrap-row">
-          <span className="small c2 num">{M.ref}</span>
-          <Badge tone="" dot={false} icon={<LockIcon />}>Internal</Badge>
-          <Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>
-        </div>
-        <h1 className="h2">{M.title}</h1>
-      </div>
-      <Details rows={M.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
-      <div className="stack gmd">{M.body.map((p, i) => <p key={i} className="body num">{p}</p>)}</div>
-      <div className="stack gsm">
-        <h2 className="label">Attachments (2)</h2>
-        {M.files.map((f, i) => (
-          <div key={f.name} className="file-row">
-            {i === 0 ? <FilesIcon /> : <FileTextIcon />}
-            <span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{f.name}</span><span className="small c2">{f.meta}</span></span>
-            <button className="icon-btn" aria-label={`Download ${f.name}`} onClick={() => download(f.name)}><DownloadSimpleIcon /></button>
-          </div>
-        ))}
-      </div>
-      <hr className="divider" />
-      <div className="row gmd"><span className="ring neutral sm"><SignatureIcon /></span><span className="stack g2xs"><span className="label">Signed by {M.signed.by}</span><span className="small c2 num">{M.signed.when}</span></span></div>
-    </article>
-  )
-  const trail = (
-    <section className="stack gmd" aria-label="Minute trail">
-      <h2 className="h4">Minute trail</h2>
-      <ol className="trail">
-        {M.trail.map((t, i) => (
-          <li key={i} className="trail-item">
-            <span className="trail-dot">{t.badge === 'Created' ? <NotePencilIcon /> : <CalendarCheckIcon />}</span>
-            <div className="stack gxs" style={{ minWidth: 0 }}>
-              <div className="row gsm wrap-row"><span className="label">{t.who}</span><span className="small c2">{t.role}</span></div>
-              <div><Badge tone={t.badge === 'Approved' ? 'success' : ''}>{t.badge}</Badge></div>
-              <span className="small c3 num">{t.when}</span>
-              {t.text && <p className="trail-note small">{t.text}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
   const btns = (
     <>
+      {mobile
+        ? <button className="icon-btn bordered" aria-label="More actions" aria-haspopup="menu" aria-expanded={dlg === 'more'} onClick={() => setDlg('more')}><DotsThreeIcon /></button>
+        : <>
+            <Btn v="secondary" icon={<PaperPlaneTiltIcon />} disabled={offline} onClick={() => setDlg('forward')}>Forward</Btn>
+            <Btn v="secondary" icon={<ChatTextIcon />} disabled={offline} onClick={() => setDlg('minute')}>Add minute</Btn>
+          </>}
       <Btn v="secondary" disabled={offline} onClick={() => setDlg('return')}>Return</Btn>
       <Btn disabled={offline} onClick={() => setDlg('approve')}>Approve</Btn>
     </>
   )
   return (
-    <Page title="Memo" dTitle={M.title} noHeading back={fromHome ? '/hr' : '/hr/approvals'} backLabel={fromHome ? 'Dashboard' : 'Approvals'} bare
+    <Page title="Memo" dTitle={HR_MEMO_087.title} noHeading back={fromHome ? '/hr' : '/hr/approvals'} backLabel={fromHome ? 'Dashboard' : 'Approvals'} bare
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
       {offline && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can act on this memo again when you’re back online.</Alert>}
-      <div className="memo-grid">{memo}{trail}</div>
+      <div className="memo-grid">
+        <MemoDoc log={m.log} badge={<Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>} />
+        <MemoSide log={m.log} />
+      </div>
       {!mobile && (
         <div className="memo-bar">
           <div className="stack g2xs grow"><span className="label">Your decision is needed</span><span className="small c2">Approve and sign, or return it to Zainab to fix. It goes to the MD after you.</span></div>
           {btns}
         </div>
+      )}
+      {dlg === 'more' && (
+        <Sheet title="More actions" onClose={() => setDlg(null)}>
+          <div className="stack" role="menu">
+            <button className="menu-item" role="menuitem" disabled={offline} onClick={() => setDlg('minute')}><ChatTextIcon />Add a minute</button>
+            <button className="menu-item" role="menuitem" disabled={offline} onClick={() => setDlg('forward')}><PaperPlaneTiltIcon />Forward to someone</button>
+          </div>
+        </Sheet>
       )}
       {dlg === 'approve' && (
         <DecideDialog extraValid={read} d={it.approve} onClose={() => { setDlg(null); setRead(false) }} onDone={(t) => finish('approved', t)}>
@@ -480,6 +456,8 @@ function HrMemoPage({ fromHome }: { fromHome: boolean }) {
         </DecideDialog>
       )}
       {dlg === 'return' && it.reject && <DecideDialog d={it.reject} onClose={() => setDlg(null)} onDone={(t) => finish('returned', t)} />}
+      {dlg === 'forward' && <ForwardDialog who="funke" onClose={() => setDlg(null)} />}
+      {dlg === 'minute' && <MinuteDialog who="funke" onClose={() => setDlg(null)} />}
     </Page>
   )
 }

@@ -6,6 +6,7 @@ import { ACCOUNTS } from '../../data/people'
 import { usePresence } from '../../store/sync'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import type { Note } from '../../data/notifications'
+import { memoLog, nameOf, roundOf, stepOf, hrDocs, peopleOf, questionOf } from '../../data/memos'
 import { FUNKE_BACK } from '../../data/rec'
 
 export interface HrDecision {
@@ -42,7 +43,10 @@ export function useHr() {
   const { s, setFlag, account } = app
   const dec = useCallback((id: string) => hrDecision(s, id), [s])
   const decided = useMemo(() => Object.fromEntries(HR_APPROVALS.map((x) => [x.id, hrDecision(s, x.id)]).filter(([, d]) => d)) as Record<string, HrDecision>, [s])
-  const waiting = HR_APPROVALS.filter((x) => !decided[x.id])
+  // Zainab's memo only waits here while it is Funke's turn (it can be sent back, or be round with Bala again).
+  const log = memoLog(s.flags)
+  const memoHere = roundOf(log) === 1 ? ['bala', 'funke'].includes(stepOf(log)) : stepOf(log) === 'funke'
+  const waiting = HR_APPROVALS.filter((x) => !decided[x.id] && (x.id !== 'memo-087' || memoHere))
   const md = account?.md ?? 'approved'
   const present = usePresence()
   // A super admin signed in on another device decides for himself (MD portal).
@@ -99,6 +103,11 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
         title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor didn’t approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }
+  }
+  // Questions people asked about a memo or circular HR sent.
+  for (const [n, title, people] of [['0170', 'Appraisal outcomes 2026: Sales', ['ngozi']] as const, ...hrDocs(s.flags).map((d) => [d.n, d.subject, peopleOf(d.to)] as const)]) for (const p of people) {
+    const q = questionOf(s.flags, n, p)
+    if (q && !q.reply) out.push({ id: `hr-memoq-${n}-${p}`, icon: 'ChatText', title: `${nameOf(p)} asked about “${title}”`, sub: q.q, time: 'Just now', to: `/hr/memos/${n}`, unread: !s.readNotes.includes(`hr-memoq-${n}-${p}`) })
   }
   const base = HR_NOTES.filter((n) => !n.ap || !hrDecision(s, n.ap)).map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
   return [...out, ...base]

@@ -6,7 +6,8 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { MD_ITEMS, MD_NOTES_BASE, MD_DONE_ORDER, MD_DONE_EXTRA, type MdChoice, type MdItem } from '../../data/md'
 import { HR_MD_ITEMS } from '../../data/hr'
-import { hrDecision, linkedRequest, type HrDecision } from '../hr/state'
+import { hrDecision, linkedRequest, mdState, type HrDecision } from '../hr/state'
+import { memoLog, stepOf } from '../../data/memos'
 import { decOf, flowState } from '../pay/state'
 import { rget } from '../rec/state'
 import type { Offer } from '../rec/story'
@@ -89,6 +90,15 @@ export function waitingList(s: AppState): Wait[] {
 /** Admin accounts waiting for a super admin (M3 · 02). */
 export const accountsWaiting = (s: AppState) => MD_ITEMS.filter((it) => it.section === 'Admin users' && isWaiting(s, it))
 
+/** In the story the MD signed memo 087 on 08/12. That only holds until someone acts on the memo in this demo room:
+ *  then it is signed when he (or his stand-in) really signs it. */
+export function memo087Signed(s: AppState): boolean {
+  const d = hrDecision(s, 'memo-087')
+  const log = memoLog(s.flags)
+  if (!d && !log.length) return true
+  return mdState(d) === 'approved' || stepOf(log) === 'signed'
+}
+
 /* ---------------- Done (M1 · 09) ---------------- */
 export interface DoneRow { key: string; title: string; line: string; badge: string; tone: string; to?: string }
 const WORD: Record<MdChoice, string> = { approved: 'Approved', rejected: 'Not approved', returned: 'Sent back' }
@@ -112,6 +122,7 @@ export function doneList(s: AppState): DoneRow[] {
   const base: DoneRow[] = []
   for (const key of MD_DONE_ORDER) {
     const it = itemOf(key)
+    if (key === 'memo087' && !memo087Signed(s)) continue
     if (!it) { const x = MD_DONE_EXTRA.find((e) => e.key === key); if (x) base.push({ key, title: x.title, line: x.line, badge: x.badge, tone: 'success' }); continue }
     if (!it.base || mget(f, 'dec:' + key) || isWaiting(s, it)) continue
     base.push({ key, title: it.section === 'Memos' ? `Memo · ${it.title}` : it.title, line: it.done, badge: it.doneBadge ?? 'Approved', tone: 'success', to: `/md/done/${key}` })

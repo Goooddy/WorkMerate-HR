@@ -5,10 +5,13 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, FileTextIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Avatar, Badge, Btn, Check, DateFilterChip, Empty, Field, FilterChip, Row, Sheet, Skeleton, Tabs, inDateFilter, useLoading } from '../../components/ui'
+import { Avatar, Badge, Btn, Check, DateFilterChip, Empty, FilterChip, Row, Skeleton, Tabs, inDateFilter, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { HOD_MEMOS, OLD_HOD_MEMOS, POSITIONS } from '../../data/hod'
 import { useHod } from './state'
+import { STEP_WORD } from '../../data/memos'
+import { useMemo087 } from '../memos/Memo087'
+import { AskHr, HrDocPage, QuestionCard, docRows } from '../memos/HrDocs'
 
 const TODAY = new Date(2026, 11, 4)
 const DATE_OPTS = [
@@ -35,7 +38,12 @@ function useHodMemos() {
     from: st === 'waiting' ? 'Funke Adeyemi' : 'Adebayo Okafor', role: st === 'waiting' ? 'HR manager' : 'Managing Director', initials: st === 'waiting' ? 'FA' : 'AO', date: '04/12/2026',
     status: st === 'waiting' ? 'With HR' : st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Sent back', tone: st === 'waiting' ? 'info' : st === 'approved' ? 'success' : st === 'rejected' ? 'error' : 'warning', kind: 'yours', act: false,
   }] : []
-  return [...mine, ...HOD_MEMOS].map((m) => ({ ...(m.act && confirmed ? { ...m, act: false, status: 'Confirmed', tone: 'success' } : m) }))
+  // The Sales memos in the design are Ngozi's. Bala has Zainab's memo through him instead.
+  const m087 = useMemo087()
+  const [word, tone] = m087.step === 'bala' ? ['Waiting on you', 'warning'] : m087.asked ? ['Add your minute', 'warning'] : STEP_WORD[m087.step]
+  const zainab = { id: '087', title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · through you', from: 'Zainab Ibrahim', role: 'Customer service supervisor', initials: 'ZI', date: '03/12/2026', status: word, tone, act: m087.step === 'bala' || m087.asked, kind: 'hr' }
+  const base = h.me === 'bala' ? [zainab, ...HOD_MEMOS.filter((m) => m.id !== 'appraisal-outcomes' && m.id !== 'req-kano')] : HOD_MEMOS
+  return [...docRows(h.s, h.me), ...mine, ...base].map((m) => ({ ...(m.id === 'appraisal-outcomes' && m.act && confirmed ? { ...m, act: false, status: 'Confirmed', tone: 'success' } : m) }))
 }
 
 export function HodMemos() {
@@ -54,7 +62,7 @@ export function HodMemos() {
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || (from === 'yours' ? m.kind === 'yours' : m.from === from && m.kind !== 'yours'))
     .filter((m) => inDateFilter(m.date, date, PRESETS))
-    .filter((m) => status === 'all' || (status === 'waiting' ? m.act : status === 'confirm' ? m.status === 'Read and confirm' : status === 'approved' ? m.status === 'Approved' : status === 'rejected' ? /Rejected|Sent back/.test(m.status) : true))
+    .filter((m) => status === 'all' || (status === 'waiting' ? m.act : status === 'confirm' ? /confirm/i.test(m.status) && !!m.act : status === 'approved' ? m.status === 'Approved' : status === 'rejected' ? /Rejected|Sent back/.test(m.status) : true))
   const n = (k: (m: (typeof all)[number]) => boolean) => { const c = all.filter(k).length; return c === 0 ? 'None' : `${c} memo${c === 1 ? '' : 's'}` }
   const tabs = (
     <Tabs value={tab} onChange={setTab} tabs={[
@@ -72,7 +80,7 @@ export function HodMemos() {
       <DateFilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
       <FilterChip label="Status" value={status} onChange={setStatus} options={[
         { value: 'all', label: 'All', sub: n(() => true) }, { value: 'waiting', label: 'Waiting on you', sub: n((m) => !!m.act) },
-        { value: 'confirm', label: 'Read and confirm', sub: n((m) => m.status === 'Read and confirm') }, { value: 'approved', label: 'Approved', sub: n((m) => m.status === 'Approved') },
+        { value: 'confirm', label: 'Read and confirm', sub: n((m) => /confirm/i.test(m.status) && !!m.act) }, { value: 'approved', label: 'Approved', sub: n((m) => m.status === 'Approved') },
         { value: 'rejected', label: 'Rejected or sent back', sub: 'None' }]} />
     </div>
   )
@@ -82,7 +90,7 @@ export function HodMemos() {
     : clear
     ? <Empty icon={<FileTextIcon />} title="No memos yet">HR memos sent to you show here.</Empty>
     : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
-  const to = (id: string) => `/hod/memos/${id}`
+  const to = (id: string) => (id === '087' && all.find((m) => m.id === id)?.status === 'Waiting on you' ? '/hod/approvals/memo-087' : `/hod/memos/${id}`)
   if (mobile) {
     return (
       <Page title="Memos" tab noHeading>
@@ -130,8 +138,7 @@ export function HodMemo() {
   const m = useHodMemos().find((x) => x.id === id)
   const [ok, setOk] = useState(false)
   const [ask, setAsk] = useState(false)
-  const [question, setQuestion] = useState('')
-  const [tried, setTried] = useState(false)
+  if (id.startsWith('hr-')) return <HrDocPage n={id.slice(3)} back="/hod/memos" />
   if (!m) return <Navigate to="/hod/memos" replace />
   const confirmed = h.get<string>('memoConfirmed')
   const isHr = id === 'appraisal-outcomes'
@@ -156,6 +163,7 @@ export function HodMemo() {
         <p className="small c2 num">From {m.from} ({m.role}) · {m.date} · memo {m.meta}</p>
       </div>
       <div className="doc"><p className="body">{body}</p></div>
+      {isHr && <QuestionCard n="0170" />}
       {isHr && !confirmed && (
         <>
           <Check checked={ok} onChange={setOk} sub="Confirming means you’ve read it, not that you agree. If something worries you, ask HR first. You can confirm after.">
@@ -169,16 +177,7 @@ export function HodMemo() {
           <Btn block v="secondary" to="/hod/memos">Back to Memos</Btn>
         </div>
       )}
-      {ask && (
-        <Sheet title="Ask HR a question" onClose={() => setAsk(false)}>
-          <p className="body c2">Your question goes to Funke Adeyemi (HR) about “{m.title}”. You can still confirm the memo afterwards.</p>
-          <Field label="Your question" multiline required value={question} onChange={setQuestion} maxLength={500} count error={tried && !question.trim() ? 'Enter your question.' : undefined} />
-          <div className="stack gsm">
-            <Btn block onClick={() => { setTried(true); if (!question.trim()) return; setAsk(false); setQuestion(''); setTried(false); h.toast('Question sent to Funke Adeyemi (HR). Her reply comes to your notifications.') }}>Send question</Btn>
-            <Btn block v="tertiary" onClick={() => setAsk(false)}>Cancel</Btn>
-          </div>
-        </Sheet>
-      )}
+      {ask && <AskHr n="0170" title={m.title} onClose={() => setAsk(false)} />}
     </Page>
   )
 }

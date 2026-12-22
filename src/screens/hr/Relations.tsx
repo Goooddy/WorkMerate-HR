@@ -10,7 +10,7 @@ import {
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Field, Kpi, RadioCards, Select, Skeleton, useLoading, Check } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { ResultHead } from '../common'
+import { ResultHead, nowTime } from '../common'
 import { HR_APPEAL_ITEM } from '../../data/hr'
 import {
   APPEAL, CASES, CIRCULARS, GRIEVANCES, HEARING, KUNLE_REPLY, NEW_CIRCULAR, NGOZI_MINUTE, NOT_CONFIRMED, PANEL_DECISIONS, QUERY, WARNING_LETTER,
@@ -18,6 +18,8 @@ import {
 import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
 import { mdState, useHr } from './state'
 import { useCircQuestion } from './Questions'
+import { readState, useDrafts } from './Memos'
+import { HR_TODAY, audienceLabel, countOf, hrDocs, nextNumber, type HrDoc } from '../../data/memos'
 
 const P = '/hr/relations'
 type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
@@ -56,7 +58,7 @@ export function RelationsPage() {
     if (id === 'kunle') nav(`${P}/kunle`)
     else h.toast(`${CASES.find((x) => x.id === id)!.who}’s case file isn’t drawn in this prototype. Kunle Adebisi’s case shows every step.`)
   }
-  const circulars = [...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', 'kano']] : []), ...CIRCULARS.map((r) => [...r, ''])]
+  const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...CIRCULARS.map((r) => [...r, ''])]
   let body: ReactNode
   if (loading) body = <Skeleton lines={3} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'cases') {
@@ -103,7 +105,7 @@ export function RelationsPage() {
       </>
     )
   } else {
-    const go = (r: string[]) => r[7] && nav(`${P}/circular/kano`)
+    const go = (r: string[]) => r[7] && nav(r[7])
     const question = (
       <Alert tone={cq.replied ? 'success' : 'warning'} icon={<ChatTextIcon />} title={cq.replied ? 'You replied to Halima Bello’s question' : 'Halima Bello asked a question about MCG/ADM/2026/208'}
         action={<Btn v="secondary" size="sm" onClick={() => nav(`${P}/circular/question`)}>{cq.replied ? 'View' : 'Reply'}</Btn>}>
@@ -112,15 +114,15 @@ export function RelationsPage() {
     )
     body = mobile ? (
       <div className="list">{circulars.map((r) => r[7]
-        ? <button key={r[0]} className="lrow" onClick={() => go(r)}><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></button>
-        : <div key={r[0]} className="lrow"><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></div>)}</div>
+        ? <button key={r[1] + r[0]} className="lrow" onClick={() => go(r)}><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></button>
+        : <div key={r[1] + r[0]} className="lrow"><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[2]} · sent {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></div>)}</div>
     ) : (
       <div className="table-card">
         <table className="table">
           <colgroup><col style={{ width: '34%' }} /><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col style={{ width: '16%' }} /><col /></colgroup>
           <thead><tr><th>Circular</th><th>Sent to</th><th>Sent</th><th>Confirmed</th><th>Status</th></tr></thead>
           <tbody>{circulars.map((r) => (
-            <tr key={r[0]} className={r[7] ? 'click' : undefined} tabIndex={r[7] ? 0 : undefined} onClick={() => go(r)} onKeyDown={(e) => { if (e.key === 'Enter') go(r) }}>
+            <tr key={r[1] + r[0]} className={r[7] ? 'click' : undefined} tabIndex={r[7] ? 0 : undefined} onClick={() => go(r)} onKeyDown={(e) => { if (e.key === 'Enter') go(r) }}>
               <td><div className="stack"><span>{r[0]}</span><span className="small c2 num">{r[1]}</span></div></td>
               <td className="num">{r[2]}</td><td className="num">{r[3]}</td><td className="num">{r[4]}</td><td><Badge tone={r[6]}>{r[5]}</Badge></td>
             </tr>
@@ -132,7 +134,7 @@ export function RelationsPage() {
   }
   return (
     <Page title="Employee relations" sub="Queries, disciplinary cases, grievances and circulars. Every step is a memo in the staff file." actions={!mobile ? actions : undefined}>
-      <RouteTabs value={tab} base={P} tabs={[{ value: 'cases', label: 'Cases', count: open }, { value: 'grievances', label: 'Grievances and reports', count: 2 }, { value: 'circulars', label: 'Circulars', count: 12 + (circ ? 1 : 0) }]} />
+      <RouteTabs value={tab} base={P} tabs={[{ value: 'cases', label: 'Cases', count: open }, { value: 'grievances', label: 'Grievances and reports', count: 2 }, { value: 'circulars', label: 'Circulars', count: 12 + (circ ? 1 : 0) + hrDocs(h.s.flags).filter((d) => d.kind === 'circular').length }]} />
       {body}
       {mobile && actions}
     </Page>
@@ -439,23 +441,33 @@ export function SendCircular() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [title, setTitle] = useState(NEW_CIRCULAR.title)
-  const [body, setBody] = useState(NEW_CIRCULAR.body)
-  const [who, setWho] = useState('some')
-  const [by, setBy] = useState('11/12/2026')
-  const [confirm, setConfirm] = useState(true)
+  const { draft, save, done } = useDrafts()
+  // The first circular opens filled in as in Figma. Once it has been sent, a new one starts empty.
+  const story = !draft && !h.get<Circ>('circ:kano')
+  const [title, setTitle] = useState(draft?.subject ?? (story ? NEW_CIRCULAR.title : ''))
+  const [body, setBody] = useState(draft?.body ?? (story ? NEW_CIRCULAR.body : ''))
+  const [who, setWho] = useState(draft?.to === 'all' ? 'all' : 'some')
+  const [by, setBy] = useState(draft?.by ?? '11/12/2026')
+  const [confirm, setConfirm] = useState(draft ? draft.type === 'confirm' : true)
   const [tried, setTried] = useState(false)
-  const n = who === 'all' ? 205 : 64
+  // The MD approved this wording for Kano. Anything else is HR's own circular, with its own number.
+  const approved = who === 'some' && title.trim() === NEW_CIRCULAR.title && body.trim() === NEW_CIRCULAR.body && !h.get<Circ>('circ:kano')
+  const to = who === 'all' ? 'all' as const : 'kano' as const
+  const n = countOf(to)
+  const no = nextNumber(h.s.flags)
+  const ref = approved ? 'MCG/ADM/2026/208' : `MCG/HR/2026/${no}`
   const send = () => {
     setTried(true)
-    if (!title.trim() || !body.trim()) return
-    h.put('circ:kano', { reminded: false })
+    if (!title.trim() || !body.trim() || (confirm && !by)) return
+    if (approved) h.put('circ:kano', { reminded: false })
+    else h.put(`memo:${no}`, { n: no, ref, kind: 'circular', to, subject: title.trim(), body: body.trim(), by: confirm ? by : '', at: Date.now(), date: HR_TODAY, time: nowTime() } satisfies HrDoc)
+    done()
     h.toast(`Circular sent to ${n} staff. ${who === 'all' ? 23 : 9} without the app get an SMS link.`)
-    nav(`${P}/circular/kano`, { replace: true })
+    nav(approved ? `${P}/circular/kano` : `/hr/memos/${no}`, { replace: true })
   }
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
-      <Btn v="secondary" block={mobile} onClick={() => h.toast('Draft saved. Only you can see it.')}>Save draft</Btn>
+      <Btn v="secondary" block={mobile} onClick={() => save({ kind: 'circular', to, subject: title.trim(), body: body.trim(), type: confirm ? 'confirm' : 'info', by })}>Save draft</Btn>
       <Btn block={mobile} icon={<MegaphoneIcon />} disabled={!h.s.online} onClick={send}>{`Send to ${n} staff`}</Btn>
     </div>
   )
@@ -471,13 +483,14 @@ export function SendCircular() {
           </div>
           {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 64 staff' }]} />}
           <div className="form-grid">
-            <Select label="From" required value="md" onChange={() => undefined} help="He approved it on 01/12/2026" options={[{ value: 'md', label: 'Adebayo Okafor · Managing Director' }]} />
-            <DateField label="Confirm by" required value={by} onChange={setBy} />
+            <Select label="From" required value={approved ? 'md' : 'hr'} onChange={() => undefined} help={approved ? 'He approved it on 01/12/2026' : 'The MD hasn’t approved this wording, so it goes out from HR'}
+              options={[approved ? { value: 'md', label: 'Adebayo Okafor · Managing Director' } : { value: 'hr', label: 'Funke Adeyemi · HR manager' }]} />
+            {confirm && <DateField label="Confirm by" required value={by} onChange={setBy} error={tried && !by ? 'Choose a date.' : undefined} />}
           </div>
           <Check checked={confirm} onChange={setConfirm} sub="They tick “I’ve read and understood it”. You can see who hasn’t.">Ask staff to confirm they’ve read it</Check>
           {btns}
         </section>
-        <InfoCard title="When you send" rows={[['Number', 'MCG/ADM/2026/208'], ['Staff without the app', 'Get an SMS with a short link'], ['Filed in', 'Each person’s file › Circulars']]} />
+        <InfoCard title="When you send" rows={[['Number', ref], ['Staff without the app', 'Get an SMS with a short link'], ['Filed in', 'Each person’s file › Circulars']]} />
       </div>
     </Page>
   )

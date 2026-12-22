@@ -1,3 +1,4 @@
+import { MemoDriver } from './screens/memos/MemoDriver'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LeaveGuard } from './components/LeaveGuard'
@@ -118,6 +119,7 @@ function Root() {
         <HrFakeMd />
         <RecDriver />
         <PayDriver />
+        <MemoDriver />
         <HodRouting />
         <InactivityGuard />
         <Routes>

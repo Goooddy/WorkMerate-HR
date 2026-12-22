@@ -7,6 +7,8 @@ import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
 import { notesFor, type Note } from '../../data/notifications'
+import { docNotes } from '../memos/HrDocs'
+import { questionOf } from '../../data/memos'
 import { hrDecision, hrNotes, mdState, type HrDecision } from '../hr/state'
 import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
@@ -119,7 +121,8 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
   const base = HOD_NOTES[me]
     .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])
     .map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
-  return [...out, ...base]
+  if (me === 'ngozi' && questionOf(s.flags, '0170', me)?.reply) push('hod-0170-reply', { icon: 'ChatText', title: 'HR replied to your question', sub: 'Appraisal outcomes 2026: Sales', time: 'Just now', to: '/hod/memos/appraisal-outcomes' })
+  return [...docNotes(s, me), ...out, ...base]
 }
 
 /** Paths both workspaces use (settings, notifications, search). Everything else belongs to one workspace. */
@@ -147,5 +150,5 @@ export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'me' | Por
 export function useNotes() {
   const { s } = useApp()
   const space = useSpace()
-  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : portalOf(space) ? portalNotes(s, space as PortalRole) : notesFor(s)
+  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
 }

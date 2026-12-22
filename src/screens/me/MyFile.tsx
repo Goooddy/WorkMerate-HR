@@ -7,6 +7,9 @@ import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, DateFilterChip, 
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import type { PersonaId } from '../../data/people'
+import { docRows } from '../memos/HrDocs'
+import { useMemo087 } from '../memos/Memo087'
+import { STEP_WORD } from '../../data/memos'
 import { CIRCULAR } from '../memos/Circular'
 import { naira } from '../../data/dates'
 
@@ -123,6 +126,7 @@ const MD = { from: 'Adebayo Okafor', role: 'Managing Director', initials: 'AO' }
 
 function useMemos(): MemoItem[] {
   const { s, pflag } = useApp()
+  const m087 = useMemo087()
   const kano = s.persona === 'halima' || s.persona === 'zainab'
   const conf = pflag<string>('circularConfirmed')
   const survey = pflag('surveyDone')
@@ -144,6 +148,12 @@ function useMemos(): MemoItem[] {
     { title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'MCG/ADM/2026/044 · circular', mobileSub: 'Confirmed · 25/11 · from the MD', ...MD, date: '25/11/2026', status: 'Confirmed', tone: 'success', to: '/memos/old/christmas-closure', act: false, icon: <MegaphoneIcon />, box: 'inbox' },
     { title: 'Overtime policy from 01/12/2026', meta: 'MCG/HR/2026/0158 · circular', mobileSub: 'Read · 19/11 · from HR', ...HR, date: '19/11/2026', status: 'Read', tone: '', to: '/memos/old/overtime-policy', act: false, icon: <FileTextIcon />, box: 'inbox' },
   ]
+  for (const d of docRows(s, s.persona)) items.unshift({ title: d.title, meta: d.meta, mobileSub: d.mobileSub, ...HR, date: d.date, status: d.status, tone: d.tone, to: d.to, act: d.act, icon: d.circular ? <MegaphoneIcon /> : <FileTextIcon />, box: 'inbox' })
+  if (s.persona === 'zainab') {
+    // Her own memo to the MD: where it is, and the signed copy once it's done.
+    const mine = m087.step === 'zainab'
+    items.push({ title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · you sent this', mobileSub: `${mine ? 'Sent back to you' : STEP_WORD[m087.step][0]} · your memo`, from: 'You', role: 'To Adebayo Okafor (MD)', initials: 'ZI', date: '03/12/2026', status: mine ? 'Sent back to you' : STEP_WORD[m087.step][0], tone: STEP_WORD[m087.step][1], to: '/memos/087', act: mine, icon: <FileTextIcon />, box: 'inbox' })
+  }
   // Employees only read and respond to memos; her replies sit inside each memo and her questions in Requests.
   return items.filter(Boolean) as MemoItem[]
 }
