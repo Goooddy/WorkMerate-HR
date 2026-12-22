@@ -6,7 +6,7 @@ The layout follows the device: a computer shows the desktop design (side menu), 
 
 ## Demo accounts
 
-Every account uses the password **`Demo@2026`**. They are also listed on the sign-in screen; tap one to fill the form.
+Every account uses the password **`Demo@2026`**. The full list, by role, with links and what each login shows, is in the tester guide pack: https://claude.ai/artifact/3FwvavZwanEL8KmHMqoT9B (the sign-in screen no longer lists them).
 
 | Person | Email | Case |
 | --- | --- | --- |
