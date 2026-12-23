@@ -11,9 +11,9 @@ export function A({ href, children, ...rest }: React.ComponentProps<'a'> & { hre
 }
 
 /* eslint-disable @next/next/no-img-element -- small static SVG files */
-export function Logo({ kind = 'product', className, alt }: { kind?: 'product' | 'compact' | 'parent'; className?: string; alt?: string }) {
-  const file = { product: ['workmerate-hr', 316, 30], compact: ['workmerate-hr-compact', 102, 30], parent: ['workmerate', 239, 28] }[kind]
-  return <img src={`/logos/${file[0]}.svg`} width={file[1]} height={file[2]} alt={alt ?? (kind === 'parent' ? 'WorkMerate' : PRODUCT)} className={className} />
+export function Logo({ kind = 'product', className, alt }: { kind?: 'product' | 'compact' | 'parent' | 'parent-light'; className?: string; alt?: string }) {
+  const file = { product: ['workmerate-hr', 316, 30], compact: ['workmerate-hr-compact', 102, 30], parent: ['workmerate', 239, 28], 'parent-light': ['workmerate-light', 239, 28] }[kind]
+  return <img src={`/logos/${file[0]}.svg`} width={file[1]} height={file[2]} alt={alt ?? (kind.startsWith('parent') ? 'WorkMerate' : PRODUCT)} className={className} />
 }
 
 const variants = {
