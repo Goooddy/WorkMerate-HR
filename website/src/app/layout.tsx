@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/inter'
+import './fonts.css'
 import './globals.css'
 import { INDEXABLE } from '@/config'
 

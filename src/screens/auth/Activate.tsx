@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { HourglassMediumIcon, CheckCircleIcon, PhoneIcon, ChatTextIcon, EnvelopeIcon, XCircleIcon } from '@phosphor-icons/react'
-import { AuthLayout } from '../../components/Shell'
+import { AuthLayout } from '../../components/AuthLayout'
 import { Logo } from '../../components/Logo'
 import { Alert, Btn, CodeInput, ResendCode, DateField, Details, Field, Progress, Sheet, TextLink } from '../../components/ui'
 import { COMPANY, PEOPLE } from '../../data/people'

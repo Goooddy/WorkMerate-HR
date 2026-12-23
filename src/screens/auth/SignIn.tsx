@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LockIcon, EnvelopeIcon } from '@phosphor-icons/react'
-import { AuthLayout } from '../../components/Shell'
+import { AuthLayout } from '../../components/AuthLayout'
 import { Alert, Btn, Check, CodeInput, Field, ResendCode, TextLink } from '../../components/ui'
 import { ACCOUNTS, DEMO_PASSWORD, PEOPLE } from '../../data/people'
 import { useApp } from '../../store/app'

@@ -1,37 +1,13 @@
-import { MemoDriver } from './screens/memos/MemoDriver'
-import { useEffect, useState, type ReactNode } from 'react'
-import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Suspense, useEffect, useState } from 'react'
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useParams } from 'react-router-dom'
 import { LeaveGuard } from './components/LeaveGuard'
-import type { ReqStatus } from './data/requests'
 import { AppProvider, initialState, useApp } from './store/app'
-import { LiveSync, joinRoom, resetRoom, usePresence } from './store/sync'
-import { APPROVALS } from './data/hod'
+import { LiveSync, joinRoom, resetRoom } from './store/sync'
 import { Toasts } from './components/ui'
 import { SignIn, SignInPaused, TwoFactor, ForgotPassword, ResetSent, NewPassword, PasswordChanged } from './screens/auth/SignIn'
-import { InviteEmail, Welcome, ActivateCode, ActivateDob, ActivatePassword, ActivateWaiting, ActivateReady, ActivateNotApproved } from './screens/auth/Activate'
-import { PrivacyNotice, NoAccess, InactivityGuard, ComingSoon } from './screens/auth/FirstRun'
-import { Home } from './screens/home/Home'
-import { Notifications, NotificationSettings } from './screens/home/Notifications'
-import { employeeRoutes } from './routes'
-import { SearchRoute } from './screens/SearchResults'
-import { FakeApprovers, FakeSeniors, LiveNotes } from './screens/StandIns'
-import { hodRoutes, HodRouting, MySpaceGate } from './screens/hod/routes'
-import { hrRoutes } from './screens/hr/routes'
-import { ContractDriver } from './screens/hr/Contracts'
-import { recRoutes, recHodRoutes, careersRoutes } from './screens/rec/routes'
-import { RecDriver } from './screens/rec/Driver'
-import { payRoutes } from './screens/pay/routes'
-import { portalRoutes } from './portal/routes'
-import { mdRoutes } from './screens/md/routes'
-import { PayDriver } from './screens/pay/Driver'
 import { DocHost } from './docs/Host'
-
-function RequireAuth({ children }: { children: ReactNode }) {
-  const { s } = useApp()
-  const loc = useLocation()
-  if (!s.signedIn) return <Navigate to="/sign-in" replace state={{ from: loc.pathname }} />
-  return <>{children}</>
-}
+import { Background, Pages, PrivacyNotice, warmUp } from './pages'
+import { PageFailed, PageLoading } from './pages/load'
 
 /** Keeps the online flag in step with the device's real connection. */
 function Connectivity() {
@@ -73,56 +49,39 @@ function ScrollTop() {
   return null
 }
 
+/** Sign-in shows first. The rest of what every page needs follows once it has. */
+function useWarmUp() {
+  const { s } = useApp()
+  const [ready, setReady] = useState(s.signedIn)
+  useEffect(() => {
+    const start = () => { warmUp().then(() => setReady(true)) }
+    if (document.readyState === 'complete') { start(); return }
+    window.addEventListener('load', start, { once: true })
+    return () => window.removeEventListener('load', start)
+  }, [])
+  return ready || s.signedIn
+}
+
 function Root() {
+  const ready = useWarmUp()
   return (
       <LiveSync>
         <ScrollTop />
         <LeaveGuard />
         <Connectivity />
-        <FakeApprovers />
-        <FakeSeniors />
-        <LiveNotes />
-        <ContractDriver />
-        <RecDriver />
-        <PayDriver />
-        <MemoDriver />
-        <HodRouting />
-        <InactivityGuard />
+        {ready && <Suspense fallback={null}><Background /></Suspense>}
         <Routes>
           <Route path="/reset" element={<ResetDemo />} />
           <Route path="/room/:name" element={<JoinRoom />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/sign-in/paused" element={<SignInPaused />} />
           <Route path="/sign-in/code" element={<TwoFactor />} />
-          <Route path="/sign-in/privacy" element={<PrivacyNotice />} />
+          <Route path="/sign-in/privacy" element={<PageFailed><Suspense fallback={<PageLoading />}><PrivacyNotice /></Suspense></PageFailed>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/forgot-password/sent" element={<ResetSent />} />
           <Route path="/forgot-password/new" element={<NewPassword />} />
           <Route path="/forgot-password/done" element={<PasswordChanged />} />
-          <Route path="/invite" element={<InviteEmail />} />
-          <Route path="/invite/:who" element={<InviteEmail />} />
-          <Route path="/activate" element={<Welcome />} />
-          <Route path="/activate/code" element={<ActivateCode />} />
-          <Route path="/activate/dob" element={<ActivateDob />} />
-          <Route path="/activate/password" element={<ActivatePassword />} />
-          <Route path="/activate/waiting" element={<ActivateWaiting />} />
-          <Route path="/activate/ready" element={<ActivateReady />} />
-          <Route path="/activate/not-approved" element={<ActivateNotApproved />} />
-          {careersRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
-          <Route path="/" element={<RequireAuth><MySpaceGate path="/"><Home /></MySpaceGate></RequireAuth>} />
-          {hodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {hrRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {recHodRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {recRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {payRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {mdRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          {portalRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth>{r.element}</RequireAuth>} />)}
-          <Route path="/search" element={<RequireAuth><SearchRoute /></RequireAuth>} />
-          <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
-          <Route path="/notifications/settings" element={<RequireAuth><NotificationSettings /></RequireAuth>} />
-          <Route path="/no-access" element={<RequireAuth><NoAccess /></RequireAuth>} />
-          {employeeRoutes.map((r) => <Route key={r.path} path={r.path} element={<RequireAuth><MySpaceGate path={r.path}>{r.element}</MySpaceGate></RequireAuth>} />)}
-          <Route path="*" element={<RequireAuth><ComingSoon title="Not built yet" /></RequireAuth>} />
+          <Route path="*" element={<Pages />} />
         </Routes>
         <DocHost />
         <Toasts />

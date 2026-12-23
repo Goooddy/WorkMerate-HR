@@ -1,6 +1,6 @@
 import { usePresence, usePresenceKnown } from '../../store/sync'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, CheckIcon, FileTextIcon, DownloadSimpleIcon, XIcon, InfoIcon } from '@phosphor-icons/react'
 import { Alert, Btn, Check, DateField, Details, Field, Progress, RadioCards, Select, TextLink, cx } from '../../components/ui'
 import { ContactHrSheet } from '../auth/Activate'
@@ -116,7 +116,7 @@ export function OnboardingStart() {
       </CareersLayout>
     )
   }
-  if (o.sent) { nav('/onboarding/sent', { replace: true }); return null }
+  if (o.sent) return <Navigate to="/onboarding/sent" replace />
   if (o.done > 0) {
     const next = Math.min(o.done + 1, 8)
     return (
@@ -397,7 +397,7 @@ export function OnboardingSent() {
     const t = setTimeout(() => { save({ sent: 'returned' }); toast({ text: 'HR has returned one item for correction: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
     return () => clearTimeout(t)
   })
-  if (!o.sent) { nav('/onboarding', { replace: true }); return null }
+  if (!o.sent) return <Navigate to="/onboarding" replace />
   return (
     <CareersLayout>
       <div className="hero" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
