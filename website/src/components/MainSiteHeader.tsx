@@ -41,7 +41,7 @@ export function MainSiteHeader() {
       if (e.key === 'Escape' && open) box.current?.querySelector<HTMLElement>('nav:not([hidden]) [aria-expanded="true"]')?.focus()
     }}>
       <div className="wrap flex h-[72px] items-center gap-4 lg:h-[92px]">
-        <a href={parent('/')} className="mr-auto shrink-0 rounded-sm min-[1360px]:mr-2"><Logo kind="parent" alt="WorkMerate home" className="h-[22px] w-auto lg:h-[25px]" /></a>
+        <A href={parent('/')} className="mr-auto shrink-0 rounded-sm min-[1360px]:mr-2"><Logo kind="parent" alt="WorkMerate home" className="h-[22px] w-auto lg:h-[25px]" /></A>
         <nav aria-label="Main site" className="mr-auto hidden items-center min-[1360px]:flex">
           {items.map(i => i.menu ? (
             <div key={i.label} className="relative">
@@ -50,10 +50,10 @@ export function MainSiteHeader() {
               </button>
               {open === i.label && <div className="absolute top-[calc(100%+12px)] left-0">{panel(i, false)}</div>}
             </div>
-          ) : <a key={i.label} href={i.href} className="rounded-sm px-3 py-2 text-[15px] font-medium whitespace-nowrap hover:text-green">{i.label}</a>)}
+          ) : <A key={i.label} href={i.href!} className="rounded-sm px-3 py-2 text-[15px] font-medium whitespace-nowrap hover:text-green">{i.label}</A>)}
         </nav>
-        <a href={parent('/login')} className="hidden rounded-sm px-3 py-2 text-[15px] font-medium hover:text-green min-[1360px]:block">Login</a>
-        <a href={parent('/contact-us')} className={buttonClass('primary', 'header', 'whitespace-nowrap max-sm:hidden')}>Request Demo</a>
+        <A href={parent('/login')} className="hidden rounded-sm px-3 py-2 text-[15px] font-medium hover:text-green min-[1360px]:block">Login</A>
+        <A href={parent('/contact-us')} className={buttonClass('primary', 'header', 'whitespace-nowrap max-sm:hidden')}>Request Demo</A>
         <button type="button" aria-expanded={menu} aria-label={menu ? 'Close main site menu' : 'Open main site menu'} onClick={() => { setMenu(!menu); setOpen(undefined) }} className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-stone min-[1360px]:hidden">{menu ? <X aria-hidden /> : <Menu aria-hidden />}</button>
       </div>
       {menu && (
@@ -63,9 +63,9 @@ export function MainSiteHeader() {
               <button type="button" aria-expanded={open === i.label} onClick={() => toggle(i.label)} className="flex min-h-12 w-full items-center justify-between font-medium hover:text-green">{i.label}<ChevronDown aria-hidden size={20} className={cx('transition-transform', open === i.label && 'rotate-180')} /></button>
               {open === i.label && panel(i, true)}
             </div>
-          ) : <a key={i.label} href={i.href} className="flex min-h-12 items-center font-medium hover:text-green">{i.label}</a>)}
-          <a href={parent('/login')} className="flex min-h-12 items-center font-medium hover:text-green">Login</a>
-          <a href={parent('/contact-us')} className={buttonClass('primary', 'card', 'my-2 sm:hidden')}>Request Demo</a>
+          ) : <A key={i.label} href={i.href!} className="flex min-h-12 items-center font-medium hover:text-green">{i.label}</A>)}
+          <A href={parent('/login')} className="flex min-h-12 items-center font-medium hover:text-green">Login</A>
+          <A href={parent('/contact-us')} className={buttonClass('primary', 'card', 'my-2 sm:hidden')}>Request Demo</A>
         </nav>
       )}
     </header>

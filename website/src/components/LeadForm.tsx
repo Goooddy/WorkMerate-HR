@@ -6,7 +6,7 @@ import { needs, sectorOptions, staffSizes, states, systems, versions, type DemoK
 import { isEmail, isNigerianPhone } from '@/lib/form-rules'
 import { sourcePage } from '@/lib/last-page'
 import { Select } from './Select'
-import { buttonClass, cx } from './ui'
+import { A, buttonClass, cx } from './ui'
 
 const filled = (v: string) => v.trim() !== ''
 const rules = {
@@ -127,7 +127,7 @@ export function LeadForm({ kind, fail }: { kind: DemoKind; fail: boolean }) {
             <input type="checkbox" {...props('consent')} value="yes" checked={!!values.consent} onChange={e => change('consent', e.target.checked ? 'yes' : '')} className={cx('peer size-6 appearance-none rounded border bg-white', errors.consent ? 'border-bad' : 'border-green')} />
             <Check aria-hidden size={16} className="pointer-events-none absolute top-1 left-1 hidden text-green peer-checked:block" />
           </span>
-          <span>I agree that WorkMerate may contact me about this request and process my details under the <a href={parent('/privacy')} target="_blank" rel="noopener" className="rounded-sm text-green underline underline-offset-2">Privacy Policy</a>. *</span>
+          <span>I agree that WorkMerate may contact me about this request and process my details under the <A href={parent('/privacy')} target="_blank" rel="noopener" className="rounded-sm text-green underline underline-offset-2">Privacy Policy</A>. *</span>
         </label>
         <div className="pl-9">{error('consent')}</div>
       </div>

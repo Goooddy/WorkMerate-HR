@@ -28,14 +28,14 @@ function GlobalBar() {
   const close = useCallback(() => setOpen(false), [])
   const { box, button } = useDismiss<HTMLDivElement>(open, close)
   return (
-    <div className="relative z-50 hidden bg-stone lg:block">
+    <div className="relative z-50 hidden bg-lime-strip lg:block">
       <nav aria-label="WorkMerate" className="wrap flex h-10 items-center justify-between">
-        <a href={parent('/')} className="rounded-sm"><Logo kind="parent" alt="WorkMerate home" className="h-4 w-auto" /></a>
+        <A href={parent('/')} className="rounded-sm"><Logo kind="parent" alt="WorkMerate home" className="h-4 w-auto" /></A>
         <div ref={box} className="relative flex items-center gap-6 text-[13px] leading-[18px] font-medium">
           <button ref={button} type="button" aria-expanded={open} aria-controls="all-products" onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 rounded-sm py-1 hover:text-green">
             All products <ChevronDown aria-hidden size={14} className={cx('transition-transform', open && 'rotate-180')} />
           </button>
-          <a href={parent('/contact-us')} className="rounded-sm py-1 hover:text-green">Contact us</a>
+          <A href={parent('/contact-us')} className="rounded-sm py-1 hover:text-green">Contact us</A>
           <div id="all-products" hidden={!open} className="absolute top-[34px] right-0"><ProductsPanel onPick={close} /></div>
         </div>
       </nav>
@@ -92,12 +92,12 @@ export function ProductHeader({ product = hr }: { product?: HeaderProduct }) {
               {product.links.map(l => <A key={l.href} href={l.href} onClick={close} aria-current={path === l.href ? 'page' : undefined} className={cx(row, path === l.href && 'font-semibold text-green')}>{l.label}</A>)}
               <a href={product.signIn} target="_blank" rel="noopener" onClick={close} className={row}>Sign in</a>
               <hr className="border-line" />
-              <a href={parent('/')} onClick={close} className={row}>WorkMerate home</a>
+              <A href={parent('/')} onClick={close} className={row}>WorkMerate home</A>
               <button type="button" aria-expanded={products} aria-controls="mobile-products" onClick={() => setProducts(!products)} className={row}>
                 All products <ChevronDown aria-hidden size={20} className={cx('transition-transform', products && 'rotate-180')} />
               </button>
               <div id="mobile-products" hidden={!products}><ProductsPanel flat onPick={close} /></div>
-              <a href={parent('/contact-us')} onClick={close} className={row}>Contact us</a>
+              <A href={parent('/contact-us')} onClick={close} className={row}>Contact us</A>
             </nav>
           </div>
         )}

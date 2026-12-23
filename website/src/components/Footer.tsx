@@ -10,24 +10,24 @@ export function Footer() {
       <div className="wrap flex flex-col py-8 lg:py-16">
         <div className="contents gap-6 lg:flex lg:justify-between">
           <div className="order-2 max-lg:mt-6 max-lg:border-t max-lg:border-[#a3a3a3] max-lg:pt-6 max-lg:text-center lg:w-[246px]">
-            <a href={parent('/')} className="inline-block rounded-sm text-left">
+            <A href={parent('/')} className="inline-block rounded-sm text-left">
               <Logo kind="parent" alt="WorkMerate home" className="h-7 w-auto" />
               <span className="mt-2 block text-xl leading-6">Smart. Secure. Simplified.</span>
-            </a>
+            </A>
             <dl className="t-small mt-5 grid gap-1">
               {support.map(s => (
                 <div key={s.label}>
                   <dt className="leading-5 font-semibold">{s.label}</dt>
-                  <dd className="text-muted">{s.lines.map((l, i) => <span key={l.href}>{i > 0 && '; '}<a href={l.href} className="hover:text-green hover:underline">{l.text}</a></span>)}</dd>
+                  <dd className="text-muted">{s.lines.map((l, i) => <span key={l.href}>{i > 0 && '; '}<A href={l.href} className="hover:text-green hover:underline">{l.text}</A></span>)}</dd>
                 </div>
               ))}
             </dl>
             <ul className="mt-5 flex gap-2 max-lg:justify-center">
               {social.filter(s => s.href).map(s => (
                 <li key={s.name}>
-                  <a href={s.href} target="_blank" rel="noopener" aria-label={`WorkMerate on ${s.name}`} className="flex size-6 items-center justify-center rounded-sm hover:text-green">
+                  <A href={s.href!} target="_blank" rel="noopener" aria-label={`WorkMerate on ${s.name}`} className="flex size-6 items-center justify-center rounded-sm hover:text-green">
                     <svg aria-hidden width="24" height="24" viewBox="0 0 24 24"><path fillRule="evenodd" fill="currentColor" d={s.path} /></svg>
-                  </a>
+                  </A>
                 </li>
               ))}
             </ul>

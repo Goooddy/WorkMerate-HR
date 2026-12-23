@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { ArrowRight, type LucideIcon } from 'lucide-react'
-import { HR, PRODUCT, parent } from '@/config'
+import { HR, PRODUCT, isClosed, parent } from '@/config'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-/** Internal pages use the router. Everything else is a plain link in the same tab. */
+/** Internal pages use the router. Everything else is a plain link in the same tab. In the demo, links outside the route show but open nothing. */
 export function A({ href, children, ...rest }: React.ComponentProps<'a'> & { href: string }) {
+  if (isClosed(href)) return <a role="link" aria-disabled="true" title="Not part of this demo" aria-label={rest['aria-label']} className={cx(rest.className, 'cursor-default')}>{children}</a>
   return href.startsWith('/') ? <Link href={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>
 }
 

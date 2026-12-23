@@ -13,6 +13,7 @@ npm run build && npm run typecheck && npm run lint
 
 | Page | Address |
 | --- | --- |
+| Demo copy of the WorkMerate homepage | `/` |
 | Overview | `/products/hr` |
 | Features | `/products/hr/features` |
 | Compliance | `/products/hr/compliance` |
@@ -24,6 +25,12 @@ Add `?simulate=failure` to the demo page to see what happens when a request can'
 
 Addresses and switches are in `src/config.ts`. Wording is in `src/content/`. The parent site's menus are in `src/content/parent-site.ts`.
 
+## Demo mode
+
+`DEMO` in `src/config.ts` is `true`, so one link shows the whole route: `/` (a copy of the WorkMerate homepage with the new header and footer), then **Products**, **WorkMerate HR**, **Sign in** and the platform. The WorkMerate logo returns to `/`. Every other link shows but opens nothing.
+
+Set `DEMO` to `false` for launch. Links to workmeraterp.com.ng, phone, email and social links work again, and `/` opens the product. The homepage copy (`src/app/page.tsx`, `src/content/home.ts`, `public/home/`) can then be deleted.
+
 ## How it joins workmeraterp.com.ng
 
 - The slim bar on top goes to the parent home page, its contact page and the list of products. On a phone the same links are in the menu.
@@ -33,6 +40,7 @@ Addresses and switches are in `src/config.ts`. Wording is in `src/content/`. The
 
 ## To do before launch
 
+- [ ] Set `DEMO` to `false`.
 - [ ] Connect the demo form (`src/components/LeadForm.tsx`). **It only acts out sending. Nothing reaches sales.**
 - [ ] Connect the newsletter box (`src/components/Newsletter.tsx`). It tells visitors that sign-up isn't open.
 - [ ] Set the real letter-check address (`VERIFY_URL`). It uses the platform prototype for now. **Sign in** (`SIGN_IN_URL`) opens the platform's sign-in page; change it if the platform moves.

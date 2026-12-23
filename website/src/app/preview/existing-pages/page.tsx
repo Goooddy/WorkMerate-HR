@@ -16,8 +16,8 @@ export default function ExistingPages() {
     <main className="pb-24">
       <div className="wrap pt-10">
         <h1 className="t-h1">Changes to the WorkMerate site</h1>
-        <p className="t-l mt-2 max-w-[760px] text-muted">These four changes belong on workmeraterp.com.ng. Open each menu to try it: every link goes to the real page.</p>
-        <ArrowLink href={HR} className="mt-3">Back to WorkMerate HR</ArrowLink>
+        <p className="t-l mt-2 max-w-[760px] text-muted">These four changes belong on workmeraterp.com.ng. Open each menu to try it. In the demo, only the WorkMerate HR links open.</p>
+        <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2"><ArrowLink href="/">See the demo homepage</ArrowLink><ArrowLink href={HR}>Back to WorkMerate HR</ArrowLink></p>
       </div>
       <Part title="Homepage (/) and main header · announcement bar, Products menu and Pricing menu" note="The header changes on every page. The announcement bar shows on the homepage for the launch period, and visitors can dismiss it.">
         <div className="min-h-[560px] border-y border-line bg-stone"><AnnouncementBar /><MainSiteHeader /></div>
