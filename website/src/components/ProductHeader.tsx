@@ -80,15 +80,15 @@ export function ProductHeader({ product = hr }: { product?: HeaderProduct }) {
           </nav>
           <div className="flex items-center gap-3">
             <a href={product.signIn} target="_blank" rel="noopener" className={buttonClass('secondary', 'header', 'max-lg:hidden')}>Sign in</a>
-            <A href={product.demo} className={buttonClass('primary', 'header', 'whitespace-nowrap')}>Book a demo</A>
+            <A href={product.demo} className={buttonClass('primary', 'header', 'whitespace-nowrap max-lg:py-2 max-lg:text-base max-[350px]:px-2.5 max-[350px]:text-sm')}>Book a demo</A>
             <button ref={button} type="button" aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => (menu ? close() : setMenu(true))} className="flex size-11 items-center justify-center rounded-lg bg-stone lg:hidden">
               {menu ? <X aria-hidden size={24} /> : <Menu aria-hidden size={24} />}
             </button>
           </div>
         </div>
         {menu && (
-          <div id="mobile-menu" className="absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-white lg:hidden">
-            <nav aria-label="Menu" className="wrap py-2">
+          <div id="mobile-menu" className="absolute inset-x-0 top-[calc(100%+1px)] h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain bg-white lg:hidden">
+            <nav aria-label="Menu" className="wrap pt-2.5 pb-2">
               {product.links.map(l => <A key={l.href} href={l.href} onClick={close} aria-current={path === l.href ? 'page' : undefined} className={cx(row, path === l.href && 'font-semibold text-green')}>{l.label}</A>)}
               <a href={product.signIn} target="_blank" rel="noopener" onClick={close} className={row}>Sign in</a>
               <hr className="border-line" />

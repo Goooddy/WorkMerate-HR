@@ -1,5 +1,5 @@
 import { footerColumns, social, support } from '@/content/parent-site'
-import { parent } from '@/config'
+import { DEMO, parent } from '@/config'
 import { Newsletter } from './Newsletter'
 import { A, Logo, cx } from './ui'
 
@@ -14,7 +14,7 @@ export function Footer() {
               <Logo kind="parent" alt="WorkMerate home" className="h-7 w-auto" />
               <span className="mt-2 block text-xl leading-6">Smart. Secure. Simplified.</span>
             </A>
-            <dl className="t-small mt-5 grid gap-1">
+            <dl className="t-small mt-4 lg:mt-5 grid gap-1">
               {support.map(s => (
                 <div key={s.label}>
                   <dt className="leading-5 font-semibold">{s.label}</dt>
@@ -22,10 +22,10 @@ export function Footer() {
                 </div>
               ))}
             </dl>
-            <ul className="mt-5 flex gap-2 max-lg:justify-center">
-              {social.filter(s => s.href).map(s => (
+            <ul className="mt-4 flex gap-2 lg:mt-5 max-lg:justify-center">
+              {social.filter(s => s.href || DEMO).map(s => (
                 <li key={s.name}>
-                  <A href={s.href!} target="_blank" rel="noopener" aria-label={`WorkMerate on ${s.name}`} className="flex size-6 items-center justify-center rounded-sm hover:text-green">
+                  <A href={s.href ?? ''} target="_blank" rel="noopener" aria-label={`WorkMerate on ${s.name}`} className="flex size-6 items-center justify-center rounded-sm hover:text-green">
                     <svg aria-hidden width="24" height="24" viewBox="0 0 24 24"><path fillRule="evenodd" fill="currentColor" d={s.path} /></svg>
                   </A>
                 </li>
@@ -35,9 +35,9 @@ export function Footer() {
           <nav aria-label="Footer" className="order-1 grid grid-cols-2 gap-x-6 gap-y-6 sm:max-lg:grid-cols-3 lg:order-3 lg:flex-1 lg:grid-cols-5">
             {footerColumns.map((c, i) => (
               <div key={c.title} className={cx(i === 0 && 'max-sm:col-span-2')}>
-                <h2 className="t-h5">{c.title}</h2>
+                <h2 className={cx('t-h5', i === 0 && 'max-sm:text-base max-sm:leading-[22px]')}>{c.title}</h2>
                 <ul className="mt-2 grid gap-2">
-                  {c.links.map(l => <li key={l.label}><A href={l.href} className="t-l block text-ink/80 hover:text-green hover:underline">{l.label}</A></li>)}
+                  {c.links.map(l => <li key={l.label}><A href={l.href} className={cx('t-l block text-ink/80', i === 0 && 'max-sm:text-base max-sm:leading-6', 'hover:text-green hover:underline')}>{l.label}</A></li>)}
                 </ul>
               </div>
             ))}
