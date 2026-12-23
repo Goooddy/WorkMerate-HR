@@ -3,6 +3,8 @@ import type { NextConfig } from 'next'
 import { DEMO } from './src/config'
 
 const config: NextConfig = {
+  // Styles travel inside the page, so it can show after one trip to the server instead of two.
+  experimental: { inlineCss: true },
   // The repo root holds the app prototype with its own lockfile, so pin the root here.
   turbopack: { root: path.resolve(__dirname) },
   // "/" belongs to the parent site. In the demo it is a copy of that homepage; otherwise it opens the product.
