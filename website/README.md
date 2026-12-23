@@ -41,6 +41,7 @@ Set `DEMO` to `false` for launch. Links to workmeraterp.com.ng, phone, email and
 ## To do before launch
 
 - [ ] Set `DEMO` to `false`.
+- [ ] Set the agreed annual discount (`ANNUAL_DISCOUNT` in `src/content/pricing.ts`). 5% is a placeholder. The prices, calculator and wording follow it.
 - [ ] Connect the demo form (`src/components/LeadForm.tsx`). **It only acts out sending. Nothing reaches sales.**
 - [ ] Connect the newsletter box (`src/components/Newsletter.tsx`). It tells visitors that sign-up isn't open.
 - [ ] Set the real letter-check address (`VERIFY_URL`). It uses the platform prototype for now. **Sign in** (`SIGN_IN_URL`) opens the platform's sign-in page; change it if the platform moves.

@@ -2,6 +2,8 @@ import { BookOpen, Plug, Plus, Users } from 'lucide-react'
 import { HR, parent } from '@/config'
 
 export const MIN_STAFF = 30
+/** TODO: placeholder for the demo, until the real annual discount is agreed. Percent off 12 months when paid once a year. Every price and sentence follows it. */
+export const ANNUAL_DISCOUNT = 5
 export type Plan = { name: string; bestFor: string; price?: number; button: { label: string; href: string }; recommended?: boolean; plus?: string; included: string[]; soon?: string[] }
 
 const demo = { label: 'Book a demo', href: `${HR}/demo` }
@@ -32,9 +34,9 @@ export const extras = [
   { icon: Users, title: 'Consultants and accountants', text: 'Refer clients or resell WorkMerate HR and earn commission. Talk to us.' },
 ]
 export const faqs = [
-  { q: 'How is the price worked out?', a: 'Per active employee on your payroll, per month. Every plan has a 30-employee minimum.' },
+  { q: 'How is the price worked out?', a: 'Per active employee on your payroll, per month or per year. Every plan has a 30-employee minimum.' },
   { q: 'Is there a setup fee?', a: 'Yes, a one-time implementation fee that depends on your plan, your size and how much data we move across.' },
-  { q: 'Can we pay yearly?', a: 'Yes. Annual prepayment comes with a discount.' },
+  { q: 'Can we pay yearly?', a: `Yes. Pay for 12 months at once and get ${ANNUAL_DISCOUNT}% off. Choose Annual at the top of this page to see the prices.` },
   { q: 'Do we need WorkMerate ERP?', a: 'No. WorkMerate HR works on its own and exports payroll journals for QuickBooks, Sage or Xero. If you use WorkMerate ERP, journals post to your accounts automatically.' },
   { q: 'Where is our data stored?', a: 'In a Nigerian data centre, in a separate database for your organisation.' },
   { q: 'Can we move up a plan later?', a: 'Yes. Features outside your plan show as locked in the app, with a way to upgrade.' },

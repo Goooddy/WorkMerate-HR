@@ -1,19 +1,25 @@
 'use client'
-import { useState } from 'react'
+import { createContext, use, useState } from 'react'
 import { Check, Clock, Plus, X } from 'lucide-react'
-import { faqs, plans, type Plan } from '@/content/pricing'
-import { cost } from '@/lib/cost'
+import { ANNUAL_DISCOUNT, faqs, plans, type Plan } from '@/content/pricing'
+import { cost, naira, yearOf } from '@/lib/cost'
 import { Select } from './Select'
 import { Button, Tag, cx } from './ui'
 
-/** Only the selected state changes. Prices stay the same, because no discount figure is confirmed. */
-export function BillingToggle() {
+const Billing = createContext<{ annual: boolean; setAnnual: (annual: boolean) => void }>({ annual: false, setAnnual: () => {} })
+/** Holds the Monthly or Annual choice for the whole page, so the plans and the calculator change together. */
+export function BillingProvider({ children }: { children: React.ReactNode }) {
   const [annual, setAnnual] = useState(false)
+  return <Billing value={{ annual, setAnnual }}>{children}</Billing>
+}
+
+export function BillingToggle() {
+  const { annual, setAnnual } = use(Billing)
   return (
     <div role="group" aria-label="How you pay" className="inline-flex max-w-full gap-1 rounded-xl bg-white p-1">
       {[false, true].map(a => (
         <button key={String(a)} type="button" aria-pressed={annual === a} onClick={() => setAnnual(a)} className={cx('t-button rounded-lg px-3 py-2 sm:px-4', annual === a ? 'bg-green text-white' : 'hover:text-green')}>
-          {a ? 'Annual · Discount available' : 'Monthly'}
+          {a ? `Annual · Save ${ANNUAL_DISCOUNT}%` : 'Monthly'}
         </button>
       ))}
     </div>
@@ -21,6 +27,8 @@ export function BillingToggle() {
 }
 
 export function PlanCard({ plan }: { plan: Plan }) {
+  const { annual } = use(Billing)
+  const year = plan.price && yearOf(plan.price)
   return (
     <div className={cx('flex h-full flex-col overflow-hidden rounded-2xl border bg-white', plan.recommended ? 'border-green' : 'border-[#8f8c93]')}>
       {plan.recommended && <p className="t-small bg-green py-2.5 text-center text-white">Recommended</p>}
@@ -29,8 +37,9 @@ export function PlanCard({ plan }: { plan: Plan }) {
           <h2 className="t-h3">{plan.name}</h2>
           <p className="t-m mt-1 text-muted">{plan.bestFor}</p>
         </div>
-        <p className="t-h1 mt-3 text-green xl:mt-8">{plan.price ? `₦${plan.price.toLocaleString('en-NG')}` : 'Quoted'}</p>
-        <p className="t-small">{plan.price ? 'per active employee per month' : 'per contract'}</p>
+        <p className="t-h1 mt-3 text-green xl:mt-8">{plan.price && year ? naira(annual ? year.due : plan.price) : 'Quoted'}</p>
+        <p className="t-small">{plan.price ? `per active employee per ${annual ? 'year' : 'month'}` : 'per contract'}</p>
+        {annual && <p className={cx('t-small text-muted', !year && 'max-xl:hidden')}>{year ? `${naira(year.full)} for 12 months, less ${ANNUAL_DISCOUNT}%` : <>&nbsp;</>}</p>}
         <Button href={plan.button.href} variant={plan.recommended ? 'primary' : 'secondary'} size="card" className="mt-4">{plan.button.label}</Button>
         <h3 className="t-h5 mt-6">What’s included</h3>
         {plan.plus && <p className="t-m mt-3">{plan.plus}</p>}
@@ -53,6 +62,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
 const priced = plans.filter(p => p.price)
 const input = 'h-[54px] w-full rounded-lg bg-stone px-4 text-base'
 export function CostCalculator() {
+  const { annual } = use(Billing)
   const [staff, setStaff] = useState('200')
   const [plan, setPlan] = useState('Compliance')
   const result = cost(staff, priced.find(p => p.name === plan)!.price!)
@@ -69,9 +79,9 @@ export function CostCalculator() {
         <Select id="calc-plan" value={plan} onChange={e => setPlan(e.target.value)} className={input}>{priced.map(p => <option key={p.name}>{p.name}</option>)}</Select>
       </div>
       <div aria-live="polite" aria-atomic className="rounded-lg bg-lime px-6 py-5 sm:max-lg:col-span-2">
-        <p className="t-h6">Monthly cost</p>
-        <p className="t-h1 mt-1 tabular-nums">{result?.monthly ?? '–'}</p>
-        <p className="t-l mt-1">{result?.yearly ?? '–'} a year</p>
+        <p className="t-h6">{annual ? 'Annual cost' : 'Monthly cost'}</p>
+        <p className="t-h1 mt-1 tabular-nums">{(annual ? result?.annual : result?.monthly) ?? '–'}</p>
+        <p className="t-l mt-1">{annual ? `${result?.yearly ?? '–'} for 12 months, less ${ANNUAL_DISCOUNT}%` : `${result?.yearly ?? '–'} a year`}</p>
       </div>
     </div>
   )
