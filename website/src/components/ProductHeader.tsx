@@ -28,7 +28,7 @@ function GlobalBar() {
   const close = useCallback(() => setOpen(false), [])
   const { box, button } = useDismiss<HTMLDivElement>(open, close)
   return (
-    <div className="relative z-50 hidden bg-lime-strip lg:block">
+    <div className="relative z-50 hidden bg-lime lg:block">
       <nav aria-label="WorkMerate" className="wrap flex h-10 items-center justify-between">
         <A href={parent('/')} className="rounded-sm"><Logo kind="parent" alt="WorkMerate home" className="h-4 w-auto" /></A>
         <div ref={box} className="relative flex items-center gap-6 text-[13px] leading-[18px] font-medium">
