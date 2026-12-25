@@ -207,7 +207,7 @@ export const REJECT_REASONS = [
   { value: 'Withdrew', label: 'Withdrew', sub: 'The candidate asked to stop' },
   { value: 'Something else', label: 'Something else', sub: 'Write it in the note' },
 ]
-export const REJECT_MESSAGE = 'Thank you for applying for Sales officer at McGeorge Consulting. We won’t take your application further this time. We’ll keep your details for 6 months, as you agreed.'
+export const REJECT_MESSAGE = 'Thank you for applying for Sales officer at McGeorge Consulting, and for the time you put in. This was a difficult decision, and we won’t be going further with your application for this job. We’ll keep your details for 6 months, as you agreed, and reach out when a job that suits you opens.'
 
 export const SOURCES = [
   { value: 'Walked in to the Kano office', label: 'Walked in to the Kano office' },
@@ -275,7 +275,12 @@ export const PLACES = [
   { value: 'Lagos HQ', label: 'Lagos HQ', sub: 'Head office' },
 ]
 export const LENGTHS = ['30 minutes', '45 minutes', '1 hour'].map((x) => ({ value: x, label: x }))
-export const JOY = { reason: 'I’m travelling from Kaduna this morning and the road is slow.', keep: 'Sorry, the panel leaves Kano at 15:00. Please come at 13:00 as planned, or tell us if you can’t make it at all.' }
+/** People who can ask for another interview time from their application page (Joy is in Figma; Khadija follows the same steps). */
+export type Mover = 'joy' | 'khadija'
+export const MOVES: Record<Mover, { name: string; first: string; row: string; booked: string; asked: string; reason: string; keep: string }> = {
+  joy: { name: 'Joy Eke', first: 'Joy', row: 'Sales rep, PZ Cussons', booked: '13:00', asked: '07:55', reason: 'I’m travelling from Kaduna this morning and the road is slow.', keep: 'Sorry, the panel leaves Kano at 15:00. Please come at 13:00 as planned, or tell us if you can’t make it at all.' },
+  khadija: { name: 'Khadija Umar', first: 'Khadija', row: 'Van sales rep, Nigerian Bottling Company', booked: '09:00', asked: '07:40', reason: 'My delivery round finishes at noon that day.', keep: 'Sorry, we can’t move your interview. Please come at 09:00 as planned, or tell us if you can’t make it at all.' },
+}
 
 export const SCORES = [
   { id: 'khadija', name: 'Khadija Umar', avg: '4.6', votes: 'Hire, Hire, Hire', why: 'strongest on Kano markets and Hausa' },

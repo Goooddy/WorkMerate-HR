@@ -1,7 +1,8 @@
 // The careers pages and the document verifier load on their own: visitors never need the staff screens.
-import { AcceptOffer, CandidateOffer, CareersHub, CareersJob, DeclineOffer, JoyMove, JoyStatus, VerifyDoc } from './Careers'
+import { AcceptOffer, CandidateOffer, CareersHub, CareersJob, DeclineOffer, VerifyDoc } from './Careers'
 import { CareersApply, CareersSent } from './Apply'
-import { AccountInvite, KhadijaStatus, OfferLetter, PoolQuestion, TrackSent, TrackStart } from './Candidate'
+import { AccountInvite, OfferLetter, PoolQuestion, TrackSent, TrackStart } from './Candidate'
+import { MovePage, StatusPage } from './Status'
 import { SharedPack, VerifyStart } from './Verify'
 
 /** The candidate's careers pages and the verifier: no sign-in (X4, V1 · 05). */
@@ -13,14 +14,15 @@ export const careersRoutes = [
   { path: '/careers/jobs/029', element: <CareersJob job="029" /> },
   { path: '/careers/jobs/029/apply', element: <CareersApply job="029" /> },
   { path: '/careers/jobs/029/sent', element: <CareersSent job="029" /> },
-  { path: '/careers/status/joy', element: <JoyStatus /> },
-  { path: '/careers/status/joy/move', element: <JoyMove /> },
+  { path: '/careers/status/joy', element: <StatusPage key="joy" who="joy" /> },
+  { path: '/careers/status/joy/move', element: <MovePage key="joy" who="joy" /> },
   { path: '/careers/offer/:who', element: <CandidateOffer /> },
   { path: '/careers/offer/:who/accept', element: <AcceptOffer /> },
   { path: '/careers/offer/:who/decline', element: <DeclineOffer /> },
   { path: '/careers/track', element: <TrackStart /> },
   { path: '/careers/track/sent', element: <TrackSent /> },
-  { path: '/careers/status/khadija', element: <KhadijaStatus /> },
+  { path: '/careers/status/khadija', element: <StatusPage key="khadija" who="khadija" /> },
+  { path: '/careers/status/khadija/move', element: <MovePage key="khadija" who="khadija" /> },
   { path: '/careers/status/ibrahim', element: <PoolQuestion /> },
   { path: '/careers/offer/:who/letter', element: <OfferLetter /> },
   { path: '/careers/offer/:who/account', element: <AccountInvite /> },

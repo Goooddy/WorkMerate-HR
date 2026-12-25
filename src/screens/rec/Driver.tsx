@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
-import { FUNKE_BACK, HIRE_WHY, MD_REASON, NGOZI_BACK, NGOZI_MINUTE, SWAP_WHY } from '../../data/rec'
+import { FUNKE_BACK, HIRE_WHY, MOVES, MD_REASON, NGOZI_BACK, NGOZI_MINUTE, SWAP_WHY } from '../../data/rec'
 import { REC_DECIDE_AFTER, TERMS, DEFAULT_OUT, type Hire, type HireDec, type Offer, type Shortlist, type ShortlistDec } from './story'
 import { rget } from './state'
 
@@ -108,10 +108,10 @@ export function RecDriver() {
   const prevWho = useRef('')
   useEffect(() => {
     const f = s.flags
-    const keys = ['shortlistDec', 'hireDec', 'offer:khadija', 'offer:aminu', 'shortlist', 'hire', 'scoresIn', 'test:hadiza']
+    const keys = ['joy', 'khadija', 'shortlistDec', 'hireDec', 'offer:khadija', 'offer:aminu', 'shortlist', 'hire', 'scoresIn', 'test:hadiza']
     const snap = Object.fromEntries(keys.map((k) => {
       const v = f['rec:' + k] as { status?: string; stage?: string; round?: number } | undefined
-      return [k, typeof v === 'number' ? String(v) : v ? `${v.status ?? v.stage ?? 'x'}:${v.round ?? ''}` : '']
+      return [k, typeof v === 'number' || typeof v === 'string' ? String(v) : v ? `${v.status ?? v.stage ?? 'x'}:${v.round ?? ''}` : '']
     }))
     const was = prev.current
     prev.current = snap
@@ -123,6 +123,7 @@ export function RecDriver() {
     const say = (text: string, to: string) => toastRef.current({ text, action: { label: 'View', onClick: () => navRef.current(to) } })
     if (s.persona === 'tolulope') {
       if (snap['test:hadiza'].startsWith('done') && was['test:hadiza'].startsWith('sent')) say('Hadiza Bello finished her test: 16 of 20 (80%).', '/rec/candidates/hadiza/test')
+      for (const who of ['joy', 'khadija'] as const) if (snap[who] === 'asked' && was[who] !== 'asked') say(`${MOVES[who].name} asked for another interview time.`, `/rec/interviews/${who}`)
       if (snap.scoresIn === '15' && was.scoresIn === '13') say('Musa Bello sent his scorecards. All 15 are in.', '/rec/interviews/scores')
       if (snap.shortlistDec && snap.shortlistDec !== was.shortlistDec) say(snap.shortlistDec.startsWith('swapped') ? 'Ngozi Eze agreed the shortlist, with one change.' : 'Ngozi Eze agreed the shortlist.', '/rec/interviews/schedule')
       if (snap.hireDec && snap.hireDec !== was.hireDec) say(snap.hireDec.startsWith('agreed') ? 'Ngozi Eze agreed the hire choice. You can prepare the offers.' : 'Ngozi Eze asked for changes to the hire choice.', '/rec/interviews/hire/sent')

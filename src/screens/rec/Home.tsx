@@ -8,7 +8,7 @@ import {
 import { Page, useSwitchSpace } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Kpi, Row, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { REC_MY } from '../../data/rec'
+import { MOVES, REC_MY } from '../../data/rec'
 import { greeting } from '../home/Home'
 import { useRec } from './state'
 
@@ -23,7 +23,7 @@ export function useWaiting(): Item[] {
   if (r.shortlistDec && !r.invited) out.push({ key: 'sched', title: 'Schedule the Kano interviews', sub: `Ngozi Eze agreed the shortlist on ${r.shortlistDec.at.split(', ')[0]}`, age: 'Today', to: '/rec/interviews/schedule' })
   if (d >= 9 && !r.posted029) out.push({ key: 'post', title: 'Post the Kano sales officer job', sub: 'Requisition MCG/SAL/2026/029 · approved 08/12', age: '1 day', to: '/rec/requisitions/029' })
   if (d >= 9 && !r.get('chk:khadija:ref')) out.push({ key: 'ref', title: 'Record Khadija Umar’s reference', sub: 'Nigerian Bottling Company replied 08/12', age: '1 day', to: '/rec/candidates/khadija' })
-  if (r.get('joy') === 'asked') out.push({ key: 'joy', title: 'Joy Eke asked to move her interview', sub: 'From 13:00 to 14:00 today', age: 'Today', to: '/rec/interviews/joy' })
+  for (const who of ['khadija', 'joy'] as const) if (r.move(who).st === 'asked') out.push({ key: who, title: `${MOVES[who].name} asked to move her interview`, sub: r.move(who).short, age: 'Today', to: `/rec/interviews/${who}` })
   if (r.invited && !r.hire && (r.get<number>('scoresIn') ?? 0) >= 15) out.push({ key: 'hire', title: 'Send the hire choice to Ngozi', sub: 'Sales officer · Kano · after the panel scores are in', age: 'Today', to: '/rec/interviews/scorecards' })
   if (r.hireDec?.status === 'changes') out.push({ key: 'hire2', title: 'Ngozi asked for changes to the hire choice', sub: r.hireDec.text ?? '', age: 'Today', to: '/rec/interviews/hire/sent' })
   const k = r.offer('khadija')

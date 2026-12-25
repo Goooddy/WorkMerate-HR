@@ -15,6 +15,7 @@ import { COMPANY } from '../../data/people'
 import { OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { JOBS, jobFacts, type JobId } from './Apply'
+import { StatusPage } from './Status'
 import { useRec } from './state'
 import { sampleOffer, type Offer } from './story'
 import { download } from '../../docs'
@@ -68,6 +69,7 @@ export function CareersHub() {
           <div className="list">
             <Hub to="/careers/jobs/021" title="Sales officer · Kano (job page)" sub="Khadija applies from Yusuf Garba’s WhatsApp link" />
             <Hub to="/careers/track" title="Track your application" sub="Khadija asks for a sign-in link by email" />
+            <Hub to="/careers/status/khadija" title="Khadija Umar’s application" sub="Where it is now, and what she can do at that step" />
             <Hub to="/careers/status/ibrahim" title="Ibrahim Yakubu: not hired" sub="He says yes or no to the talent pool" />
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={hint('khadija', 'Accept the offer')} />
@@ -130,60 +132,6 @@ export function CareersJob({ job = '021' }: { job?: JobId }) {
   )
 }
 
-/* ---------------- X4 · 04 – 07 Joy Eke asks for another time ---------------- */
-const WHERE = 'McGeorge office, 12 Bompai Road, Kano'
-export function JoyStatus() {
-  const r = useRec()
-  const joy = r.get<string>('joy')
-  const asked = r.get<{ time: string }>('joyAsk')
-  const moved = joy === 'moved'
-  const steps: [string, ReactNode, ReactNode?][] = [['Applied', '20/11/2026'], ['Reviewed by HR', '01/12/2026'],
-    ['Interview', `Wednesday 09/12/2026, ${moved ? '14:00' : '13:00'} · ${WHERE}`, <Badge tone={moved ? 'warning' : 'success'} dot={false}>{moved ? 'Moved' : 'Next'}</Badge>]]
-  return (
-    <CareersShell>
-      <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      {moved && <Alert tone="success">Your interview is moved to 14:00. See you at Bompai Road.</Alert>}
-      {joy === 'asked' && <Alert tone="info" icon={<HourglassMediumIcon />}>You asked for {asked?.time ?? '14:00 the same day'}. HR will reply by text and email. Your 13:00 time stays until they do.</Alert>}
-      {joy === 'kept' && <Alert tone="warning" title="HR couldn’t move your interview">{r.get<string>('joyMsg') ?? 'Your interview stays at 13:00.'}</Alert>}
-      <div className="list card flush">
-        {steps.map(([t, s, end]) => (
-          <div className="lrow" key={t}><span className="t"><span className="n">{t}</span><span className="s num">{s}</span></span>{end}</div>
-        ))}
-      </div>
-      <Btn block v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
-      {joy
-        ? <Again onClick={() => { r.put('joy', undefined); r.put('joyAsk', undefined); r.put('joyMsg', undefined) }} />
-        : <TextLink to="/careers/status/joy/move" className="center">Can’t make it? Ask for another time</TextLink>}
-    </CareersShell>
-  )
-}
-export function JoyMove() {
-  const r = useRec()
-  const nav = useNavigate()
-  const [time, setTime] = useState('14:00 the same day')
-  const [why, setWhy] = useState('I’m travelling from Kaduna this morning and the road is slow.')
-  if (r.get('joy')) return <Navigate to="/careers/status/joy" replace />
-  const send = () => {
-    r.act('09/12', { joy: 'asked', joyAsk: { time, why: why.trim() } })
-    r.toast('Request sent. HR will reply by text and email.')
-    nav('/careers/status/joy', { replace: true })
-  }
-  return (
-    <CareersShell bar={<Btn block onClick={send}>Send request</Btn>}>
-      <Head title="Ask for another time" sub="Booked: Wednesday 09/12/2026, 13:00" />
-      <div className="form-grid one">
-        <Select label="Time you can make" required value={time} onChange={setTime} title="Time you can make" options={[
-          { value: '14:00 the same day', label: '14:00 the same day', sub: 'The panel is free' },
-          { value: 'Another day', label: 'Another day', sub: 'HR will suggest a day' },
-          { value: 'I can’t come at all', label: 'I can’t come at all', sub: 'You can withdraw your application' },
-        ]} />
-        <Field label="Why (optional)" multiline value={why} onChange={setWhy} maxLength={300} count />
-      </div>
-      <p className="small c2">HR will reply by text and email. Your 13:00 time stays until they do.</p>
-    </CareersShell>
-  )
-}
-
 /* ---------------- X4 · 08 – 13 The offer ---------------- */
 function useCandOffer() {
   const { who } = useParams()
@@ -192,28 +140,19 @@ function useCandOffer() {
   const o = r.candOffer(w)
   return { r, w, o, name: NAME[w], first: NAME[w].split(' ')[0], seen: VISIBLE.includes(o.stage) }
 }
-function NoOffer({ first, onSkip }: { first: string; onSkip: () => void }) {
-  return (
-    <CareersShell>
-      <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      <Alert tone="info" icon={<HourglassMediumIcon />}>Thank you for coming to the interview, {first}. HR will text and email you as soon as there’s news.</Alert>
-      <Again onClick={onSkip}>Skip the approvals and see the offer (prototype)</Again>
-    </CareersShell>
-  )
-}
 export function CandidateOffer() {
   const { r, w, o, first, seen } = useCandOffer()
   const { who } = useParams()
   const mobile = useIsMobile()
   if (who === 'expired') return <OfferExpired reply="18/12/2026" />
   const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
-  if (!seen) return <NoOffer first={first} onSkip={again} />
+  if (!seen) return <StatusPage who={w} end={<Again onClick={again}>Skip the approvals and see the offer (prototype)</Again>} />
   if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} again={again} />
   if (o.stage === 'declined') return <OfferDeclined o={o} w={w} again={again} />
   if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} again={again} />
   const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
-    <CareersShell careers={false} bar={btns}>
+    <CareersShell page careers={false} bar={btns}>
       <Head title="You’ve got an offer" sub={`Sales officer at McGeorge Consulting Ltd, Kano. Please reply by ${o.terms.reply}.`} />
       <Details variant="stacked-boxed" rows={[
         ['Start date', <span className="num">Mon {o.terms.start}</span>], ['Pay', <span className="num">₦200,000 a month (gross)</span>],
@@ -254,21 +193,21 @@ export function AcceptOffer() {
     nav(`/careers/offer/${w}`, { replace: true })
   }
   return (
-    <CareersShell careers={false} bar={<><Btn block disabled={!ok} onClick={sign}>Sign and accept</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
+    <CareersShell page careers={false} bar={<><Btn block disabled={!ok} onClick={sign}>Sign and accept</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
       <Head title="Accept the offer" sub="Type your full name to sign. This has the same effect as signing the paper letter." />
-      <div className="form-grid one">
+      <section className="careers-sec">
         <Field label="Your full name" required value={typed} onChange={setTyped} help="Must match the name on your offer letter" autoComplete="name"
           error={tried && !match ? `Type your name as it is on the letter: ${name}.` : undefined} />
         <DateField label="Date you can start" required value={start} onChange={setStart} help="Change it only if you agreed a new date with HR" title="Date you can start" />
-      </div>
-      <Check checked={ok} onChange={setOk}>I accept the terms in the offer letter</Check>
+        <Check checked={ok} onChange={setOk}>I accept the terms in the offer letter</Check>
+      </section>
     </CareersShell>
   )
 }
 function OfferAccepted({ o, first, w, again }: { o: Offer; first: string; w: Who; again: () => void }) {
   const [d, t] = (o.t.accepted ?? '11/12/2026, 08:45').split(', ')
   return (
-    <CareersShell bar={<Btn block to={`/careers/offer/${w}/account`}>Set up my account</Btn>}>
+    <CareersShell page bar={<Btn block to={`/careers/offer/${w}/account`}>Set up my account</Btn>}>
       <Head title={`Welcome to McGeorge, ${first}`} sub={`Sales officer · Kano · starts Monday ${o.terms.start}`} />
       <Alert tone="success" icon={<CheckCircleIcon />}><span className="num">You accepted on {d} at {t}. A signed copy is in your email.</span></Alert>
       <h2 className="body c2">What happens next</h2>
@@ -302,20 +241,20 @@ export function DeclineOffer() {
     nav(`/careers/offer/${w}`, { replace: true })
   }
   return (
-    <CareersShell bar={<><Btn block v="danger" onClick={decline}>Decline the offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
+    <CareersShell page bar={<><Btn block v="danger" onClick={decline}>Decline the offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
       <Head title="Decline the offer" sub={`${name} · McGeorge Consulting Ltd, Kano`} />
       <p className="small c2 num">Sales officer · Kano · ₦200,000 a month · reply by {o.terms.reply}</p>
-      <div className="form-grid one">
+      <section className="careers-sec">
         <Select label="Why are you saying no? (optional)" value={why} onChange={setWhy} title="Why are you saying no?" options={WHY_NO} />
         <Field label="Anything to add (optional)" multiline value={add} onChange={setAdd} maxLength={300} count />
-      </div>
-      <Check checked={keep} onChange={setKeep} sub="Until 12/06/2027">Keep my details for future jobs</Check>
+        <Check checked={keep} onChange={setKeep} sub="Until 12/06/2027">Keep my details for future jobs</Check>
+      </section>
     </CareersShell>
   )
 }
 function OfferDeclined({ o, w, again }: { o: Offer; w: Who; again: () => void }) {
   return (
-    <CareersShell>
+    <CareersShell page>
       <Head title="You’ve declined the offer" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
       <Alert tone="info" icon={<InfoIcon />}>Thank you for telling us. We’ve let HR know. Your details will be deleted after 6 months.</Alert>
       <Details variant="stacked-boxed" rows={[['Declined', <span className="num">{o.t.declined ?? '12/12/2026, 13:10'}</span>], ['Letter', <span className="num">{OFFER_REF[w].letter} · now withdrawn</span>]]} />

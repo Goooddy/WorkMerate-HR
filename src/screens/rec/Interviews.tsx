@@ -7,7 +7,7 @@ import { Alert, Badge, Btn, Check, DateField, Details, Field, Kpi, Row, Select, 
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { Who } from '../hr/parts'
-import { CRITERIA_AVG, HIRE_WHY, INTERVIEW_ROWS, JOY, LENGTHS, PLACES, SCORES, SHORTLIST_NOTE, SHORTLIST_POOL } from '../../data/rec'
+import { CRITERIA_AVG, HIRE_WHY, INTERVIEW_ROWS, LENGTHS, MOVES, PLACES, SCORES, SHORTLIST_NOTE, SHORTLIST_POOL, type Mover } from '../../data/rec'
 import { RecLocked } from './Jobs'
 import { REC_DECIDE_AFTER, type Hire, type Invites, type Shortlist } from './story'
 import { useRec } from './state'
@@ -21,7 +21,6 @@ export function InterviewsPage() {
   const loading = useLoading()
   if (r.locked) return <RecLocked title="Interviews" />
   const inv = r.get<Invites>('invites')
-  const joy = r.get<string>('joy')
   const scores = r.get<number>('scoresIn') ?? 0
   const grace = r.checks('grace')
   const graceNo = grace.some((c) => c.ok === 'no')
@@ -29,16 +28,23 @@ export function InterviewsPage() {
   const kDone = r.checks('khadija').filter((c) => c.ok !== 'pending').length
   const today = r.day === '09/12'
   const sub = (id: string) => {
+    if (id === 'joy' || id === 'khadija') {
+      const { st, time } = r.move(id)
+      const row = MOVES[id].row
+      if (st === 'moved') return `${row} · moved from ${MOVES[id].booked} at her request`
+      if (st === 'asked') return `${row} · ${time.endsWith('the same day') ? `asked to move to ${time.slice(0, 5)}` : 'asked for another time'}`
+      if (st === 'kept') return `${row} · keeps ${MOVES[id].booked}`
+      if (id === 'joy') return INTERVIEW_ROWS.joy
+    }
     if (id === 'khadija') return `Van sales rep, Nigerian Bottling Company · checks ${kDone} of 3 done`
     if (id === 'grace') return graceNo ? 'Shop manager, Shoprite · 1 check not confirmed' : `Shop manager, Shoprite · checks ${graceDone} of 3 done`
-    if (id === 'joy') return joy === 'moved' ? 'Sales rep, PZ Cussons · moved from 13:00 at her request' : joy === 'asked' ? 'Sales rep, PZ Cussons · asked to move to 14:00' : joy === 'kept' ? 'Sales rep, PZ Cussons · keeps 13:00' : INTERVIEW_ROWS.joy
     return INTERVIEW_ROWS[id] ?? ''
   }
   const end = (id: string): ReactNode => {
     if (!today) return undefined
+    if ((id === 'joy' || id === 'khadija') && r.move(id).st === 'asked') return <Badge tone="warning">New time asked</Badge>
     if (id === 'aminu') return <Badge tone="info">Next</Badge>
     if (id === 'grace' && graceNo) return <Badge tone="warning">Check</Badge>
-    if (id === 'joy' && joy === 'asked') return <Badge tone="warning">New time asked</Badge>
     return undefined
   }
   const list = [...r.interviewees].sort((a, b) => (r.time(a) ?? '').localeCompare(r.time(b) ?? ''))
@@ -66,7 +72,7 @@ export function InterviewsPage() {
             <h2 className="label c2 num">{today ? 'Today' : r.day === '03/12' || r.day === '02/12' ? 'Wednesday 09/12/2026' : 'Interviewed 09/12/2026'} · {list.length}</h2>
             <div className="list">
               {list.map((id) => <Row key={id} title={<span className="num">{r.time(id)} · {NAME[id]}</span>} sub={sub(id)} end={end(id)}
-                onClick={() => nav(id === 'joy' && joy === 'asked' ? '/rec/interviews/joy' : `/rec/candidates/${id}`)} />)}
+                onClick={() => nav((id === 'joy' || id === 'khadija') && r.move(id).st === 'asked' ? `/rec/interviews/${id}` : `/rec/candidates/${id}`)} />)}
             </div>
           </section>
           {today && (
@@ -208,29 +214,36 @@ export function InvitesSent() {
   )
 }
 
-/* ---------------- Joy asks for another time (R9 · 09 – 12) ---------------- */
-export function JoyPage() {
+/* ---------------- A candidate asks for another time (R9 · 09 – 12) ---------------- */
+export function MoveRequest({ who }: { who: Mover }) {
   const r = useRec()
   const nav = useNavigate()
   const mobile = useIsMobile()
+  const m = MOVES[who]
+  const { st, time, why, free } = r.move(who)
+  const sameDay = time.endsWith('the same day')
   const [keep, setKeep] = useState(false)
-  const [msg, setMsg] = useState(JOY.keep)
-  const joy = r.get<string>('joy')
+  const [msg, setMsg] = useState(sameDay ? m.keep : time === 'Another day'
+    ? `Sorry, the panel is only in Kano on Wednesday 09/12/2026. Please come at ${m.booked} as planned, or tell us if you can’t make it at all.`
+    : `Thank you for telling us, ${m.first}. We’ll keep your ${m.booked} time open in case your plans change.`)
   if (r.locked) return <RecLocked title="Interviews" />
-  if (joy === 'kept') return <JoyKept />
-  if (joy !== 'asked') return <Navigate to={joy === 'moved' ? '/rec/interviews' : '/rec/candidates/joy'} replace />
-  const btns = <><Btn block={mobile} v="secondary" onClick={() => setKeep(true)}>Can’t move it</Btn><Btn block={mobile} onClick={() => { r.put('joy', 'moved'); nav('/rec/interviews', { replace: true }); r.toast('Joy Eke moved to 14:00. She and the panel have been told.') }}>Move to 14:00</Btn></>
+  if (st === 'kept') return <TimeKept who={who} />
+  if (st !== 'asked') return <Navigate to={st === 'moved' ? '/rec/interviews' : `/rec/candidates/${who}`} replace />
+  const canMove = sameDay && !!free
+  const move = () => { r.put(who + 'At', free); r.put(who, 'moved'); nav('/rec/interviews', { replace: true }); r.toast(`${m.name} moved to ${free}. She and the panel have been told.`) }
+  const btns = <><Btn block={mobile} v={canMove ? 'secondary' : undefined} onClick={() => setKeep(true)}>{sameDay ? 'Can’t move it' : `Reply to ${m.first}`}</Btn>{canMove && <Btn block={mobile} onClick={move}>Move to {free}</Btn>}</>
   return (
-    <Page title="New time asked" dTitle="Joy Eke asks for another time" back="/rec/interviews" backLabel="Interviews" width="form" sub={<span className="num">Joy Eke · Sales officer · Kano · asked today at 07:55</span>}
+    <Page title="New time asked" dTitle={`${m.name} asks for another time`} back="/rec/interviews" backLabel="Interviews" width="form" sub={<span className="num">{m.name} · Sales officer · Kano · asked today at {m.asked}</span>}
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
-      <Details variant="stacked-boxed" rows={[['Booked', <span className="num">Wednesday 09/12/2026, 13:00</span>], ['She asks for', <span className="num">14:00 the same day</span>], ['Her reason', JOY.reason]]} />
-      <Alert tone="success" title="14:00 is free for the whole panel">Ngozi Eze, Musa Bello and you</Alert>
+      <Details variant="stacked-boxed" rows={[['Booked', <span className="num">Wednesday 09/12/2026, {m.booked}</span>], [sameDay ? 'She asks for' : 'Her answer', <span className="num">{time}</span>], ['Her reason', why || 'No reason given']]} />
+      {canMove && <Alert tone="success" title={`${free} is free for the whole panel`}>Ngozi Eze, Musa Bello and you</Alert>}
+      {sameDay && !free && <Alert tone="warning" title="No other time is free that day">Tell {m.first} her {m.booked} time stays.</Alert>}
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btns}</div>}
       {keep && (
-        <Sheet title="Keep 13:00?" onClose={() => setKeep(false)}>
-          <Field label="Message to Joy" required multiline value={msg} onChange={setMsg} maxLength={300} count />
+        <Sheet title={sameDay ? `Keep ${m.booked}?` : `Reply to ${m.first}`} onClose={() => setKeep(false)}>
+          <Field label={`Message to ${m.first}`} required multiline value={msg} onChange={setMsg} maxLength={300} count />
           <div className="stack gsm">
-            <Btn block disabled={!msg.trim()} onClick={() => { r.put('joy', 'kept'); r.put('joyMsg', msg.trim()); setKeep(false) }}>Send</Btn>
+            <Btn block disabled={!msg.trim()} onClick={() => { r.put(who, 'kept'); r.put(who + 'Msg', msg.trim()); setKeep(false) }}>Send</Btn>
             <Btn block v="tertiary" onClick={() => setKeep(false)}>Cancel</Btn>
           </div>
         </Sheet>
@@ -239,15 +252,16 @@ export function JoyPage() {
   )
 }
 
-function JoyKept() {
+function TimeKept({ who }: { who: Mover }) {
   const r = useRec()
   const nav = useNavigate()
   const mobile = useIsMobile()
+  const m = MOVES[who]
   const btn = <Btn block={mobile} onClick={() => nav('/rec/interviews')}>Back to Interviews</Btn>
   return (
     <Page title="Time kept" back="/rec/interviews" backLabel="Interviews" width="narrow" noHeading bar={mobile ? btn : undefined}>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Joy keeps 13:00">She’s been told by email and text, with your message.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Interview', <span className="num">Wednesday 09/12/2026, 13:00</span>], ['Your message', r.get<string>('joyMsg') ?? JOY.keep]]} />
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`${m.first} keeps ${m.booked}`}>She’s been told by email and text, with your message.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Interview', <span className="num">Wednesday 09/12/2026, {m.booked}</span>], ['Your message', r.move(who).msg ?? m.keep]]} />
       {!mobile && <div className="row gsm">{btn}</div>}
     </Page>
   )

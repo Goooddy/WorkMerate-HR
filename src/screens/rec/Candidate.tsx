@@ -1,11 +1,12 @@
 // The candidate's own pages after applying (X5): tracking by email link, the talent pool question, the offer letter and the account invitation.
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircleIcon, CheckIcon, QrCodeIcon, TrashIcon } from '@phosphor-icons/react'
-import { Alert, Btn, Details, Field, Hero, Sheet, TextLink, cx } from '../../components/ui'
+import { CheckCircleIcon, QrCodeIcon, TrashIcon } from '@phosphor-icons/react'
+import { Alert, Btn, Details, Field, Hero, Sheet, TextLink } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { OFFER_REF } from '../../data/rec'
 import { Again, CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
+import { Track } from './Status'
 import { useRec } from './state'
 import { review } from '../../docs'
 
@@ -45,36 +46,6 @@ export function TrackSent() {
   )
 }
 
-/* ---------------- X5 · 09 Where the application is ---------------- */
-type St = 'done' | 'now' | 'todo'
-const Track = ({ items }: { items: [string, ReactNode, St][] }) => (
-  <ol className="careers-steps card" aria-label="Your application, step by step">
-    {items.map(([t, s, st], i) => (
-      <li key={t} className={cx('careers-step pay-step', st)} aria-current={st === 'now' ? 'step' : undefined}>
-        <span className="pay-dot">{st === 'done' ? <CheckIcon weight="bold" /> : <span className="num">{i + 1}</span>}</span>
-        <span className="stack g2xs"><span className="label">{t}</span>{s && <span className="small c2 num">{s}</span>}</span>
-      </li>
-    ))}
-  </ol>
-)
-export function KhadijaStatus() {
-  const r = useRec()
-  const o = r.offer('khadija')
-  const offer = !!o && VISIBLE.includes(o.stage)
-  const over = o?.stage === 'accepted' ? 'You accepted' : o?.stage === 'declined' ? 'You declined' : undefined
-  return (
-    <CareersShell page>
-      <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano · MCG/SAL/2026/021" />
-      <Track items={[
-        ['Applied', '18/11/2026, 20:14', 'done'], ['Screened', '02/12/2026', 'done'],
-        ['Interview', 'Wed 09/12/2026, 09:00 · Kano office, 12 Bompai Road', offer ? 'done' : 'now'],
-        ['Offer', offer ? `Sent · reply by ${o!.terms.reply}` : '', offer ? (over ? 'done' : 'now') : 'todo'], ['Decision', over ?? '', over ? 'done' : 'todo'],
-      ]} />
-      {offer ? <Btn block to="/careers/offer/khadija">{over ? 'See what happens next' : 'See your offer'}</Btn> : <Alert tone="info">We’ll email and text you at each step. Bring your original certificates to the interview.</Alert>}
-    </CareersShell>
-  )
-}
-
 /* ---------------- X5 · 11 – 15 Not hired: the talent pool ---------------- */
 export function PoolQuestion() {
   const r = useRec()
@@ -82,22 +53,31 @@ export function PoolQuestion() {
   const [sure, setSure] = useState(false)
   const del = () => { r.put('keep:ibrahim', 'no'); r.put('pool:ibrahim', 'removed'); setSure(false) }
   const again = <Again onClick={() => { r.put('keep:ibrahim', undefined); if (said === 'no') r.put('pool:ibrahim', undefined) }} />
-  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We’ve deleted your details">Your CV, certificates and answers are gone. Thank you for applying.</Hero>{again}</CareersShell>
+  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We’ve deleted your details">Your CV, certificates and answers are gone. Thank you for the time you gave us, Ibrahim. We wish you all the best.</Hero>{again}</CareersShell>
   return (
     <CareersShell page>
       {said === 'yes' ? (
         <>
           <Head title="Your details are kept" />
-          <Hero tone="success" icon={<CheckCircleIcon weight="fill" />} title="You’re in McGeorge’s talent pool"><span className="num">We’ll keep your application until 10/06/2027. You can ask us to delete it any time from this page.</span></Hero>
+          <Hero tone="success" icon={<CheckCircleIcon weight="fill" />} title="You’re in McGeorge’s talent pool"><span className="num">We’ll keep your details until 10/06/2027 and reach out when a job that suits you opens. You can delete them any time from this page.</span></Hero>
           <Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn>
           {again}
         </>
       ) : (
         <>
-          <Head title="Your application" sub="Sales officer · Kano · 10/12/2026" />
-          <p className="body num">Thank you for interviewing on 09/12/2026. We’ve offered the two places to other candidates. This decision was made by people, not by a computer.</p>
-          <section className="card stack gsm"><h2 className="h4">Can we keep your details?</h2><p className="body c2 num">We’d like to keep your application in our talent pool until 10/06/2027 and contact you about similar jobs. Only McGeorge’s recruiters see it.</p></section>
-          <div className="careers-pair"><Btn block onClick={() => r.put('keep:ibrahim', 'yes')}>Yes, keep my details</Btn><Btn block v="secondary" onClick={() => setSure(true)}>No, delete them</Btn></div>
+          <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano · MCG/SAL/2026/021" />
+          <Track items={[
+            { t: 'Applied', s: '21/11/2026', st: 'done' }, { t: 'Screened', s: '02/12/2026', st: 'done' },
+            { t: 'Interview', s: 'Wednesday 09/12/2026, 11:00 · McGeorge office, 12 Bompai Road, Kano', st: 'done' },
+            { t: 'Decision', s: '10/12/2026', st: 'now', children: (
+              <>
+                <p className="body">Thank you for interviewing with us, Ibrahim. We enjoyed meeting you, and we know the time you put in. This was a very difficult decision, and we won’t be going further with your application for this job.</p>
+                <h2 className="h4">We’d love to stay in touch</h2>
+                <p className="body c2 num">With your permission, we’ll keep your details in our talent pool until 10/06/2027 and reach out when a job that suits you opens. Only McGeorge’s recruiters see them.</p>
+                <div className="careers-pair"><Btn block onClick={() => r.put('keep:ibrahim', 'yes')}>Keep my details</Btn><Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn></div>
+              </>
+            ) },
+          ]} />
         </>
       )}
       {sure && (

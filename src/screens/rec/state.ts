@@ -2,7 +2,7 @@
 // notifications for Tolulope and for Ngozi as hiring manager. Everything reads the shared `rec:` story flags.
 import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
-import { CANDS, CHECKS, DAY_LABEL, REC_NOTES, type Cand, type RecDay, type Stage, type Check } from '../../data/rec'
+import { CANDS, CHECKS, DAY_LABEL, MOVES, REC_NOTES, type Cand, type Mover, type RecDay, type Stage, type Check } from '../../data/rec'
 import type { Note } from '../../data/notifications'
 import { DEFAULT_OUT, catchUp, sampleOffer, type Hire, type HireDec, type Invites, type Offer, type RecOut, type Shortlist, type ShortlistDec } from './story'
 
@@ -25,8 +25,23 @@ export function timeOf(f: Flags, id: string): string | undefined {
   if (!rget(f, 'invites')) return undefined
   const i = interviewees(f).indexOf(id)
   if (i < 0) return undefined
-  if (id === 'joy' && rget(f, 'joy') === 'moved') return '14:00'
+  if ((id === 'joy' || id === 'khadija') && rget(f, id) === 'moved') return rget<string>(f, id + 'At') ?? '14:00'
   return TIMES[i]
+}
+
+export interface Move { st?: 'asked' | 'moved' | 'kept'; time: string; why: string; at: string; msg?: string; free?: string; short: string }
+/** A candidate's request for another interview time: what they asked for, what HR did, and which later slot is still free. */
+export function moveOf(f: Flags, who: Mover): Move {
+  const m = MOVES[who]
+  const other: Mover = who === 'joy' ? 'khadija' : 'joy'
+  const taken = rget(f, other) === 'moved' ? rget<string>(f, other + 'At') ?? '14:00' : MOVES[other].booked
+  const free = ['14:00', '13:00'].find((t) => t !== m.booked && t !== taken)
+  const ask = rget<{ time: string; why: string }>(f, who + 'Ask')
+  const time = ask?.time ?? '14:00 the same day'
+  return {
+    st: rget<Move['st']>(f, who), time, why: ask ? ask.why : m.reason, at: rget<string>(f, who + 'At') ?? '14:00', msg: rget<string>(f, who + 'Msg'), free,
+    short: time.endsWith('the same day') ? `From ${m.booked} to ${time.slice(0, 5)} today` : time === 'Another day' ? `Another day instead of ${m.booked} today` : `Can’t come at ${m.booked} today`,
+  }
 }
 
 /** Where a candidate is in the pipeline right now. */
@@ -104,6 +119,8 @@ export function useRec() {
     stage: (c: Cand) => stageOf(f, c),
     cands: (job: Cand['job']) => candsFor(f, job),
     time: (id: string) => timeOf(f, id),
+    move: (who: Mover) => moveOf(f, who),
+    clearMove: (who: Mover) => set((p) => ({ flags: { ...p.flags, ...Object.fromEntries(['', 'Ask', 'At', 'Msg'].map((k) => ['rec:' + who + k, undefined])) } })),
     interviewees: interviewees(f),
     checks: (id: string) => checksFor(f, id),
     posted029: posted029(f),
@@ -141,7 +158,11 @@ export function recNotes(s: AppState): N[] {
   const day = recDay(f)
   if (sd && n(day) <= 3) push('rn-short-' + sd.status, { icon: 'CheckCircle', title: sd.status === 'swapped' ? 'Ngozi Eze agreed the shortlist, with one change' : 'Ngozi Eze agreed the shortlist', sub: 'You can invite the 5 people now', time: sd.at.split(', ')[0], to: '/rec/interviews/schedule' })
   const base = n(day) >= 9 ? REC_NOTES.filter((x) => !(x.id === 'rn-joy' && rget(f, 'joy') !== 'asked') && !(x.id === 'rn-ref' && rget(f, 'chk:khadija:ref')) && !(x.id === 'rn-029' && posted029(f))) : []
-  return [...out, ...base.map((x) => ({ ...(x as Note), unread: x.unread && !s.readNotes.includes(x.id) }))]
+  for (const who of ['khadija', 'joy'] as const) {
+    const m = moveOf(f, who)
+    if (m.st === 'asked' && (who === 'khadija' || rget(f, 'joyAsk'))) push('rn-' + who, { icon: 'UserFocus', title: `${MOVES[who].name} asked to move her interview`, sub: `${m.short}${m.why ? ` · “${m.why}”` : ''}`, time: 'Today', to: `/rec/interviews/${who}` })
+  }
+  return [...out, ...base.filter((x) => !out.some((y) => y.id === x.id)).map((x) => ({ ...(x as Note), unread: x.unread && !s.readNotes.includes(x.id) }))]
 }
 
 /** Ngozi's hiring-manager notifications (her Approvals hold the items themselves). */

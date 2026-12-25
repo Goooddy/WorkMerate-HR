@@ -46,7 +46,7 @@ export interface HireDec { status: 'agreed' | 'changes'; text?: string; at: stri
 export const TERMS: OfferTerms = { start: '04/01/2027', grade: 'Grade 4 · Step 1', reportsTo: 'Ngozi Eze · Head of Sales', probation: '6 months', reply: '18/12/2026', tpl: 'Offer letter · Sales staff' }
 
 /** Every shared recruitment key, so a login can put the story back to its starting point. */
-export const REC_KEYS = ['day', 'shortlist', 'shortlistDec', 'invites', 'joy', 'joyMsg', 'reminded', 'scoresIn', 'hire', 'hireDec', 'posted029', 'date029', 'closed093',
+export const REC_KEYS = ['day', 'shortlist', 'shortlistDec', 'invites', 'joy', 'joyAsk', 'joyAt', 'joyMsg', 'khadija', 'khadijaAsk', 'khadijaAt', 'khadijaMsg', 'reminded', 'scoresIn', 'hire', 'hireDec', 'posted029', 'date029', 'closed093',
   'offer:khadija', 'offer:aminu', 'onb:khadija', 'summary:khadija', 'test:hadiza', 'aiset', 'apps029', 'solo', 'walkin', 'pool:ibrahim', 'pool:zainab', 'ngoziScore', 'moved']
 const SHORT: Shortlist = { at: '02/12/2026, 15:10', names: ['khadija', 'aminu', 'musa-lawan', 'grace', 'joy'], note: SHORTLIST_NOTE, out: 'swap' }
 const SHORT_DEC: ShortlistDec = { status: 'swapped', out: 'musa-lawan', in: 'ibrahim', why: SWAP_WHY, at: '03/12/2026, 09:15' }

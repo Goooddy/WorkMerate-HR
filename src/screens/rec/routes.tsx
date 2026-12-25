@@ -9,7 +9,7 @@ import { HodHire, HodHireDone, HodOffer, HodOfferDone, HodShortlist, HodShortlis
 import { EditOffer, MakeOffer, OfferPage, OffersPage } from './Offers'
 import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
 import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
-import { HireChoice, HireSent, InterviewsPage, InvitesSent, JoyPage, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
+import { HireChoice, HireSent, InterviewsPage, InvitesSent, MoveRequest, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
 import { StartOnboarding } from './Onboarding'
 import { AiOrder, AiPage, AiSetup, AiSummary, TestResult } from './Ai'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
@@ -47,7 +47,8 @@ export const recRoutes = [
   R('/rec/interviews/shortlist/sent', <ShortlistSent />),
   R('/rec/interviews/schedule', <SchedulePage />),
   R('/rec/interviews/schedule/sent', <InvitesSent />),
-  R('/rec/interviews/joy', <JoyPage />),
+  R('/rec/interviews/joy', <MoveRequest key="joy" who="joy" />),
+  R('/rec/interviews/khadija', <MoveRequest key="khadija" who="khadija" />),
   R('/rec/interviews/scorecards', <ScorecardsPage />),
   R('/rec/interviews/scores', <ScoresPage />),
   R('/rec/interviews/hire', <HireChoice />),

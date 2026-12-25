@@ -9,6 +9,7 @@ import { ResultHead } from '../common'
 import { countPill } from '../hr/parts'
 import {
   CAREERS, JOB_LINK_021, JOB_LINK_029, OPEN_JOBS, PROFILES, REJECT_MESSAGE, REJECT_REASONS, SCORES, SOURCES, STAGES, STAGE_TONE, STAGE_WORD, type Cand, type Stage,
+  MOVES,
 } from '../../data/rec'
 import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
 import { AiCandidate, AiStrip, AiSummaryRow } from './Ai'
@@ -28,7 +29,7 @@ function useCardLine() {
   return (c: LiveCand, short = false): string => {
     if (c.live === 'interview' && c.job === '021') {
       const t = r.time(c.id)
-      if (r.day === '09/12' && t) return `${short ? 'Today' : 'Interview today'}, ${t}${c.id === 'joy' && t === '14:00' ? ' · moved from 13:00' : ''}`
+      if (r.day === '09/12' && t) return `${short ? 'Today' : 'Interview today'}, ${t}${(c.id === 'joy' || c.id === 'khadija') && t !== MOVES[c.id].booked ? ` · moved from ${MOVES[c.id].booked}` : ''}`
       return 'Interviewed 09/12/2026'
     }
     if (c.live === 'offer') return 'Offer in progress'
