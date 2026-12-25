@@ -1,5 +1,6 @@
 // The careers pages and the document verifier load on their own: visitors never need the staff screens.
-import { AcceptOffer, CandidateOffer, CareersApply, CareersApplyAi, CareersSentAi, CareersHub, CareersJob, CareersSent, DeclineOffer, JoyMove, JoyStatus, VerifyDoc } from './Careers'
+import { AcceptOffer, CandidateOffer, CareersHub, CareersJob, DeclineOffer, JoyMove, JoyStatus, VerifyDoc } from './Careers'
+import { CareersApply, CareersSent } from './Apply'
 import { AccountInvite, KhadijaStatus, OfferLetter, PoolQuestion, TrackSent, TrackStart } from './Candidate'
 import { SharedPack, VerifyStart } from './Verify'
 
@@ -9,8 +10,9 @@ export const careersRoutes = [
   { path: '/careers/jobs/021', element: <CareersJob /> },
   { path: '/careers/jobs/021/apply', element: <CareersApply /> },
   { path: '/careers/jobs/021/sent', element: <CareersSent /> },
-  { path: '/careers/jobs/029/apply', element: <CareersApplyAi /> },
-  { path: '/careers/jobs/029/sent', element: <CareersSentAi /> },
+  { path: '/careers/jobs/029', element: <CareersJob job="029" /> },
+  { path: '/careers/jobs/029/apply', element: <CareersApply job="029" /> },
+  { path: '/careers/jobs/029/sent', element: <CareersSent job="029" /> },
   { path: '/careers/status/joy', element: <JoyStatus /> },
   { path: '/careers/status/joy/move', element: <JoyMove /> },
   { path: '/careers/offer/:who', element: <CandidateOffer /> },

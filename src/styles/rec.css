@@ -56,3 +56,21 @@ button.careers-file { cursor: pointer; }
   .careers-main.page .btn.block { width: auto; align-self: flex-start; }
   .careers-pair { display: flex; }
 }
+
+/* Application form: one flat column on a phone; titled cards beside the job on a computer. */
+.careers-form { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
+.careers-sec { display: flex; flex-direction: column; gap: var(--gap-lg); min-width: 0; }
+.careers-docs { gap: var(--gap-sm); }
+.careers-docs > .field-label + .small { margin-top: calc(-1 * var(--gap-xs)); }
+.careers-form .field-error { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-error); }
+.careers-files { display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+.careers-add { border-radius: var(--radius-md); padding: var(--inset-md); }
+.careers-add .stack { min-width: 0; }
+.careers-add.over { border-color: var(--color-border-focus); background: var(--color-bg-brand-subtle); }
+.careers-add.invalid { border-color: var(--color-border-error); }
+.careers-problem { display: block; overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+  .careers-sec { background: var(--color-bg-surface); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-xl); }
+  .careers-side { position: sticky; top: 76px; }
+  .careers-yesno .radio-list { flex-direction: row; gap: var(--gap-xl); }
+}

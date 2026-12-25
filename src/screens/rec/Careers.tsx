@@ -1,20 +1,19 @@
 // The candidate's side (X4 · 01 – 13) and the verifier's check of an offer letter (V1 · 05). No sign-in.
 // These pages read and write the same shared recruitment flags as Tolulope and Ngozi, so what a candidate does shows
 // on the recruiter's screens in the same demo room, and an offer only shows here once the MD has approved it.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
-  MapPinIcon, ClockIcon, MoneyIcon, CalendarBlankIcon, FileTextIcon, ImageIcon, DownloadSimpleIcon, TrashIcon, CaretRightIcon, XIcon, UploadSimpleIcon, CheckCircleIcon,
+  MapPinIcon, ClockIcon, MoneyIcon, CalendarBlankIcon, FileTextIcon, CaretRightIcon, CheckCircleIcon,
   QrCodeIcon, ShieldCheckIcon, ScanIcon, InfoIcon, XCircleIcon, HourglassMediumIcon, CertificateIcon,
 } from '@phosphor-icons/react'
-import { Alert, Badge, Btn, Check, DateField, Details, Field, Hero, Progress, RadioCards, Select, TextLink, cx } from '../../components/ui'
+import { Alert, Badge, Btn, Check, DateField, Details, Field, Hero, Select, TextLink, cx } from '../../components/ui'
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
-import { useApp } from '../../store/app'
 import { COMPANY } from '../../data/people'
-import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 import { OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
+import { JOBS, jobFacts, type JobId } from './Apply'
 import { useRec } from './state'
 import type { Offer } from './story'
 import { download } from '../../docs'
@@ -85,9 +84,9 @@ const Hub = ({ to, title, sub }: { to: string; title: string; sub: string }) => 
 /* ---------------- X4 · 01 The job ---------------- */
 const NEED = ['OND or degree in any field', '2 years in field sales, ideally fast-moving consumer goods (FMCG)', 'Speak Hausa and English', 'Live in or near Kano']
 const DO = ['Visit and sign up new retailers each week', 'Take orders and follow up on payments', 'Report weekly sales to your manager']
-export function CareersJob() {
+export function CareersJob({ job = '021' }: { job?: JobId }) {
   const mobile = useIsMobile()
-  const apply = <Btn block to="/careers/jobs/021/apply">Apply now</Btn>
+  const apply = <Btn block to={`/careers/jobs/${job}/apply`}>Apply now</Btn>
   const body = (
     <div className="stack glg">
       <div className="stack gsm">
@@ -96,8 +95,8 @@ export function CareersJob() {
         <div className="row gxs wrap-row">
           <Badge dot={false} icon={<MapPinIcon />}>Kano</Badge>
           <Badge dot={false} icon={<ClockIcon />}>Full-time</Badge>
-          <Badge dot={false} tone="success" icon={<MoneyIcon />}><span className="num">₦180k – ₦230k a month</span></Badge>
-          <Badge dot={false} tone="warning" icon={<CalendarBlankIcon />}><span className="num">Closes 30/11/2026</span></Badge>
+          <Badge dot={false} tone="success" icon={<MoneyIcon />}><span className="num">₦200k – ₦280k a month</span></Badge>
+          <Badge dot={false} tone="warning" icon={<CalendarBlankIcon />}><span className="num">Closes {JOBS[job].closes}</span></Badge>
         </div>
       </div>
       <section className="stack gxs"><h2 className="h4">About the role</h2><p className="body c2">You’ll grow our sales to shops and distributors across Kano, working with a team of 12.</p></section>
@@ -113,160 +112,12 @@ export function CareersJob() {
       <div className="careers-job">
         {body}
         <aside className="card stack gmd">
-          <Details variant="stacked" rows={[['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">₦200,000 – ₦280,000 a month</span>], ['Closes', <span className="num">30/11/2026</span>]]} />
+          <Details variant="stacked" rows={jobFacts(job)} />
           {apply}
           <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>
           {track}
         </aside>
       </div>
-    </CareersShell>
-  )
-}
-
-/* ---------------- X4 · 02 – 03 Apply ---------------- */
-export function CareersApply() {
-  const nav = useNavigate()
-  const [name, setName] = useState('Khadija Umar')
-  const [email, setEmail] = useState('khadija.umar@gmail.com')
-  const [phone, setPhone] = useState('806 412 3318')
-  const [state, setState] = useState('Kano')
-  const [lga, setLga] = useState('Tarauni')
-  const [cv, setCv] = useState<string | undefined>('Khadija Umar CV.pdf')
-  const [cert, setCert] = useState<string | undefined>('BSc certificate.jpg')
-  const [pct, setPct] = useState(60)
-  const [start, setStart] = useState('yes')
-  const [keep, setKeep] = useState(true)
-  const [tried, setTried] = useState(false)
-  const [big, setBig] = useState<{ what: string; name: string; mb: number } | null>(null)
-  const [waiting, setWaiting] = useState(false)
-  const { s: { online }, toast } = useApp()
-  useEffect(() => {
-    if (!cert || pct >= 100) return
-    const t = setTimeout(() => setPct((p) => Math.min(100, p + 20)), 500)
-    return () => clearTimeout(t)
-  }, [cert, pct])
-  const pick = (what: string, set: (f: string) => void, after?: () => void) => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = '.pdf,.jpg,.jpeg,.png'
-    i.onchange = () => { const f = i.files?.[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { setBig({ what, name: f.name, mb: Math.round(f.size / 1048576) }); return } setBig(null); set(f.name); after?.() }
-    i.click()
-  }
-  const err = {
-    name: tried && !name.trim() ? 'Enter your full name.' : undefined,
-    email: tried && !/^\S+@\S+\.\S+$/.test(email) ? 'Enter an email address like name@example.com.' : undefined,
-    phone: tried && phone.replace(/\D/g, '').length !== 10 ? 'Enter the 10 digits after +234.' : undefined,
-    cv: tried && !cv,
-  }
-  const send = () => {
-    setTried(true)
-    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g, '').length !== 10 || !lga || !cv || (cert && pct < 100)) return
-    if (!online) { setWaiting(true); return }
-    nav('/careers/jobs/021/sent', { state: { first: name.trim().split(' ')[0], keep } })
-  }
-  // An application written offline goes by itself once there is a connection.
-  useEffect(() => { if (waiting && online) nav('/careers/jobs/021/sent', { state: { first: name.trim().split(' ')[0], keep } }) }, [waiting, online, nav, name, keep])
-  return (
-    <CareersShell>
-      <Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" />
-      {!online && <Alert tone="warning" title="You’re offline">Your answers are saved on this device. {waiting ? 'We’ll send your application as soon as you’re back online.' : 'Send your application when you’re back online.'}</Alert>}
-      {big && <Alert tone="error" title={`Couldn’t upload your ${big.what}`}><span className="num">{big.name} is {big.mb} MB. Files must be under 5 MB. Try a smaller scan, or take photos of each page.</span></Alert>}
-      {big && <Btn block onClick={() => (big.what === 'CV' ? pick('CV', setCv) : pick('certificate', setCert, () => setPct(20)))}>Choose another file</Btn>}
-      <div className="form-grid one">
-        <Field label="Full name" required value={name} onChange={setName} error={err.name} autoComplete="name" />
-        <Field label="Email" required type="email" value={email} onChange={setEmail} help="We’ll send updates here." error={err.email} autoComplete="email" />
-        <Field label="Phone" required prefix="+234" inputMode="tel" value={phone} onChange={setPhone} error={err.phone} />
-        <Select label="State you live in" required value={state} onChange={(v) => { if (v !== state) setLga(''); setState(v) }} options={STATE_OPTIONS} title="State you live in" />
-        <Select label="Local Government Area (LGA)" required value={lga} onChange={setLga} options={lgaOptions(state)} title={`Local Government Area (LGA) in ${state}`} error={tried && !lga ? 'Choose your Local Government Area.' : undefined} />
-        <div className="field">
-          <span className="field-label">CV</span>
-          {cv ? (
-            <div className="careers-file">
-              <span className="careers-file-ic"><FileTextIcon /></span>
-              <span className="t"><span className="n ellipsis">{cv}</span><span className="small c2">PDF · 180 KB</span></span>
-              <button type="button" className="icon-btn" aria-label={`Download ${cv}`} onClick={() => download('cv', `${name || cv}|${cv}`)}><DownloadSimpleIcon /></button>
-              <button type="button" className="icon-btn" aria-label={`Remove ${cv}`} onClick={() => setCv(undefined)}><TrashIcon /></button>
-            </div>
-          ) : (
-            <button type="button" className="upload" onClick={() => pick('CV', setCv)}>
-              <UploadSimpleIcon /><span className="stack g2xs"><span className="label cb">Choose your CV</span><span className="small c2">PDF, JPG or PNG · up to 5 MB</span></span>
-            </button>
-          )}
-          {err.cv && <span className="field-error">Add your CV.</span>}
-        </div>
-        <div className="field">
-          <span className="field-label">Certificates</span>
-          {cert && (
-            <div className="careers-file">
-              <span className="careers-file-ic"><ImageIcon /></span>
-              <span className="t">
-                <span className="n ellipsis">{cert}</span>
-                {pct < 100 ? <><Progress value={pct} label={`Uploading ${cert}`} /><span className="small c2 num">{pct}% · {(2 * pct / 100).toFixed(1)} of 2.0 MB</span></> : <span className="small c2">JPG · 2.0 MB</span>}
-              </span>
-              <button type="button" className="icon-btn" aria-label={`Remove ${cert}`} onClick={() => setCert(undefined)}><XIcon /></button>
-            </div>
-          )}
-          <button type="button" className="upload careers-drop" onClick={() => pick('certificate', setCert, () => setPct(20))}>
-            <UploadSimpleIcon />
-            <span className="stack g2xs center"><span className="body">Drag a file here or <span className="link">browse</span></span><span className="small c2">PDF, JPG or PNG · up to 5 MB</span></span>
-          </button>
-        </div>
-        <div className="field">
-          <span className="field-label">Can you start within 4 weeks?</span>
-          <RadioCards name="start" value={start} onChange={setStart} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} />
-        </div>
-        <Check checked={keep} onChange={setKeep}>Keep my details on file for 6 months</Check>
-      </div>
-      {tried && cert && pct < 100 && <Alert tone="warning">Wait for your certificate to finish uploading.</Alert>}
-      <Btn block onClick={send} disabled={waiting}>{online ? 'Submit application' : waiting ? 'Waiting for a connection' : 'Send when online'}</Btn>
-    </CareersShell>
-  )
-}
-export function CareersSent() {
-  return (
-    <CareersShell>
-      <div className="stack gsm center careers-done">
-        <span className="ring success"><CheckCircleIcon weight="fill" /></span>
-        <Head title="Thank you, Khadija" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      </div>
-      <Alert tone="success">Application sent. We’ve emailed and texted you a link to check where it is.</Alert>
-      <Details variant="stacked-boxed" rows={[['Job', 'Sales officer · Kano'], ['Sent', <span className="num">18/11/2026, 20:14</span>], ['Applications close', <span className="num">30/11/2026</span>], ['Your details', 'Kept for 6 months, as you agreed']]} />
-    </CareersShell>
-  )
-}
-
-/* ---------------- X4 · 14 Apply when AI recruitment is on (Hadiza Bello) ---------------- */
-export function CareersApplyAi() {
-  const nav = useNavigate()
-  const [name, setName] = useState('Hadiza Bello')
-  const [phone, setPhone] = useState('+234 805 117 2290')
-  const [keep, setKeep] = useState(true)
-  const [ai, setAi] = useState(true)
-  const ok = name.trim() && phone.replace(/\D/g, '').length >= 13
-  return (
-    <CareersShell>
-      <Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" />
-      <div className="form-grid one">
-        <Field label="Full name" required value={name} onChange={setName} autoComplete="name" />
-        <Field label="Phone" required inputMode="tel" value={phone} onChange={setPhone} />
-      </div>
-      <div className="careers-file"><span className="t"><span className="n ellipsis">Hadiza Bello CV.pdf</span><span className="small c2">PDF · 260 KB</span></span></div>
-      <h2 className="body c2 sec-gap">How we use your details</h2>
-      <Check checked={keep} onChange={setKeep} sub="So we can tell you about other jobs">Keep my details for 6 months</Check>
-      <Check checked={ai} onChange={setAi} sub="A person makes every decision">Let a computer suggest a score</Check>
-      <p className="small c2">It reads your CV and suggests a score. A person reads every application and makes every decision. Untick this and a person reads your CV instead.</p>
-      <p className="small c2">We never use your age, gender, state of origin, religion or photo to score you. You can ask HR to see why you were scored as you were.</p>
-      <Btn block disabled={!ok} onClick={() => nav('/careers/jobs/029/sent', { state: { ai } })}>Submit application</Btn>
-    </CareersShell>
-  )
-}
-export function CareersSentAi() {
-  return (
-    <CareersShell>
-      <div className="stack gsm center careers-done">
-        <span className="ring success"><CheckCircleIcon weight="fill" /></span>
-        <Head title="Thank you, Hadiza" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      </div>
-      <Alert tone="success">Application sent. We’ve emailed and texted you a link to check where it is.</Alert>
-      <Details variant="stacked-boxed" rows={[['Job', 'Sales officer · Kano'], ['Sent', <span className="num">10/12/2026, 21:02</span>], ['Applications close', <span className="num">23/12/2026</span>], ['Your details', 'Kept for 6 months, as you agreed']]} />
     </CareersShell>
   )
 }
