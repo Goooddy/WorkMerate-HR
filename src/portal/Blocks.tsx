@@ -119,7 +119,7 @@ function PList({ b }: { b: Extract<Block, { k: 'list' }> }) {
   const rows = b.rows.filter((r) => match(`${r.t} ${r.s ?? ''} ${r.badge?.[1] ?? ''}`, c.filters))
   if (!rows.length) return <NoMatch />
   return (
-    <div className="list card flush">
+    <div className={cx('list card flush', b.long && 'long')}>
       {rows.map((r, i) => {
         const key = [r.t, norm(r.t)].find(c.can)
         const name = r.t.split(' · ')

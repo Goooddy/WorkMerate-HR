@@ -6,9 +6,9 @@ import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   MapPinIcon, ClockIcon, MoneyIcon, CalendarBlankIcon, FileTextIcon, CaretRightIcon, CheckCircleIcon,
-  QrCodeIcon, ShieldCheckIcon, ScanIcon, InfoIcon, XCircleIcon, HourglassMediumIcon, CertificateIcon,
+  QrCodeIcon, ShieldCheckIcon, ScanIcon, InfoIcon, CertificateIcon,
 } from '@phosphor-icons/react'
-import { Alert, Badge, Btn, Check, DateField, Details, Field, Hero, Select, TextLink, cx } from '../../components/ui'
+import { Alert, Badge, Btn, Check, DateField, Details, Field, Select, TextLink, cx } from '../../components/ui'
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COMPANY } from '../../data/people'
@@ -74,7 +74,7 @@ export function CareersHub() {
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={hint('khadija', 'Accept the offer')} />
             <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={hint('aminu', 'Decline the offer')} />
-            <Hub to="/careers/offer/expired" title="An offer with no reply by the date" sub="The offer has expired" />
+            <Hub to="/careers/offer/expired" title="Aminu Bello’s offer, after the reply date" sub="He never accepted or declined it, so it has closed" />
             <Hub to="/careers/jobs/029/apply" title="Apply when AI recruitment is on" sub="Hadiza Bello agrees, or not, to a computer suggesting a score" />
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
             <Hub to="/verify" title="Check a letter" sub="Halima’s employment letter: code K7Q4PX. Withdrawn: H2W9LD. Any other code isn’t genuine" />
@@ -144,12 +144,12 @@ export function CandidateOffer() {
   const { r, w, o, first, seen } = useCandOffer()
   const { who } = useParams()
   const mobile = useIsMobile()
-  if (who === 'expired') return <OfferExpired reply="18/12/2026" />
+  if (who === 'expired') return <OfferExpired w="aminu" o={sampleOffer('aminu')} />
   const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ['pool:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
   if (!seen) return <StatusPage who={w} end={<Again onClick={again}>Skip the approvals and see the offer (prototype)</Again>} />
   if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} again={again} />
   if (o.stage === 'declined') return <OfferDeclined o={o} w={w} first={first} again={again} />
-  if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} again={again} />
+  if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired w={w} o={o} again={again} />
   const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
     <CareersShell page careers={false} bar={btns}>
@@ -168,11 +168,19 @@ export function CandidateOffer() {
     </CareersShell>
   )
 }
-/** X5 · 19 No reply by the date. */
-function OfferExpired({ reply, again }: { reply: string; again?: () => void }) {
+/** X5 · 19 They got an offer but neither accepted nor declined it by the reply date, so it closed. */
+function OfferExpired({ w, o, again }: { w: Who; o: Offer; again?: () => void }) {
+  const first = NAME[w].split(' ')[0]
   return (
     <CareersShell page>
-      <Hero tone="error" icon={<XCircleIcon weight="fill" />} title="This offer has expired"><span className="num">The reply date was {reply}. If you still want the job, call HR on {COMPANY.hrPhone}.</span></Hero>
+      <Head title={`${first}, your job offer has closed`} sub="Sales officer · McGeorge Consulting Ltd, Kano" />
+      <p className="body num">We offered you this job and asked you to accept or decline by {o.terms.reply}. We didn’t hear from you, so the offer has closed and you can’t accept it here any more.</p>
+      <Details variant="stacked-boxed" rows={[['Offer for', `${NAME[w]} · Sales officer, Kano`], ['Offer sent', <span className="num">{(o.t.sent ?? '10/12/2026').split(', ')[0]}</span>], ['Reply needed by', <span className="num">{o.terms.reply}</span>], ['Your reply', 'None received']]} />
+      <section className="card stack gsm">
+        <h2 className="h4">Still want the job?</h2>
+        <p className="body c2 num">Call HR on {COMPANY.hrPhone}. If the place is still open, they can give you more time to reply.</p>
+        <a className="btn primary block" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`}>Call HR</a>
+      </section>
       {again && <Again onClick={again} />}
     </CareersShell>
   )

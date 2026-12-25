@@ -196,6 +196,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .lrow .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .lrow .t .n { font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: 500; overflow-wrap: anywhere; }
 .lrow .t .s { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.list.long .lrow .t .s { display: block; }
 .lrow .end { display: flex; align-items: center; gap: var(--gap-sm); flex: none; text-align: right; }
 .lrow .chev { width: 20px; height: 20px; color: var(--color-icon-secondary); flex: none; }
 .lrow.dense { padding: var(--inset-sm) 0; min-height: 0; }

@@ -9,7 +9,7 @@ export type Cell = string | [string, string] | { b: string }
 export type Block =
   | { k: 'small' | 'label' | 'strong' | 'body' | 'body2' | 'h1' | 'h3' | 'link'; x: string }
   | { k: 'kpis'; items: { l: string; v: string; m: string; icon: string }[] }
-  | { k: 'list'; rows: RowData[] }
+  | { k: 'list'; rows: RowData[]; long?: 1 /* the second line shows in full: a phone has nowhere else to read it */ }
   | { k: 'details'; rows: [string, string][] }
   | { k: 'amounts'; rows: ([string, string] | [string, string, 1])[] }
   | { k: 'table'; cols: { l: string; w: number; r?: 1 }[]; rows: Cell[][] }
