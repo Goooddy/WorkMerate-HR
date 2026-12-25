@@ -93,8 +93,8 @@ export const recHodRoutes = [
 
 function RecComingSoon() {
   return (
-    <Page title="Coming in the next batch" back="/rec" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Coming in the next batch">This part of Recruitment is being built now. Home, the side menu and your account already work.</Alert>
+    <Page title="Not available in this prototype yet" back="/rec" backLabel="Home" width="narrow">
+      <Alert tone="info" title="Not available in this prototype yet">This part of Recruitment is being built now. Home, the side menu and your account already work.</Alert>
       <Btn to="/rec">Back to Home</Btn>
     </Page>
   )

@@ -76,8 +76,8 @@ export function PersonalDetails() {
         <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{i.kinPhone}</span>]]} />
       </div>
       {phoneDec && (phoneDec.status === 'approved'
-        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">See details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">See why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
+        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
       {pending
         ? <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} is waiting for HR. Your record stays the same until they approve it.</Alert>
         : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
@@ -104,7 +104,7 @@ export function PhoneOutcome() {
   if (d.status === 'approved') {
     return (
       <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Phone number updated">Your record now shows {d.phone}. We’ve texted your old and new numbers.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Phone number updated">Your record now shows {d.phone}. We have sent a text message to your old and new numbers.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Phone', <span className="num">{d.phone}</span>], ['Approved by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:40</span>]]} />
         <Btn block to="/me">Back to My profile</Btn>
       </Page>
@@ -115,7 +115,7 @@ export function PhoneOutcome() {
       <ResultHead tone="error" icon={<XCircleIcon />} title="Phone number not changed">Your record keeps {person.phoneMasked}. Funke Adeyemi (HR) gave a reason.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Funke’s reason', d.text]]} />
       <div className="stack gsm">
-        <Btn block to="/me/details/change">Change it again</Btn>
+        <Btn block to="/me/details/change">Amend and resubmit</Btn>
         <Btn block v="secondary" to="/me">Back to My profile</Btn>
       </div>
     </Page>
@@ -151,11 +151,11 @@ export function ChangeDetails() {
       (street !== i.street || lga !== i.lga || state !== i.state) && 'Address change',
       (kin !== i.kin || kinPhone !== i.kinPhoneFull) && 'Next of kin change',
     ].filter(Boolean) as string[]
-    if (!changed.length) { toast('Nothing has changed yet.'); return }
+    if (!changed.length) { toast('No changes have been made.'); return }
     const summary = changed.join(' and ')
     addRequest({
       id: 'DC-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/details',
-      rejectReason: 'We couldn’t reach you on the new number. Call HR on +234 700 626 4367, then send it again.',
+      rejectReason: 'We could not reach you on the new number. Call HR on +234 700 626 4367, then resubmit it.',
       data: { kind: 'personal', phone, summary, autoDecide: outcomeFor(s.persona), changes: [
         ...(phone !== person.phone ? [['New phone number', phone]] : []),
         ...(street !== i.street || lga !== i.lga || state !== i.state ? [['New address', `${street}, ${lga}, ${state} State`]] : []),
@@ -164,7 +164,7 @@ export function ChangeDetails() {
     })
     // Sending again after HR said no puts it back in Funke's Approvals.
     if (s.persona === 'halima' && hrDecision(s, 'ph-halima')?.status === 'rejected') setFlag('hr:dec:ph-halima', undefined)
-    toast('Sent to HR. We’ll text you when it’s approved.')
+    toast('Sent to HR. We will text you when it is approved.')
     nav('/me/details', { replace: true })
   }
   return (
@@ -178,7 +178,7 @@ export function ChangeDetails() {
         <Select label="Relationship" value={kinRel} onChange={setKinRel} options={RELS} title="Relationship" />
         <Field className="full" label="Next of kin phone" inputMode="tel" value={kinPhone} onChange={setKinPhone} error={err.kinPhone} />
       </div>
-      <Alert tone="info">HR checks the change, then updates your record. We’ll text your old and new numbers.</Alert>
+      <Alert tone="info">HR checks the change, then updates your record. We will text your old and new numbers.</Alert>
     </Page>
   )
 }

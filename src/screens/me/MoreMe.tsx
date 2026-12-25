@@ -71,13 +71,13 @@ export function ReportAsset() {
         {tried && !item && <span className="field-help ce">Choose the item.</span>}
       </div>
       <div className="stack gsm">
-        <h2 className="label">What happened? <span className="ce">*</span></h2>
+        <h2 className="label">Description of what happened <span className="ce">*</span></h2>
         <RadioCards name="what" value={what} onChange={setWhat} options={WHAT} />
         {tried && !what && <span className="field-help ce">Choose what happened.</span>}
       </div>
-      <Field label="Tell us more" required multiline maxLength={200} count value={more} onChange={setMore}
-        placeholder="The left ear cup cracked when it fell off the desk on 03/12." error={tried && !more.trim() ? 'Say what happened.' : undefined} />
-      <Alert tone="info">IT will contact you about a replacement. You won’t be charged for normal wear or accidents.</Alert>
+      <Field label="Further details" required multiline maxLength={200} count value={more} onChange={setMore}
+        placeholder="The left ear cup cracked when it fell off the desk on 03/12." error={tried && !more.trim() ? 'Describe what happened.' : undefined} />
+      <Alert tone="info">IT will contact you about a replacement. You will not be charged for normal wear or accidents.</Alert>
     </Page>
   )
 }
@@ -100,7 +100,7 @@ export function InsurancePage() {
     <Page title="My insurance" back="/me" backLabel="Me" width="narrow">
       <div className="stack gsm">
         <h2 className="h4">Group life</h2>
-        <Details variant="stacked-boxed" rows={[['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', <span className="num">₦11,160,000 · 3 × your yearly pay</span>], ['Renews', <span className="num">31/12/2026</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', <span className="num">₦11,160,000 · 3 × your annual pay</span>], ['Renews', <span className="num">31/12/2026</span>]]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Health (HMO)</h2>
@@ -110,12 +110,12 @@ export function InsurancePage() {
         ]} />
       </div>
       {dec && (dec.status === 'approved'
-        ? <Alert tone="success" title={`${dec.name} is added`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">See details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title={`${dec.name} not added yet`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">See why</Btn>}>Funke Adeyemi (HR) needs one thing.</Alert>)}
-      <Alert tone="info">To change your hospital, ask HR. Beneficiaries for group life are under Me › Beneficiaries.</Alert>
+        ? <Alert tone="success" title={`${dec.name} is added`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title={`${dec.name} not added yet`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View why</Btn>}>Funke Adeyemi (HR) requires one correction.</Alert>)}
+      <Alert tone="info">To change your hospital, contact HR. Beneficiaries for group life are under Me › Beneficiaries.</Alert>
       <div className="stack gsm">
         <Btn block to="/me/insurance/family">Add family to your HMO</Btn>
-        <Btn block v="secondary" to="/me/beneficiaries">See beneficiaries</Btn>
+        <Btn block v="secondary" to="/me/beneficiaries">View beneficiaries</Btn>
       </div>
     </Page>
   )
@@ -152,7 +152,7 @@ export function AddFamily() {
     <Page title="Add family" back="/me/insurance" backLabel="My insurance" width="form" bar={<Btn block onClick={send}>Send to HR</Btn>}>
       <Alert tone="info">Enrolment is open until 31/01/2027. McGeorge pays for you, your spouse and up to 4 children under 18 on the Silver plan.</Alert>
       <div className="form-grid">
-        <Select label="Who" required value={who} onChange={setWho} options={WHO} title="Who" />
+        <Select label="Name" required value={who} onChange={setWho} options={WHO} title="Name" />
         <Field label="Full name" required value={name} onChange={setName} placeholder="Abdullahi Bello" error={tried && !name.trim() ? 'Enter their full name.' : undefined} />
         <DateField label="Date of birth" required value={dob} onChange={setDob} dob max={TODAY} title="Date of birth"
           error={tried && !d ? 'Enter their date of birth.' : tooOld ? 'Children must be under 18.' : undefined} />
@@ -179,7 +179,7 @@ export function FamilyOutcome() {
   }
   return (
     <Page title="HMO family" back="/me/insurance" backLabel="My insurance" width="narrow" noHeading>
-      <ResultHead tone="error" icon={<XCircleIcon />} title={`${d.name} not added yet`}>Funke Adeyemi (HR) needs one thing. Enrolment stays open until 31/01/2027.</ResultHead>
+      <ResultHead tone="error" icon={<XCircleIcon />} title={`${d.name} not added yet`}>Funke Adeyemi (HR) requires one correction. Enrolment stays open until 31/01/2027.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Funke’s reason', d.text]]} />
       <div className="stack gsm">
         <Btn block to="/me/insurance/family">Upload a clearer copy</Btn>
@@ -268,7 +268,7 @@ export function PassportPage() {
               ))}
             </div>
           </div>
-          <Alert tone="info">Confirmed means the pension fund administrator (PFA) or tax office has confirmed receiving it. If a month stays unconfirmed for long, tell HR.</Alert>
+          <Alert tone="info">Confirmed means the pension fund administrator (PFA) or tax office has confirmed receiving it. If a month stays unconfirmed for long, inform HR.</Alert>
           <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('contributions')}>Download contribution statement</Btn>
         </>
       )}
@@ -337,7 +337,7 @@ export function ReferPage() {
     if (!name.trim() || !phoneOk || !how || !told) return
     const list = pflag<Referral[]>('referrals') ?? []
     setPflag('referrals', [{ name: name.trim(), job, date: fmtDate(TODAY).slice(0, 5), stage: 'Applied', tone: 'info' }, ...list])
-    toast({ text: `Referral sent. We’ll text ${first} a link to finish the application.`, tone: 'success' })
+    toast({ text: `Referral sent. We will text ${first} a link to finish the application.`, tone: 'success' })
     nav('/me/referrals', { replace: true })
   }
   return (
@@ -351,12 +351,12 @@ export function ReferPage() {
         <Select label="Your relationship to the candidate" required value={how} onChange={setHow} options={HOW} title="Your relationship to the candidate" error={tried && !how ? 'Choose how you know them.' : undefined} />
         <div className="full"><Upload label="CV" hint="PDF or Word · optional" file={cv} onFile={setCv} /></div>
         <div className="full">
-          <Check checked={told} onChange={setTold} sub={`We’ll text ${first} a link to finish the application.`}>
-            I’ve told {first} I’m referring them, and they agreed to McGeorge contacting them about this job.
+          <Check checked={told} onChange={setTold} sub={`We will text ${first} a link to finish the application.`}>
+            I have informed {first} that I am referring them, and they agreed to McGeorge contacting them about this job.
           </Check>
         </div>
       </div>
-      <Alert tone="info">If they’re hired and pass probation, you get ₦50,000 with your next pay.</Alert>
+      <Alert tone="info">If they are hired and pass probation, you receive ₦50,000 with your next pay.</Alert>
     </Page>
   )
 }
@@ -413,7 +413,7 @@ export function ResignPage() {
   }
   return (
     <Page title="Resign" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
-      <p className="body c2">Before you send this, it’s worth talking to {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</p>
+      <p className="body c2">Before you send this, we recommend speaking with {m.name}, your line manager. Once {m.first} accepts it, it can only be withdrawn with {m.first}’s agreement.</p>
       <DateField label="Date of notice" required value={date} onChange={setDate} min={TODAY} title="Date of notice" />
       <Details variant="stacked-boxed" className="brand" rows={[
         ['Notice in your contract', '1 month'],
@@ -470,12 +470,12 @@ export function LeavingPage() {
       <Timeline items={[
         { title: 'Resignation accepted', sub: `${m.name} · ${accepted}`, state: 'done' },
         { title: `Clearance · ${doneN} of ${clearance.length} done`, sub: 'Hand over and return company items', state: 'now' },
-        { title: 'Final settlement', sub: tunde ? 'After your last day · paid by 15/01/2027' : 'After your last day · worked out by payroll', state: 'todo' },
+        { title: 'Final settlement', sub: tunde ? 'After your last day · paid by 15/01/2027' : 'After your last day · calculated by payroll', state: 'todo' },
       ]} />
       <div className="list card flush">
-        <Row lead={<CurrencyNgnIcon />} title="Final settlement" sub={tunde ? 'Paid by 15/01/2027, after the MD approves' : 'Payroll works it out after your last day'} to="/me/leaving/settlement" />
+        <Row lead={<CurrencyNgnIcon />} title="Final settlement" sub={tunde ? 'Paid by 15/01/2027, after the MD approves' : 'Payroll calculates it after your last day'} to="/me/leaving/settlement" />
         <Row lead={<CertificateIcon />} title="Certificate of service" sub="With a QR code anyone can check" onClick={() => toast(`Your certificate of service is issued on your last day, ${last}.`)} />
-        <Row lead={<BankIcon />} title="Your pension after you leave" sub="What to do with your RSA PIN (Retirement Savings Account number)" to="/me/leaving/pension" />
+        <Row lead={<BankIcon />} title="Your pension after you leave" sub="Next steps with your RSA PIN (Retirement Savings Account number)" to="/me/leaving/pension" />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Clearance</h2>
@@ -513,7 +513,7 @@ export function ExitSurvey() {
         <div className="row small c2" style={{ justifyContent: 'space-between' }}><span>Not at all likely</span><span>Very likely</span></div>
       </fieldset>
       <div className="stack gsm">
-        <h2 className="label">Main reason you’re leaving</h2>
+        <h2 className="label">Main reason you are leaving</h2>
         <RadioCards name="why" value={why} onChange={setWhy} options={['Better pay somewhere else', 'Career growth', 'My manager or team', 'Moving to another city', 'Something else'].map((x) => ({ value: x, label: x }))} />
       </div>
       <Field label="What should McGeorge change?" optional multiline maxLength={200} count value={change} onChange={setChange} placeholder="A clearer path from officer to supervisor." />
@@ -536,7 +536,7 @@ export function FinalSettlement() {
   if (s.persona !== 'tunde') {
     return (
       <Page title="Final settlement" back="/me/leaving" backLabel="Leaving McGeorge" width="narrow">
-        <Alert tone="info" icon={<HourglassMediumIcon />} title="Worked out after your last day">Payroll adds up your unused leave and any gratuity, takes off tax and any loan balance, and shows it here before the MD approves it.</Alert>
+        <Alert tone="info" icon={<HourglassMediumIcon />} title="Calculated after your last day">Payroll calculates your unused leave and any gratuity, deducts tax and any loan balance, and shows it here before the MD approves it.</Alert>
         <Btn block v="secondary" to="/me/leaving">Back to Leaving McGeorge</Btn>
       </Page>
     )
@@ -544,21 +544,21 @@ export function FinalSettlement() {
   return (
     <Page title="Final settlement" back="/me/leaving" backLabel="Leaving McGeorge" width="narrow">
       <div className="stack gsm">
-        <h2 className="h4">What you get</h2>
+        <h2 className="h4">Settlement due</h2>
         <Details variant="stacked-boxed" rows={[
           ['Unused leave (5 days)', <span className="num">₦59,090.91</span>],
           ['Gratuity (4 full years)', <span className="num">₦260,000.00 · half a month’s basic for each full year</span>],
         ]} />
       </div>
       <div className="stack gsm">
-        <h2 className="h4">What comes off</h2>
+        <h2 className="h4">Deductions</h2>
         <Details variant="stacked-boxed" rows={[
           ['Tax on gratuity (PAYE)', <span className="num">−₦46,800.00 · gratuity is taxed under the Nigeria Tax Act 2025</span>],
           ['Staff loan balance', <span className="num">−₦60,000.00</span>],
         ]} />
       </div>
       <div className="stack gsm">
-        <h2 className="h4">You’ll receive</h2>
+        <h2 className="h4">You will receive</h2>
         <Details variant="stacked-boxed" rows={[['Total', <strong className="num">₦212,290.91</strong>], ['Paid by', <span className="num">15/01/2027, after the MD approves</span>]]} />
       </div>
       <p className="small c2">Your December salary is paid as usual. The cooperative pays your ₦145,000 savings separately.</p>
@@ -583,10 +583,10 @@ export function PensionAfter() {
         ['Last contribution', s.persona === 'tunde' ? <span className="num">From your December 2026 pay · sent by 10/01/2027</span> : `From ${last} pay`],
       ]} />
       <div className="stack gsm">
-        <h2 className="h4">What to do</h2>
+        <h2 className="h4">Next steps</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Starting a new job', 'Give your RSA PIN to your new employer. Your RSA moves with you, so don’t open a new one.'],
-          ['Not working for a while', 'After 4 months without a job, PenCom rules let you ask your pension fund administrator (PFA) for up to 25% of your balance.'],
+          ['Starting a new job', 'Give your RSA PIN to your new employer. Your RSA moves with you, so do not open a new one.'],
+          ['If you are out of work', 'After 4 months without a job, PenCom rules let you ask your pension fund administrator (PFA) for up to 25% of your balance.'],
         ]} />
       </div>
       <div className="stack gsm">

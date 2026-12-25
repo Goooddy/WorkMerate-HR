@@ -105,7 +105,7 @@ export function PdfPages({ d, onPages, onFile }: { d: PdfDoc; onPages: (n: numbe
   return (
     <>
       {state === 'busy' && <div className="docv-blank" role="status"><span className="small c2">Opening the document…</span></div>}
-      {state === 'error' && <Alert tone="error" title="This document couldn’t be opened">Check your connection, close this window and try again.</Alert>}
+      {state === 'error' && <Alert tone="error" title="This document could not be opened">Check your connection, close this window and try again.</Alert>}
       <div className="docv-pages" ref={ref} />
     </>
   )

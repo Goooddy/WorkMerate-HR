@@ -28,7 +28,7 @@ export function SignIn() {
       setFlag('pwTries', n)
       setFlag('pwEmail', email.trim())
       if (n >= 5) { nav('/sign-in/paused'); return }
-      setErr(`That email and password don’t match. ${5 - n} more ${5 - n === 1 ? 'try' : 'tries'} before sign-in is paused for 15 minutes.`)
+      setErr(`That email and password do not match. ${5 - n} more ${5 - n === 1 ? 'try' : 'tries'} before sign-in is paused for 15 minutes.`)
       return
     }
     setFlag('pwTries', 0)
@@ -43,9 +43,9 @@ export function SignIn() {
 
   return (
     <AuthLayout>
-      {signedOut && <Alert tone="info" title="You were signed out">For your security, we sign you out after 15 minutes without activity. Sign in again to carry on where you stopped.</Alert>}
+      {signedOut && <Alert tone="info" title="You were signed out">For your security, we sign you out after 15 minutes without activity. Sign in again to continue where you stopped.</Alert>}
       {err && tries > 0 && <Alert tone="error">{err}</Alert>}
-      {byChoice && <div className="stack gsm"><h1 className="h1">You’ve signed out</h1><p className="body c2">Sign in again when you next need WorkMerate HR.</p></div>}
+      {byChoice && <div className="stack gsm"><h1 className="h1">You have signed out</h1><p className="body c2">Sign in again when you next need WorkMerate HR.</p></div>}
       <div className="stack gsm">{byChoice ? <h2 className="h3">Sign in</h2> : <h1 className="h1">Sign in</h1>}<p className="body c2">Use your email and password.</p></div>
       <form className="stack gxl" onSubmit={(e) => { e.preventDefault(); submit() }} noValidate>
         <div className="stack glg">
@@ -55,7 +55,7 @@ export function SignIn() {
           <div className="row" style={{ justifyContent: 'flex-end' }}><TextLink to="/forgot-password">Forgot password?</TextLink></div>
         </div>
         <button className="btn primary block" type="submit">Sign in</button>
-        <p className="small c3 center">New here? Ask your HR team to send you an invite.</p>
+        <p className="small c3 center">New employee? Contact your HR team for an invitation.</p>
       </form>
       {false && set}
     </AuthLayout>
@@ -70,9 +70,9 @@ export function SignInPaused() {
       <div className="hero">
         <span className="ring neutral"><LockIcon /></span>
         <h1 className="h2">Sign-in paused for 15 minutes</h1>
-        <p className="body c2">The password was wrong 5 times for {email}. You can try again at 09:14, or reset your password now.</p>
+        <p className="body c2">An incorrect password was entered 5 times for {email}. You can try again at 09:14, or reset your password now.</p>
       </div>
-      <Alert tone="info">Not you? Reset your password and tell HR. No one has accessed your account.</Alert>
+      <Alert tone="info">If this was not you, reset your password and inform HR. No one has accessed your account.</Alert>
       <Btn block to="/forgot-password">Reset password</Btn>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in" onClick={() => setFlag('pwTries', 0)}>Back to sign in</TextLink></div>
     </AuthLayout>
@@ -123,7 +123,7 @@ export function ForgotPassword() {
   return (
     <AuthLayout>
       <TextLink to="/sign-in">← Back to sign in</TextLink>
-      <div className="stack gsm"><h1 className="h1">Reset your password</h1><p className="body c2">Enter the email you sign in with. We’ll send you a link to set a new password.</p></div>
+      <div className="stack gsm"><h1 className="h1">Reset your password</h1><p className="body c2">Enter the email you sign in with. We will send you a link to set a new password.</p></div>
       <Field label="Email" type="email" value={email} onChange={setEmail} error={err} />
       <Btn block onClick={() => { if (!/\S+@\S+\.\S+/.test(email)) { setErr('Enter an email address like name@example.com.'); return } setFlag('resetEmail', email); nav('/forgot-password/sent') }}>Send reset link</Btn>
     </AuthLayout>
@@ -140,10 +140,10 @@ export function ResetSent() {
         <h1 className="h2">Check your email</h1>
         <p className="body c2">If {email} has an account, a reset link is on its way. The link works for 30 minutes.</p>
       </div>
-      <Alert tone="info">Not in your inbox? Check spam or promotions. Still nothing after 5 minutes? Ask HR to confirm your email address.</Alert>
+      <Alert tone="info">If the email is not in your inbox, check your spam or promotions folder. If it has not arrived after 5 minutes, contact HR to confirm your email address.</Alert>
       <Btn v="secondary" block onClick={() => toast('Reset link sent again.')}>Resend link</Btn>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in">Back to sign in</TextLink></div>
-      <div className="card subtle stack gsm"><span className="small c2">Prototype: this is where she taps the link in the email.</span><TextLink to="/forgot-password/new" caret>Open the reset link</TextLink></div>
+      <div className="card subtle stack gsm"><span className="small c2">Prototype: this is where the employee selects the link in the email.</span><TextLink to="/forgot-password/new" caret>Open the reset link</TextLink></div>
     </AuthLayout>
   )
 }
@@ -175,13 +175,13 @@ export function NewPassword() {
   const valid = a.length >= 10 && /[\d\W_]/.test(a) && !a.toLowerCase().includes('halima')
   return (
     <AuthLayout>
-      <div className="stack gsm"><h1 className="h1">Set a new password</h1><p className="body c2">Choose a password you don’t use anywhere else.</p></div>
+      <div className="stack gsm"><h1 className="h1">Set a new password</h1><p className="body c2">Choose a password you do not use anywhere else.</p></div>
       <div className="stack glg">
         <Field label="New password" type="password" value={a} onChange={setA} />
         <PasswordRules pw={a} name="halima" />
         <Field label="Confirm new password" type="password" value={b} onChange={setB} error={err} />
       </div>
-      <Btn block onClick={() => { if (!valid) { setErr('The new password doesn’t meet all the rules above.'); return } if (a !== b) { setErr('The passwords don’t match.'); return } nav('/forgot-password/done') }}>Save password</Btn>
+      <Btn block onClick={() => { if (!valid) { setErr('The new password does not meet all the rules above.'); return } if (a !== b) { setErr('The passwords do not match.'); return } nav('/forgot-password/done') }}>Save password</Btn>
     </AuthLayout>
   )
 }
@@ -192,7 +192,7 @@ export function PasswordChanged() {
       <div className="hero">
         <span className="ring success"><svg width="32" height="32" viewBox="0 0 256 256"><path fill="currentColor" d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88Z" /></svg></span>
         <h1 className="h2">Password changed</h1>
-        <p className="body c2">You’ve been signed out on other devices. Sign in with your new password.</p>
+        <p className="body c2">You have been signed out on other devices. Sign in with your new password.</p>
       </div>
       <Btn block to="/sign-in">Go to sign in</Btn>
       <p className="small c3 center">Prototype: demo accounts still use {DEMO_PASSWORD}.</p>

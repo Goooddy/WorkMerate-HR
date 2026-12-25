@@ -27,8 +27,8 @@ const p = (base: string, to: string, label: string, icon: Icon, o: Partial<PNav>
 const C = '/coop-officer', K = '/compliance', U = '/auditor', W = '/platform'
 export const PORTALS: Record<PortalRole, Portal> = {
   coop: {
-    id: 'coop', base: C, label: 'Cooperative Officer', sub: 'McGeorge Staff Cooperative', icon: PiggyBankIcon, back: 'You’re back in the cooperative.', mySpace: true,
-    offline: 'You’re offline. You can read requests you opened today. Approving or paying waits until you’re back online.', search: 'Search members, loans, memos',
+    id: 'coop', base: C, label: 'Cooperative Officer', sub: 'McGeorge Staff Cooperative', icon: PiggyBankIcon, back: 'You are back in the cooperative.', mySpace: true,
+    offline: 'You are offline. You can read requests you opened today. Approving or paying waits until you are back online.', search: 'Search members, loans, memos',
     nav: [
       { items: [p(C, '', 'Home', HouseIcon), p(C, '/requests', 'Requests', ClipboardTextIcon, { count: 'requests' }), p(C, '/memos', 'Memos', FileTextIcon)] },
       { group: 'Cooperative', items: [p(C, '/members', 'Members', UsersThreeIcon), p(C, '/loans', 'Society Loans', CoinsIcon), p(C, '/month-end', 'Month-End', CalculatorIcon), p(C, '/books', 'Society Books', NotebookIcon), p(C, '/statements', 'Statements', FolderIcon)] },
@@ -37,8 +37,8 @@ export const PORTALS: Record<PortalRole, Portal> = {
     tabs: [p(C, '', 'Home', HouseIcon), p(C, '/requests', 'Requests', ClipboardTextIcon), p(C, '/members', 'Members', UsersThreeIcon), p(C, '/month-end', 'Month-End', CalculatorIcon), p(C, '/me', 'Me', UserCircleIcon)],
   },
   compliance: {
-    id: 'compliance', base: K, label: 'Compliance Officer', sub: 'Remittances, certificates, vault and tender packs', icon: ShieldCheckIcon, back: 'You’re back in compliance.', mySpace: true,
-    offline: 'You’re offline. You can read what you opened today. Uploading and sending wait until you’re back online.', search: 'Search payments, certificates, documents',
+    id: 'compliance', base: K, label: 'Compliance Officer', sub: 'Remittances, certificates, vault and tender packs', icon: ShieldCheckIcon, back: 'You are back in compliance.', mySpace: true,
+    offline: 'You are offline. You can read what you opened today. Uploading and sending wait until you are back online.', search: 'Search payments, certificates, documents',
     nav: [
       { items: [p(K, '', 'Home', HouseIcon), p(K, '/memos', 'Memos', FileTextIcon)] },
       { group: 'Compliance', items: [p(K, '/remittances', 'Remittances', BankIcon), p(K, '/certificates', 'Certificates', ShieldCheckIcon), p(K, '/injuries', 'Work Injuries', FirstAidKitIcon), p(K, '/insurance', 'Insurance', UmbrellaIcon), p(K, '/passport', 'Contribution Passport', ListChecksIcon)] },
@@ -48,7 +48,7 @@ export const PORTALS: Record<PortalRole, Portal> = {
   },
   auditor: {
     id: 'auditor', base: U, label: 'Auditor (Read Only)', sub: 'Read-only records and the audit log', icon: ClockCounterClockwiseIcon, back: '', mySpace: false,
-    offline: 'You’re offline. Records need a connection.', search: 'Search records and the audit log',
+    offline: 'You are offline. Records need a connection.', search: 'Search records and the audit log',
     nav: [
       { items: [p(U, '/log', 'Audit Log', ClockCounterClockwiseIcon), p(U, '/pack', 'Audit Pack', PackageIcon), p(U, '/reports', 'Reports', ChartBarIcon)] },
       { group: 'Read-only records', items: [p(U, '/staff', 'Staff Records', UsersIcon), p(U, '/pay-runs', 'Pay Runs', MoneyIcon), p(U, '/journals', 'Journals', BookOpenTextIcon), p(U, '/remittances', 'Remittances', BankIcon), p(U, '/leave', 'Leave and Attendance', CalendarBlankIcon), p(U, '/compliance', 'Compliance', ShieldCheckIcon)] },
@@ -57,7 +57,7 @@ export const PORTALS: Record<PortalRole, Portal> = {
   },
   platform: {
     id: 'platform', base: W, label: 'WorkMerate Platform', sub: 'Client companies, tax tables and support', icon: BuildingsIcon, back: '', mySpace: false,
-    offline: 'You’re offline. Publishing and support access need a connection.', search: 'Search clients and tickets',
+    offline: 'You are offline. Publishing and support access need a connection.', search: 'Search clients and tickets',
     nav: [
       { items: [p(W, '', 'Home', HouseIcon)] },
       { group: 'Clients', items: [p(W, '/clients', 'Client Companies', BuildingsIcon), p(W, '/plans', 'Plans and Billing', CreditCardIcon)] },

@@ -21,7 +21,7 @@ export function DelegAlert({ memos }: { memos?: boolean }) {
     <Alert tone="info" icon={<InfoIcon />} action={memos ? undefined : <Btn v="tertiary" size="sm" to="/md/delegate">Manage delegation</Btn>}>
       <span className="num">{memos
         ? `${d.who} is acting for you from ${d.from} to ${d.to}. Memos, leave and letters go to her; second approvals still come to you.`
-        : `${d.who} (${first === 'Funke' ? 'HR manager' : first === 'Olumide' ? 'Executive Director' : 'Finance manager'}) is acting for you on memos, leave and letters from ${d.from} to ${d.to}. Money approvals stay with you.`}</span>
+        : `${d.who} (${first === 'Funke' ? 'HR manager' : first === 'Olumide' ? 'Executive Director' : 'Finance manager'}) is acting for you on memos, leave and letters from ${d.from} to ${d.to}. Financial approvals remain with you.`}</span>
     </Alert>
   )
 }
@@ -43,9 +43,9 @@ export function MdHome() {
   const [failed, setFailed] = useState(false)
   const w = md.waiting
   const n = w.length
-  const oldest = n ? 'Oldest since 02/12' : 'Nothing waiting'
+  const oldest = n ? 'Oldest since 02/12' : 'No pending items'
   const day = md.day === '26/12' ? 'Saturday 26/12/2026' : 'Tuesday 22/12/2026'
-  const sub = md.olumide ? `${day} · ${n} thing${n === 1 ? '' : 's'} wait${n === 1 ? 's' : ''} for a super admin` : `${day} · ${n ? `${n} thing${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} your decision` : 'nothing needs your decision'}`
+  const sub = md.olumide ? `${day} · ${n} item${n === 1 ? '' : 's'} wait${n === 1 ? 's' : ''} for a super admin` : `${day} · ${n ? `${n} item${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} your decision` : 'nothing needs your decision'}`
   const offline = !md.s.online
   const head = (
     <div className="stack g2xs">
@@ -56,11 +56,11 @@ export function MdHome() {
   if (failed) {
     return (
       <Page title="Home" tab noHeading>
-        <Empty icon={<ArrowClockwiseIcon />} title="Home didn’t load" action={<Btn onClick={() => setFailed(false)}>Try again</Btn>}>Something went wrong on our side. Your approvals are safe. Try again in a moment.</Empty>
+        <Empty icon={<ArrowClockwiseIcon />} title="Home could not be loaded" action={<Btn onClick={() => setFailed(false)}>Try again</Btn>}>A system error occurred. Your approvals are safe. Please try again shortly.</Empty>
       </Page>
     )
   }
-  const waitLabel = md.olumide ? 'Waiting for a super admin' : 'Waiting on you'
+  const waitLabel = md.olumide ? 'Waiting for a super admin' : 'Awaiting your action'
   const nhfDone = md.f['pay:dec:nhf:chidi'] && (md.f['pay:dec:nhf:chidi'] as { status: string }).status === 'approved'
   return (
     <Page title="Home" tab noHeading>
@@ -79,14 +79,14 @@ export function MdHome() {
             <Kpi label={waitLabel} value={<span className="num">{n}</span>} meta={<span className="num">{oldest}</span>} icon={<StampIcon />} to="/md/approvals" />
             <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk · Later" icon={<GaugeIcon />} to="/md/compliance/risk" />
           </div>
-          {md.olumide && <Alert tone="info" icon={<InfoIcon />}>Adebayo Okafor usually decides these. Either of you can give a second approval; the other is told straight away.</Alert>}
+          {md.olumide && <Alert tone="info" icon={<InfoIcon />}>Adebayo Okafor usually decides these. Either of you can give a second approval; the other is notified immediately.</Alert>}
           <div className="pay-home-grid">
             <section className="stack gsm">
               <h2 className="label c2">{waitLabel}</h2>
-              {n === 0 ? <div className="card"><p className="body c2">Nothing is waiting. New requests show here and on your phone.</p></div> : <WaitRows list={w.slice(0, 4)} />}
-              {!md.olumide && <div><Btn v="secondary" block={mobile} to="/md/approvals">See all in Approvals</Btn></div>}
+              {n === 0 ? <div className="card"><p className="body c2">There are no pending items. New requests show here and on your phone.</p></div> : <WaitRows list={w.slice(0, 4)} />}
+              {!md.olumide && <div><Btn v="secondary" block={mobile} to="/md/approvals">View all in Approvals</Btn></div>}
               {md.olumide && (
-                <div className="list card flush"><Row lead={<InfoIcon />} leadPlain title="Your own requests go to Adebayo Okafor" sub="And Adebayo’s own requests come to you. Nobody approves their own." chevron={false} /></div>
+                <div className="list card flush"><Row lead={<InfoIcon />} leadPlain title="Your own requests go to Adebayo Okafor" sub="And Adebayo’s own requests come to you. No one approves their own." chevron={false} /></div>
               )}
             </section>
             {!md.olumide && (
@@ -102,7 +102,7 @@ export function MdHome() {
                 <section className="stack gsm">
                   <h2 className="label c2">Compliance alerts</h2>
                   <div className="list card flush">
-                    <Row lead={<PercentIcon />} leadPlain title="Form H1 for Kano State (2026)" sub={<span className="num">Annual PAYE (income tax) return · still to fix · due 31/01/2027 · Ibrahim Musa</span>} end={<Badge tone="warning">To fix</Badge>} to="/md/compliance" />
+                    <Row lead={<PercentIcon />} leadPlain title="Form H1 for Kano State (2026)" sub={<span className="num">Annual PAYE (income tax) return · corrections outstanding · due 31/01/2027 · Ibrahim Musa</span>} end={<Badge tone="warning">To correct</Badge>} to="/md/compliance" />
                     <Row lead={<ShieldCheckIcon />} leadPlain title="Everything else is up to date" sub="PAYE, pension, NSITF and ITF paid · certificates valid" end={<Badge tone="success">Up to date</Badge>} to="/md/compliance" />
                   </div>
                   <div><Btn v="secondary" block={mobile} to="/md/compliance">Open compliance</Btn></div>
@@ -123,21 +123,21 @@ export function MdApprovals() {
   const tab = q.get('tab') === 'done' ? 'done' : 'waiting'
   const loading = useLoading()
   const w = md.waiting
-  const money = w.filter((x) => x.group === 'Money')
+  const money = w.filter((x) => x.group === 'Finance')
   const people = w.filter((x) => x.group === 'People')
   const acc = accountsWaiting(md.s)
   const done = doneList(md.s)
   return (
     <Page title="Approvals" tab>
-      <RouteTabs value={tab} base="/md/approvals" tabs={[{ value: 'waiting', label: md.olumide ? 'Waiting for a super admin' : 'Waiting on you', count: w.length || undefined }, { value: 'done', label: 'Done' }]} />
+      <RouteTabs value={tab} base="/md/approvals" tabs={[{ value: 'waiting', label: md.olumide ? 'Waiting for a super admin' : 'Awaiting your action', count: w.length || undefined }, { value: 'done', label: 'Done' }]} />
       {loading ? <Skeleton lines={5} /> : tab === 'waiting' ? (
         w.length === 0 && acc.length === 0 ? (
-          <div className="card ap-empty"><Empty icon={<CheckCircleIcon />} title="Nothing waiting on you">You’ve decided everything. New requests show here and on your phone.</Empty></div>
+          <div className="card ap-empty"><Empty icon={<CheckCircleIcon />} title="No items awaiting your action">You have no pending decisions. New requests show here and on your phone.</Empty></div>
         ) : (
           <>
-            <Alert tone="info" icon={<InfoIcon />}>Pay runs, payments, bank changes and pay changes need a second approval from {md.olumide ? 'you or Adebayo Okafor (MD)' : 'you or Olumide Bankole (Executive Director)'}. They can’t be handed to anyone else, and the person who started one can never approve it.</Alert>
+            <Alert tone="info" icon={<InfoIcon />}>Pay runs, payments, bank changes and pay changes need a second approval from {md.olumide ? 'you or Adebayo Okafor (MD)' : 'you or Olumide Bankole (Executive Director)'}. They cannot be handed to anyone else, and the person who started one can never approve it.</Alert>
             <DelegAlert />
-            {money.length > 0 && <section className="stack gsm"><h2 className="label c2 num">Money · {money.length}</h2><WaitRows list={money} /></section>}
+            {money.length > 0 && <section className="stack gsm"><h2 className="label c2 num">Finance · {money.length}</h2><WaitRows list={money} /></section>}
             {people.length > 0 && <section className="stack gsm"><h2 className="label c2 num">People · {people.length}</h2><WaitRows list={people} /></section>}
             {acc.length > 0 && (
               <section className="stack gsm">
@@ -149,7 +149,7 @@ export function MdApprovals() {
         )
       ) : (
         <>
-          <p className="body c2">Your decisions in the last 30 days. Tap one to see the record and your minute.</p>
+          <p className="body c2">Your decisions in the last 30 days. Select one to view the record and your minute.</p>
           <div className="list card flush">
             {done.map((d) => <Row key={d.key} lead={itemIcon(d.key)} leadPlain title={d.title} sub={<span className="num">{d.line}</span>} end={<Badge tone={d.tone || undefined}>{d.badge}</Badge>} to={d.to} chevron={!!d.to} />)}
           </div>
@@ -164,8 +164,8 @@ export function MdAccountsWaiting() {
   const md = useMd()
   const acc = accountsWaiting(md.s)
   return (
-    <Page title="Admin accounts" back="/md/admin-users" backLabel="Admin users" sub="People who’ll see more than their own records. Only a super admin can approve them.">
-      {acc.length === 0 ? <div className="card ap-empty"><Empty icon={<CheckCircleIcon />} title="No accounts waiting">New admin accounts HR asks for show here.</Empty></div> : (
+    <Page title="Admin accounts" back="/md/admin-users" backLabel="Admin users" sub="People who will see more than their own records. Only a super admin can approve them.">
+      {acc.length === 0 ? <div className="card ap-empty"><Empty icon={<CheckCircleIcon />} title="No accounts waiting">New admin accounts HR requests show here.</Empty></div> : (
         <div className="list card flush">{acc.map((it) => <Row key={it.key} title={it.title.replace('Admin account · ', '')} sub={<span className="num">{it.line}</span>} end={<Badge tone="warning">Waiting</Badge>} to={pathOf(it)} />)}</div>
       )}
     </Page>

@@ -35,13 +35,13 @@ export function HrLeavePage() {
     </div>
   )
   return (
-    <Page title="Leave" sub="Who’s away, what’s waiting, and what everyone has left." actions={!mobile ? actions : undefined}>
+    <Page title="Leave" sub="Staff on leave, pending requests and leave balances." actions={!mobile ? actions : undefined}>
       {tabs}
       {tab === 'calendar' ? <LeaveCalendar holiday={holiday} /> : tab === 'requests' ? <LeaveRequests /> : <LeaveBalances holiday={holiday} />}
       {mobile && actions}
       {add && <HolidaySheet onClose={() => setAdd(false)} onDone={() => {
         h.put('leave:holiday31', true); setAdd(false)
-        h.toast('Federal Government holiday added for 31/12/2026. 4 people got 1 day back and have been told.')
+        h.toast('Federal Government holiday added for 31/12/2026. 4 people were credited 1 day and have been notified.')
       }} />}
     </Page>
   )
@@ -69,7 +69,7 @@ function LeaveCalendar({ holiday }: { holiday: boolean }) {
     </div>
   )
   const alert = dec && <Alert tone="success" title="Bala Usman approved leave for Halima Bello · 04/12, 14:20">Annual leave, 22/12 – 31/12/2026, {holiday ? '5' : '6'} working days. Her balance is now {holiday ? '9' : '8'} days. Memo MCG/HRM/2026/389 is filed in her staff file.</Alert>
-  const note = <p className="small c2">{dec ? `25/12 Christmas Day · 28/12 Boxing Day (moved from Saturday 26/12)${holiday ? ' · 31/12 Federal Government holiday' : ''}. ` : ''}Days off on public holidays aren’t taken from anyone’s balance.</p>
+  const note = <p className="small c2">{dec ? `25/12 Christmas Day · 28/12 Boxing Day (moved from Saturday 26/12)${holiday ? ' · 31/12 Federal Government holiday' : ''}. ` : ''}Days off on public holidays are not taken from anyone’s balance.</p>
   if (loading) return <Skeleton lines={7} kind="table" />
   if (mobile) {
     const rows = CAL_TEAM.flatMap((p) => (dec ? p.bars : []).map((b) => ({ p, b })))
@@ -115,7 +115,7 @@ function LeaveRequests() {
   const mobile = useIsMobile()
   const loading = useLoading(900) // H4 · 05: the loading state is drawn for this list
   const aisha = h.decided['lv-aisha']
-  const rows = LEAVE_REQS.map((r) => (r.to && aisha ? { ...r, status: aisha.status === 'approved' ? 'Recorded' : 'Sent back', tone: (aisha.status === 'approved' ? 'success' : 'warning') as typeof r.tone, to: undefined } : r))
+  const rows = LEAVE_REQS.map((r) => (r.to && aisha ? { ...r, status: aisha.status === 'approved' ? 'Recorded' : 'Returned', tone: (aisha.status === 'approved' ? 'success' : 'warning') as typeof r.tone, to: undefined } : r))
   const go = (to?: string) => { if (to) nav(to) }
   if (loading) return <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
   return (
@@ -166,7 +166,7 @@ function LeaveBalances({ holiday }: { holiday: boolean }) {
         <SelectChip value={type} onChange={setType} options={[['annual', 'Annual leave'], ['sick', 'Sick leave']]} />
         <span className="chip-static">2026</span>
       </div>
-      <Alert tone="info">Annual leave builds up at 1.67 days a month (20 a year). Up to 5 unused days carry into 2027 and must be used by 31/03/2027. Leave allowance (10% of yearly basic) is paid with December pay.</Alert>
+      <Alert tone="info">Annual leave builds up at 1.67 days a month (20 a year). Up to 5 unused days carry into 2027 and must be used by 31/03/2027. Leave allowance (10% of annual basic) is paid with December pay.</Alert>
       {loading ? <Skeleton lines={6} kind="table" /> : mobile ? (
         <div className="list">{rows.map((b) => <div key={String(b[1])} className="lrow"><Avatar initials={String(b[0])} size="sm" /><span className="t"><span className="n">{b[1]}</span><span className="s num">{b[5]} left · taken {b[3]} · booked {b[4]} of {b[2]}</span></span><Badge tone={tone(String(b[6]))}>{b[6]}</Badge></div>)}</div>
       ) : (
@@ -206,7 +206,7 @@ function HolidaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => 
       <fieldset className="plain stack gsm"><legend className="label">Where it applies</legend>
         <RadioCards name="where" value={where} onChange={setWhere} options={[{ value: 'all', label: 'All branches' }, { value: 'some', label: 'Only some states' }]} />
       </fieldset>
-      {date === '31/12/2026' && <Alert tone="warning" title="4 approved leave requests include 31/12">Each person gets 1 day back on their balance and is told by app and email. Halima Bello goes from 8 to 9 days.</Alert>}
+      {date === '31/12/2026' && <Alert tone="warning" title="4 approved leave requests include 31/12">Each person has 1 day credited to their balance and is notified by app and email. Halima Bello goes from 8 to 9 days.</Alert>}
       <div className="stack gsm">
         <Btn block disabled={!name.trim() || !date} onClick={onDone}>Add holiday</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
@@ -241,7 +241,7 @@ export function HrAttendancePage() {
       {tabs}
       {body}
       {mobile && actions}
-      {h.s.online ? null : <Alert tone="info">You’re offline. Changes wait until you’re back online.</Alert>}
+      {h.s.online ? null : <Alert tone="info">You are offline. Changes wait until you are back online.</Alert>}
     </Page>
   )
 }
@@ -254,13 +254,13 @@ function AttToday() {
   return (
     <>
       <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>{ATT_KPIS.map(([l, v, m], i) => <Kpi key={l} label={l} value={<span className="num">{v}</span>} meta={m} icon={icons[i]} />)}</div>
-      <div className="row gsm"><h2 className="h3 grow">Needs a look</h2><button className="link" onClick={() => review('clock-ins')}>See everyone</button></div>
+      <div className="row gsm"><h2 className="h3 grow">Requires review</h2><button className="link" onClick={() => review('clock-ins')}>View everyone</button></div>
       {loading ? <Skeleton lines={4} kind="table" /> : mobile ? (
         <div className="list">{ATT_LOOK.map((r) => <div key={r[1]} className="lrow"><Avatar initials={r[0]} size="sm" /><span className="t"><span className="n">{r[1]}</span><span className="s num">{r[3]} · {r[4]} · {r[5]}</span></span><Badge tone={r[7]}>{r[6]}</Badge></div>)}</div>
       ) : (
         <div className="table-card">
           <table className="table">
-            <thead><tr><th>Staff</th><th>Site</th><th>Shift</th><th>Clocked in</th><th>What happened</th></tr></thead>
+            <thead><tr><th>Staff</th><th>Site</th><th>Shift</th><th>Clocked in</th><th>Description of the incident</th></tr></thead>
             <tbody>{ATT_LOOK.map((r) => <tr key={r[1]}><td><Who initials={r[0]} name={r[1]} sub={r[2]} /></td><td>{r[3]}</td><td className="num">{r[4]}</td><td className="num">{r[5]}</td><td><Badge tone={r[7]}>{r[6]}</Badge></td></tr>)}</tbody>
           </table>
         </div>
@@ -306,13 +306,13 @@ function Timesheets() {
       <div className="row gsm wrap-row"><span className="grow"><Badge tone={st.locked ? 'success' : 'info'}>{st.locked ? 'Locked' : 'Open'}</Badge></span>{actions}</div>
       {st.locked ? <Alert tone="success" title="Locked · 18/12/2026, 16:00">Sent to payroll for the December pay run. To change anything now, payroll has to reopen it.</Alert>
         : blocked ? (
-          <Alert tone="warning" title="Can’t lock yet" action={<div className="row gsm wrap-row">
+          <Alert tone="warning" title="Cannot lock yet" action={<div className="row gsm wrap-row">
             {!st.absent && <button className="link" onClick={() => setConfirm(true)}>Confirm absent days</button>}
             {!st.ot && <button className="link" disabled={!!st.reminded} onClick={() => { set({ reminded: Date.now() }); h.toast('Reminder sent to Bala Usman about 2 overtime claims.') }}>{st.reminded ? 'Reminder sent' : 'Remind heads of department'}</button>}
           </div>}>
             {!st.ot ? '3 overtime claims are waiting for heads of department' : 'Overtime is all approved'}{!st.absent ? ', and 2 absent days need you to confirm them.' : '.'} Lock by 20/12 so payroll has them for pre-run checks.
           </Alert>
-        ) : <Alert tone="success">Everything is ready. Lock the timesheet to send it to payroll.</Alert>}
+        ) : <Alert tone="success">All checks are complete. Lock the timesheet to send it to payroll.</Alert>}
       {loading ? <Skeleton lines={6} kind="table" /> : mobile ? (
         <div className="list">{rows.map((r) => <div key={r[0]} className="lrow"><Avatar initials={r[1]} size="sm" /><span className="t"><span className="n">{r[2]}</span><span className="s num">{r[4]} days · {r[5]} late · {r[6]} absent{r[7] !== '—' ? ` · overtime ${r[7]}` : ''}{r[8] !== '—' ? ` · waiting ${r[8]}` : ''}</span></span><Badge tone={tone(r[9])}>{r[9]}</Badge></div>)}</div>
       ) : (
@@ -330,7 +330,7 @@ function Timesheets() {
       )}
       {confirm && (
         <Sheet title="Confirm Emeka Obi’s absent days" onClose={() => setConfirm(false)}>
-          <p className="body c2">No clock-in and no leave on Thu 03/12 and Fri 04/12/2026. Confirmed absent days are unpaid. Emeka and Bala Usman are told.</p>
+          <p className="body c2">No clock-in and no leave on Thu 03/12 and Fri 04/12/2026. Confirmed absent days are unpaid. Emeka and Bala Usman are notified.</p>
           <div className="stack gsm"><Btn block onClick={() => { set({ absent: true }); setConfirm(false); h.toast('2 absent days confirmed for Emeka Obi.') }}>Confirm 2 absent days</Btn><Btn block v="tertiary" onClick={() => setConfirm(false)}>Cancel</Btn></div>
         </Sheet>
       )}
@@ -352,7 +352,7 @@ function Rosters() {
   const actions = (
     <div className="row gsm wrap-row">
       <Btn v="secondary" icon={<CopyIcon />} onClick={() => h.toast('Last week’s roster copied into this week. Check the gaps before you publish.')}>Copy last week</Btn>
-      <Btn icon={<PaperPlaneTiltIcon />} disabled={published || !h.s.online} onClick={() => { h.put('att:roster', true); h.toast('Roster published. 57 Kano staff got their shifts by app and SMS.') }}>{published ? 'Published' : 'Publish roster'}</Btn>
+      <Btn icon={<PaperPlaneTiltIcon />} disabled={published || !h.s.online} onClick={() => { h.put('att:roster', true); h.toast('Roster published. 57 Kano staff received their shifts by app and SMS.') }}>{published ? 'Published' : 'Publish roster'}</Btn>
     </div>
   )
   return (
@@ -396,12 +396,12 @@ function Rules() {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Overtime</h2>
         <div className="form-grid">
-          <Select label="Who can earn overtime" required value={f.who} onChange={set('who')} help="Managers (Grade 7 and above) don’t earn overtime" options={opt(['Grades 1 – 4', 'Grades 1 – 6', 'Everyone'])} />
+          <Select label="Who can earn overtime" required value={f.who} onChange={set('who')} help="Managers (Grade 7 and above) do not earn overtime" options={opt(['Grades 1 – 4', 'Grades 1 – 6', 'Everyone'])} />
           <Select label="Weekday rate" required value={f.week} onChange={set('week')} options={opt(['1.25 × hourly pay', '1.5 × hourly pay', '2 × hourly pay'])} />
           <Select label="Weekends and public holidays" required value={f.wkend} onChange={set('wkend')} options={opt(['1.5 × hourly pay', '2 × hourly pay'])} />
           <Select label="Counts after the shift ends by" required value={f.after} onChange={set('after')} options={opt(['15 minutes', '30 minutes', '60 minutes'])} />
-          <Select label="Most a month" required value={f.most} onChange={set('most')} help="Above this needs the MD" options={opt(['20 hours', '40 hours', '60 hours'])} />
-          <Select label="Hourly pay is worked out from" required value={f.hourly} onChange={set('hourly')} options={opt(['Basic pay ÷ 22 days ÷ 8 hours', 'Gross pay ÷ 22 days ÷ 8 hours'])} />
+          <Select label="Maximum monthly saving" required value={f.most} onChange={set('most')} help="Above this needs the MD" options={opt(['20 hours', '40 hours', '60 hours'])} />
+          <Select label="Hourly pay is calculated from" required value={f.hourly} onChange={set('hourly')} options={opt(['Basic pay ÷ 22 days ÷ 8 hours', 'Gross pay ÷ 22 days ÷ 8 hours'])} />
           <div className="full"><Toggle checked={t.hod} onChange={(v) => setT({ ...t, hod: v })} label="Head of department must approve each claim" sub="Unapproved time is shown on the timesheet but not paid" /></div>
         </div>
       </section>
@@ -410,9 +410,9 @@ function Rules() {
         <div className="form-grid">
           <Select label="Late after" required value={f.late} onChange={set('late')} help="Grace after the shift starts" options={opt(['5 minutes', '10 minutes', '15 minutes', '30 minutes'])} />
           <div className="full stack gsm">
-            <Toggle checked={t.tell} onChange={(v) => setT({ ...t, tell: v })} label="Tell the head of department after 3 late days in a month" />
+            <Toggle checked={t.tell} onChange={(v) => setT({ ...t, tell: v })} label="Notify the head of department after 3 late days in a month" />
             <Toggle checked={t.deduct} onChange={(v) => setT({ ...t, deduct: v })} label="Deduct pay for lateness" sub={t.deduct ? 'On: late minutes are deducted from pay' : 'Off: lateness is recorded, not deducted'} />
-            <Toggle checked={t.absent} onChange={(v) => setT({ ...t, absent: v })} label="Mark as absent when there’s no clock-in and no leave" sub="Absent days without pay need HR to confirm before the timesheet is locked" />
+            <Toggle checked={t.absent} onChange={(v) => setT({ ...t, absent: v })} label="Mark as absent when there is no clock-in and no leave" sub="Absent days without pay need HR to confirm before the timesheet is locked" />
           </div>
         </div>
       </section>
@@ -451,7 +451,7 @@ export function AttImportPage() {
   const [matched, setMatched] = useState(false)
   const go = () => {
     h.put('att:import', true)
-    h.toast({ text: matched ? '1,287 punches imported. Nothing was skipped.' : '1,284 punches imported. 3 with unknown reader IDs were skipped.', action: matched ? undefined : { label: 'See skipped', onClick: () => h.toast('Skipped: reader ID 9104 (2 punches) and 9117 (1 punch).') } })
+    h.toast({ text: matched ? '1,287 punches imported. Nothing was skipped.' : '1,284 punches imported. 3 with unknown reader IDs were skipped.', action: matched ? undefined : { label: 'View skipped', onClick: () => h.toast('Skipped: reader ID 9104 (2 punches) and 9117 (1 punch).') } })
     nav('/hr/attendance?tab=imports')
   }
   const buttons = <><Btn v="secondary" onClick={() => nav('/hr/attendance?tab=imports')}>Cancel</Btn><Btn disabled={!file || !h.s.online} onClick={go}>Import {matched ? '1,287' : '1,284'} punches</Btn></>
@@ -463,7 +463,7 @@ export function AttImportPage() {
       {file && (
         <ul className="check-list" role="list">
           <li className="check-result ok"><CheckCircleIcon weight="fill" aria-label="OK" /><span className="stack g2xs"><span className="label num">1,284 punches matched to 61 staff</span><span className="small c2 num">21/11/2026 – 02/12/2026</span></span></li>
-          <li className={cx('check-result', matched ? 'ok' : 'warn')}>{matched ? <CheckCircleIcon weight="fill" aria-label="OK" /> : <WarningIcon aria-label="Needs a look" />}<span className="stack g2xs grow"><span className="label">{matched ? '3 punches matched to Emeka Obi and Grace Adamu' : '3 punches have a reader ID we don’t know'}</span><span className="small c2 num">Reader IDs 9104 (2 punches) and 9117 · match them to staff, or they’re skipped</span></span>{!matched && <button className="link small" onClick={() => { setMatched(true); h.toast('9104 matched to Emeka Obi and 9117 to Grace Adamu.') }}>Match</button>}</li>
+          <li className={cx('check-result', matched ? 'ok' : 'warn')}>{matched ? <CheckCircleIcon weight="fill" aria-label="OK" /> : <WarningIcon aria-label="Requires review" />}<span className="stack g2xs grow"><span className="label">{matched ? '3 punches matched to Emeka Obi and Grace Adamu' : '3 punches have a reader ID we do not know'}</span><span className="small c2 num">Reader IDs 9104 (2 punches) and 9117 · match them to staff, or they are skipped</span></span>{!matched && <button className="link small" onClick={() => { setMatched(true); h.toast('9104 matched to Emeka Obi and 9117 to Grace Adamu.') }}>Match</button>}</li>
           <li className="check-result ok"><XCircleIcon aria-label="Ignored" /><span className="stack g2xs"><span className="label">2 duplicate punches will be ignored</span><span className="small c2">Same person within 2 minutes</span></span></li>
           <li className="check-result ok"><CheckCircleIcon weight="fill" aria-label="OK" /><span className="label">Already imported up to 20/11 — nothing will be counted twice</span></li>
         </ul>

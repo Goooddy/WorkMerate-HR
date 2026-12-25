@@ -29,7 +29,7 @@ function Locked({ title }: { title: string }) {
   return (
     <Page title={title} tab section="Payroll">
       <div className="card"><Empty icon={<LockIcon />} title="Loans and salary advances are on the Growth plan">
-        McGeorge is on Essentials. Loans, salary advances and the cooperative come with Growth (₦2,850 per staff member a month). Approved loans can’t be paid out or deducted until then.
+        McGeorge is on Essentials. Loans, salary advances and the cooperative come with Growth (₦2,850 per staff member a month). Approved loans cannot be paid out or deducted until then.
       </Empty></div>
       <Details variant="stacked-boxed" rows={[['Staff loans and salary advances', 'Limits checked, memo approvals, payout with second approval'], ['Cooperative deductions', 'Savings and society loans taken in payroll']]} />
       <p className="small c2">Only a super admin can change the plan: Adebayo Okafor or Funke Adeyemi.</p>
@@ -46,7 +46,7 @@ const HALIMA_LOAN: LoanCfg = {
   who: 'halima', flow: 'loan', name: 'Halima Bello', kind: 'Staff loan', job: 'Customer service · Kano', amount: '₦600,000.00',
   terms: '₦600,000.00 over 12 months · ₦50,000.00 a month · no interest', bank: 'Access Bank ••••7781',
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m, i) => [`${m} 2027`, 50000, 550000 - i * 50000]),
-  aside: [['Pay into', 'Access Bank ••••7781 · HALIMA BELLO'], ['Bank name check', 'The name matches her record · checked 09/12/2026'], ['Why this account', 'Her new account, approved by the Managing Director (MD) on 04/12']],
+  aside: [['Pay into', 'Access Bank ••••7781 · HALIMA BELLO'], ['Bank name check', 'The name matches her record · checked 09/12/2026'], ['Reason for this account', 'Her new account, approved by the Managing Director (MD) on 04/12']],
   approvals: [['Bala Usman · head of department', '04/12/2026, 11:02'], ['Funke Adeyemi · HR manager', '07/12/2026, 09:30'], ['Adebayo Okafor · Managing Director', '08/12/2026, 16:40']],
   approvedMd: 'MD · 08/12/2026',
 }
@@ -54,7 +54,7 @@ const EMEKA_ADV: LoanCfg = {
   who: 'emeka', flow: 'emeka', name: 'Emeka Obi', kind: 'Salary advance', job: 'Operations · Kano', amount: '₦150,000.00',
   terms: '₦150,000.00 over 3 months · ₦50,000.00 a month · no interest', bank: 'First Bank ••••5521',
   months: [['January 2027', 50000, 100000], ['February 2027', 50000, 50000], ['March 2027', 50000, 0]],
-  aside: [['Pay into', 'First Bank ••••5521 · EMEKA OBI'], ['Bank name check', 'The name matches his record · checked 21/12/2026'], ['Other advance', 'June 2026 advance · ₦50,000.00 still owed']],
+  aside: [['Pay into', 'First Bank ••••5521 · EMEKA OBI'], ['Bank name check', 'The name matches his record · checked 21/12/2026'], ['Other advance', 'June 2026 advance · ₦50,000.00 outstanding']],
   approvals: [['Bala Usman · head of department', '15/12/2026, 10:05'], ['Funke Adeyemi · HR manager', '16/12/2026, 14:10'], ['Adebayo Okafor · Managing Director', '18/12/2026, 14:20']],
   approvedMd: 'MD · 18/12/2026',
 }
@@ -85,7 +85,7 @@ export function PayLoans() {
   const runningN = 34 + running.length - 5
   const statusOf = (c: LoanCfg) => {
     const st = stOf(c)
-    return st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'rejected' ? <Badge tone="error">Not approved</Badge> : <Badge tone="warning">Pay out</Badge>
+    return st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'rejected' ? <Badge tone="error">Not approved</Badge> : <Badge tone="warning">Pay</Badge>
   }
   const tabs = [
     { value: 'pay', label: `To pay out · ${toPay.length}` },
@@ -97,7 +97,7 @@ export function PayLoans() {
   return (
     <Page title="Loans and advances" tab section="Payroll" sub="Pay out approved loans, follow repayments and settle balances when staff leave.">
       <div className="kpi-grid">
-        <Kpi label="Out on loan" value={<span className="num">₦18,450,000.00</span>} meta="34 running loans and advances" icon={<HandCoinsIcon />} />
+        <Kpi label="Outstanding loans" value={<span className="num">₦18,450,000.00</span>} meta="34 active loans and advances" icon={<HandCoinsIcon />} />
         <Kpi label="Deducted each month" value={<span className="num">₦1,879,000.00</span>} meta="From the November pay run" icon={<MoneyIcon />} />
         <Kpi label="To pay out" value={<span className="num">{toPay.length ? `${toPay.length} · ${naira(total)}` : '0'}</span>} meta="Approved by the Managing Director (MD)" icon={<HandCoinsIcon />} />
       </div>
@@ -110,28 +110,28 @@ export function PayLoans() {
             cells: [<Two a={c.name} b={c.job} />, <Two a={c.kind} b={c.terms.replace(`${c.amount} over `, '')} />, c.amount, c.approvedMd, statusOf(c)],
           }))} />
       ) : tab === 'running' ? (
-        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '14%' }, { label: 'Left to pay', right: true }, { label: 'Monthly', right: true }, { label: 'Ends' }, { label: 'Status', w: '20%' }]}
+        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '14%' }, { label: 'Outstanding balance', right: true }, { label: 'Monthly', right: true }, { label: 'Ends' }, { label: 'Status', w: '20%' }]}
           rows={running.map(({ r, l }) => ({
             key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(l.left)} left · ends ${r.leaver ? r.leaver.last : l.ends.slice(3)}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>,
             cells: [<Two a={<span className="row gsm">{r.name}{r.id === 'ibrahim' && <Badge tone="info">Your own</Badge>}</span>} b={r.job} />, r.kind, naira(l.left), r.leaver ? '—' : naira(r.monthly), r.leaver ? r.leaver.last : l.ends.slice(3), <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>],
           }))} />
       ) : tab === 'overdue' ? (
         <>
-          <p className="small c2">Deductions a pay run couldn’t take, and people who left owing more than their final pay.</p>
-          <PayTable cols={[{ label: 'Staff', w: '28%' }, { label: 'Why', w: '34%' }, { label: 'Owed now', right: true }, { label: 'Status', w: '18%' }]}
+          <p className="small c2">Deductions a pay run could not take, and people who left owing more than their final pay.</p>
+          <PayTable cols={[{ label: 'Staff', w: '28%' }, { label: 'Reason', w: '34%' }, { label: 'Currently outstanding', right: true }, { label: 'Status', w: '18%' }]}
             empty={<Empty icon={<HandCoinsIcon />} title="Nothing is overdue">Missed deductions and refunds from leavers appear here.</Empty>}
             rows={late.map(({ r, l }) => {
               const owed = r.refund ? l.left : l.overdue.reduce((a, x) => a + x.amount, 0)
-              const why = r.refund ? `Final pay didn’t cover the loan · due by ${r.refund.by}` : `${l.overdue[0].month} deduction not taken`
+              const why = r.refund ? `Final pay did not cover the loan · due by ${r.refund.by}` : `${l.overdue[0].month} deduction not taken`
               return { key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${naira(owed)} · ${why}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>, cells: [<Two a={r.name} b={r.job} />, why, naira(owed), <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>] }
             })} />
         </>
       ) : tab === 'closed' ? (
-        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Amount', right: true }, { label: 'Closed' }, { label: 'How' }]}
+        <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Amount', right: true }, { label: 'Closed' }, { label: 'Method' }]}
           rows={[...done.map(({ r }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · completed`, end: <Badge tone="success">Completed</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone="success">Completed</Badge>] })), ...CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
       ) : (
         <>
-          <p className="small c2">Shown so you know why nothing came to payroll. The reasons are the approvers’ own words.</p>
+          <p className="small c2">Shown to explain why no payment instruction reached payroll. The reasons are the approvers’ own words.</p>
           <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Who decided', w: '24%' }, { label: 'Their reason' }]}
             rows={[
               { key: 'halima', title: 'Halima Bello', sub: 'Bala Usman · 03/12/2026 · car loan ₦2,400,000.00', cells: [<Two a="Halima Bello" b="Car loan · ₦2,400,000.00" />, 'Bala Usman · 03/12/2026', 'Please choose the staff loan or the car loan. Together they go over the one-third limit.'] },
@@ -139,7 +139,7 @@ export function PayLoans() {
             ]} />
         </>
       )}
-      {tab === 'pay' && !loading && toPay.length > 0 && <p className="small c2">Payouts need a second person. You can’t approve your own. <button type="button" className="link" onClick={() => nav('/payroll/loans?tab=no')}>See what wasn’t approved</button></p>}
+      {tab === 'pay' && !loading && toPay.length > 0 && <p className="small c2">Payouts need a second person. You cannot approve your own. <button type="button" className="link" onClick={() => nav('/payroll/loans?tab=no')}>View what was not approved</button></p>}
     </Page>
   )
 }
@@ -167,19 +167,19 @@ function LoanPrepare({ c }: { c: LoanCfg }) {
   const mobile = useIsMobile()
   const no = p.state(c.flow) === 'rejected' ? p.dec(c.flow, 'chidi') : undefined
   const send = () => { p.send(c.flow, c.who === 'halima' ? '09/12/2026, 09:50' : '21/12/2026, 11:40'); p.toast('Sent to Chidi Nwosu for second approval.'); nav(`/payroll/loans/${c.who}`, { replace: true }) }
-  const btn = <Btn block onClick={send}>{no ? 'Send again' : 'Send for second approval'}</Btn>
+  const btn = <Btn block onClick={send}>{no ? 'Resend' : 'Send for second approval'}</Btn>
   const aside = (
     <>
       <Details variant="stacked-boxed" rows={c.aside} />
       <Section title="Already approved"><Details variant="stacked-boxed" rows={c.approvals.map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
-      <Alert tone="info">Payouts need a second person. You can’t approve your own.</Alert>
+      <Alert tone="info">Payouts need a second person. You cannot approve your own.</Alert>
       <SecondApprover />
       {!mobile && btn}
     </>
   )
   return (
     <Page title={`${c.kind} · ${c.name}`} back="/payroll/loans" backLabel="Loans and advances" sub={<span className="num">Approved · not paid · {c.terms}</span>} bar={mobile ? btn : undefined}>
-      {no && <Alert tone="error" title="Chidi Nwosu didn’t approve the payout">“{no.text}” · {no.at}</Alert>}
+      {no && <Alert tone="error" title="Chidi Nwosu did not approve the payout">“{no.text}” · {no.at}</Alert>}
       <TwoCol main={
         <Section title={`Repayment schedule · ${c.months.length} deductions`}>
           <PayTable cols={[{ label: 'Payroll' }, { label: 'Deduction', right: true }, { label: 'Balance after', right: true }]}
@@ -213,7 +213,7 @@ function LoanPaid({ c }: { c: LoanCfg }) {
         ['Bank reference', <span className="num">{halima ? 'NIP 000013261209102245' : 'NIP 000044261221175530'}</span>],
         ['Registry number', <span className="num">{halima ? 'MCG/FIN/2026/433' : 'MCG/FIN/2026/479'}</span>],
         ['Journal', <span className="num">{halima ? 'JV-2026-0327' : 'JV-2026-0351'} · staff loans receivable against the salaries bank account</span>],
-        ['Left to pay', <span className="num label">{naira(l.left)}</span>],
+        ['Outstanding balance', <span className="num label">{naira(l.left)}</span>],
       ]} />
       <Instalments l={l} />
       <div className="row gsm wrap-row">{settle && <Btn to={`/payroll/loans/${c.who}/settle?what=${l.next?.i ?? 'all'}`}>Settle one instalment</Btn>}{settle && <Btn v="secondary" to={`/payroll/loans/${c.who}/settle?what=all`}>Settle the balance</Btn>}</div>
@@ -228,7 +228,7 @@ function LoanNotApproved({ c }: { c: LoanCfg }) {
   const mobile = useIsMobile()
   return (
     <Page title={`${c.kind} · ${c.name}`} back="/payroll/loans" backLabel="Loans and advances" bar={mobile ? <Btn block v="secondary" to="/payroll/loans">Back to loans</Btn> : undefined}>
-      <Alert tone="error" title={`Chidi Nwosu didn’t approve ${c.name}’s ${c.kind.toLowerCase()} payout`}><span className="num">“{d?.text}” · {d?.at}</span></Alert>
+      <Alert tone="error" title={`Chidi Nwosu did not approve ${c.name}’s ${c.kind.toLowerCase()} payout`}><span className="num">“{d?.text}” · {d?.at}</span></Alert>
       <p className="body">It stays under To pay out until the Managing Director adds his reason, or Emeka repays the June advance.</p>
       {!mobile && <div><Btn v="secondary" to="/payroll/loans">Back to loans</Btn></div>}
     </Page>
@@ -240,7 +240,7 @@ export function OwnAdvance() {
   const p = usePay()
   return (
     <Page title="Salary advance · Ibrahim Musa" back="/payroll/loans?tab=running" backLabel="Loans and advances" sub={<span className="num">₦112,500.00 · 3 months · ₦37,500.00 a month · MD approved 16/10</span>}>
-      <Alert tone="info" title="This one is yours">You can’t prepare or approve your own payout. Chidi Nwosu prepares it and Adebayo Okafor (Managing Director) gives the second approval.</Alert>
+      <Alert tone="info" title="This one is yours">You cannot prepare or approve your own payout. Chidi Nwosu prepares it and Adebayo Okafor (Managing Director) gives the second approval.</Alert>
       <Details variant="stacked-boxed" rows={[
         ['Pay into', 'GTBank ••••3307 · IBRAHIM MUSA · name matches'],
         ['Repayments', <span className="num">3 × ₦37,500.00 from November 2026 · ₦75,000.00 left · ends 01/2027</span>],
@@ -261,22 +261,22 @@ interface PayoutCfg {
 }
 const PAYOUTS: Record<string, PayoutCfg> = {
   loan: {
-    title: 'Loan payout · Halima Bello', sub: 'Needs your second approval. You didn’t prepare it, so you can approve it.', payLabel: 'Pay to Halima Bello', amount: '₦600,000.00',
+    title: 'Loan payout · Halima Bello', sub: 'Needs your second approval. You did not prepare it, so you can approve it.', payLabel: 'Pay to Halima Bello', amount: '₦600,000.00',
     amountSub: (at) => `Staff loan · prepared by Ibrahim Musa ${at}`,
     rows: [['Bank', 'Access Bank ••••7781 · HALIMA BELLO'], ['Bank name check', 'The name matches her record'], ['Repayments', '12 × ₦50,000.00 from January 2027 pay']],
     already: HALIMA_LOAN.approvals.map(([k, v]) => [k.replace('Managing Director', 'Managing Director (MD)'), v]),
-    approve: 'Approve payout', noTitle: 'Don’t approve the payout', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa sees your reason. Nothing is paid.',
-    yesHead: 'Payout approved', yesText: 'Ibrahim Musa can send the money now. Repayments start with the January 2027 pay run.',
+    approve: 'Approve payout', noTitle: 'Reject the payout', noLabel: 'Reason for rejection', noText: 'Ibrahim Musa sees your reason. Nothing is paid.',
+    yesHead: 'Payout approved', yesText: 'Ibrahim Musa can make the payment now. Repayments start with the January 2027 pay run.',
     yesRows: (at) => [['Staff', 'Halima Bello'], ['Amount', '₦600,000.00'], ['Registry number', 'MCG/FIN/2026/433'], ['Approved', at]],
     noHead: 'Payout not approved', noDone: 'Nothing was paid. Ibrahim Musa and Adebayo Okafor (Managing Director) have your reason.',
   },
   emeka: {
     title: 'Advance payout · Emeka Obi', sub: 'Needs your second approval', payLabel: 'Pay to Emeka Obi', amount: '₦150,000.00',
     amountSub: (at) => `Salary advance · prepared by Ibrahim Musa ${at}`,
-    rows: [['Bank', 'First Bank ••••5521 · EMEKA OBI'], ['Repayments', '3 × ₦50,000.00 from January 2027 pay'], ['Other advance', 'June 2026 advance · ₦50,000.00 still owed']],
+    rows: [['Bank', 'First Bank ••••5521 · EMEKA OBI'], ['Repayments', '3 × ₦50,000.00 from January 2027 pay'], ['Other advance', 'June 2026 advance · ₦50,000.00 outstanding']],
     already: EMEKA_ADV.approvals,
-    approve: 'Approve payout', noTitle: 'Don’t approve the payout', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa and Adebayo Okafor (Managing Director) see your reason. Nothing is paid.',
-    yesHead: 'Payout approved', yesText: 'Ibrahim Musa can send the money now. Repayments start with the January 2027 pay run.',
+    approve: 'Approve payout', noTitle: 'Reject the payout', noLabel: 'Reason for rejection', noText: 'Ibrahim Musa and Adebayo Okafor (Managing Director) see your reason. Nothing is paid.',
+    yesHead: 'Payout approved', yesText: 'Ibrahim Musa can make the payment now. Repayments start with the January 2027 pay run.',
     yesRows: (at) => [['Staff', 'Emeka Obi'], ['Amount', '₦150,000.00'], ['Registry number', 'MCG/FIN/2026/479'], ['Approved', at]],
     noHead: 'Payout not approved', noDone: 'Nothing was paid. Ibrahim Musa and Adebayo Okafor (Managing Director) have your reason.',
   },
@@ -284,7 +284,7 @@ const PAYOUTS: Record<string, PayoutCfg> = {
     title: 'Society payment · November 2026', sub: 'Needs your second approval', payLabel: 'Pay to the society', amount: '₦1,335,000.00',
     amountSub: () => 'November 2026 · 102 members',
     rows: [['Account', 'McGeorge Staff Cooperative · Zenith Bank ••••2201'], ['Matches payroll', 'Yes · savings ₦1,015,000.00, loan repayments ₦320,000.00']],
-    prepared: true, approve: 'Approve payment', noTitle: 'Don’t approve', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa and Yetunde Bakare see your reason. Nothing is paid.',
+    prepared: true, approve: 'Approve payment', noTitle: 'Reject', noLabel: 'Reason for rejection', noText: 'Ibrahim Musa and Yetunde Bakare see your reason. Nothing is paid.',
     yesHead: 'Payment approved', yesText: 'Ibrahim Musa can pay the society now and add the bank receipt.',
     yesRows: (at) => [['Amount', '₦1,335,000.00'], ['Approved', at]],
     noHead: 'Payment not approved', noDone: 'Nothing was paid. Ibrahim Musa and Yetunde Bakare have your reason.',
@@ -293,19 +293,19 @@ const PAYOUTS: Record<string, PayoutCfg> = {
     title: 'Remittance · NHF for November', sub: 'Statutory payments need your second approval', payLabel: 'Pay to Federal Mortgage Bank', amount: '₦640,500.00',
     amountSub: () => 'NHF · November 2026 · 198 staff', prepared: true,
     rows: [['Matches the pay run', 'Yes · NHF deducted in November: ₦640,500.00'], ['Matches the ledger', 'Account 2230 National Housing Fund payable: ₦640,500.00'], ['Due', '25/12/2026 (Christmas Day: pay by 24/12)']],
-    approve: 'Approve payment', noTitle: 'Don’t approve the remittance', noLabel: 'Why don’t you approve it?', noText: 'Ibrahim Musa sees your reason. Nothing is paid, and it’s still due on 25/12/2026.',
+    approve: 'Approve payment', noTitle: 'Reject the remittance', noLabel: 'Reason for rejection', noText: 'Ibrahim Musa sees your reason. Nothing is paid, and it is still due on 25/12/2026.',
     yesTitle: 'Approved', yesHead: 'Remittance approved', yesText: 'Ibrahim Musa can pay ₦640,500.00 to the Federal Mortgage Bank and add the receipt.',
     yesRows: (at) => [['Approved', at]],
-    noHead: 'Remittance not approved', noDone: 'Nothing was paid. Ibrahim Musa has your reason. It’s still due on 25/12/2026.',
+    noHead: 'Remittance not approved', noDone: 'Nothing was paid. Ibrahim Musa has your reason. It is still due on 25/12/2026.',
   },
   expense: {
     title: 'Expense transfer · Kunle Adebisi', sub: 'Needs your second approval for the payment', payLabel: 'Pay to Kunle Adebisi', amount: '₦120,000.00',
     amountSub: (at) => `Hotel refund · by transfer · prepared by Ibrahim Musa ${at}`,
     rows: [['Bank', 'Zenith Bank ••••2045 · KUNLE ADEBISI · name matches'], ['Claim', 'Hotel · Abuja client visit · receipts 30/11 – 02/12/2026'], ['Approved', 'Ngozi Eze 04/12/2026 · you (Finance) 07/12/2026'], ['Posts to', '6105 Travel · hotels']],
-    approve: 'Approve transfer', noTitle: 'Don’t approve the transfer', noLabel: 'Why don’t you approve the transfer?', noText: 'Ibrahim Musa sees your reason. The claim isn’t lost.',
+    approve: 'Approve transfer', noTitle: 'Reject the transfer', noLabel: 'Reason for rejection', noText: 'Ibrahim Musa sees your reason. The claim remains valid.',
     yesHead: 'Transfer approved', yesText: 'Ibrahim Musa can send ₦120,000.00 to Kunle Adebisi now. It posts to 6105 Travel · hotels.',
     yesRows: (at) => [['Staff', 'Kunle Adebisi'], ['Amount', '₦120,000.00'], ['Approved', at]],
-    noHead: 'Transfer not approved', noDone: 'The claim isn’t lost: it moves to Kunle’s December pay. Ibrahim Musa has your reason.',
+    noHead: 'Transfer not approved', noDone: 'The claim remains valid and moves to Kunle’s December pay. Ibrahim Musa has your reason.',
   },
 }
 const PREPARED: Record<string, string> = { nhf: '21/12/2026, 11:20', loan: '09/12/2026, 09:50', emeka: '21/12/2026, 11:40', society: '26/11/2026, 15:30', expense: '08/12, 11:15' }
@@ -320,7 +320,7 @@ export function PayoutApproval() {
   if (p.dec(flow, 'chidi')) return <Navigate to={`/payroll/approvals/${flow}/done`} replace />
   if (p.state(flow) !== 'chidi') return <Navigate to="/payroll/approvals" replace />
   const at = p.sent(flow)?.at ?? PREPARED[flow]
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav(`/payroll/approvals/${flow}/no`)}>Don’t approve</Btn><Btn block={mobile} onClick={() => { p.decide(flow, 'chidi', 'approved'); nav(`/payroll/approvals/${flow}/done`, { replace: true }) }}>{c.approve}</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav(`/payroll/approvals/${flow}/no`)}>Reject</Btn><Btn block={mobile} onClick={() => { p.decide(flow, 'chidi', 'approved'); nav(`/payroll/approvals/${flow}/done`, { replace: true }) }}>{c.approve}</Btn></>
   return (
     <Page title={c.title} back="/payroll/approvals" backLabel="Approvals" width="form" sub={c.sub} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <div className="card stack g2xs"><span className="small c2">{c.payLabel}</span><span className="h2 num">{c.amount}</span><span className="small c2 num">{c.amountSub(at)}</span></div>
@@ -337,7 +337,7 @@ export function PayoutNo() {
   const nav = useNavigate()
   if (!c) return <Navigate to="/payroll/approvals" replace />
   return <DecisionPage title={c.noTitle} back={`/payroll/approvals/${flow}`} backLabel={c.title} label={c.noLabel} required text={c.noText}
-    value={DECIDE_TEXT[flow]?.chidi?.[1] ?? ''} button={c.noTitle.startsWith('Don’t approve the') ? 'Don’t approve' : c.noTitle} danger
+    value={DECIDE_TEXT[flow]?.chidi?.[1] ?? ''} button={c.noTitle.startsWith('Reject the') ? 'Reject' : c.noTitle} danger
     onDone={(t) => { p.decide(flow, 'chidi', 'rejected', t); nav(`/payroll/approvals/${flow}/done`, { replace: true }) }} />
 }
 export function PayoutDone() {
@@ -361,9 +361,9 @@ export function PayCooperative() {
   const nov = paid ? ['Paid', 'success'] : st === 'approved' ? ['Approved · to pay', 'success'] : st === 'chidi' ? ['With Chidi Nwosu', 'info'] : st === 'rejected' ? ['Not approved', 'error'] : ['To pay', 'warning']
   const novTo = paid ? '/payroll/cooperative/pay/done' : st === 'approved' ? '/payroll/cooperative/pay/record' : st === 'chidi' ? '/payroll/cooperative/pay/sent' : st === 'rejected' ? undefined : '/payroll/cooperative/pay'
   return (
-    <Page title="Cooperative" tab section="Payroll" sub="McGeorge Staff Cooperative · deductions taken in payroll and paid to the society. The society keeps its own books.">
+    <Page title="Cooperative" tab section="Payroll" sub="McGeorge Staff Cooperative · deductions taken in payroll and paid to the society. The society maintains its own books.">
       {st === 'rejected' && d && (
-        <Alert tone="error" title="Chidi Nwosu didn’t approve the society payment"><span className="num">“{d.text}” · {d.at}</span><br />When Yetunde sends a corrected schedule, it appears here to pay again.</Alert>
+        <Alert tone="error" title="Chidi Nwosu did not approve the society payment"><span className="num">“{d.text}” · {d.at}</span><br />When Yetunde sends a corrected schedule, it appears here to pay again.</Alert>
       )}
       <div className="kpi-grid">
         <Kpi label="Members" value={<span className="num">102</span>} meta="103 from December" icon={<PiggyBankIcon />} link="December deductions" to="/payroll/cooperative/december" />
@@ -435,7 +435,7 @@ export function SocietyRecord() {
       </div>
       <Upload label="Proof of payment" required file={file} onFile={setFile} />
       {tried && !file && <p className="small ce">Add the bank’s receipt.</p>}
-      <p className="small c2">Yetunde Bakare is told and can reconcile. The receipt is kept with the month-end for the society’s auditors. The payment posts to Workmerate ERP against the cooperative payable.</p>
+      <p className="small c2">Yetunde Bakare is notified and can reconcile. The receipt is kept with the month-end for the society’s auditors. The payment posts to Workmerate ERP against the cooperative payable.</p>
       {!mobile && <div>{btn}</div>}
     </Page>
   )
@@ -495,7 +495,7 @@ function useRent(who: string) {
     if (who !== 'halima') return
     const data = { ...d, minute: text || undefined, autoDecide: undefined, decideAt: undefined }
     if (req) p.updateRequest(req.id, { status, rejectReason: status === 'rejected' ? text : req.rejectReason, decidedAt: '08/12/2026', data })
-    else p.addRequest({ id: 'RR-0512', persona: 'halima', type: 'rent', title: 'Rent relief', sub: 'Yearly rent ₦900,000 · sent 05/12', status, created: '05/12/2026', decidedAt: '08/12/2026', to: '/requests/RR-0512', rejectReason: status === 'rejected' ? text : undefined, data: { rent: 900000, relief: 180000, landlord: RENT.halima.landlord, addr: RENT.halima.address, from: '01/01/2027', to: '31/12/2027', proof: 'Tenancy agreement 2027.pdf', sentAt: RENT.halima.sent, minute: text || undefined } })
+    else p.addRequest({ id: 'RR-0512', persona: 'halima', type: 'rent', title: 'Rent relief', sub: 'Annual rent ₦900,000 · sent 05/12', status, created: '05/12/2026', decidedAt: '08/12/2026', to: '/requests/RR-0512', rejectReason: status === 'rejected' ? text : undefined, data: { rent: 900000, relief: 180000, landlord: RENT.halima.landlord, addr: RENT.halima.address, from: '01/01/2027', to: '31/12/2027', proof: 'Tenancy agreement 2027.pdf', sentAt: RENT.halima.sent, minute: text || undefined } })
   }
   return { p, c, dec, decide }
 }
@@ -514,9 +514,9 @@ export function RentCheck() {
   return (
     <Page title={`Rent relief · ${c.name}`} back="/payroll/approvals" backLabel="Approvals" sub={<span className="num">Sent {c.sent} · counts only after payroll checks the document</span>} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <div className="pay-minis">
-        <div className="card stack g2xs pay-mini"><span className="small c2">Yearly rent</span><span className="h3 num">{c.rent}</span><span className="small c2 num">{c.dates ?? '01/01/2027 – 31/12/2027'}</span></div>
-        <div className="card stack g2xs pay-mini"><span className="small c2">Rent relief</span><span className="h3 num">{c.relief} a year</span><span className="small c2">20% of rent · the most is ₦500,000.00</span></div>
-        <div className="card stack g2xs pay-mini"><span className="small c2">Her PAYE (income tax) a month</span><span className="h3 num">{c.paye ? c.paye[0] : 'Worked out in January'}</span><span className="small c2 num">{c.paye ? `Was ${c.paye[1]} · from her January 2027 pay` : 'From her January 2027 pay run'}</span></div>
+        <div className="card stack g2xs pay-mini"><span className="small c2">Annual rent</span><span className="h3 num">{c.rent}</span><span className="small c2 num">{c.dates ?? '01/01/2027 – 31/12/2027'}</span></div>
+        <div className="card stack g2xs pay-mini"><span className="small c2">Rent relief</span><span className="h3 num">{c.relief} a year</span><span className="small c2">20% of rent · maximum ₦500,000.00</span></div>
+        <div className="card stack g2xs pay-mini"><span className="small c2">Her PAYE (income tax) a month</span><span className="h3 num">{c.paye ? c.paye[0] : 'Calculated in January'}</span><span className="small c2 num">{c.paye ? `Was ${c.paye[1]} · from her January 2027 pay` : 'From her January 2027 pay run'}</span></div>
       </div>
       <TwoCol main={
         <div className="list card flush">
@@ -535,15 +535,15 @@ export function RentNo() {
   const { c, decide } = useRent(who)
   const nav = useNavigate()
   if (!c) return <Navigate to="/payroll/approvals" replace />
-  return <DecisionPage title="Rent relief not accepted" back={`/payroll/approvals/rent/${who}`} backLabel={`Rent relief · ${c.name}`} label="Why can’t you accept it?" required
-    text={`${c.first} sees your reason word for word and can upload again. Her tax stays the same until a document is accepted.`} value="The receipt doesn’t show your name or the rent period." button="Not accepted" danger
+  return <DecisionPage title="Rent relief not accepted" back={`/payroll/approvals/rent/${who}`} backLabel={`Rent relief · ${c.name}`} label="Reason for not accepting it" required
+    text={`${c.first} sees your reason word for word and can upload again. Her tax stays the same until a document is accepted.`} value="The receipt does not show your name or the rent period." button="Not accepted" danger
     onDone={(t) => { decide('rejected', t); nav(`/payroll/approvals/rent/${who}/done`, { replace: true }) }} />
 }
 export function RentDone() {
   const { who = '' } = useParams()
   const { p, c, dec: d } = useRent(who)
   if (!c || !d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Rent relief applied" head="Rent relief applied" text={`${c.relief} a year comes off ${c.first}’s taxable pay from her January 2027 pay. She has been told.`}
+  if (d.status === 'approved') return <ResultPage title="Rent relief applied" head="Rent relief applied" text={`${c.relief} a year is deducted from ${c.first}’s taxable pay from her January 2027 pay. She has been notified.`}
     rows={[...(c.paye ? [['Her PAYE a month', `${c.paye[0]} (was ${c.paye[1]})${p.f['halima:nhf'] === 'stopped' ? '' : ' while she pays NHF'}`] as [string, string]] : []), ['Your minute', d.text || 'No minute'], ['Checked', d.at], ['Next year', 'She uploads proof of her 2028 rent by 31/12/2027']]}
     back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not applied" tone="error" head="Rent relief not applied" text={`${c.first}’s tax stays the same for now. She has your reason and can upload again.`}
@@ -587,14 +587,14 @@ export function PayExpenses() {
   const kunleDec = p.get('exp:kunle') === 'dec' || st === 'rejected'
   const kunleOpen = st === 'none' && !kunleDec
   const added = !!p.get('exp:added')
-  const cols = [{ label: 'Staff', w: '22%' }, { label: 'What', w: '22%' }, { label: 'Amount', right: true, w: '14%' }, { label: 'Account in Workmerate ERP', w: '22%' }, { label: 'Pay how' }]
+  const cols = [{ label: 'Staff', w: '22%' }, { label: 'Description', w: '22%' }, { label: 'Amount', right: true, w: '14%' }, { label: 'Account in Workmerate ERP', w: '22%' }, { label: 'Payment method' }]
   const kunleStatus = st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'approved' ? <Badge tone="success">Paid by transfer</Badge> : kunleDec ? <Badge>With December pay</Badge> : <span>{how === 'transfer' ? 'By transfer now' : 'With December pay'}</span>
   const sendKunle = () => {
     if (how === 'transfer') { p.send('expense', '08/12, 11:15'); p.toast('Sent to Chidi Nwosu for second approval.'); nav('/payroll/expenses/kunle/sent') }
     else { p.put('exp:kunle', 'dec'); p.toast('Kunle’s ₦120,000.00 is added to December pay as a refund.') }
   }
   return (
-    <Page title="Approved expenses to pay" tab section="Payroll" sub="Choose how each is paid. Receipted refunds aren’t taxed as pay, and every payment posts to Workmerate ERP with its expense account.">
+    <Page title="Approved expenses to pay" tab section="Payroll" sub="Choose how each is paid. Receipted refunds are not taxed as pay, and every payment posts to Workmerate ERP with its expense account.">
       {loading ? <Skeleton kind="table" lines={4} /> : <>
         <PayTable cols={cols} rows={[
           { key: 'kunle', to: !kunleOpen && !kunleDec ? '/payroll/expenses/kunle/sent' : undefined, title: 'Kunle Adebisi · hotel', sub: '₦120,000.00 · 6105 Travel · hotels', end: kunleStatus,
@@ -611,7 +611,7 @@ export function PayExpenses() {
             <div><Btn block={mobile} onClick={sendKunle}>{how === 'transfer' ? 'Send for second approval' : 'Add to December pay'}</Btn></div>
           </div>
         )}
-        {st === 'rejected' && <Alert tone="error" title="Chidi Nwosu didn’t approve the transfer"><span className="num">“{p.dec('expense', 'chidi')?.text}” · {p.dec('expense', 'chidi')?.at}</span><br />Kunle’s ₦120,000.00 moves to December pay and shows on his payslip as a refund.</Alert>}
+        {st === 'rejected' && <Alert tone="error" title="Chidi Nwosu did not approve the transfer"><span className="num">“{p.dec('expense', 'chidi')?.text}” · {p.dec('expense', 'chidi')?.at}</span><br />Kunle’s ₦120,000.00 moves to December pay and shows on his payslip as a refund.</Alert>}
         {added ? (
           <Section title="Monday 21/12/2026">
             <Alert tone="success" title="Added to December pay">₦164,300.00 for 3 claims will be paid on 24/12/2026 as refunds, not taxed. Each posts to its expense account when the run is approved.</Alert>
@@ -638,11 +638,11 @@ export function KunleExpense() {
   if (st === 'none') return <Navigate to="/payroll/expenses" replace />
   if (st === 'chidi') return <ResultPage title="Sent for second approval" tone="info" head="Sent to Chidi Nwosu for second approval" text={`${p.sent('expense')?.at}. Nothing is paid until he approves.`}
     rows={[['Pay to', 'Kunle Adebisi · Zenith Bank ••••2045'], ['Amount', '₦120,000.00 · hotel refund']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
-  if (st === 'approved') return <ResultPage title="Expense paid" head="Kunle Adebisi’s claim is paid" text="₦120,000.00 was sent to Zenith Bank ••••2045 on 08/12/2026 and posted to Workmerate ERP. He has been told."
-    rows={[['Second approval', `Chidi Nwosu · ${d?.at}`], ['Bank reference', 'NIP 000057261208140512'], ['Journal', 'JV-2026-0329 · 6105 Travel · hotels'], ['His December payslip', 'Not affected (refunds aren’t pay)']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
+  if (st === 'approved') return <ResultPage title="Expense paid" head="Kunle Adebisi’s claim is paid" text="₦120,000.00 was sent to Zenith Bank ••••2045 on 08/12/2026 and posted to Workmerate ERP. He has been notified."
+    rows={[['Second approval', `Chidi Nwosu · ${d?.at}`], ['Bank reference', 'NIP 000057261208140512'], ['Journal', 'JV-2026-0329 · 6105 Travel · hotels'], ['His December payslip', 'Not affected (refunds are not pay)']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
   return (
     <Page title="Expenses" back="/payroll/expenses" backLabel="Expenses" bar={mobile ? <Btn block v="secondary" to="/payroll/expenses">Back to expenses</Btn> : undefined}>
-      <Alert tone="error" title="Chidi Nwosu didn’t approve the transfer"><span className="num">“{d?.text}” · {d?.at}</span></Alert>
+      <Alert tone="error" title="Chidi Nwosu did not approve the transfer"><span className="num">“{d?.text}” · {d?.at}</span></Alert>
       <p className="body">Kunle’s ₦120,000.00 moves to December pay and shows on his payslip as a refund.</p>
       {!mobile && <div><Btn v="secondary" to="/payroll/expenses">Back to expenses</Btn></div>}
     </Page>

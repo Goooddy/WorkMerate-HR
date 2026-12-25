@@ -25,7 +25,7 @@ export function DocHost() {
   }, [])
   useEffect(() => onDoc(async (r: DocRequest) => {
     const { toast, s } = latest.current
-    if (!s.online) { toast('Downloads work when you’re back online.'); return }
+    if (!s.online) { toast('Downloads work when you are back online.'); return }
     try {
       const { buildDoc } = await import('./catalog')
       const doc = buildDoc(r.key, latest.current, r.arg)
@@ -33,7 +33,7 @@ export function DocHost() {
       else await saveDoc(doc, r.note)
     } catch (e) {
       console.error(e)
-      toast({ text: 'The file couldn’t be made. Check your connection and try again.', tone: 'error' })
+      toast({ text: 'The file could not be made. Check your connection and try again.', tone: 'error' })
     }
   }), [saveDoc])
   const close = useCallback(() => setOpen(null), [])

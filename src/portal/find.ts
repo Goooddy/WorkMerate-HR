@@ -6,12 +6,12 @@ type R = [title: string, sub: string, to: string, words?: string]
 const RECORDS: Record<PortalRole, Record<string, R[]>> = {
   coop: {
     Members: [['Halima Bello', '₦260,000.00 saved · ₦20,000 a month · MCG-0187', '/members/halima'], ['Members who left', 'Kept for 6 years', '/members?tab=Left', 'chika nnamdi joy etim peter ade']],
-    'Requests and loans': [['Society loan · Halima Bello', '₦200,000 over 10 months', '/loans/request', 'guarantor'], ['Change saving · Halima Bello', '₦20,000 → ₦30,000 a month', '/requests/saving'], ['Withdraw part · Musa Lawal', '₦80,000 of ₦310,000', '/requests/withdraw'], ['Paid off loans', 'This year', '/loans?tab=Paid off', 'emeka obi joy eke']],
+    'Requests and loans': [['Society loan · Halima Bello', '₦200,000 over 10 months', '/loans/request', 'guarantor'], ['Change saving · Halima Bello', '₦20,000 → ₦30,000 a month', '/requests/saving'], ['Withdraw part · Musa Lawal', '₦80,000 of ₦310,000', '/requests/withdraw'], ['Repaid loans', 'This year', '/loans?tab=Paid off', 'emeka obi joy eke']],
     'Books and month-end': [['Remittance schedule · November 2026', '102 members · ₦1,335,000.00', '/month-end/schedule'], ['Reconcile · November 2026', 'Closed 30/11/2026', '/month-end/reconcile'], ['Dividends', '2026 surplus so far ₦1,762,400.00', '/setup/dividends', 'agm annual general meeting']],
     Memos: [['December deductions: payroll pays on 24/12', 'From Ibrahim Musa · 03/12/2026', '/memos/december']],
   },
   compliance: {
-    Payments: [['PAYE · Kano · November 2026', '₦2,148,750.00 · KIRS/PAYE/1126/88210', '/remittances/kano', 'income tax receipt'], ['National Housing Fund (NHF) · November 2026', '₦640,500.00 · due 25/12/2026', '/remittances/nhf'], ['Annual returns', 'ITF, Form H1 and NSITF', '/remittances/annual', 'industrial training fund'], ['Reminders and escalation', 'Who is told, and when', '/remittances/reminders']],
+    Payments: [['PAYE · Kano · November 2026', '₦2,148,750.00 · KIRS/PAYE/1126/88210', '/remittances/kano', 'income tax receipt'], ['National Housing Fund (NHF) · November 2026', '₦640,500.00 · due 25/12/2026', '/remittances/nhf'], ['Annual returns', 'ITF, Form H1 and NSITF', '/remittances/annual', 'industrial training fund'], ['Reminders and escalation', 'Who is notified, and when', '/remittances/reminders']],
     'Certificates and packs': [['NSITF compliance certificate', 'Valid until 07/12/2027', '/certificates'], ['Pension compliance certificate', 'Valid until 31/12/2026', '/certificates/renew', 'pencom renew'], ['FCT Water Board tender pack', 'Closes 15/12/2026', '/tender-packs/fct']],
     'Cover and injuries': [['Emeka Obi · wrist injury on 02/12/2026', 'MCG/CMP/2026/011', '/injuries/emeka', 'nsitf claim'], ['Group life', 'Leadway Assurance · 204 of 207 staff', '/insurance']],
   },

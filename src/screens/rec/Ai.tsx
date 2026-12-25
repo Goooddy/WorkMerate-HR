@@ -14,7 +14,7 @@ import { REC_DECIDE_AFTER } from './story'
 
 const DOES: [string, string][] = [
   ['Reads CVs', 'Education, National Youth Service Corps (NYSC) status, certificates, experience, skills'],
-  ['Suggests a score', 'Against the job’s must-haves and nice-to-haves, with a reason in plain words'],
+  ['Suggests a score', 'Against the job’s must-haves and nice-to-haves, with a clear reason'],
   ['Knockout questions', 'Flags answers like “lives outside Kano” for you to check'],
   ['Tests', 'Sends an aptitude test and marks it'],
   ['Interview summaries', 'Drafts one from the panel’s notes for you to edit'],
@@ -22,7 +22,7 @@ const DOES: [string, string][] = [
 const NEVER: [string, string][] = [
   ['Never rejects anyone or sends a decision', 'Only a person can move, reject or make an offer'],
   ['Leaves these out of scoring', 'Age, gender, state of origin, religion and photos'],
-  ['Only scores people who agreed', 'Candidates tick a box on the form; anyone can ask for a person only'],
+  ['Only scores people who agreed', 'Candidates tick a box on the form; anyone can request a person only'],
 ]
 
 /* ---------------- R14 · 01 – 02 Locked, or its rules ---------------- */
@@ -35,10 +35,10 @@ export function AiPage() {
     return (
       <Page title="AI recruitment" back="/rec/candidates" backLabel="Candidates" width="form">
         <div className={mobile ? 'stack glg' : 'card pad-xl stack glg'}>
-          <Empty icon={<LockIcon />} title="AI recruitment is an add-on" action={<Btn v="secondary" onClick={() => setWhat(true)}>See what it does</Btn>}>
+          <Empty icon={<LockIcon />} title="AI recruitment is an add-on" action={<Btn v="secondary" onClick={() => setWhat(true)}>View details</Btn>}>
             It reads CVs into fields, suggests scores with plain reasons and drafts interview summaries. It never rejects anyone. Funke Adeyemi or your admin can turn it on.
           </Empty>
-          <Alert tone="info">Before it’s turned on, a data protection impact assessment is done, as the Nigeria Data Protection Act 2023 (NDPA) asks.</Alert>
+          <Alert tone="info">Before it is turned on, a data protection impact assessment is done, as the Nigeria Data Protection Act 2023 (NDPA) asks.</Alert>
         </div>
         {what && (
           <Sheet title="What AI recruitment does" onClose={() => setWhat(false)}>
@@ -74,7 +74,7 @@ export function AiStrip({ job }: { job: string }) {
     <div className="card stack gsm">
       <div className="row gsm"><SparkleIcon className="cb" aria-hidden /><span className="label grow">AI suggests an order for this job</span></div>
       <div className="row gsm wrap-row">
-        <Btn size="sm" onClick={() => nav('/rec/jobs/029/suggested')}>See the suggested order</Btn>
+        <Btn size="sm" onClick={() => nav('/rec/jobs/029/suggested')}>View the suggested order</Btn>
         <Btn size="sm" v="secondary" onClick={() => nav('/rec/jobs/029/ai')}>AI set-up</Btn>
       </div>
     </div>
@@ -115,12 +115,12 @@ export function AiSetup() {
         <div className="form-grid one">
           <Select label="Where do you live?" required value={live} onChange={setLive} options={KNOCKOUT_RULES} title="Where do you live?" />
           <Select label="Can you start by 01/02/2027?" required value={start} onChange={setStart} title="Can you start by 01/02/2027?"
-            options={[{ value: 'Flag if “No”', label: 'Flag if “No”', sub: 'You check the answer' }, { value: 'Don’t ask', label: 'Don’t ask' }]} />
-          <Select label="Pay you’re asking for" required value={pay} onChange={setPay} title="Pay you’re asking for"
-            options={[{ value: 'Flag if over ₦280,000 a month', label: 'Flag if over ₦280,000 a month', sub: 'The top of Grade 4' }, { value: 'Don’t ask', label: 'Don’t ask' }]} />
+            options={[{ value: 'Flag if “No”', label: 'Flag if “No”', sub: 'You check the answer' }, { value: 'Do not ask', label: 'Do not ask' }]} />
+          <Select label="Pay you are requesting" required value={pay} onChange={setPay} title="Pay you are requesting"
+            options={[{ value: 'Flag if over ₦280,000 a month', label: 'Flag if over ₦280,000 a month', sub: 'The top of Grade 4' }, { value: 'Do not ask', label: 'Do not ask' }]} />
         </div>
       </section>
-      <Alert tone="info">A flag only puts the answer in front of you. Nobody is rejected because of it.</Alert>
+      <Alert tone="info">A flag only puts the answer in front of you. No one is rejected because of it.</Alert>
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}><Btn onClick={save}>Save</Btn></div>}
     </Page>
   )
@@ -168,14 +168,14 @@ export function AiCandidate({ id, live }: { id: string; live: string }) {
         <section className="stack gsm">
           <h2 className="body c2">What AI read from her CV</h2>
           <Details variant="stacked-boxed" rows={AI_CV} />
-          <Btn v="tertiary" onClick={() => setFix(true)}>Fix something AI got wrong</Btn>
+          <Btn v="tertiary" onClick={() => setFix(true)}>Correct an AI error</Btn>
         </section>
         <section className="stack gsm">
           <h2 className="body c2 num">Suggested score · 4.5 of 5</h2>
           <div className="list">{AI_WHY.map(([t, s]) => <Row key={t} lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={t} sub={s} chevron={false} />)}</div>
         </section>
         <Alert tone="info">This is a suggestion. You decide whether to move her on.</Alert>
-        {fix && <FixSheet onClose={() => setFix(false)} onSave={() => { setFix(false); r.toast('Saved. Her score is worked out again from your change.') }} />}
+        {fix && <FixSheet onClose={() => setFix(false)} onSave={() => { setFix(false); r.toast('Saved. Her score is calculated again from your change.') }} />}
       </>
     )
   }
@@ -183,7 +183,7 @@ export function AiCandidate({ id, live }: { id: string; live: string }) {
     <>
       <Details variant="stacked-boxed" rows={[['Suggested score', <span className="num">4.5 of 5</span>], ['Stage', live === 'screened' ? 'Screened' : live.charAt(0).toUpperCase() + live.slice(1)]]} />
       {!test && <Btn block v="secondary" icon={<ExamIcon />} onClick={() => setSend(true)}>Send a test</Btn>}
-      {test?.status === 'sent' && <Row lead={<HourglassMediumIcon className="cw" />} leadPlain title={test.test.split(' · ')[0] + ' · sent'} sub="Waiting for Hadiza · it’s marked on its own" chevron={false} />}
+      {test?.status === 'sent' && <Row lead={<HourglassMediumIcon className="cw" />} leadPlain title={test.test.split(' · ')[0] + ' · sent'} sub="Waiting for Hadiza · it is marked automatically" chevron={false} />}
       {test?.status === 'done' && <Row lead={<ExamIcon />} leadPlain title={<span className="num">{test.test.split(' · ')[0]} · 16 of 20 (80%)</span>} sub={<span className="num">Done 15/12/2026, 19:40</span>} onClick={() => nav(`/rec/candidates/${id}/test`)} />}
       {send && <TestSheet onClose={() => setSend(false)} onSend={(t) => { r.put('test:' + id, { test: t, status: 'sent', due: Date.now() + REC_DECIDE_AFTER } satisfies Test); setSend(false); r.toast('Test sent to Hadiza Bello by email and text.') }} />}
     </>
@@ -193,7 +193,7 @@ function FixSheet({ onClose, onSave }: { onClose: () => void; onSave: () => void
   const [field, setField] = useState(AI_CV[0][0])
   const [val, setVal] = useState(AI_CV[0][1])
   return (
-    <Sheet title="Fix something AI got wrong" onClose={onClose}>
+    <Sheet title="Correct an AI error" onClose={onClose}>
       <Select label="Field" value={field} onChange={(v) => { setField(v); setVal(AI_CV.find((x) => x[0] === v)?.[1] ?? '') }} options={AI_CV.map(([k]) => ({ value: k, label: k }))} title="Field" />
       <Field label="What her CV says" multiline value={val} onChange={setVal} maxLength={300} count />
       <div className="stack gsm"><Btn block disabled={!val.trim()} onClick={onSave}>Save</Btn><Btn block v="tertiary" onClick={onClose}>Cancel</Btn></div>
@@ -204,7 +204,7 @@ function TestSheet({ onClose, onSend }: { onClose: () => void; onSend: (t: strin
   const [t, setT] = useState(TESTS[0].value)
   return (
     <Sheet title="Send Hadiza a test" onClose={onClose}>
-      <p className="body c2">She gets a link by email and text. It’s marked on its own; you see the mark and her answers.</p>
+      <p className="body c2">She receives a link by email and text. It is marked automatically; you see the mark and her answers.</p>
       <Select label="Test" required value={t} onChange={setT} options={TESTS} title="Test" />
       <div className="stack gsm"><Btn block onClick={() => onSend(t)}>Send test</Btn><Btn block v="tertiary" onClick={onClose}>Cancel</Btn></div>
     </Sheet>
@@ -220,8 +220,8 @@ export function TestResult() {
   return (
     <Page title="Hadiza Bello" dTitle="Test result · Hadiza Bello" back="/rec/candidates/hadiza" backLabel="Hadiza Bello" width="form" sub={<span className="num">Sales aptitude · done 15/12/2026, 19:40 · 22 minutes</span>}>
       <Details variant="stacked-boxed" rows={[['Mark', <span className="num">16 of 20 (80%)</span>], ...parts.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode])]} />
-      <div className="list card flush"><Row lead={<ExamIcon />} leadPlain title="See her answers" sub="20 questions" onClick={() => setAnswers(true)} /></div>
-      <Alert tone="info">The mark is one thing to weigh. It doesn’t move or reject her.</Alert>
+      <div className="list card flush"><Row lead={<ExamIcon />} leadPlain title="View her answers" sub="20 questions" onClick={() => setAnswers(true)} /></div>
+      <Alert tone="info">The mark is one factor to consider. It does not move or reject her.</Alert>
       {answers && (
         <Sheet title="Her answers" onClose={() => setAnswers(false)}>
           <Details variant="stacked-boxed" rows={parts.map(([k, v]) => [k, <span className="num">{v} right</span>])} />
@@ -263,7 +263,7 @@ export function AiSummary() {
   }
   return (
     <Page title="Interview summary" back="/rec/candidates/khadija" backLabel="Khadija Umar" width="form" sub={head}>
-      <Alert tone="warning" title="Draft by AI · check it before you save">Only you and the panel see this. It’s saved only when you save it.</Alert>
+      <Alert tone="warning" title="Draft by AI · check it before you save">Only you and the panel see this. It is saved only when you save it.</Alert>
       <Field label="Summary" multiline value={text} onChange={setText} maxLength={1000} count />
       <div className="stack gsm">
         <Btn block disabled={!text.trim()} onClick={() => { r.put('summary:khadija', { text: text.trim(), at: '10/12/2026, 09:20' }); r.toast('Interview summary saved.') }}>Save summary</Btn>

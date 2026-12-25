@@ -41,15 +41,15 @@ const FROM: Record<string, Doc> = {
   'Audited accounts 2023–2025': ['Audited accounts 2023–2025', [['From', 'Chidi Nwosu (finance)'], ['Folder', 'Finance'], ['Files', '3 files · PDF']], 'pdf'],
   'Accident notice': ['Accident notice', [['For', 'Emeka Obi · case MCG/CMP/2026/011'], ['Form', 'ECS.CCF01'], ['Submitted', '04/12/2026 · receipt attached']], 'pdf'],
   'Doctor’s note': ['Doctor’s note', [['For', 'Emeka Obi · case MCG/CMP/2026/011'], ['From', 'Aminu Kano Teaching Hospital'], ['Days off', '03/12 – 09/12/2026'], ['File', 'Doctors_note_Emeka_Obi.pdf']], 'pdf'],
-  'Medical report': ['Medical report', [['For', 'Emeka Obi · case MCG/CMP/2026/011'], ['Where it is', 'Asked the hospital 07/12/2026 · not received yet'], ['Needed by', '23/12/2026, when the claim is due']]],
+  'Medical report': ['Medical report', [['For', 'Emeka Obi · case MCG/CMP/2026/011'], ['Where it is', 'Requested from the hospital 07/12/2026 · not received yet'], ['Needed by', '23/12/2026, when the claim is due']]],
   'Emeka’s statement': ['Emeka’s statement', [['For', 'Emeka Obi · case MCG/CMP/2026/011'], ['Where it is', 'Form sent to him in the app · not returned yet'], ['Needed by', '23/12/2026, when the claim is due']]],
-  'Group life · GL/2026/00418': ['Group life · GL/2026/00418', [['Insurer', 'Leadway Assurance'], ['Cover', '3 times each person’s yearly pay'], ['Covers', '204 of 207 staff'], ['Ends', '31/01/2027']], 'pdf'],
+  'Group life · GL/2026/00418': ['Group life · GL/2026/00418', [['Insurer', 'Leadway Assurance'], ['Cover', '3 times each person’s annual pay'], ['Covers', '204 of 207 staff'], ['Ends', '31/01/2027']], 'pdf'],
   'Health (HMO)': ['Health (HMO)', [['Provider', 'Hygeia HMO'], ['Cover', 'Silver and Gold plans'], ['Covers', '207 of 207 staff'], ['Ends', '30/06/2027']], 'pdf'],
   'Employer’s liability · EL/2026/1172': ['Employer’s liability · EL/2026/1172', [['Insurer', 'AIICO Insurance'], ['Covers', 'All premises · Lagos HQ and Kano'], ['Ends', '31/12/2026 · renew it from Add a policy']], 'pdf'],
   'Lagos State Ministry of Health · staffing support': ['Lagos State Ministry of Health', [['Pack', 'Staffing support'], ['Approved', '14/10/2026 by Adebayo Okafor (MD)'], ['Link', 'Expired 31/10/2026']]],
 }
 const RETURNS: Record<string, Doc> = {
-  'ITF · 2026': ['ITF · 2026', [['What it is', 'Industrial Training Fund (ITF) · 1% of payroll'], ['Amount', '₦7,890,000.00'], ['Paid', '28/03/2026']], 'pdf'],
+  'ITF · 2026': ['ITF · 2026', [['Description', 'Industrial Training Fund (ITF) · 1% of payroll'], ['Amount', '₦7,890,000.00'], ['Paid', '28/03/2026']], 'pdf'],
 }
 const certDoc = (a: A, t: string): Doc => {
   const base: Record<string, [string, string, string, string]> = { 'NSITF compliance certificate': ['Nigeria Social Insurance Trust Fund (NSITF)', 'NSITF/ECS/KN/26/0912', '08/12/2026', '07/12/2027'], 'ITF compliance certificate': ['Industrial Training Fund (ITF)', 'ITF/CC/LAG/2026/7714', '15/04/2026', '31/03/2027'], [PEN]: ['National Pension Commission (PenCom)', 'PENCOM/CC/2026/18842', '12/01/2026', '31/12/2026'], [TAX]: ['Lagos State Internal Revenue Service (LIRS)', 'LIRS/TCC/2026/330915', '20/01/2026', '31/12/2026'] }
@@ -87,7 +87,7 @@ const sendPack = (api: Api) => {
 const changeMarked = (api: Api) => {
   const fs = md(api)?.files ?? []
   api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true, files: fs })
-  api.toast(`${fs.length === 1 ? `${fs[0].title} changed` : `${fs.length} files changed`}. Send it to the MD again.`)
+  api.toast(`${fs.length === 1 ? `${fs[0].title} changed` : `${fs.length} files changed`}. Resubmit it to the MD.`)
 }
 const go2 = (p: string) => '~' + p
 
@@ -136,39 +136,39 @@ export const compliance: PortalDef = {
   extra: {
     'K-PAID': docFrame('Remittances'), 'K-RET': docFrame('Annual returns'), 'K-CERT': docFrame('Certificates'), 'K-VAULT': docFrame('Document vault'), 'K-LINK': docFrame('Shared links'), 'K-INJ': docFrame('Injury case'), 'K-POL': docFrame('Insurance'),
     'K-PAST': pageFrame('October 2026', 'Contribution passport', [{ k: 'list', rows: [] }], { h1: 'Contribution passport · October 2026' }),
-    'K-MEMO1': memo('NHF for November is due on 25/12', 'From Ibrahim Musa, payroll officer · 08/12/2026', ['The National Housing Fund (NHF) payment for November is ₦640,500.00. It is due on 25/12/2026, which is Christmas Day, so it should be paid by 24/12.', 'It is with Chidi Nwosu (finance) to approve the payment.'], 'See the NHF payment'),
-    'K-MEMO2': memo('New starters on 04/01/2027: add to group life', 'From Funke Adeyemi, HR manager · 07/12/2026', ['Ifeoma Chukwu (accountant, Lagos HQ) and Khadija Umar (sales officer, Kano) start on 04/01/2027.', 'Please send their names to Leadway Assurance with Hauwa Sani’s, so that they are covered from their first day.'], 'See insurance cover'),
-    'K-REP': reportsFrame('Reports download as spreadsheets. Each download is in the audit log.', [{ t: 'Remittance register', s: 'Every statutory payment, by month · due, paid and confirmed' }, { t: 'Certificates and expiry dates', s: '4 certificates · 2 expire on 31/12/2026' }, { t: 'Shared links and downloads', s: 'Who opened what, and when' }, { t: 'Work injuries 2026', s: '1 open case · dates told and claimed' }, { t: 'Insurance cover', s: 'Policies, end dates and staff not covered yet' }]),
-    'K-SET': pageFrame('Settings', 'Me', [{ k: 'label', x: 'Tell me about' }, { k: 'list', rows: [{ t: 'Remittances that are due', s: 'In the app and by email', chev: 1 }, { t: 'Certificates that expire', s: '60, 30 and 7 days before', chev: 1 }, { t: 'Opened shared links', s: 'In the app', chev: 1 }] }, { k: 'list', rows: [{ icon: 'Key', t: 'Password', s: 'Change your password', chev: 1 }, { icon: 'DeviceMobile', t: 'Devices', s: 'Where you’re signed in', chev: 1 }] }]),
+    'K-MEMO1': memo('NHF for November is due on 25/12', 'From Ibrahim Musa, payroll officer · 08/12/2026', ['The National Housing Fund (NHF) payment for November is ₦640,500.00. It is due on 25/12/2026, which is Christmas Day, so it should be paid by 24/12.', 'It is with Chidi Nwosu (finance) to approve the payment.'], 'View the NHF payment'),
+    'K-MEMO2': memo('New starters on 04/01/2027: add to group life', 'From Funke Adeyemi, HR manager · 07/12/2026', ['Ifeoma Chukwu (accountant, Lagos HQ) and Khadija Umar (sales officer, Kano) start on 04/01/2027.', 'Please send their names to Leadway Assurance with Hauwa Sani’s, so that they are covered from their first day.'], 'View insurance cover'),
+    'K-REP': reportsFrame('Reports download as spreadsheets. Each download is in the audit log.', [{ t: 'Remittance register', s: 'Every statutory payment, by month · due, paid and confirmed' }, { t: 'Certificates and expiry dates', s: '4 certificates · 2 expire on 31/12/2026' }, { t: 'Shared links and downloads', s: 'Who opened what, and when' }, { t: 'Work injuries 2026', s: '1 open case · dates notified and claimed' }, { t: 'Insurance cover', s: 'Policies, end dates and staff not covered yet' }]),
+    'K-SET': pageFrame('Settings', 'Me', [{ k: 'label', x: 'Notify me about' }, { k: 'list', rows: [{ t: 'Remittances that are due', s: 'In the app and by email', chev: 1 }, { t: 'Certificates that expire', s: '60, 30 and 7 days before', chev: 1 }, { t: 'Opened shared links', s: 'In the app', chev: 1 }] }, { k: 'list', rows: [{ icon: 'Key', t: 'Password', s: 'Change your password', chev: 1 }, { icon: 'DeviceMobile', t: 'Devices', s: 'Where you are signed in', chev: 1 }] }]),
   },
   acts: {
     '*|November remittances': '~/remittances', '*|Certificates': '~/certificates', '*|Tender packs': '~/tender-packs', '*|Work injuries': '~/injuries', '*|Insurance': '~/insurance', '*|Contribution passport': '~/passport', '*|Shared links': '~/shared-links', '*|Reports': '~/reports', '*|Memos': '~/memos', '*|Documents': '~/vault',
     'K1.01|Build the FCT Water Board tender pack': '~/tender-packs/fct', 'K1.01|Check the Kano PAYE receipt': '~/remittances/kano', 'K1.01|Pension and tax clearance certificates': '~/certificates', 'K1.01|3 staff not on group life': '~/insurance',
     'K1.09|Back to Home': '~',
     'K2.01|PAYE · Kano': '~/remittances/kano', ['K2.01|' + NHF]: '~/remittances/nhf', 'K2.01|Annual returns': '~/remittances/annual', 'K2.01|Reminders and escalation': '~/remittances/reminders',
-    'K2.05|Doesn’t match': '#K2.11', 'K2.07|Mark as confirmed': '@K2.09', 'K2.11|Doesn’t match': '@K2.13',
+    'K2.05|Does not match': '#K2.11', 'K2.07|Mark as confirmed': '@K2.09', 'K2.11|Does not match': '@K2.13',
     'K2.15|Remind Chidi now': '@K2.17', 'K2.19|Save': '@K2.23', 'K2.23|Save': '@K2.23',
     'K2.25|NSITF certificate': (api) => api.show('K-CERT', docSub(certDoc(api, 'NSITF compliance certificate'))),
-    'K2.25|Form H1 · Lagos State (2026)': 'toast:Ibrahim Musa is preparing it. You’ll see the receipt here once it’s filed.', 'K2.25|Form H1 · Kano State (2026)': 'toast:Ibrahim Musa is preparing it. You’ll see the receipt here once it’s filed.',
+    'K2.25|Form H1 · Lagos State (2026)': 'toast:Ibrahim Musa is preparing it. You will see the receipt here once it is filed.', 'K2.25|Form H1 · Kano State (2026)': 'toast:Ibrahim Musa is preparing it. You will see the receipt here once it is filed.',
     '*|Add a certificate': '~/certificates/upload', 'K3.03|Save certificate': saveCert,
-    'K3.11|Mark as renewing': (api) => { const t = window.location.pathname.endsWith('tax') ? TAX : PEN; api.put('renew', [...new Set([...renewing(api), t])]); api.toast('Marked as renewing. We’ll remind you on 28/12 if it hasn’t arrived.'); api.nav('/compliance/certificates') },
+    'K3.11|Mark as renewing': (api) => { const t = window.location.pathname.endsWith('tax') ? TAX : PEN; api.put('renew', [...new Set([...renewing(api), t])]); api.toast('Marked as renewing. We will remind you on 28/12 if it has not arrived.'); api.nav('/compliance/certificates') },
     'K4.01|Upload': '~/vault/upload', '*|Build a tender pack': '~/tender-packs/fct',
     'K4.03|File too large': '@K4.07', 'K4.07|File too large': '@K4.07', 'K4.07|Choose another file': (api) => api.reset('/vault/upload'), 'K4.07|Upload': (api) => api.reset('/vault/upload'),
     'K4.03|Upload': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const n = v('Document name', 'BPP registration (IRR) 2027'); api.put('docs', [...(api.get<Cell[][]>('docs') ?? []), [n, 'Uploaded by Amaka Obi', v('Folder', 'Tenders'), v('Valid until', '01/02/2028') || 'No expiry']]); api.toast(`${n} is in the vault.`); api.nav('/compliance/vault') },
     'K5.01|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') }, 'K5.11|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') },
-    'K5.01|Send to the MD for approval': sendPack, 'K5.11|Send to the MD again': sendPack, 'K5.11|Send to the MD for approval': sendPack,
-    'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Send it to the MD again.') },
+    'K5.01|Send to the MD for approval': sendPack, 'K5.11|Resubmit to the MD': sendPack, 'K5.11|Send to the MD for approval': sendPack,
+    'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Resubmit it to the MD.') },
     'K5.09|Change this file': changeMarked, 'K5.09|Change these files': changeMarked,
-    'K5.07|See who opens it': '~/shared-links/fct',
+    'K5.07|View who opens it': '~/shared-links/fct',
     '*|FCT Water Board': (api) => api.nav('/compliance' + (api.frame === 'K6.07' ? '/shared-links/fct' : '/tender-packs/fct')),
     'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true, by: 'amaka' }); api.close() },
     '*|Report a work injury': '~/injuries/report', 'K7.01|Emeka Obi': '~/injuries/emeka', 'K7.03|Save and prepare the notice': '@K7.09',
     'K7.09|Download file': 'review:injury',
     'K8.01|Send list to Leadway': '@K8.03', '*|Add a policy': '~/insurance/add',
-    'K8.05|Save policy': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const t = v('Type', 'Employer’s liability'), y = v('Starts', '01/01/2027').slice(-4); api.put('policies', [...(api.get<Cell[][]>('policies') ?? []), [`${t} · ${v('Policy number', 'EL/2027/01182')}`, v('Insurer', 'AIICO Insurance'), v('Covers', 'All 207 staff, Lagos HQ and Kano'), v('Ends', '31/12/2027'), { b: `Starts ${v('Starts', '01/01/2027')}` }]]); api.toast(`${t} for ${y} saved. We’ll remind you 60, 30 and 7 days before it ends.`); api.nav('/compliance/insurance') },
+    'K8.05|Save policy': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const t = v('Type', 'Employer’s liability'), y = v('Starts', '01/01/2027').slice(-4); api.put('policies', [...(api.get<Cell[][]>('policies') ?? []), [`${t} · ${v('Policy number', 'EL/2027/01182')}`, v('Insurer', 'AIICO Insurance'), v('Covers', 'All 207 staff, Lagos HQ and Kano'), v('Ends', '31/12/2027'), { b: `Starts ${v('Starts', '01/01/2027')}` }]]); api.toast(`${t} for ${y} saved. We will remind you 60, 30 and 7 days before it ends.`); api.nav('/compliance/insurance') },
     'K9.01|November 2026': '~/passport/november', 'K9.01|October 2026': (api) => api.show('K-PAST', { 'October 2026': 'October 2026' }), 'K9.01|September 2026': (api) => api.show('K-PAST', { 'October 2026': 'September 2026' }),
     'K10.01|NHF for November is due on 25/12': (api) => { api.put('memoRead', true); api.nav('/compliance/memos/nhf') }, 'K10.01|New starters on 04/01/2027: add to group life': '~/memos/starters',
-    'K-MEMO1|See the NHF payment': '~/remittances/nhf', 'K-MEMO2|See insurance cover': '~/insurance',
+    'K-MEMO1|View the NHF payment': '~/remittances/nhf', 'K-MEMO2|View insurance cover': '~/insurance',
     'K1.11|Switch to My Space': mySpaceAct, 'K1.11|Settings': '~/settings', '*|Sign out': signOutAct,
     'K-SET|Password': '/me/security', 'K-SET|Devices': '/me/security', 'K-SET|Remittances that are due': '~/remittances/reminders', 'K-SET|Certificates that expire': '/me/notifications', 'K-SET|Opened shared links': '/me/notifications',
     '*|Download': (api) => api.record('The download is in the audit log.'),
@@ -213,8 +213,8 @@ export const compliance: PortalDef = {
     const add = (more: Cell[][], icon: string) => { if (more.length) body((b) => b.k === 'table' ? { ...b, rows: [...b.rows, ...more] } : b.k === 'list' ? { ...b, rows: [...b.rows, ...more.map((r) => ({ t: String(r[0]), s: r.slice(1).filter((x) => typeof x === 'string').join(' · '), icon, chev: 1 as const, badge: ['neutral', (r.find((x) => typeof x === 'object') as { b: string } | undefined)?.b ?? ''] as [string, string] })).map((r) => (r.badge[1] ? r : { ...r, badge: undefined }))] } : b) }
     if (f.startsWith('K-')) side = { ...side, body: docTweak(side.body) }
     if (f === 'K1.01') {
-      body((b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => x.l === 'November remittances' && k ? { ...x, v: k === 'ok' ? '4 of 5 paid' : x.v, m: k === 'ok' ? 'NHF due 25/12' : 'PAYE Kano back with payroll' } : x.l === 'Tender packs' && T !== 'K5.01' ? { ...x, v: T === 'K5.05' ? '1 with the MD' : T === 'K5.07' ? '1 sent' : '1 to fix' } : x.l === 'Certificates' && renewing(api).length ? { ...x, m: `${renewing(api).length} being renewed` } : x) } : b)
-      rows((r) => r.t === 'Build the FCT Water Board tender pack' && T !== 'K5.01' ? { ...r, t: 'FCT Water Board · fix the pack', s: md(api)?.files?.length ? `Rejected by the MD · ${md(api)!.files!.length === 1 ? md(api)!.files![0].title : `${md(api)!.files!.length} files to fix`}` : md(api)?.text && md(api)!.text !== TENDER.reason ? 'Rejected by the MD · see the reason' : 'Rejected by the MD · use the audited 2025 accounts', badge: ['error', 'To fix'] } : r.t === 'PAYE Lagos, pension and NSITF' && k === 'ok' ? { ...r, t: 'PAYE Lagos and Kano, pension and NSITF' } : r.t === 'Memos' && api.get('memoRead') ? { ...r, s: 'Nothing new' } : r, (r) => r)
+      body((b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => x.l === 'November remittances' && k ? { ...x, v: k === 'ok' ? '4 of 5 paid' : x.v, m: k === 'ok' ? 'NHF due 25/12' : 'PAYE Kano back with payroll' } : x.l === 'Tender packs' && T !== 'K5.01' ? { ...x, v: T === 'K5.05' ? '1 with the MD' : T === 'K5.07' ? '1 sent' : '1 to correct' } : x.l === 'Certificates' && renewing(api).length ? { ...x, m: `${renewing(api).length} being renewed` } : x) } : b)
+      rows((r) => r.t === 'Build the FCT Water Board tender pack' && T !== 'K5.01' ? { ...r, t: 'FCT Water Board · correct the pack', s: md(api)?.files?.length ? `Rejected by the MD · ${md(api)!.files!.length === 1 ? md(api)!.files![0].title : `${md(api)!.files!.length} files to correct`}` : md(api)?.text && md(api)!.text !== TENDER.reason ? 'Rejected by the MD · see the reason' : 'Rejected by the MD · use the audited 2025 accounts', badge: ['error', 'To correct'] } : r.t === 'PAYE Lagos, pension and NSITF' && k === 'ok' ? { ...r, t: 'PAYE Lagos and Kano, pension and NSITF' } : r.t === 'Memos' && api.get('memoRead') ? { ...r, s: 'Nothing new' } : r, (r) => r)
     }
     if (f === 'K2.01') {
       const m = api.vals.Month
@@ -222,7 +222,7 @@ export const compliance: PortalDef = {
         const rs = monthRows(m)
         body((b) => b.k === 'table' ? { ...b, rows: rs } : b.k === 'list' ? { ...b, rows: rs.map((r): RowData => ({ t: (r[0] as string[])[0], s: `${String(r[1])} · due ${String(r[2])} · ${String(r[3])}`, icon: 'Bank', chev: 1, badge: ['success', 'Confirmed'] })) } : b.k === 'small' ? { ...b, x: `Built from the approved ${m.split(' ')[0]} pay run (${MONTHS[m].ref}), so amounts match payslips.` } : b)
       } else if (k) badge('PAYE · Kano', k === 'ok' ? 'Confirmed' : 'Back with payroll')
-      side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Annual returns', s: 'Industrial Training Fund (ITF), Form H1 and the NSITF certificate', icon: 'ClipboardText', chev: 1 }, { t: 'Reminders and escalation', s: 'Who is told before a payment is due, and when it is late', icon: 'Bell', chev: 1 }] }] }
+      side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Annual returns', s: 'Industrial Training Fund (ITF), Form H1 and the NSITF certificate', icon: 'ClipboardText', chev: 1 }, { t: 'Reminders and escalation', s: 'Who is notified before a payment is due, and when it is late', icon: 'Bell', chev: 1 }] }] }
     }
     if (f === 'K2.17' && !side.body.some((b) => b.k === 'alert')) side = { ...side, body: [...side.body, { k: 'alert', tone: 'info', x: 'Chidi Nwosu was reminded on 09/12/2026, 11:40.' }] }
     if (f === 'K3.01') {
@@ -230,7 +230,7 @@ export const compliance: PortalDef = {
       for (const [t, v] of Object.entries(c)) { const day = v.until, known = [PEN, TAX, 'NSITF compliance certificate', 'ITF compliance certificate'].includes(t); if (known) rows((r) => r.t === t ? { ...r, s: `${v.number} · valid until ${day}`, badge: ['success', 'Valid'] } : r, (r) => r[0] === t ? [t, v.number, v.issued, day, { b: 'Valid' }] : r); else add([[t, v.number, v.issued, day, { b: 'Valid' }]], 'ShieldCheck') }
       rn.forEach((t) => badge(t, 'Renewing', 'Valid until 31/12/2026 · renewal sent 15/12' + (t === PEN ? ' · Amaka Obi' : '')))
       const left = [PEN, TAX].filter((t) => !c[t] && !rn.includes(t))
-      if (left.length < 2) body((b) => b.k !== 'alert' ? b : left.length ? { ...b, title: 'One expires on 31/12/2026', x: `${left[0] === PEN ? 'Pension compliance' : 'Tax clearance'}. Send the renewal by 15/12 so tenders in January aren’t held up.` } : null)
+      if (left.length < 2) body((b) => b.k !== 'alert' ? b : left.length ? { ...b, title: 'One expires on 31/12/2026', x: `${left[0] === PEN ? 'Pension compliance' : 'Tax clearance'}. Send the renewal by 15/12 so tenders in January are not held up.` } : null)
     }
     if (f === 'K3.11' && window.location.pathname.endsWith('tax')) {
       side = swap(side, { [PEN]: TAX, 'pension compliance certificate': 'tax clearance certificate 2026', 'PENCOM/CC/2026/18842': 'LIRS/TCC/2026/330915', 'PenCom needs': 'Lagos State IRS needs', 'Proof of November pension remittance (PCRS-MCG-112026-0417) and the group life policy': 'Receipts for company income tax and PAYE for 2024, 2025 and 2026', 'Sent to PenCom on': 'Sent to Lagos State IRS on', 'Applied on the PenCom portal. Reference PCC-REN-2026-55107.': 'Applied on the LIRS eTax portal.' })
@@ -242,18 +242,18 @@ export const compliance: PortalDef = {
       if (f === 'K5.07' && d) body((b) => b.k === 'hero' ? { ...b, x: b.x.replace('09/12/2026, 16:20', d.at) } : b.k === 'details' && d.withdrawn ? { ...b, rows: b.rows.map(([a, c]): [string, string] => [a, a === 'Link works until' ? 'Withdrawn' : c]) } : b)
       if (f === 'K5.09' && d?.files?.length) {
         const fs = d.files
-        body((b) => b.k === 'alert' ? [b, { k: 'label', x: fs.length === 1 ? 'File to fix' : 'Files to fix' }, { k: 'list', rows: fs.map((x) => ({ icon: 'FileText', t: x.title, s: x.file, badge: ['error', 'To fix'] as [string, string] })) }] : b.k === 'buttons' ? { ...b, items: b.items.map((x) => ({ ...x, l: fs.length === 1 ? 'Change this file' : 'Change these files' })) } : b)
+        body((b) => b.k === 'alert' ? [b, { k: 'label', x: fs.length === 1 ? 'File to correct' : 'Files to correct' }, { k: 'list', rows: fs.map((x) => ({ icon: 'FileText', t: x.title, s: x.file, badge: ['error', 'To correct'] as [string, string] })) }] : b.k === 'buttons' ? { ...b, items: b.items.map((x) => ({ ...x, l: fs.length === 1 ? 'Change this file' : 'Change these files' })) } : b)
       }
       if (f === 'K5.09' && d?.text) body((b) => b.k === 'alert' ? { ...b, x: `${d.at}: “${d.text}” Nothing was sent.` } : b)
     }
-    if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To fix' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
-    if (f === 'K6.05' && md(api)?.by === 'md') side = swap(side, { 'The MD has been told': 'The MD withdrew it' })
+    if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To correct' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
+    if (f === 'K6.05' && md(api)?.by === 'md') side = swap(side, { 'The MD has been notified': 'The MD withdrew it' })
     if (f === 'K6.07') {
       if (T !== 'K5.07') body((b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => r[0] !== TENDER.title) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => r.t !== TENDER.title) } : b)
       else if (md(api)?.withdrawn) badge(TENDER.title, 'Withdrawn', 'Withdrawn 12/12/2026, 09:15')
     }
     if (f === 'K8.01' || f === 'K8.03') {
-      if (listSent(api)) { badge('Group life · GL/2026/00418', '3 sent'); body((b) => b.k === 'label' && b.x === 'Not on group life yet' ? { ...b, x: 'Sent to Leadway, waiting for them to confirm' } : b.k === 'buttons' ? { ...b, items: b.items.filter((x) => !x.l.startsWith('Send list')) } : b); side = { ...side, sub: side.sub ?? 'Group life cover is required by the Pension Reform Act 2014: at least 3 times each person’s yearly pay.', acts: api.mobile ? undefined : [{ l: 'Add a policy', v: 'secondary' }] }; if (api.mobile && !side.body.some((b) => b.k === 'buttons')) side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Add a policy', v: 'secondary' }] }] } }
+      if (listSent(api)) { badge('Group life · GL/2026/00418', '3 sent'); body((b) => b.k === 'label' && b.x === 'Not on group life yet' ? { ...b, x: 'Sent to Leadway, waiting for them to confirm' } : b.k === 'buttons' ? { ...b, items: b.items.filter((x) => !x.l.startsWith('Send list')) } : b); side = { ...side, sub: side.sub ?? 'Group life cover is required by the Pension Reform Act 2014: at least 3 times each person’s annual pay.', acts: api.mobile ? undefined : [{ l: 'Add a policy', v: 'secondary' }] }; if (api.mobile && !side.body.some((b) => b.k === 'buttons')) side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Add a policy', v: 'secondary' }] }] } }
       const ps = api.get<Cell[][]>('policies') ?? []
       let n = 0
       if (ps.length) body((b) => (b.k === 'table' || (b.k === 'list' && !n++)) ? b.k === 'table' ? { ...b, rows: [...b.rows, ...ps] } : { ...b, rows: [...b.rows, ...ps.map((r) => ({ t: String(r[0]), s: `${r[1]} · ${r[2]} · until ${r[3]}`, icon: 'Umbrella', chev: 1 as const, badge: ['neutral', (r[4] as { b: string }).b] as [string, string] }))] } : b)

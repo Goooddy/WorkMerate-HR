@@ -49,7 +49,7 @@ export function RecDriver() {
       const h = rget<Hire>(f, 'hire')
       if (actForNgozi && h && h.due && now >= h.due && !rget(f, 'hireDec')) {
         put('hireDec', (h.out === 'changes' && h.round === 1
-          ? { status: 'changes', text: 'Before we decide on Aminu, I’d like a second interview with Aminu and Ibrahim together, on Friday 11/12.', at: '09/12/2026, 17:40' }
+          ? { status: 'changes', text: 'Before we decide on Aminu, I would like a second interview with Aminu and Ibrahim together, on Friday 11/12.', at: '09/12/2026, 17:40' }
           : { status: 'agreed', at: '09/12/2026, 17:40' }) satisfies HireDec)
       }
       // Musa Bello sends his last two scorecards after Tolulope's reminder.
@@ -123,19 +123,19 @@ export function RecDriver() {
     const say = (text: string, to: string) => toastRef.current({ text, action: { label: 'View', onClick: () => navRef.current(to) } })
     if (s.persona === 'tolulope') {
       if (snap['test:hadiza'].startsWith('done') && was['test:hadiza'].startsWith('sent')) say('Hadiza Bello finished her test: 16 of 20 (80%).', '/rec/candidates/hadiza/test')
-      for (const who of ['joy', 'khadija'] as const) if (snap[who] === 'asked' && was[who] !== 'asked') say(`${MOVES[who].name} asked for another interview time.`, `/rec/interviews/${who}`)
+      for (const who of ['joy', 'khadija'] as const) if (snap[who] === 'asked' && was[who] !== 'asked') say(`${MOVES[who].name} requested another interview time.`, `/rec/interviews/${who}`)
       if (snap.scoresIn === '15' && was.scoresIn === '13') say('Musa Bello sent his scorecards. All 15 are in.', '/rec/interviews/scores')
       if (snap.shortlistDec && snap.shortlistDec !== was.shortlistDec) say(snap.shortlistDec.startsWith('swapped') ? 'Ngozi Eze agreed the shortlist, with one change.' : 'Ngozi Eze agreed the shortlist.', '/rec/interviews/schedule')
-      if (snap.hireDec && snap.hireDec !== was.hireDec) say(snap.hireDec.startsWith('agreed') ? 'Ngozi Eze agreed the hire choice. You can prepare the offers.' : 'Ngozi Eze asked for changes to the hire choice.', '/rec/interviews/hire/sent')
+      if (snap.hireDec && snap.hireDec !== was.hireDec) say(snap.hireDec.startsWith('agreed') ? 'Ngozi Eze agreed the hire choice. You can prepare the offers.' : 'Ngozi Eze requested changes to the hire choice.', '/rec/interviews/hire/sent')
       for (const who of ['khadija', 'aminu']) {
         const k = 'offer:' + who
         if (!snap[k] || snap[k] === was[k]) continue
         const stage = snap[k].split(':')[0]
         const name = FULL[who]
         const msg: Record<string, string> = {
-          funke: `Ngozi Eze approved ${name}’s offer. It’s with Funke Adeyemi (HR) now.`, md: `Funke Adeyemi approved ${name}’s offer. It’s with the MD now.`,
-          sent: `Adebayo Okafor (MD) approved ${name}’s offer. The letter has gone to ${name.split(' ')[0]}.`, 'back-ngozi': `Ngozi Eze sent ${name}’s offer back.`,
-          'back-funke': `Funke Adeyemi sent ${name}’s offer back.`, notapproved: `The MD didn’t approve ${name}’s offer.`, accepted: `${name} accepted the offer.`, declined: `${name} declined the offer.`,
+          funke: `Ngozi Eze approved ${name}’s offer. It is with Funke Adeyemi (HR) now.`, md: `Funke Adeyemi approved ${name}’s offer. It is with the MD now.`,
+          sent: `Adebayo Okafor (MD) approved ${name}’s offer. The letter has gone to ${name.split(' ')[0]}.`, 'back-ngozi': `Ngozi Eze returned ${name}’s offer.`,
+          'back-funke': `Funke Adeyemi returned ${name}’s offer.`, notapproved: `The MD did not approve ${name}’s offer.`, accepted: `${name} accepted the offer.`, declined: `${name} declined the offer.`,
         }
         if (msg[stage] && (was[k] || stage === 'accepted' || stage === 'declined')) say(msg[stage], `/rec/offers/${who}`)
       }

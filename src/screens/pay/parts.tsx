@@ -34,21 +34,21 @@ const LABELS = ['Prepare', 'Checks', 'Submit', 'Finance review', 'Second approva
 export function runSteps(f: AppState['flags'], stage: RunStage, home = false): Step[] {
   const left = toFix(f)
   const sub = (i: number) => {
-    const def = ['Done 21/12', left ? `${left} to fix` : '0 to fix', 'Not yet', 'Chidi Nwosu', 'Adebayo Okafor', home ? 'Posted after approval' : 'After approval', 'Pay date 24/12', home ? 'Sent on pay day' : 'On pay day']
+    const def = ['Done 21/12', left ? `${left} to correct` : '0 to correct', 'Not yet', 'Chidi Nwosu', 'Adebayo Okafor', home ? 'Posted after approval' : 'After approval', 'Pay date 24/12', home ? 'Sent on pay day' : 'On pay day']
     return def[i]
   }
   const n = (i: number, state: Step['state'], s?: string): Step => ({ label: LABELS[i], sub: s ?? sub(i), state })
   if (stage === 'notstarted' || stage === 'none') return LABELS.map((_, i) => n(i, i === 0 ? 'now' : 'todo', i === 0 ? 'Not started' : i === 1 ? 'Not yet' : undefined))
-  if (stage === 'checking' || stage === 'failed') return LABELS.map((_, i) => n(i, i === 0 ? 'done' : i === 1 ? (stage === 'failed' ? 'bad' : 'now') : 'todo', i === 1 ? (stage === 'failed' ? 'Couldn’t finish' : 'Checking') : undefined))
+  if (stage === 'checking' || stage === 'failed') return LABELS.map((_, i) => n(i, i === 0 ? 'done' : i === 1 ? (stage === 'failed' ? 'bad' : 'now') : 'todo', i === 1 ? (stage === 'failed' ? 'Not completed' : 'Checking') : undefined))
   if (stage === 'checks') return LABELS.map((_, i) => n(i, i === 0 ? 'done' : i === 1 ? (left ? 'now' : 'done') : i === 2 && !left ? 'now' : 'todo', i === 2 && !left ? 'Ready' : undefined))
   const subAt = (sentOf(f, 'run')?.at ?? '21/12').slice(0, 5)
-  const base = [n(0, 'done'), n(1, 'done', '0 to fix'), n(2, 'done', `Ibrahim · ${subAt}`)]
+  const base = [n(0, 'done'), n(1, 'done', '0 to correct'), n(2, 'done', `Ibrahim · ${subAt}`)]
   if (stage === 'review') return [...base, n(3, 'now'), n(4, 'todo'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
-  if (stage === 'sentback') return [n(0, 'done'), n(1, 'done', '0 to fix'), n(2, 'bad', 'Sent back · fix'), n(3, 'todo'), n(4, 'todo'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
+  if (stage === 'sentback') return [n(0, 'done'), n(1, 'done', '0 to correct'), n(2, 'bad', 'Returned · correct'), n(3, 'todo'), n(4, 'todo'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
   const c = decOf(f, 'run', 'chidi')
   const chidiDone = n(3, 'done', `Chidi · ${(c?.at ?? '21/12').slice(0, 5)}`)
   if (stage === 'second') return [...base, chidiDone, n(4, 'now'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
-  if (stage === 'rejected') return [n(0, 'done'), n(1, 'done', '0 to fix'), n(2, 'bad', 'Not approved · fix'), n(3, 'todo'), n(4, 'todo'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
+  if (stage === 'rejected') return [n(0, 'done'), n(1, 'done', '0 to correct'), n(2, 'bad', 'Not approved · correct'), n(3, 'todo'), n(4, 'todo'), n(5, 'todo'), n(6, 'todo'), n(7, 'todo')]
   const m = decOf(f, 'run', 'md')
   const mdDone = n(4, 'done', `Adebayo · ${(m?.at ?? '22/12').slice(0, 5)}`)
   if (stage === 'payout') return [...base, chidiDone, mdDone, n(5, 'done', 'JV-2026-0347'), n(6, 'now', 'To send'), n(7, 'todo')]

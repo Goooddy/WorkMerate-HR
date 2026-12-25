@@ -66,7 +66,7 @@ export function DecideSheet({ d, onClose, onDone, danger }: { d: MdDialog; onClo
     <Sheet title={d.title} onClose={onClose}>
       <p className="body c2 num">{d.text}</p>
       {d.label && <Field label={d.label.replace(/ \((optional|needed)\)$/, '')} optional={!d.required} required={d.required} multiline value={t} onChange={setT} maxLength={500}
-        error={tried && missing ? 'Enter this before you carry on.' : undefined} />}
+        error={tried && missing ? 'Enter this before you continue.' : undefined} />}
       <div className="row gsm sheet-btns">
         <Btn v={danger ? 'danger' : 'primary'} onClick={() => { setTried(true); if (!missing) onDone(t.trim()) }}>{d.button}</Btn>
         <Btn v="secondary" onClick={onClose}>Cancel</Btn>
@@ -151,7 +151,7 @@ export function ItemPage({ k }: { k: string }) {
         )}
         {memo087 ? <section className="card pad-xl"><MemoSide log={m087.log} /></section> : it.minutes && <Trail title={it.minutesTitle} items={it.minutes} />}
         {it.note && <Alert tone="info" icon={<InfoIcon />}>{it.note}</Alert>}
-        {offline && <Alert tone="warning">You’re offline. You can read this, but deciding needs a connection.</Alert>}
+        {offline && <Alert tone="warning">You are offline. You can read this, but deciding needs a connection.</Alert>}
         {!mobile && <div className="row gsm">{btns}</div>}
       </div>
       {open && <DecideSheet d={open === 'approved' ? it.approve : open === 'returned' ? it.back! : it.reject} danger={open === 'rejected' && !softReject}

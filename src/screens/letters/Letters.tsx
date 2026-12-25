@@ -34,7 +34,7 @@ export function LettersPage() {
   const sub = 'Every letter McGeorge has issued to you. Each has a QR code anyone can scan to check it.'
   if (!mobile) {
     const rows = [
-      ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '20/11/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Sent back' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
+      ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '20/11/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Returned' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
       ...ISSUED.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
       ...WITHDRAWN.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
     ].sort((a, b) => (a.key === '0061' && b.key === '0311' ? -1 : 0))
@@ -70,7 +70,7 @@ export function LettersPage() {
               <h2 className="h4">Requested</h2>
               <div className="list card flush">
                 {mine.map((r) => <Row key={r.id} to={`/requests/${r.id}`} lead={<CertificateIcon />} title={kindName(String(r.data?.kind))} sub={<span className="num">{r.status === 'done' ? 'MCG/HR/2026/0145 · 20/11/2026' : r.sub}</span>}
-                  end={r.status === 'done' ? <Badge tone="success">Valid</Badge> : r.status === 'returned' ? <Badge tone="warning">Sent back</Badge> : <Badge tone="warning">With HR</Badge>} />)}
+                  end={r.status === 'done' ? <Badge tone="success">Valid</Badge> : r.status === 'returned' ? <Badge tone="warning">Returned</Badge> : <Badge tone="warning">With HR</Badge>} />)}
               </div>
             </div>
           )}
@@ -95,7 +95,7 @@ export function LettersPage() {
 export function IssuedLetter() {
   const { id } = useParams()
   const l = ISSUED.find((x) => x.id === id)
-  if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We couldn’t find this letter.</Alert></Page>
+  if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We could not find this letter.</Alert></Page>
   return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
 }
 
@@ -158,18 +158,18 @@ function useLetterForm() {
   const fields = (
     <>
       <div className="stack gsm">
-        <h2 className="label">Which letter?</h2>
+        <h2 className="label">Letter type</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={KINDS} />
       </div>
       <div className="form-grid one">
-        <Select label="What is it for?" required value={purpose} onChange={setPurpose} options={PURPOSES} title="What is it for?" error={tried && !purpose ? 'Choose what it’s for.' : undefined} />
-        {purpose === 'Something else' && <Field label="Say what in one line" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'Say what it’s for.' : undefined} />}
+        <Select label="Purpose of the letter" required value={purpose} onChange={setPurpose} options={PURPOSES} title="Purpose of the letter" error={tried && !purpose ? 'Select the purpose.' : undefined} />
+        {purpose === 'Something else' && <Field label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'State the purpose of the letter.' : undefined} />}
         <Field label="Addressed to" value={to} onChange={setTo} placeholder="The Branch Manager, GTBank, Bompai Road, Kano" help="Leave blank for “To whom it may concern”" />
       </div>
       <Toggle checked={salary} onChange={setSalary} label="Include my salary" sub="Shows your monthly gross pay" />
     </>
   )
-  return { fields, send, label: editing ? 'Send again' : 'Send request', salary }
+  return { fields, send, label: editing ? 'Resend' : 'Send request', salary }
 }
 export function RequestLetter() {
   const mobile = useIsMobile()
@@ -210,10 +210,10 @@ export function LetterStatus({ r }: { r: Req }) {
   if (r.status === 'returned') {
     return (
       <Page title="Request" back="/letters" backLabel="Letters" width="narrow" noHeading>
-        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one correction before she can issue your letter.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['What to fix', r.returnReason], ['Letter', `${name} · for a ${String(d.purpose).toLowerCase()}`]]} />
+        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Returned for amendment">Funke Adeyemi (HR) needs one correction before she can issue your letter.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Corrections required', r.returnReason], ['Letter', `${name} · for a ${String(d.purpose).toLowerCase()}`]]} />
         <div className="stack gsm">
-          <Btn block onClick={() => nav('/requests/new/letter', { state: { edit: r.id } })}>Edit and send again</Btn>
+          <Btn block onClick={() => nav('/requests/new/letter', { state: { edit: r.id } })}>Edit and resubmit</Btn>
           <Btn block v="secondary" to="/letters">Back to My letters</Btn>
         </div>
       </Page>
@@ -221,7 +221,7 @@ export function LetterStatus({ r }: { r: Req }) {
   }
   return (
     <Page title="Request a letter" back="/letters" backLabel="Letters" width="narrow" noHeading>
-      <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Request sent">Funke Adeyemi (HR) will check it. We’ll tell you as soon as it’s ready to download.</ResultHead>
+      <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Request sent">Funke Adeyemi (HR) will check it. You will be notified as soon as it is ready to download.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Letter', `${name}${d.salary ? ', with salary' : ''}`], ['Addressed to', String(d.addressedTo || 'To whom it may concern')], ['Sent', <span className="num">{String(d.sentAt)}</span>]]} />
       <Btn block v="secondary" to="/letters">Back to My letters</Btn>
     </Page>

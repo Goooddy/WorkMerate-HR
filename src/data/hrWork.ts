@@ -86,7 +86,7 @@ export const BALANCE_ROWS = [
 ]
 export const OUTCOMES = [['Promotion', '6', '+₦360,000.00', '01/01/2027'], ['Step increase', '41', '+₦615,000.00', '01/01/2027'], ['No change', '143', '—', '—'], ['Improvement plan · 3 months', '6', '—', 'Starts 04/01/2027']]
 export const KUNLE_TARGETS = [['Be at his desk by 08:15', 'On time 61 of 62 working days · met'], ['Log every customer call in the customer records system (CRM)', '96% logged in March · met'], ['Reach 90% of his sales target', '92% January · 94% February · 97% March · met']]
-export const KUNLE_CHECKINS = [['31/01/2027', 'Good start on time-keeping. CRM logging is at 70%; aim for every call.'], ['28/02/2027', 'CRM logging is up to 91%. Keep it going.'], ['31/03/2027 · final', 'All three targets met. I recommend closing the plan.']]
+export const KUNLE_CHECKINS = [['31/01/2027', 'Good start on time-keeping. CRM logging is at 70%; aim for every call.'], ['28/02/2027', 'CRM logging is up to 91%. Please maintain this.'], ['31/03/2027 · final', 'All three targets met. I recommend closing the plan.']]
 export const SKILLS_COLS = ['Customer records (CRM)', 'Complaint handling', 'Hausa', 'First aid', 'Forklift']
 export const SKILLS: [string, string, string[]][] = [
   ['Halima Bello', 'Customer service officer', ['2 · needs 3', '3', '3', '1', '0']],

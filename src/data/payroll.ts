@@ -96,7 +96,7 @@ export function workOut(f: Flags, { contract: c, month, days = MONTH_DAYS, extra
   const now = gross - untaxed - pension - nhf - more - reliefMonth
   const paye = r2(Math.max(0, yearTax(normal * 12) / 12 + yearTax(normal * 12 + now - normal) - yearTax(normal * 12)))
   const deductions: PayLine[] = [{ k: 'PAYE (income tax)', n: paye, note: reliefs.length ? `After ${reliefs.map((x) => x.name.toLowerCase()).join(', ')}.` : undefined }, { k: 'Pension (8%)', n: pension, note: '8% of basic, housing and transport.' }]
-  if (more) deductions.push({ k: 'Extra pension', n: more, note: 'Your own choice. It comes off before tax.' })
+  if (more) deductions.push({ k: 'Additional pension', n: more, note: 'Your own choice. It is deducted before tax.' })
   if (nhf) deductions.push({ k: 'National Housing Fund (NHF), 2.5% of basic', n: nhf })
   const coop = essentials ? 0 : c.coop ?? 0
   if (coop) deductions.push({ k: 'Cooperative savings', n: coop })

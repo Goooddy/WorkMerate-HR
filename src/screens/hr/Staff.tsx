@@ -116,7 +116,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
     </div>
   )
   const empty = (
-    <div className="card"><Empty icon={<UsersThreeIcon />} title={`No one called “${q.trim() || 'that'}”${branch !== 'all' ? ` in ${branch}` : ''}`}
+    <div className="card"><Empty icon={<UsersThreeIcon />} title={`No results for “${q.trim() || 'that'}”${branch !== 'all' ? ` in ${branch}` : ''}`}
       action={<Btn v="secondary" onClick={clear}>Clear filters</Btn>}>Try the {branch === 'Kano' ? 'Lagos HQ' : 'other'} branch, check the spelling, or search by staff ID. People who have left are under Status: Left.</Empty></div>
   )
   const links = (
@@ -136,7 +136,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
     ) : (
       <div className="table-card">
         <table className="table">
-          <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>How</th><th>Last day</th><th>Status</th></tr></thead>
+          <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Method</th><th>Last day</th><th>Status</th></tr></thead>
           <tbody>{STAFF_LEAVING.map((m) => (
             <tr key={m.id} className="click" tabIndex={0} onClick={() => nav(m.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(m.to) }}>
               <td><Who initials={m.initials} name={m.name} sub={m.title} /></td><td className="num">{m.staffId}</td><td>{m.dept}</td><td>{m.how}</td><td className="num">{m.last}</td><td><Badge tone={m.tone}>{m.status}</Badge></td>
@@ -247,7 +247,7 @@ function ChangesPage({ selected }: { selected?: string }) {
       <div className="ap-grid">
         {loading ? <Skeleton lines={3} kind="list" /> : list}
         <div className="ap-side">
-          {sel ? <ChangeDetail c={sel} /> : !loading ? <div className="card ap-empty"><p className="body c2">Pick a change request on the left to see it here.</p></div> : null}
+          {sel ? <ChangeDetail c={sel} /> : !loading ? <div className="card ap-empty"><p className="body c2">Select a change request on the left to see it here.</p></div> : null}
         </div>
       </div>
     </Page>
@@ -275,11 +275,11 @@ function ChangeDetail({ c }: { c: ChangeReq }) {
     if (bank) h.decide(BANK_ITEM, status, text)
     else h.put(`chg:${c.id}`, { status, text })
     setDlg(null)
-    if (status === 'approved') h.toast(bank ? `Approved and sent to Adebayo Okafor for second approval. ${first} has been told.` : `${first}’s change is approved and on the record. ${first} has been told.`)
+    if (status === 'approved') h.toast(bank ? `Approved and sent to Adebayo Okafor for second approval. ${first} has been notified.` : `${first}’s change is approved and on the record. ${first} has been notified.`)
     else nav(`/hr/staff/changes/${c.id}/done`)
   }
   const m = bank ? mdState(h.dec(c.id)) : 'none'
-  const status = !d ? 'Waiting for you' : d.status === 'approved' ? (m === 'waiting' ? 'With the MD' : m === 'rejected' ? 'Not approved by the MD' : 'Approved') : d.status === 'rejected' ? 'Not approved' : 'Returned'
+  const status = !d ? 'Awaiting your action' : d.status === 'approved' ? (m === 'waiting' ? 'With the MD' : m === 'rejected' ? 'Not approved by the MD' : 'Approved') : d.status === 'rejected' ? 'Not approved' : 'Returned'
   const tone = !d ? 'warning' : d.status === 'approved' ? (m === 'waiting' ? 'info' : m === 'rejected' ? 'error' : 'success') : d.status === 'rejected' ? 'error' : 'warning'
   const offline = !h.s.online
   return (
@@ -297,31 +297,31 @@ function ChangeDetail({ c }: { c: ChangeReq }) {
       </div>
       <Checks items={checks} />
       {c.note && !d && <Alert tone="info">{c.note}</Alert>}
-      {d?.status === 'approved' && m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) gives the second approval. You’ll be told when he decides.</Alert>}
-      {d?.status === 'approved' && m === 'approved' && <Alert tone="success" title="The MD approved it">Pay goes to {c.table[0][2]} from the December pay run (24/12). {first} has been told by SMS.</Alert>}
-      {d?.status === 'approved' && m === 'rejected' && <Alert tone="error" title="The MD didn’t approve it">Adebayo Okafor turned down the second approval. Pay keeps going to GTBank ••••4412. {first} has been told.</Alert>}
+      {d?.status === 'approved' && m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) gives the second approval. You will be notified when he decides.</Alert>}
+      {d?.status === 'approved' && m === 'approved' && <Alert tone="success" title="The MD approved it">Salary will be paid to {c.table[0][2]} from the December pay run (24/12). {first} has been notified by SMS.</Alert>}
+      {d?.status === 'approved' && m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. Salary will continue to be paid to GTBank ••••4412. {first} has been notified.</Alert>}
       {d?.status === 'approved' && !bank && <Alert tone="success">Approved and on {first}’s record.</Alert>}
-      {d && d.status !== 'approved' && <Alert tone={d.status === 'rejected' ? 'error' : 'warning'} title={d.status === 'rejected' ? 'You didn’t approve it' : 'You returned it'}>{d.text}</Alert>}
+      {d && d.status !== 'approved' && <Alert tone={d.status === 'rejected' ? 'error' : 'warning'} title={d.status === 'rejected' ? 'You did not approve it' : 'You returned it'}>{d.text}</Alert>}
       {!d && (
         <>
           <Field label="Minute" optional multiline value={minute} onChange={setMinute} maxLength={500} count />
-          {offline && <Alert tone="info">You’re offline. You can approve and reject again when you’re back online.</Alert>}
+          {offline && <Alert tone="info">You are offline. You can approve and reject again when you are back online.</Alert>}
           <div className={mobile ? 'stack gsm' : 'row gsm'} style={{ justifyContent: 'flex-end' }}>
             <Btn block={mobile} disabled={offline || wrongName} onClick={() => decide('approved', minute.trim() || undefined)} style={{ order: mobile ? 0 : 3 }}>{bank ? 'Approve and send to MD' : 'Approve'}</Btn>
             <Btn block={mobile} v="danger" disabled={offline} onClick={() => setDlg('reject')} style={{ order: 2 }}>Reject</Btn>
             <Btn block={mobile} v="secondary" disabled={offline} onClick={() => setDlg('return')} style={{ order: 1 }}>Return</Btn>
           </div>
-          {wrongName && <p className="small c2" style={{ textAlign: 'right' }}>You can’t approve a bank account whose name doesn’t match her record.</p>}
+          {wrongName && <p className="small c2" style={{ textAlign: 'right' }}>You cannot approve a bank account whose name does not match her record.</p>}
         </>
       )}
       {dlg === 'reject' && (
         <ReasonSheet title={`Reject ${first}’s ${bank ? 'bank change' : 'change'}`} danger button="Reject change" value={wrongName ? BANK_REJECT_REASON : ''}
-          text={bank ? `${first} sees your reason. Her pay keeps going to GTBank ••••4412.` : `${first} sees your reason. The record stays as it is.`}
+          text={bank ? `${first} sees your reason. Her salary will continue to be paid to GTBank ••••4412.` : `${first} sees your reason. The record stays as it is.`}
           onClose={() => setDlg(null)} onDone={(t) => decide('rejected', t)} />
       )}
       {dlg === 'return' && (
         <ReasonSheet title={`Return ${first}’s request`} button="Return request" value={bank ? 'Please upload a bank letter or statement dated in the last 3 months.' : ''}
-          text={`${first} sees your reason and can send it again.`} onClose={() => setDlg(null)} onDone={(t) => decide('returned', t)} />
+          text={`${first} sees your reason and may resubmit it.`} onClose={() => setDlg(null)} onDone={(t) => decide('returned', t)} />
       )}
     </div>
   )
@@ -350,13 +350,13 @@ export function ChangeDone() {
   const bank = c.id === 'bank-halima'
   const rejected = d.status === 'rejected'
   const title = bank ? (rejected ? 'Bank change not approved' : 'Bank change returned') : rejected ? 'Change not approved' : 'Change returned'
-  const what = bank ? (rejected ? 'Bring her ID to HR to update her name, or use an account in her record name.' : 'Send it again with the document you asked for.') : rejected ? 'Ask HR if anything is unclear.' : 'Send it again with the change you asked for.'
+  const what = bank ? (rejected ? 'Bring her ID to HR to update her name, or use an account in her record name.' : 'Resubmit it with the document you requested.') : rejected ? 'Contact HR if anything is unclear.' : 'Resubmit it with the change you requested.'
   return (
     <Page title="Change request" back="/hr/staff?tab=changes" backLabel="Change requests" width="narrow" noHeading>
       <ResultHead tone={rejected ? 'error' : 'warning'} icon={rejected ? <XCircleIcon weight="fill" /> : <ArrowUUpLeftIcon />} title={title}>
-        {first} has been told and sees your reason.{bank ? ' Her salary keeps going to GTBank ••••4412.' : ''}
+        {first} has been notified and sees your reason.{bank ? ' Her salary will continue to be paid to GTBank ••••4412.' : ''}
       </ResultHead>
-      <Details variant="stacked-boxed" rows={[['Your reason', d.text ?? ''], ['What she can do', what]]} />
+      <Details variant="stacked-boxed" rows={[['Your reason', d.text ?? ''], ['Options available', what]]} />
       <Btn block to="/hr/staff?tab=changes">Back to change requests</Btn>
     </Page>
   )
@@ -410,10 +410,10 @@ export function StaffProfile() {
     </div>
   )
   const alert = bankWaiting && tab !== 'history' && (
-    <Alert tone="info" title="Bank change waiting for you" action={<TextLink to={BANK_PATH}>Review request</TextLink>}>Halima asked to move her salary to Access Bank on 02/12/2026. Payroll keeps paying GTBank until it’s approved.</Alert>
+    <Alert tone="info" title="Bank change awaiting your action" action={<TextLink to={BANK_PATH}>Review request</TextLink>}>Halima asked to move her salary to Access Bank on 02/12/2026. Payroll will continue to pay the GTBank account until the change is approved.</Alert>
   )
   const tabs = halima && <RouteTabs value={tab} base="/hr/staff/halima" tabs={PROFILE_TABS.map(([v, l]) => ({ value: v, label: l }))} />
-  const change = <button className="link small" onClick={() => h.toast('Changes to a record go through a change request, so they’re approved and kept in History.')}>Change</button>
+  const change = <button className="link small" onClick={() => h.toast('Changes to a record go through a change request, so they are approved and kept in History.')}>Change</button>
   let body: ReactNode
   if (!halima) {
     body = (
@@ -438,7 +438,7 @@ export function StaffProfile() {
           <InfoCard title="Contact and next of kin" rows={rowsOf(o.contact)} />
         </div>
         <div className="stack glg">
-          <InfoCard title="Right now" rows={rowsOf(o.now)} />
+          <InfoCard title="Current status" rows={rowsOf(o.now)} />
           <InfoCard title="Record complete?"><TickList items={o.complete} /></InfoCard>
           <ContractCard id="halima" />
           <MemosOnFile id="halima" />
@@ -496,7 +496,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
         </>
       )
     case 'personal':
-      return <><Alert tone="info">Medical details are shown only to HR staff McGeorge names (you and Hauwa Sani). Heads of department and payroll can’t see them.</Alert>{plain}</>
+      return <><Alert tone="info">Medical details are shown only to HR staff McGeorge names (you and Hauwa Sani). Heads of department and payroll cannot see them.</Alert>{plain}</>
     case 'bank':
       return <>{plain?.[0]}<Alert tone="info">Every Show is logged with your reason, and the value hides again after 60 seconds.</Alert>{plain?.[1]}</>
     case 'people':
@@ -507,7 +507,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
             <div className="list flush">{HALIMA_GUARANTORS.map((g) => <div key={g} className="lrow"><span className="t"><span className="n">{g}</span><span className="s">Form signed · checked by HR</span></span><Badge tone="success">Checked</Badge></div>)}</div>
           </InfoCard>
           <InfoCard title="Beneficiaries · group life" rows={[['Cover', '₦11,160,000 · Leadway Assurance · policy MCG-GL-2026'], ['Who receives it', 'Abdullahi Bello (spouse) 60% · Hauwa Bello (mother) 40%']]}>
-            <Alert tone="info" action={<TextLink to="/hr/approvals/ben-halima">Open in Approvals</TextLink>}>Halima asked to change this list on 04/12/2026. It’s waiting for you in Approvals.</Alert>
+            <Alert tone="info" action={<TextLink to="/hr/approvals/ben-halima">Open in Approvals</TextLink>}>Halima asked to change this list on 04/12/2026. It is awaiting your action in Approvals.</Alert>
           </InfoCard>
         </>
       )
@@ -530,7 +530,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
           <InfoCard title="Loans">
             <div className="list flush">
               <div className="lrow"><span className="t"><span className="n">Staff loan · ₦600,000</span><span className="s num">Paid 09/12/2026 · ₦50,000 a month from 25/01/2027 · 0 of 12 paid</span></span><Badge tone="success">Running</Badge></div>
-              <Link className="lrow" to="/hr/approvals/car-halima"><span className="t"><span className="n">Car loan · ₦2,400,000</span><span className="s num">₦66,666.67 a month for 36 months · guarantor Zainab Ibrahim</span></span><Badge tone="warning">Waiting for you</Badge></Link>
+              <Link className="lrow" to="/hr/approvals/car-halima"><span className="t"><span className="n">Car loan · ₦2,400,000</span><span className="s num">₦66,666.67 a month for 36 months · guarantor Zainab Ibrahim</span></span><Badge tone="warning">Awaiting your action</Badge></Link>
             </div>
           </InfoCard>
           {plain}
@@ -545,7 +545,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
         </>
       )
     case 'discipline':
-      return <InfoCard title="Queries, warnings and cases" rows={[['On file', 'Nothing on file']]}><p className="small c2">Warnings come off her record automatically when they expire. Only HR and the panel can open a case file.</p></InfoCard>
+      return <InfoCard title="Queries, warnings and cases" rows={[['On file', 'Nothing on file']]}><p className="small c2">Warnings are removed from her record automatically when they expire. Only HR and the panel can open a case file.</p></InfoCard>
     case 'documents':
       return <Documents />
     default:
@@ -558,7 +558,7 @@ function Documents() {
   const mobile = useIsMobile()
   return (
     <section className="card pad-xl stack gmd">
-      <div className="row gsm"><h2 className="h3 grow num">Documents · {HALIMA_DOCS.length}</h2><Btn v="secondary" size="sm" icon={<UploadSimpleIcon />} onClick={() => h.toast('Choose a file to add to Halima’s file. It’s logged under your name.')}>Upload</Btn></div>
+      <div className="row gsm"><h2 className="h3 grow num">Documents · {HALIMA_DOCS.length}</h2><Btn v="secondary" size="sm" icon={<UploadSimpleIcon />} onClick={() => h.toast('Choose a file to add to Halima’s file. It is logged under your name.')}>Upload</Btn></div>
       {mobile ? (
         <div className="list flush">{HALIMA_DOCS.map((d) => <div key={d[0]} className="lrow"><span className="t"><span className="n ellipsis">{d[0]}</span><span className="s num">{d[1]} · added {d[2]}{d[3] !== '—' ? ` · expires ${d[3]}` : ''}</span></span><Badge tone={d[4].startsWith('Expires') ? 'warning' : 'success'}>{d[4]}</Badge></div>)}</div>
       ) : (
@@ -589,13 +589,13 @@ function History() {
         <div className="list">{rows.map((r) => <div key={r.when + r.what} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
       ) : (
         <div className="table-card"><table className="table"><colgroup><col style={{ width: '11%' }} /><col style={{ width: '13%' }} /><col style={{ width: '32%' }} /><col style={{ width: '17%' }} /><col /></colgroup>
-          <thead><tr><th>When</th><th>What</th><th>Change</th><th>Done by</th><th>Approved by</th></tr></thead>
+          <thead><tr><th>When</th><th>Description</th><th>Change</th><th>Done by</th><th>Approved by</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.when + r.what}><td className="num">{r.when}</td><td>{r.what}</td><td className="num">{r.change === 'Hidden · Show' ? <ShowValue masked="Hidden" value="₦300,000.00 → ₦310,000.00" what="her monthly gross change" /> : r.change}</td>
               <td><div className="stack"><span>{r.by}</span>{r.how && <span className="small c2">{r.how}</span>}</div></td><td>{r.approved}</td></tr>
           ))}</tbody></table></div>
       )}
-      <p className="small c2">Every change is kept with the old and new value and can’t be edited or deleted. Hidden values (pay, bank, IDs) follow the same “Show with a reason” rule as everywhere else.</p>
+      <p className="small c2">Every change is kept with the old and new value and cannot be edited or deleted. Hidden values (pay, bank, IDs) follow the same “Show with a reason” rule as everywhere else.</p>
     </div>
   )
 }
@@ -661,7 +661,7 @@ export function AddStaff() {
       <Alert tone="info" title="When you save">
         <ul className="bullets">
           <li>Staff ID {staffId} is given</li><li>{first} {f.first.trim() ? 'gets' : 'get'} an invite by SMS to activate their account</li>
-          <li>Onboarding checklist starts: BVN, NIN, bank, pension, tax ID, guarantors</li><li>A contract is made for you to send or record as signed</li><li>They can’t be paid until the contract is signed and the payroll checks pass</li>
+          <li>Onboarding checklist starts: BVN, NIN, bank, pension, tax ID, guarantors</li><li>A contract is made for you to send or record as signed</li><li>They cannot be paid until the contract is signed and the payroll checks pass</li>
         </ul>
       </Alert>
     </Page>
@@ -720,12 +720,12 @@ export function ImportCheck() {
     <Page title="Check before importing" back="/hr/staff/import" backLabel="Import" width="form" sub="Contract drivers December 2026.xlsx · 12 rows">
       <ul className="check-list" role="list">
         <li className="check-result ok"><CheckCircleIcon weight="fill" aria-label="Ready" /><span className="stack g2xs"><span className="label">10 rows are ready</span><span className="small c2">Names, IDs, bank name checks and pension details match</span></span></li>
-        <li className="check-result warn"><WarningCircleIcon aria-label="Needs a look" /><span className="stack g2xs"><span className="label">1 row has no tax ID</span><span className="small c2">Musa Garba · he can be added and payroll is told to follow up</span></span></li>
-        <li className="check-result bad"><XCircleIcon weight="fill" aria-label="Left out" /><span className="stack g2xs"><span className="label">1 bank account is already used by another staff member</span><span className="small c2 num">Sani Abdullahi · ••••3318 · this row is left out until it’s fixed</span></span></li>
+        <li className="check-result warn"><WarningCircleIcon aria-label="Requires review" /><span className="stack g2xs"><span className="label">1 row has no tax ID</span><span className="small c2">Musa Garba · he can be added and payroll is notified to follow up</span></span></li>
+        <li className="check-result bad"><XCircleIcon weight="fill" aria-label="Left out" /><span className="stack g2xs"><span className="label">1 bank account is already used by another staff member</span><span className="small c2 num">Sani Abdullahi · ••••3318 · this row is left out until it is corrected</span></span></li>
       </ul>
       <div className="row gsm">
         <Btn onClick={go}>Import 11 people</Btn>
-        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download the rows to fix</Btn>
+        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download rows to correct</Btn>
       </div>
     </Page>
   )
@@ -735,11 +735,11 @@ export function ImportDone() {
   const h = useHr()
   return (
     <Page title="Import" back="/hr/staff" backLabel="Staff" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="11 people added">They’re in the staff list and get an invite to WorkMerate HR. 1 row was left out.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Added', '11 contract drivers · Operations, Lagos HQ'], ['Left out', 'Sani Abdullahi · bank account already used'], ['Follow up', 'Musa Garba’s tax ID · payroll told'], ['Imported by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 14:20</span>]]} />
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="11 people added">They are in the staff list and get an invite to WorkMerate HR. 1 row was left out.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Added', '11 contract drivers · Operations, Lagos HQ'], ['Left out', 'Sani Abdullahi · bank account already used'], ['Follow up', 'Musa Garba’s tax ID · payroll notified'], ['Imported by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 14:20</span>]]} />
       <div className="stack gsm">
         <Btn block to="/hr/staff">Back to Staff</Btn>
-        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download the rows to fix</Btn>
+        <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('import-fix')}>Download rows to correct</Btn>
       </div>
     </Page>
   )
@@ -763,21 +763,21 @@ export function AccountRequests() {
   const approve = (a: (typeof ACC_WAITING)[number]) => {
     h.put(`acc:${a.id}`, { status: 'approved', at: '03/12/2026' })
     if (a.id === 'hauwa') h.decide(HAUWA_ITEM, 'approved')
-    h.toast(`${a.name} can now sign in. She’s been told by email and SMS.`.replace('She’s', a.id === 'emeka' ? 'He’s' : 'She’s'))
+    h.toast(`${a.name} can now sign in. She has been notified by email and SMS.`.replace('She has', a.id === 'emeka' ? 'He has' : 'She has'))
   }
   const doDecline = (t: string) => {
     if (!decline) return
     h.put(`acc:${decline.id}`, { status: 'declined', text: t, at: '03/12/2026' })
     if (decline.id === 'hauwa') h.decide(HAUWA_ITEM, 'rejected', t)
-    h.toast(`${decline.name}’s account was declined. ${decline.name.split(' ')[0]} gets an email with your reason.`)
+    h.toast(`${decline.name}’s account was declined. ${decline.name.split(' ')[0]} receives an email with your reason.`)
     setDecline(null)
   }
   const tabs = <RouteTabs value={tab} base="/hr/staff/accounts" tabs={[{ value: 'waiting', label: 'Waiting', count: waiting.length }, { value: 'approved', label: 'Approved' }, { value: 'declined', label: 'Declined' }, { value: 'invited', label: 'Invited, not started', count: invited.length }]} />
-  const sub = 'People who activated their invite and are waiting for you. Check the details match before you approve.'
+  const sub = 'People who activated their invite and are awaiting your action. Check the details match before you approve.'
   let body: ReactNode
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'waiting') {
-    body = waiting.length === 0 ? <div className="card"><Empty icon={<UserCheckIcon />} title="No one waiting">New account requests show here when someone activates their invite.</Empty></div> : mobile ? (
+    body = waiting.length === 0 ? <div className="card"><Empty icon={<UserCheckIcon />} title="No pending requests">New account requests show here when someone activates their invite.</Empty></div> : mobile ? (
       <div className="list">{waiting.map((a) => (
         <div key={a.id} className="lrow stack gsm acc-row">
           <Who initials={a.initials} name={a.name} sub={a.email} /><span><Badge tone={a.ok ? 'success' : 'warning'}>{a.check}</Badge></span>
@@ -827,7 +827,7 @@ export function AccountRequests() {
     body = (
       <div className="list card flush">{invited.map((r) => (
         <div key={r[1]} className="lrow"><Avatar initials={r[0]} size="sm" /><span className="t"><span className="n">{r[1]}</span><span className="s num">{r[2]} · {r[3]}</span></span>
-          <Btn v="secondary" size="sm" onClick={() => h.toast(`Invite sent to ${r[1]} again by SMS and email.`)}>Send again</Btn></div>
+          <Btn v="secondary" size="sm" onClick={() => h.toast(`Invite sent to ${r[1]} again by SMS and email.`)}>Resend</Btn></div>
       ))}</div>
     )
   }
@@ -839,7 +839,7 @@ export function AccountRequests() {
       {decline && (
         <ReasonSheet title={`Decline ${decline.name}’s account?`} label={`Reason (${decline.name.split(' ')[0]} will see this)`} button="Decline account" danger
           value={decline.id === 'kemi' ? ACC_DECLINE_REASON : ''}
-          text={`${decline.name.split(' ')[0]} won’t be able to sign in. ${decline.id === 'emeka' ? 'He' : 'She'}’ll get an email with your reason and can be invited again later.`}
+          text={`${decline.name.split(' ')[0]} will not be able to sign in. ${decline.id === 'emeka' ? 'He' : 'She'} will get an email with your reason and can be invited again later.`}
           onClose={() => setDecline(null)} onDone={doDecline} />
       )}
     </Page>

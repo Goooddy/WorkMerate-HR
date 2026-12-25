@@ -53,19 +53,19 @@ export const REQ_SUPERVISOR = {
     ['Needed from', '01/02/2027'],
     ['Pay range', '₦380,000 – ₦450,000 a month (Grade 6)'],
   ] as [string, string][],
-  note: 'Waiting for Adebayo Okafor (MD) since 02/12/2026. There’s no vacant place and it’s ₦4,050,000 a year over budget, so the MD decides. You can post the job once it’s approved.',
+  note: 'Waiting for Adebayo Okafor (MD) since 02/12/2026. There is no vacant place and it is ₦4,050,000 a year over budget, so the MD decides. You can post the job once it is approved.',
 }
 
 /* ---------------- Post a job (R5 · 03 – 07) ---------------- */
 export const POST_029 = {
-  about: 'You’ll sell to shops and distributors across Kano, working with a team of 12.',
+  about: 'You will sell to shops and distributors across Kano, working with a team of 12.',
   need: 'OND or degree in any field. 2 years in field sales, ideally fast-moving consumer goods (FMCG). Speak Hausa and English. Live in or near Kano.',
   scorecard: 'The panel scores each candidate from 1 to 5 on: communication, field sales experience, knows Kano markets, Hausa fluency.',
   question: 'Can you start by 01/02/2027?',
 }
 export const JOB_TYPES = [
   { value: 'Full-time', label: 'Full-time', sub: 'Permanent · Monday to Friday' },
-  { value: 'Part-time', label: 'Part-time', sub: 'Fewer hours · pay worked out by the hour' },
+  { value: 'Part-time', label: 'Part-time', sub: 'Fewer hours · pay calculated by the hour' },
   { value: 'Fixed-term contract', label: 'Fixed-term contract', sub: 'Ends on a set date · paid through payroll like other staff' },
   { value: 'Internship', label: 'Internship', sub: 'Up to 12 months' },
 ]
@@ -78,8 +78,8 @@ export const SHARE_TO = [
 /* ---------------- Close and change the date (R6 · 02 – 08) ---------------- */
 export const CLOSE_WHY = [
   { value: 'Enough strong applicants', label: 'Enough strong applicants', sub: 'You can interview the people already in the pipeline' },
-  { value: 'The role isn’t needed any more', label: 'The role isn’t needed any more', sub: 'Tell HR so the requisition is closed too' },
-  { value: 'Something else', label: 'Something else', sub: 'Write the reason in the note' },
+  { value: 'The role is not needed any more', label: 'The role is not needed any more', sub: 'HR will also need to close the requisition' },
+  { value: 'Something else', label: 'Something else', sub: 'State the reason in the note' },
 ]
 
 /* ---------------- Candidates ---------------- */
@@ -131,10 +131,10 @@ export const CANDS: Cand[] = ([
   { id: 'grace', name: 'Grace Okon', job: '021', stage: 'interview', now: 'Shop manager · Shoprite', meta: 'Today, 12:00', source: 'WhatsApp link', time: '12:00' },
   { id: 'joy', name: 'Joy Eke', job: '021', stage: 'interview', now: 'Sales rep · PZ Cussons', meta: 'Today, 13:00', source: 'LinkedIn', time: '13:00' },
   // 021 · Rejected (4)
-  { id: 'ruth-d', name: 'Ruth Danladi', job: '021', stage: 'rejected', now: 'Sales rep · Kano', meta: 'Doesn’t meet a must-have · 02/12/2026 · Tolulope Ade', source: 'careers page' },
+  { id: 'ruth-d', name: 'Ruth Danladi', job: '021', stage: 'rejected', now: 'Sales rep · Kano', meta: 'Does not meet a must-have · 02/12/2026 · Tolulope Ade', source: 'careers page' },
   { id: 'mariam', name: 'Mariam Lawal', job: '021', stage: 'rejected', now: 'Sales rep · Kano', meta: 'Less experience than others · 02/12/2026 · Tolulope Ade', source: 'careers page' },
-  { id: 'peter', name: 'Peter Ali', job: '021', stage: 'rejected', now: 'Sales rep · Jos', meta: 'Didn’t answer the screening question · 01/12/2026 · Tolulope Ade', source: 'Jobberman' },
-  { id: 'kabiru', name: 'Kabiru Sule', job: '021', stage: 'rejected', now: 'Sales rep · Kano', meta: 'Withdrew · 28/11/2026 · he asked by email', source: 'careers page' },
+  { id: 'peter', name: 'Peter Ali', job: '021', stage: 'rejected', now: 'Sales rep · Jos', meta: 'Did not answer the screening question · 01/12/2026 · Tolulope Ade', source: 'Jobberman' },
+  { id: 'kabiru', name: 'Kabiru Sule', job: '021', stage: 'rejected', now: 'Sales rep · Kano', meta: 'Withdrew · 28/11/2026 · he requested by email', source: 'careers page' },
   // 093 · Store keeper (9: Applied 6, Screened 3)
   { id: 'danladi', name: 'Ibrahim Danladi', job: '093', stage: 'applied', now: 'Store hand · Kano', meta: 'Referred by Halima Bello · 5 days', source: 'referred by Halima Bello' },
   { id: 'fatima-a', name: 'Fatima Abubakar', job: '093', stage: 'applied', now: 'Stock clerk · Spar', meta: 'Careers page · 4 days', source: 'careers page' },
@@ -156,13 +156,13 @@ export const CANDS: Cand[] = ([
 
 /** Profile details where Figma has them (R7 · 05, R8 · 02, R8 · 09, R14 · 06); others are built from the card. */
 export const PROFILES: Record<string, { rows: [string, string][]; cv: [string, string]; docs?: [string, string][] }> = {
-  usman: { rows: [['Now', 'Shop assistant, Jos · 2 years'], ['Lives in', 'Jos · Plateau State'], ['Applied', '28/11/2026 through Jobberman'], ['Can you start within 4 weeks?', 'Yes'], ['Pay asked for', '₦190,000 a month']], cv: ['Usman Garba CV.pdf', 'PDF · 220 KB'] },
+  usman: { rows: [['Now', 'Shop assistant, Jos · 2 years'], ['Lives in', 'Jos · Plateau State'], ['Applied', '28/11/2026 through Jobberman'], ['Can you start within 4 weeks?', 'Yes'], ['Pay requested', '₦190,000 a month']], cv: ['Usman Garba CV.pdf', 'PDF · 220 KB'] },
   khadija: {
-    rows: [['Now', 'Van sales rep, Nigerian Bottling Company (Coca-Cola), 4 years'], ['Lives in', 'Kano · Tarauni Local Government Area (LGA)'], ['Applied', '18/11/2026 · referred by Yusuf Garba (Sales officer, Kano)'], ['Can you start within 4 weeks?', 'Yes'], ['Pay asked for', '₦200,000 a month'], ['Phone and email', '+234 806 ••• 3318 · khadija.umar@gmail.com']],
+    rows: [['Now', 'Van sales rep, Nigerian Bottling Company (Coca-Cola), 4 years'], ['Lives in', 'Kano · Tarauni Local Government Area (LGA)'], ['Applied', '18/11/2026 · referred by Yusuf Garba (Sales officer, Kano)'], ['Can you start within 4 weeks?', 'Yes'], ['Pay requested', '₦200,000 a month'], ['Phone and email', '+234 806 ••• 3318 · khadija.umar@gmail.com']],
     cv: ['Khadija Umar CV.pdf', 'PDF · 240 KB'], docs: [['BSc certificate.jpg', 'JPG · 1.8 MB'], ['NYSC certificate.pdf', 'PDF · 390 KB']],
   },
   grace: {
-    rows: [['Now', 'Shop manager, Shoprite Kano · 5 years'], ['Lives in', 'Kano · Nassarawa Local Government Area (LGA)'], ['Applied', '19/11/2026 through a WhatsApp link'], ['Can you start within 4 weeks?', 'Yes'], ['Pay asked for', '₦210,000 a month']],
+    rows: [['Now', 'Shop manager, Shoprite Kano · 5 years'], ['Lives in', 'Kano · Nassarawa Local Government Area (LGA)'], ['Applied', '19/11/2026 through a WhatsApp link'], ['Can you start within 4 weeks?', 'Yes'], ['Pay requested', '₦210,000 a month']],
     cv: ['Grace Okon CV.pdf', 'PDF · 210 KB'], docs: [['Diploma certificate.jpg', 'JPG · 1.2 MB']],
   },
 }
@@ -176,7 +176,7 @@ export const CHECKS: Record<string, Check[]> = {
     { key: 'ref', title: 'Reference · Nigerian Bottling Company', ok: 'pending', sub: 'Sadiq Bello (area manager) replied on 08/12/2026. Not recorded yet.' },
   ],
   grace: [
-    { key: 'diploma', title: 'Diploma in Marketing · University of Jos', ok: 'pending', sub: 'Asked the registry on 02/12/2026. Not recorded yet.' },
+    { key: 'diploma', title: 'Diploma in Marketing · University of Jos', ok: 'pending', sub: 'Requested from the registry on 02/12/2026. Not recorded yet.' },
     { key: 'nysc', title: 'National Youth Service Corps (NYSC) exemption letter', ok: 'yes', sub: 'Checked on the NYSC portal on 04/12/2026' },
     { key: 'ref', title: 'Reference · Shoprite Kano', ok: 'yes', sub: 'Confirmed by the store manager on 05/12/2026' },
   ],
@@ -188,27 +188,27 @@ export const CHECK_OPTS: Record<string, { value: string; label: string; sub: str
     { value: 'ref', label: 'Reference · Nigerian Bottling Company', sub: 'Reply came 08/12/2026' },
   ],
   grace: [
-    { value: 'diploma', label: 'Diploma in Marketing · University of Jos', sub: 'Asked 02/12/2026' },
+    { value: 'diploma', label: 'Diploma in Marketing · University of Jos', sub: 'Requested 02/12/2026' },
     { value: 'nysc', label: 'National Youth Service Corps (NYSC) exemption letter', sub: 'Confirmed 04/12/2026' },
     { value: 'ref', label: 'Reference · Shoprite Kano', sub: 'Confirmed 05/12/2026' },
   ],
 }
 export const RESULT_OPTS = [
-  { value: 'Confirmed', label: 'Confirmed', sub: 'What she told us is true' },
-  { value: 'Not confirmed', label: 'Not confirmed', sub: 'Doesn’t match what she told us · it doesn’t reject her' },
-  { value: 'No reply yet', label: 'No reply yet', sub: 'We’ll remind them in 3 working days' },
+  { value: 'Confirmed', label: 'Confirmed', sub: 'The information the candidate provided is correct' },
+  { value: 'Not confirmed', label: 'Not confirmed', sub: 'Does not match what she told us · it does not reject her' },
+  { value: 'No reply yet', label: 'No reply yet', sub: 'We will remind them in 3 working days' },
 ]
 
 export const REJECT_REASONS = [
-  { value: 'Doesn’t meet a must-have', label: 'Doesn’t meet a must-have', sub: 'For example, lives far from Kano' },
+  { value: 'Does not meet a must-have', label: 'Does not meet a must-have', sub: 'For example, lives far from Kano' },
   { value: 'Less experience than others', label: 'Less experience than others', sub: 'Others in the pipeline are a closer match' },
-  { value: 'Didn’t answer the screening question', label: 'Didn’t answer the screening question' },
-  { value: 'Can’t confirm the start date', label: 'Can’t confirm the start date' },
+  { value: 'Did not answer the screening question', label: 'Did not answer the screening question' },
+  { value: 'Cannot confirm the start date', label: 'Cannot confirm the start date' },
   { value: 'Withdrew', label: 'Withdrew', sub: 'The candidate asked to stop' },
-  { value: 'Something else', label: 'Something else', sub: 'Write it in the note' },
+  { value: 'Something else', label: 'Something else', sub: 'State it in the note' },
 ]
 /** What a rejected candidate is sent. It says what really happens to their details. */
-export const rejectMessage = (keep: boolean) => `Thank you for applying for Sales officer at McGeorge Consulting, and for the time you put in. This was a difficult decision, and we won’t be going further with your application for this job. ${keep ? 'We’ll keep your details for 6 months, as you agreed, and reach out when a job that suits you opens.' : 'We won’t keep your details for other jobs.'}`
+export const rejectMessage = (keep: boolean) => `Thank you for applying for Sales officer at McGeorge Consulting, and for the time you put in. This was a difficult decision, and we will not be going further with your application for this job. ${keep ? 'We will keep your details for 6 months, as you agreed, and reach out when a job that suits you opens.' : 'We will not keep your details for other jobs.'}`
 
 export const SOURCES = [
   { value: 'Walked in to the Kano office', label: 'Walked in to the Kano office' },
@@ -246,11 +246,11 @@ export const POOL_DECLINED = [
   { id: 'khadija', name: 'Khadija Umar', sub: 'Sales officer, Kano · offer declined', until: `Kept until ${KEEP_UNTIL}`, ending: false, match: 'Sales officer, Kano · offer declined · 12/12/2026' },
 ]
 export const POOL = [
-  { id: 'ibrahim', name: 'Ibrahim Yakubu', sub: 'Sales officer, Kano · got to interview', until: 'Kept until 10/06/2027', ending: false, match: 'Sales officer, Kano · interviewed 09/12/2026 · 3.7' },
-  { id: 'zainab-y', name: 'Zainab Yusuf', sub: 'Sales officer, Kano · got to interview', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · interview · 12/08/2026' },
-  { id: 'femi', name: 'Femi Lawal', sub: 'Sales officer, Kano · got to screened', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · screened · 12/08/2026' },
+  { id: 'ibrahim', name: 'Ibrahim Yakubu', sub: 'Sales officer, Kano · reached interview', until: 'Kept until 10/06/2027', ending: false, match: 'Sales officer, Kano · interviewed 09/12/2026 · 3.7' },
+  { id: 'zainab-y', name: 'Zainab Yusuf', sub: 'Sales officer, Kano · reached interview', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · interview · 12/08/2026' },
+  { id: 'femi', name: 'Femi Lawal', sub: 'Sales officer, Kano · reached screening', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · screened · 12/08/2026' },
   { id: 'obinna', name: 'Obinna Eke', sub: 'Accountant, Lagos HQ · offer declined', until: 'Kept until 20/04/2027', ending: false },
-  { id: 'amina', name: 'Amina Garba', sub: 'HR officer, Kano · got to interview', until: 'Kept until 01/06/2027', ending: false },
+  { id: 'amina', name: 'Amina Garba', sub: 'HR officer, Kano · reached interview', until: 'Kept until 01/06/2027', ending: false },
 ]
 
 /* ---------------- Interviews (R9) ---------------- */
@@ -285,16 +285,16 @@ export const LENGTHS = ['30 minutes', '45 minutes', '1 hour'].map((x) => ({ valu
 /** People who can ask for another interview time from their application page (Joy is in Figma; Khadija follows the same steps). */
 export type Mover = 'joy' | 'khadija'
 export const MOVES: Record<Mover, { name: string; first: string; row: string; booked: string; asked: string; reason: string; keep: string }> = {
-  joy: { name: 'Joy Eke', first: 'Joy', row: 'Sales rep, PZ Cussons', booked: '13:00', asked: '07:55', reason: 'I’m travelling from Kaduna this morning and the road is slow.', keep: 'Sorry, the panel leaves Kano at 15:00. Please come at 13:00 as planned, or tell us if you can’t make it at all.' },
-  khadija: { name: 'Khadija Umar', first: 'Khadija', row: 'Van sales rep, Nigerian Bottling Company', booked: '09:00', asked: '07:40', reason: 'My delivery round finishes at noon that day.', keep: 'Sorry, we can’t move your interview. Please come at 09:00 as planned, or tell us if you can’t make it at all.' },
+  joy: { name: 'Joy Eke', first: 'Joy', row: 'Sales rep, PZ Cussons', booked: '13:00', asked: '07:55', reason: 'I am travelling from Kaduna this morning and the road is slow.', keep: 'We regret that the panel leaves Kano at 15:00. Please come at 13:00 as planned, or let us know if you cannot attend at all.' },
+  khadija: { name: 'Khadija Umar', first: 'Khadija', row: 'Van sales rep, Nigerian Bottling Company', booked: '09:00', asked: '07:40', reason: 'My delivery round finishes at noon that day.', keep: 'We regret that your interview cannot be moved. Please come at 09:00 as planned, or let us know if you cannot attend at all.' },
 }
 
 export const SCORES = [
   { id: 'khadija', name: 'Khadija Umar', avg: '4.6', votes: 'Hire, Hire, Hire', why: 'strongest on Kano markets and Hausa' },
   { id: 'aminu', name: 'Aminu Bello', avg: '4.2', votes: 'Hire, Hire, Maybe', why: 'strong field sales record' },
   { id: 'ibrahim', name: 'Ibrahim Yakubu', avg: '3.7', votes: 'Maybe, Maybe, Hire', why: 'knows Dangote distributors' },
-  { id: 'grace', name: 'Grace Okon', avg: '3.4', votes: 'Maybe, Don’t hire, Maybe', why: 'diploma not confirmed' },
-  { id: 'joy', name: 'Joy Eke', avg: '2.8', votes: 'Don’t hire, Maybe, Don’t hire', why: '' },
+  { id: 'grace', name: 'Grace Okon', avg: '3.4', votes: 'Maybe, Do not hire, Maybe', why: 'diploma not confirmed' },
+  { id: 'joy', name: 'Joy Eke', avg: '2.8', votes: 'Do not hire, Maybe, Do not hire', why: '' },
 ]
 export const CRITERIA_AVG = [
   ['Communication', 'Khadija 4.7 · Aminu 4.3 · Ibrahim 3.7'],
@@ -302,8 +302,8 @@ export const CRITERIA_AVG = [
   ['Knows Kano markets', 'Khadija 4.7 · Aminu 3.7 · Ibrahim 4.0'],
   ['Hausa fluency', 'Khadija 4.3 · Aminu 4.0 · Ibrahim 3.7'],
 ]
-export const HIRE_WHY = 'Khadija and Aminu scored highest and all references are back. Ibrahim was close; I’ll keep him for the next Kano job.'
-export const HIRE_CHANGES = 'Before we decide on Aminu, I’d like a second interview with Aminu and Ibrahim together, on Friday 11/12.'
+export const HIRE_WHY = 'Khadija and Aminu scored highest and all references are back. Ibrahim was close; I will keep him for the next Kano job.'
+export const HIRE_CHANGES = 'Before we decide on Aminu, I would like a second interview with Aminu and Ibrahim together, on Friday 11/12.'
 export const KHADIJA_SUMMARY = 'Strong on Kano markets: knows the Sabon Gari and Kantin Kwari traders. Sells with ease in Hausa. 4 years of van sales with good results. Needs a motorbike allowance. All three panel members said Hire.'
 
 /* ---------------- Offers (R11) ---------------- */
@@ -336,7 +336,7 @@ export function payFor(grade: string): { lines: [string, string][]; gross: numbe
   return { gross, lines: OFFER_PAY.map(([k, v]) => [k, ngn((Number(v.replace(/[₦,]/g, '')) * gross) / 200000)]) }
 }
 /** How the pay compares with what the candidate asked for (Step 1). */
-export const askedFor = (grade: string, she = 'she') => { const more = payFor(grade).gross - 200000; return more ? `₦${more.toLocaleString('en-NG')} more than ${she} asked for` : `Matches what ${she} asked for` }
+export const askedFor = (grade: string, she = 'she') => { const more = payFor(grade).gross - 200000; return more ? `₦${more.toLocaleString('en-NG')} more than ${she} requested` : `Matches what ${she} requested` }
 /** Khadija's offer as Funke and the MD read it, with the terms the recruiter actually sent. */
 export function liveOfferRows(rows: [string, string][], t?: { start: string; grade: string; reportsTo: string; probation: string; reply: string }): [string, string][] {
   if (!t) return rows
@@ -353,20 +353,20 @@ export const OFFER_REF = {
 }
 export const NGOZI_MINUTE = 'Agreed. Khadija starts on the Sabon Gari route.'
 export const NGOZI_BACK = 'Put her on the Sabon Gari and Kantin Kwari route in the letter; she knows those traders.'
-export const FUNKE_BACK = 'Say in the letter that the motorbike allowance stops if she moves off a field route.'
+export const FUNKE_BACK = 'State in the letter that the motorbike allowance stops if she moves off a field route.'
 export const MD_REASON = 'Hold this offer until the January sales review on 15/01/2027.'
-export const AMINU_REASON = 'I’ve accepted a counter-offer from Nestlé.'
+export const AMINU_REASON = 'I have accepted a counter-offer from Nestlé.'
 
 /** Offers from earlier in the year, each with its own page. Obinna's reason is sample text. */
 export interface EarlierOffer { id: string; name: string; job: string; he: 'he' | 'she'; status: 'Accepted' | 'Declined'; on: string; letter: string; started?: string; probation?: string; why?: string; keepUntil?: string }
 export const EARLIER_OFFERS: EarlierOffer[] = [
   { id: 'aisha', name: 'Aisha Lawal', job: 'Sales officer, Kano', he: 'she', status: 'Accepted', on: '22/04/2026', letter: 'MCG/HR/2026/0088', started: '04/05/2026', probation: 'Passed on 04/11/2026' },
-  { id: 'obinna', name: 'Obinna Eke', job: 'Accountant, Lagos HQ', he: 'he', status: 'Declined', on: '20/10/2026', letter: 'MCG/HR/2026/0133', why: 'The pay isn’t right for me. My current employer has offered me a higher salary.', keepUntil: '20/04/2027' },
+  { id: 'obinna', name: 'Obinna Eke', job: 'Accountant, Lagos HQ', he: 'he', status: 'Declined', on: '20/10/2026', letter: 'MCG/HR/2026/0133', why: 'The pay does not meet my expectations. My current employer has offered me a higher salary.', keepUntil: '20/04/2027' },
 ]
 
 /* ---------------- Notifications (R4 · 02) ---------------- */
 export const REC_NOTES = [
-  { id: 'rn-joy', icon: 'UserFocus', title: 'Joy Eke asked to move her interview', sub: 'From 13:00 to 14:00 today · she’s travelling from Kaduna · 07:55', time: 'Today', unread: true, to: '/rec/interviews/joy' },
+  { id: 'rn-joy', icon: 'UserFocus', title: 'Joy Eke asked to move her interview', sub: 'From 13:00 to 14:00 today · she is travelling from Kaduna · 07:55', time: 'Today', unread: true, to: '/rec/interviews/joy' },
   { id: 'rn-ref', icon: 'UserList', title: 'Reference back for Khadija Umar', sub: 'Sadiq Bello, Nigerian Bottling Company · 08/12, 16:20', time: '08/12', unread: true, to: '/rec/candidates/khadija' },
   { id: 'rn-029', icon: 'FilePlus', title: 'Requisition MCG/SAL/2026/029 approved', sub: 'Adebayo Okafor (MD) · 08/12 · you can post the job', time: '08/12', unread: true, to: '/rec/requisitions/029' },
   { id: 'rn-refer', icon: 'UserList', title: 'Halima Bello referred Ibrahim Danladi', sub: 'Store keeper · Kano · 04/12', time: '04/12', unread: false, to: '/rec/referrals' },
@@ -377,7 +377,7 @@ export const REC_NOTES = [
 export const REC_MY = { leave: '7 days', pay: '₦298,450.00', paid: 'Paid 25/11/2026' }
 export const REC_SPACE_SUB = 'Jobs, candidates and offers'
 export const REC_COVER = [{ value: 'Hauwa Sani · HR officer', label: 'Hauwa Sani · HR officer' }, { value: 'Funke Adeyemi · HR manager', label: 'Funke Adeyemi · HR manager' }]
-export const REC_LEAVE_NO = 'Khadija Umar starts on 04/01 and you’re running her onboarding. Please pick dates after 15/01/2027.'
+export const REC_LEAVE_NO = 'Khadija Umar starts on 04/01 and you are running her onboarding. Please select dates after 15/01/2027.'
 
 /* ---------------- AI recruitment (R14) ---------------- */
 export const AI_ORDER = [
@@ -406,7 +406,7 @@ export const TESTS = [
 export const KNOCKOUT_RULES = [
   { value: 'Flag if outside Kano State', label: 'Flag if outside Kano State', sub: 'You check the answer' },
   { value: 'Flag if outside Kano city', label: 'Flag if outside Kano city', sub: 'Stricter' },
-  { value: 'Don’t ask', label: 'Don’t ask' },
+  { value: 'Do not ask', label: 'Do not ask' },
 ]
 
 /** Search (R4 · 03): candidates, jobs, requisitions and offers only. */

@@ -38,7 +38,7 @@ export function FakeApprovers() {
       if (next) return () => { const p = passTo(r, next.step); updateRequest(r.id, p); toast({ text: `${r.title}: now with ${String(p.waitingOn).replace(/^With /, '')}.`, action: view }) }
       return () => {
         updateRequest(r.id, standIn(r, outcome))
-        const word = r.type === 'question' && outcome === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && outcome === 'rejected' ? 'extended to 30/04/2027' : outcome === 'rejected' ? 'not approved' : outcome === 'returned' ? 'sent back to you' : outcome === 'done' ? (r.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
+        const word = r.type === 'question' && outcome === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && outcome === 'rejected' ? 'extended to 30/04/2027' : outcome === 'rejected' ? 'not approved' : outcome === 'returned' ? 'returned to you' : outcome === 'done' ? (r.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
         toast({ text: `${r.title}: ${word}.`, action: view })
       }
     }

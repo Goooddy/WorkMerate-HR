@@ -21,10 +21,10 @@ const NGOZI = 'hod:ngozi.eze@mcgeorgeconsulting.com:memoConfirmed'
 const CONFIRM_AFTER = 20000
 export const MEMO_0170 = {
   subject: 'Appraisal outcomes 2026: Sales',
-  body: 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please don’t discuss individual ratings with your team before then. You can see their ratings under Performance.',
+  body: 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please do not discuss individual ratings with your team before then. You can see their ratings under Performance.',
 }
 const DATE_OPTS = [
-  { value: 'any', label: 'Any time', sub: 'All memos' },
+  { value: 'any', label: 'At any time', sub: 'All memos' },
   { value: '7d', label: 'Last 7 days', sub: 'Since 27/11/2026' },
   { value: 'month', label: 'This month', sub: 'December 2026' },
 ]
@@ -45,12 +45,12 @@ function useNgozi() {
 }
 
 const inboxStatus = (d: HrDecision | undefined): [string, string] => {
-  if (!d) return ['Waiting for you', 'warning']
+  if (!d) return ['Awaiting your action', 'warning']
   const m = mdState(d)
   if (d.status === 'rejected') return ['Rejected', 'error']
-  if (d.status === 'returned') return ['Sent back', 'warning']
+  if (d.status === 'returned') return ['Returned', 'warning']
   if (m === 'waiting') return ['With the MD', 'info']
-  if (m === 'rejected') return ['MD didn’t approve', 'error']
+  if (m === 'rejected') return ['MD did not approve', 'error']
   return ['Approved', 'success']
 }
 
@@ -78,7 +78,7 @@ export function HrMemos() {
   const [date, setDate] = useState('any')
   const [status, setStatus] = useState('all')
   const inbox = [
-    { id: 'memo-087', title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · through you', initials: 'ZI', from: 'Zainab Ibrahim', role: 'Customer service supervisor', date: '03/12/2026', ...(m087.step === 'funke' ? { to: '/hr/approvals/memo-087', st: ['Waiting for you', 'warning'] as [string, string] } : { to: `${P}/087`, st: m087.asked ? ['Add your minute', 'warning'] as [string, string] : STEP_WORD[m087.step] }) },
+    { id: 'memo-087', title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · through you', initials: 'ZI', from: 'Zainab Ibrahim', role: 'Customer service supervisor', date: '03/12/2026', ...(m087.step === 'funke' ? { to: '/hr/approvals/memo-087', st: ['Awaiting your action', 'warning'] as [string, string] } : { to: `${P}/087`, st: m087.asked ? ['Add your minute', 'warning'] as [string, string] : STEP_WORD[m087.step] }) },
     { id: 'req-029', title: 'Requisition: Sales officer, Kano', meta: 'MCG/SAL/2026/029 · requisition', initials: 'NE', from: 'Ngozi Eze', role: 'Head of Sales', date: '04/12/2026', to: '/hr/approvals/req-029', st: inboxStatus(h.dec('req-029')) },
     { id: 'christmas', title: 'Christmas closure: 24/12/2026 to 01/01/2027', meta: 'MCG/ADM/2026/044 · circular', initials: 'AO', from: 'Adebayo Okafor', role: 'Managing Director', date: '25/11/2026', to: `${P}/christmas`, st: ['Confirmed', 'success'] as [string, string] },
     { id: 'tf-fatima', title: 'Transfer: Fatima Bako to Lagos HQ', meta: 'MCG/HRM/2026/437 · transfer', initials: 'BU', from: 'Bala Usman', role: 'Head of Operations', date: '04/12/2026', to: '/hr/approvals/tf-fatima', st: inboxStatus(h.dec('tf-fatima')) },
@@ -88,26 +88,26 @@ export function HrMemos() {
     { id: '0170', title: MEMO_0170.subject, meta: 'MCG/HR/2026/0170 · for information', initials: 'NE', from: 'Ngozi Eze', role: 'Head of Sales', date: '02/12/2026', to: `${P}/0170`, st: (ngozi.confirmed ? ['1 of 1 confirmed', 'success'] : ['0 of 1 confirmed', 'warning']) as [string, string] },
     { id: '0158', title: 'Overtime policy 2026', meta: 'MCG/HR/2026/0158 · circular', initials: 'AS', from: 'All staff', role: '205 people', date: '19/11/2026', to: '/hr/relations?tab=circulars', st: ['205 of 205 confirmed', 'success'] as [string, string] },
   ]
-  const waitingN = inbox.filter((m) => m.st[0] === 'Waiting for you').length
+  const waitingN = inbox.filter((m) => m.st[0] === 'Awaiting your action').length
   const list = tab === 'inbox' ? inbox : tab === 'sent' ? sent : []
   const rows = list
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || m.from === from)
     .filter((m) => inDateFilter(m.date, date, PRESETS))
-    .filter((m) => status === 'all' || (status === 'waiting' ? m.st[0] === 'Waiting for you' : m.st[1] === 'success'))
+    .filter((m) => status === 'all' || (status === 'waiting' ? m.st[0] === 'Awaiting your action' : m.st[1] === 'success'))
   const tabs = <RouteTabs value={tab} base={P} tabs={[{ value: 'inbox', label: 'Inbox', count: waitingN }, { value: 'sent', label: 'Sent' }, { value: 'drafts', label: 'Drafts', count: drafts.length || undefined }, { value: 'archived', label: 'Archived' }]} />
   const filters = (tab === 'inbox' || tab === 'sent') && (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       <FilterChip label="From" value={from} onChange={setFrom} options={[{ value: 'any', label: 'Anyone', sub: 'All senders' }, ...list.map((m) => ({ value: m.from, label: m.from, sub: m.role }))]} />
       <DateFilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
-      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'waiting', label: 'Waiting for you' }, { value: 'done', label: 'Confirmed or approved' }]} />
+      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'waiting', label: 'Awaiting your action' }, { value: 'done', label: 'Confirmed or approved' }]} />
     </div>
   )
   const action = <Btn icon={<NotePencilIcon />} onClick={() => nav(`${P}/new`)}>New internal memo</Btn>
   const empty = tab === 'archived'
     ? <Empty icon={<FileTextIcon />} title="Nothing archived">Memos you archive are kept here, and stay in each person’s file.</Empty>
-    : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
+    : <Empty icon={<FileTextIcon />} title="No memos match">Try another search term or clear the filters.</Empty>
   let body
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'drafts') body = <Drafts />
@@ -175,7 +175,7 @@ function Drafts() {
       </div>
       {del && (
         <Sheet title="Delete this draft?" onClose={() => setDel(null)}>
-          <p className="body c2 wrap-any">“{del.subject || 'No subject yet'}” hasn’t been sent to anyone.</p>
+          <p className="body c2 wrap-any">“{del.subject || 'No subject yet'}” has not been sent to anyone.</p>
           <div className="stack gsm">
             <Btn block v="danger" onClick={() => { h.put('drafts', list.filter((x) => x.id !== del.id)); setDel(null); h.toast('Draft deleted.') }}>Delete draft</Btn>
             <Btn block v="tertiary" onClick={() => setDel(null)}>Keep it</Btn>
@@ -198,7 +198,7 @@ export function useDrafts() {
       const key = id && list.some((x) => x.id === id) ? id : `d${Date.now()}`
       h.put('drafts', [{ ...d, id: key, saved: `${HR_TODAY}, ${nowTime()}` }, ...list.filter((x) => x.id !== key)])
       if (key !== id) setSp({ draft: key }, { replace: true })
-      h.toast('Draft saved. It’s in Memos › Drafts.')
+      h.toast('Draft saved. It is in Memos › Drafts.')
     },
     done: () => { if (id) h.put('drafts', list.filter((x) => x.id !== id)) },
   }
@@ -243,17 +243,17 @@ export function WriteMemo() {
         <section className="card pad-xl stack gmd">
           <div className="form-grid">
             <Select label="To" required value={to} onChange={(v) => setTo(v as PersonaId)} options={MEMO_TO.map((p) => ({ value: p, label: `${nameOf(p)} · ${PEOPLE[p].title}` }))} />
-            <Select label="Type" required value={type} onChange={setType} options={[{ value: 'confirm', label: 'Ask them to confirm', sub: 'They tick that they’ve read it' }, { value: 'info', label: 'For information only', sub: 'No confirmation asked' }]} />
+            <Select label="Type" required value={type} onChange={setType} options={[{ value: 'confirm', label: 'Ask them to confirm', sub: 'They confirm that they have read it' }, { value: 'info', label: 'For information only', sub: 'No confirmation requested' }]} />
           </div>
           <Field label="Subject" required value={subject} onChange={setSubject} maxLength={120} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
-          <Field label="Message" required multiline value={body} onChange={setBody} maxLength={500} count error={tried && !body.trim() ? 'Write the message.' : undefined} />
+          <Field label="Message" required multiline value={body} onChange={setBody} maxLength={500} count error={tried && !body.trim() ? 'Enter the message.' : undefined} />
           {type === 'confirm' && <DateField label="Confirm by" required value={by} onChange={setBy} error={tried && !by ? 'Choose a date.' : undefined} />}
           <Upload label="Attachment (optional)" hint="PDF, Word, Excel or a photo" file={file} onFile={(name) => setFile(name)} />
           {btns}
         </section>
         <section className="card pad-xl stack gmd">
           <h2 className="h3">When you send</h2>
-          <Details className="hr-kv" rows={[['Number', `MCG/HR/2026/${n} (on sending)`], ['Signed as', 'Funke Adeyemi, HR manager'], [`${first} is told`, 'App and email'], ['Filed in', `HR › Memos, and ${first}’s file › Memos`]]} />
+          <Details className="hr-kv" rows={[['Number', `MCG/HR/2026/${n} (on sending)`], ['Signed as', 'Funke Adeyemi, HR manager'], [`${first} is notified`, 'App and email'], ['Filed in', `HR › Memos, and ${first}’s file › Memos`]]} />
         </section>
       </div>
     </Page>
@@ -272,13 +272,13 @@ export function MemoSent() {
   return (
     <Page title="Internal Memo" back={P} backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Memo sent to ${who}`}>
-        {n === '0170' ? (m.by ? `She has it in her Memos and by email, and is asked to confirm she’s read it by ${m.by}.` : 'She has it in her Memos and by email.')
-          : m.by ? `${who} has it in Memos and by email, and is asked to confirm it’s been read by ${m.by}.` : `${who} has it in Memos and by email.`}
+        {n === '0170' ? (m.by ? `She has it in her Memos and by email, and is asked to confirm she has read it by ${m.by}.` : 'She has it in her Memos and by email.')
+          : m.by ? `${who} has it in Memos and by email, and is asked to confirm it has been read by ${m.by}.` : `${who} has it in Memos and by email.`}
       </ResultHead>
       <Details variant="stacked-boxed" rows={[['Memo', <span className="num wrap-any">{m.ref} · {m.subject}</span>], ['Sent', <span className="num">{m.date}, {m.time}</span>], m.by ? ['Confirm by', <span className="num">{m.by}</span>] : false, d?.file ? ['Attachment', <span className="wrap-any">{d.file}</span>] : false]} />
       <div className="stack gsm">
         <Btn block to={P}>Back to Memos</Btn>
-        <Btn block v="secondary" to={`${P}/${n}`}>See who has read it</Btn>
+        <Btn block v="secondary" to={`${P}/${n}`}>View who has read it</Btn>
       </div>
     </Page>
   )
@@ -364,7 +364,7 @@ function DocReads({ d }: { d: HrDoc }) {
   const circular = d.kind === 'circular'
   const back = circular ? '/hr/relations?tab=circulars' : `${P}?tab=sent`
   const left = all - n
-  const remind = () => { h.put(`memo:${d.n}`, { ...d, reminded: `${HR_TODAY}, ${nowTime()}` }); h.toast(left === 1 ? `Reminder sent to ${nameOf(people.find((p) => !readOn(f, d.n, p)) ?? people[0])}.` : `Reminder sent to the ${left} who haven’t confirmed.`) }
+  const remind = () => { h.put(`memo:${d.n}`, { ...d, reminded: `${HR_TODAY}, ${nowTime()}` }); h.toast(left === 1 ? `Reminder sent to ${nameOf(people.find((p) => !readOn(f, d.n, p)) ?? people[0])}.` : `Reminder sent to the ${left} who have not confirmed.`) }
   const btn = d.by && left > 0 ? <Btn v="secondary" icon={<BellIcon />} disabled={!h.s.online} onClick={remind}>{left === 1 ? 'Send a reminder' : `Remind the ${left}`}</Btn> : undefined
   return (
     <Page title={d.subject} back={back} backLabel={circular ? 'Circulars' : 'Memos you sent'} sub={`${d.ref} · sent ${d.date}, ${d.time} to ${circular ? `${all} staff` : audienceLabel(d.to)}${d.by ? ` · confirm by ${d.by}` : ' · for information'}`} actions={!mobile ? btn : undefined}>

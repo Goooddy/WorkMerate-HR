@@ -17,5 +17,5 @@ export const docTweak = (body: Block[]): Block[] => body.map((b): Block => b.k =
 
 export const reportsFrame = (sub: string, rows: RowData[]): Frame => both('Reports', undefined, [{ k: 'list', rows: rows.map((r) => ({ icon: 'ChartBar', chev: 1, ...r })) }], { sub })
 
-export const mySpaceAct: Act = (api: Api) => { api.app.setFlag('space', 'me'); api.toast('You’re now in My Space. Switch back any time from your initials at the top.'); api.nav('/') }
+export const mySpaceAct: Act = (api: Api) => { api.app.setFlag('space', 'me'); api.toast('You are now in My Space. Switch back at any time from your initials at the top.'); api.nav('/') }
 export const signOutAct: Act = (api: Api) => { api.app.signOut(); api.nav('/sign-in') }

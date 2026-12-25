@@ -13,16 +13,16 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
   const push = (id: string, x: Omit<N, 'id' | 'unread'>, unread = true) => out.push({ ...x, id, unread: unread && !s.readNotes.includes(id) })
   if (role === 'coop') {
     const q = coopQueue(s)
-    for (const r of q.waiting) push('cn-' + r.key, { icon: 'HourglassMedium', title: `${r.what} · ${r.who} is waiting for you`, sub: r.detail, time: r.received.slice(0, 5), to: r.to })
+    for (const r of q.waiting) push('cn-' + r.key, { icon: 'HourglassMedium', title: `${r.what} · ${r.who} is awaiting your action`, sub: r.detail, time: r.received.slice(0, 5), to: r.to })
     if (s.persona === 'yetunde') {
-      push('cn-dec', { icon: 'FileText', title: 'December deductions: payroll pays on 24/12', sub: 'From Ibrahim Musa (payroll) · confirm you’ve read it', time: '03/12', to: '/coop-officer/memos/december' }, !s.flags['coop:at:/coop-officer/memos'])
+      push('cn-dec', { icon: 'FileText', title: 'December deductions: payroll pays on 24/12', sub: 'From Ibrahim Musa (payroll) · confirm you have read it', time: '03/12', to: '/coop-officer/memos/december' }, !s.flags['coop:at:/coop-officer/memos'])
       push('cn-nov', { icon: 'CheckCircle', title: 'November month-end closed', sub: '102 member statements sent', time: '30/11', to: '/coop-officer/month-end' }, false)
     }
   }
   const a = { app: { s } } as never
   if (role === 'compliance') {
     const T = tenderAt(a), d = s.flags['md:tender'] as { at: string; text?: string; withdrawn?: boolean; by?: string } | undefined, n = (s.flags['compliance:tender'] as { round: number } | undefined)?.round ?? 1
-    if (d?.withdrawn && d.by === 'md') push('kn-wd-' + n, { icon: 'XCircle', title: 'The MD withdrew the FCT Water Board link', sub: 'Nobody can open the pack now', time: 'Just now', to: '/compliance/shared-links/fct' })
+    if (d?.withdrawn && d.by === 'md') push('kn-wd-' + n, { icon: 'XCircle', title: 'The MD withdrew the FCT Water Board link', sub: 'No one can open the pack now', time: 'Just now', to: '/compliance/shared-links/fct' })
     if (T === 'K5.07') push('kn-ok-' + n, { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
     if (T === 'K5.09') push('kn-no-' + n, { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: d!.text ? `“${d!.text}”` : 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
     push('kn-kano', { icon: 'Bank', title: 'Kano PAYE is paid: check the receipt', sub: 'From Ibrahim Musa · ₦2,148,750.00', time: '09:40', to: '/compliance/remittances/kano' }, !kano(a))
@@ -37,8 +37,8 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
     const v = supportAt(a), tax = taxAt(a), E = s.persona === 'emekan'
     const sup = s.flags['md:support'] as { ended?: boolean; by?: string } | undefined, n = (s.flags['platform:support'] as { t: number } | undefined)?.t
     if (!E && sup?.ended && sup.by === 'md') push('pn-end-' + n, { icon: 'XCircle', title: 'McGeorge ended your access', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: 'Just now', to: '/platform/support' })
-    if (!E && v !== 'P-SUP' && v !== 'P4.07') push('pn-ans-' + n, { icon: v === 'P4.13' ? 'XCircle' : 'CheckCircle', title: v === 'P4.13' ? 'McGeorge declined access' : 'McGeorge let you in', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: '09:25', to: '/platform/support' }, v !== 'P4.15')
-    if (!E && tax) push('pn-tax', { icon: tax === 'ok' ? 'CheckCircle' : 'XCircle', title: tax === 'ok' ? 'Tax tables 2027.1 are published' : 'Tax tables 2027.1 were sent back', sub: 'Checked by Emeka Nnaji', time: '10:15', to: '/platform/tax-tables/check' })
+    if (!E && v !== 'P-SUP' && v !== 'P4.07') push('pn-ans-' + n, { icon: v === 'P4.13' ? 'XCircle' : 'CheckCircle', title: v === 'P4.13' ? 'McGeorge declined access' : 'Access granted by McGeorge', sub: 'Ticket WM-SUP-20418 · Adebayo Okafor', time: '09:25', to: '/platform/support' }, v !== 'P4.15')
+    if (!E && tax) push('pn-tax', { icon: tax === 'ok' ? 'CheckCircle' : 'XCircle', title: tax === 'ok' ? 'Tax tables 2027.1 are published' : 'Tax tables 2027.1 were returned', sub: 'Checked by Emeka Nnaji', time: '10:15', to: '/platform/tax-tables/check' })
     if (!E) push('pn-tkt', { icon: 'Headset', title: 'WM-SUP-20418 needs access to McGeorge', sub: 'Ibrahim Musa: the Kano PAYE Excel file is missing two columns', time: '08:40', to: '/platform/tickets/20418' }, v === 'P-SUP')
     if (E) push('pn-chk', { icon: 'Percent', title: 'Tax tables 2027.1 are ready to check', sub: 'From Tolu Adewale', time: '21/12', to: '/platform/tax-tables/check' }, !tax)
   }

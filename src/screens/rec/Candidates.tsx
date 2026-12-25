@@ -35,7 +35,7 @@ export function CandidatesPage() {
             <h2 className="label c2 num">{hits.length} {hits.length === 1 ? 'person matches' : 'people match'} “{q.trim()}”</h2>
             <div className="list">{hits.slice(0, 30).map((c) => <Row key={c.id} title={c.name} sub={<span className="num">{JOB_NAME[c.job]} · {c.source}</span>} end={<Badge tone={STAGE_TONE[c.live]}>{STAGE_WORD[c.live]}</Badge>} onClick={() => open(c.id)} />)}</div>
           </section>
-        ) : <div className="card"><Empty icon={<UserListIcon />} title={`No one called “${q.trim()}”`}>Check the spelling, or search by the job or where they work now.</Empty></div>
+        ) : <div className="card"><Empty icon={<UserListIcon />} title={`No results for “${q.trim()}”`}>Check the spelling, or search by the job or where they work now.</Empty></div>
       ) : (
         <>
           {interviews.length > 0 && (
@@ -103,15 +103,15 @@ export function RecordCheck() {
       <div className="form-grid">
         <Select label="Check" required value={check} onChange={setCheck} options={opts} />
         <Select label="Result" required value={result} onChange={setResult} options={RESULT_OPTS} />
-        <Field label={failed ? 'Who we asked' : 'Who confirmed it'} required value={who} onChange={setWho} error={tried && !who.trim() ? 'Enter who you spoke to.' : undefined} />
+        <Field label={failed ? 'Who we requested' : 'Who confirmed it'} required value={who} onChange={setWho} error={tried && !who.trim() ? 'Enter who you spoke to.' : undefined} />
         <Field label="Their job title" optional value={job} onChange={setJob} />
         <DateField label="Date" required value={date} onChange={setDate} max={new Date(2026, 11, 9)} />
-        <div className="full"><Field label="What they said" multiline value={said} onChange={setSaid} maxLength={500} count /></div>
+        <div className="full"><Field label="Reference comments" multiline value={said} onChange={setSaid} maxLength={500} count /></div>
         {!failed && <div className="full"><Upload label="Reference form or letter" hint="PDF or photo, up to 5 MB" file={file} onFile={setFile} /></div>}
       </div>
       <Alert tone={failed ? 'warning' : 'info'}>{failed
-        ? `A failed check doesn’t reject anyone. ${first2} can explain before her interview at ${r.time(id) ?? '12:00'}. Ngozi sees the result.`
-        : 'Ngozi and the panel see the result, not the reference form. The form stays in her file if she’s hired.'}</Alert>
+        ? `A failed check does not reject anyone. ${first2} can explain before her interview at ${r.time(id) ?? '12:00'}. Ngozi sees the result.`
+        : 'Ngozi and the panel see the result, not the reference form. The form stays in her file if she is hired.'}</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -165,13 +165,13 @@ export function TalentPool() {
             <div className="list">
               {hits.map((p) => (
                 <Row key={p.id} title={p.name} sub={<span className="num">{term && p.match ? p.match : p.sub} · <span className={p.ending ? 'cw' : undefined}>{p.until}</span></span>} onClick={() => tap(p.id)}
-                  end={p.id === 'ibrahim' && added ? <Badge tone="success">Added to a job</Badge> : r.get(`pool:${p.id}`) === 'asked' ? <Badge tone="info">Asked again</Badge> : undefined} />
+                  end={p.id === 'ibrahim' && added ? <Badge tone="success">Added to a job</Badge> : r.get(`pool:${p.id}`) === 'asked' ? <Badge tone="info">Consent requested again</Badge> : undefined} />
               ))}
             </div>
           )}
         </>
       )}
-      {adding && <AddToJob onClose={() => setAdding(false)} onDone={(job) => { r.put('pool:ibrahim', { job }); setAdding(false); r.toast(`Ibrahim Yakubu added to ${job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}. He’s been texted.`) }} />}
+      {adding && <AddToJob onClose={() => setAdding(false)} onDone={(job) => { r.put('pool:ibrahim', { job }); setAdding(false); r.toast(`Ibrahim Yakubu added to ${job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}. Hehas been notified by text message.`) }} />}
     </Page>
   )
 }
@@ -182,8 +182,8 @@ function AddToJob({ onClose, onDone }: { onClose: () => void; onDone: (job: stri
   const [job, setJob] = useState(jobs[0]?.value ?? '')
   return (
     <Sheet title="Add Ibrahim Yakubu to a job" onClose={onClose}>
-      {jobs.length ? <Select label="Job" required value={job} onChange={setJob} options={jobs} /> : <Alert tone="warning">No job is open to applications right now. Post the Kano sales officer job first.</Alert>}
-      <p className="body c2">He goes into Applied. We’ll text him to say you’d like him to apply, and he confirms with one tap.</p>
+      {jobs.length ? <Select label="Job" required value={job} onChange={setJob} options={jobs} /> : <Alert tone="warning">No job is open to applications at present. Post the Kano sales officer job first.</Alert>}
+      <p className="body c2">He goes into Applied. We will text him to invite him to apply, and he confirms with one tap.</p>
       <div className="stack gsm">
         <Btn block disabled={!job} onClick={() => onDone(job)}>Add to job</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
@@ -194,12 +194,12 @@ function AddToJob({ onClose, onDone }: { onClose: () => void; onDone: (job: stri
 
 /* ---------------- Someone in the pool: consent ending (R13 · 06 – 08) ---------------- */
 const POOL_INFO: Record<string, { line: string; phone: string; given: string; ends: string; months: string; again: string; she: string }> = {
-  'zainab-y': { line: 'Sales officer, Kano · applied 12/08/2026 · got to interview', phone: '+234 806 ••• 2241', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'her' },
-  femi: { line: 'Sales officer, Kano · applied 12/08/2026 · got to screened', phone: '+234 803 ••• 7710', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'his' },
+  'zainab-y': { line: 'Sales officer, Kano · applied 12/08/2026 · reached interview', phone: '+234 806 ••• 2241', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'her' },
+  femi: { line: 'Sales officer, Kano · applied 12/08/2026 · reached screening', phone: '+234 803 ••• 7710', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'his' },
   obinna: { line: 'Accountant, Lagos HQ · applied 20/10/2026 · offer declined', phone: '+234 802 ••• 5531', given: '20/10/2026, on the application form', ends: '20/04/2027', months: '6 months', again: '20/10/2027', she: 'his' },
   aminu: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 4418', given: '12/12/2026, when he declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'his' },
   khadija: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 5527', given: '12/12/2026, when she declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'her' },
-  amina: { line: 'HR officer, Kano · applied 01/12/2026 · got to interview', phone: '+234 807 ••• 9012', given: '01/12/2026, on the application form', ends: '01/06/2027', months: '6 months', again: '01/12/2027', she: 'her' },
+  amina: { line: 'HR officer, Kano · applied 01/12/2026 · reached interview', phone: '+234 807 ••• 9012', given: '01/12/2026, on the application form', ends: '01/06/2027', months: '6 months', again: '01/12/2027', she: 'her' },
 }
 export function PoolPerson() {
   const { id = '' } = useParams()
@@ -223,7 +223,7 @@ export function PoolPerson() {
       {!mobile && btns && <div className="row gsm">{btns}</div>}
       {removing && (
         <Sheet title={`Remove ${p.name}?`} onClose={() => setRemoving(false)}>
-          <p className="body c2">{info.she === 'her' ? 'Her' : 'His'} details and CV are deleted now. This can’t be undone. {she === 'she' ? 'She' : 'He'} isn’t told.</p>
+          <p className="body c2">{info.she === 'her' ? 'Her' : 'His'} details and CV are deleted now. This cannot be undone. {she === 'she' ? 'She' : 'He'} is not notified.</p>
           <div className="stack gsm">
             <Btn block v="danger" onClick={() => { r.put(`pool:${id}`, 'removed'); nav('/rec/talent-pool', { replace: true }); r.toast(`${p.name} removed from the talent pool.`) }}>Remove</Btn>
             <Btn block v="tertiary" onClick={() => setRemoving(false)}>Cancel</Btn>

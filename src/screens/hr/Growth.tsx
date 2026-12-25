@@ -30,11 +30,11 @@ export function PerformanceHub() {
   const plan = h.get<{ status: string }>('plan:kunle')
   const items = [
     { icon: <HourglassMediumIcon />, title: 'Probation', sub: '5 people · Peace Uche’s review due in 14 days', to: `${P}/probation` },
-    { icon: <StarIcon />, title: '2026 annual appraisal', sub: memo === 'none' ? (h.dec('apr-memo') ? 'Outcomes memo with the MD' : 'In progress · 131 of 198 self-reviews sent') : memo === 'waiting' ? 'Outcomes memo with the MD' : memo === 'approved' ? 'The MD signed the outcomes' : 'The MD didn’t sign the outcomes', to: `${P}/appraisal` },
+    { icon: <StarIcon />, title: '2026 annual appraisal', sub: memo === 'none' ? (h.dec('apr-memo') ? 'Outcomes memo with the MD' : 'In progress · 131 of 198 self-reviews sent') : memo === 'waiting' ? 'Outcomes memo with the MD' : memo === 'approved' ? 'The MD signed the outcomes' : 'The MD did not sign the outcomes', to: `${P}/appraisal` },
     { icon: <TrendUpIcon />, title: 'Improvement plans', sub: plan ? (plan.status === 'closed' ? 'Kunle Adebisi · closed' : 'Kunle Adebisi · extended to 30/04/2027') : 'Kunle Adebisi · final review due 31/03/2027', to: `${P}/plan/kunle` },
     { icon: <ListChecksIcon />, title: 'Skills matrix', sub: 'Operations, Kano · 5 gaps', to: `${P}/skills` },
     { icon: <GraduationCapIcon />, title: 'Training plan 2027', sub: `Approved by the MD · ${h.get('course:fire') ? '₦1,475,000' : '₦1,265,000'} of ₦4,800,000 planned`, to: `${P}/training` },
-    { icon: <ChatTextIcon />, title: 'Staff survey · December 2026', sub: '138 of 205 answered · closes 11/12/2026', to: `${P}/survey` },
+    { icon: <ChatTextIcon />, title: 'Staff engagement survey · December 2026', sub: '138 of 205 answered · closes 11/12/2026', to: `${P}/survey` },
   ]
   return (
     <Page title="Performance and learning" sub="Probation, appraisals, improvement plans, skills, training and surveys." width="form">
@@ -53,7 +53,7 @@ export function ProbationPage() {
   const peace = h.s.flags['hod:ngozi.eze@mcgeorgeconsulting.com:sent:probation'] // Ngozi sent her review (HOD screens, same demo room)
   const rows = PROBATION.map((r) => (r[0] === 'Peace Uche' && peace ? [...r.slice(0, 4), 'Ngozi Eze · review sent', 'Review with HR', 'info'] : r))
   return (
-    <Page title="Probation" back={P} backLabel="Performance and learning" sub="Managers get a reminder 30 days before each probation ends. Nobody is confirmed or let go without a decision.">
+    <Page title="Probation" back={P} backLabel="Performance and learning" sub="Managers get a reminder 30 days before each probation ends. No one is confirmed or released without a decision.">
       {loading ? <Skeleton lines={5} kind={mobile ? 'list' : 'table'} /> : mobile ? (
         <div className="list">{rows.map((r) => <div key={r[0]} className="lrow"><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[1]} · ends {r[3]} · {r[4]}</span></span><Badge tone={r[6]}>{r[5]}</Badge></div>)}</div>
       ) : (
@@ -81,7 +81,7 @@ export function AppraisalPage() {
   const icons = [<UsersThreeIcon />, <CheckCircleIcon />, <StarIcon />, <HourglassMediumIcon />]
   const actions = (
     <div className="row gsm wrap-row">
-      <Btn v="secondary" icon={<BellIcon />} onClick={() => h.toast('Reminders sent to 65 staff who haven’t started and to Ngozi Eze and Chidi Nwosu.')}>Send reminders</Btn>
+      <Btn v="secondary" icon={<BellIcon />} onClick={() => h.toast('Reminders sent to 65 staff who have not started and to Ngozi Eze and Chidi Nwosu.')}>Send reminders</Btn>
       <Btn icon={<ScalesIcon />} onClick={() => nav(`${P}/appraisal/balance`)}>Balance ratings</Btn>
     </div>
   )
@@ -89,7 +89,7 @@ export function AppraisalPage() {
     <Page title="2026 annual appraisal" back={P} backLabel="Performance and learning" sub="Opened 01/12/2026 · self-reviews by 15/12 · manager reviews by 22/12 · results shared 12/01/2027" actions={!mobile ? actions : undefined}>
       <div><Badge tone={memo ? (m === 'approved' ? 'success' : m === 'rejected' ? 'error' : 'info') : 'warning'}>{memo ? (m === 'approved' ? 'Signed by the MD' : m === 'rejected' ? 'Not signed by the MD' : 'With the MD') : 'In progress'}</Badge></div>
       {m === 'approved' && <Alert tone="success" title="The MD signed the outcomes">Adebayo Okafor signed memo MCG/HRM/2026/431. Pay changes go to payroll for January and results are shared on 12/01/2027.</Alert>}
-      {m === 'rejected' && <Alert tone="error" title="The MD didn’t sign the outcomes">Adebayo Okafor sent memo MCG/HRM/2026/431 back. Talk to him before you send it again.</Alert>}
+      {m === 'rejected' && <Alert tone="error" title="The MD did not sign the outcomes">Adebayo Okafor returned memo MCG/HRM/2026/431. Please consult him before you resubmit it.</Alert>}
       <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>{APR_KPIS.map(([l, v], i) => <Kpi key={l} label={l} value={<span className="num">{v}</span>} icon={icons[i]} />)}</div>
       {loading ? <Skeleton lines={5} kind="table" /> : mobile ? (
         <div className="list">{APR_DEPTS.map((d) => <div key={d[0]} className="lrow"><span className="t"><span className="n">{d[0]} · <span className="num">{d[1]}</span></span><span className="s num">Self {d[2]} · manager {d[3]} · {d[4]}</span></span><Badge tone={d[6]}>{d[5]}</Badge></div>)}</div>
@@ -101,7 +101,7 @@ export function AppraisalPage() {
           </table>
         </div>
       )}
-      <p className="small c2">7 staff aren’t in this cycle: they joined after 30/06/2026 and have a probation review instead.</p>
+      <p className="small c2">7 staff are not in this cycle: they joined after 30/06/2026 and have a probation review instead.</p>
       {mobile && actions}
     </Page>
   )
@@ -130,7 +130,7 @@ export function BalancePage() {
           </table>
         </div>
       )}
-      <Alert tone="warning" title="Operations · 26 rated 5 (29%, company is 20%)" action={<button className="link" onClick={() => h.toast('Message sent to Bala Usman: “Can we talk about Operations ratings before I send outcomes to the MD?”')}>Discuss with Bala Usman</button>} />
+      <Alert tone="warning" title="Operations · 26 rated 5 (29%, company is 20%)" action={<button className="link" onClick={() => h.toast('Message sent to Bala Usman: “May we discuss the Operations ratings before I send the outcomes to the MD?”')}>Discuss with Bala Usman</button>} />
       <section className="stack gsm">
         <h2 className="label c2">Operations · Kano</h2>
         <div className="list card flush">
@@ -166,7 +166,7 @@ export function RatingChanged({ id }: { id: string }) {
   if (!r || !c) return <Navigate to={`${P}/appraisal/balance`} replace />
   return (
     <Page title="Appraisal" back={`${P}/appraisal/balance`} backLabel="Balance ratings" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`${r.who}’s rating is now ${c.to}`}>Bala Usman sees your reason and can talk to you before the MD signs.{r.id !== 'halima' ? ' Halima Bello’s 4 stays as Bala gave it.' : ''}</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`${r.who}’s rating is now ${c.to}`}>Bala Usman sees your reason and can discuss it with you before the MD signs.{r.id !== 'halima' ? ' Halima Bello’s 4 stays as Bala gave it.' : ''}</ResultHead>
       <Details variant="stacked-boxed" rows={[['Was', `${r.mgr} · ${RATING_WORDS[r.mgr]}`], ['Now', `${c.to} · ${RATING_WORDS[c.to]}`], ['Your reason', c.reason]]} />
       <Btn block to={`${P}/appraisal/balance`}>Back to balancing</Btn>
     </Page>
@@ -197,7 +197,7 @@ export function OutcomesMemo() {
           </table>
         </div>
       )}
-      <Alert tone="info">Each person gets their result and, if their pay changes, a letter with a QR code. Pay changes go to payroll for January, and the 6 improvement plans are set up with their managers.</Alert>
+      <Alert tone="info">Each person receives their result and, if their pay changes, a letter with a QR code. Pay changes go to payroll for January, and the 6 improvement plans are set up with their managers.</Alert>
     </Page>
   )
 }
@@ -245,10 +245,10 @@ export function KunlePlan() {
         <h2 className="h3">Final review with Ngozi · 31/03/2027</h2>
         <RadioCards name="plan" value={choice} onChange={pick} options={[
           { value: 'close', label: 'Close the plan', sub: 'Targets met · nothing more goes on his record' },
-          { value: 'extend', label: 'Extend by 1 month', sub: 'New end date 30/04/2027 · say what must improve' },
+          { value: 'extend', label: 'Extend by 1 month', sub: 'New end date 30/04/2027 · state what must improve' },
           { value: 'refer', label: 'Refer to employee relations', sub: 'Only if targets were clearly missed' },
         ]} />
-        {choice === 'extend' && <Field label="What must improve" required value={improve} onChange={setImprove} error={tried && !improve.trim() ? 'Say what must improve.' : undefined} />}
+        {choice === 'extend' && <Field label="What must improve" required value={improve} onChange={setImprove} error={tried && !improve.trim() ? 'State what must improve.' : undefined} />}
         <Field label="Your note (Kunle and Ngozi see it)" required multiline value={note} onChange={setNote} maxLength={500} count error={tried && !note.trim() ? 'Add a note.' : undefined} />
         {!mobile && <div className="row gsm">{btn}</div>}
       </section>
@@ -264,7 +264,7 @@ export function KunlePlanDone() {
   return (
     <Page title="Improvement plan" back={P} backLabel="Improvement plans" width="narrow" noHeading>
       <ResultHead tone="success" icon={closed ? <CheckCircleIcon weight="fill" /> : <CalendarCheckIcon />} title={closed ? 'Kunle’s improvement plan is closed' : 'Plan extended to 30/04/2027'}>
-        {closed ? 'Kunle and Ngozi have been told. Nothing more goes on his record.' : 'Kunle and Ngozi see what must improve. Ngozi writes one more check-in on 30/04/2027.'}
+        {closed ? 'Kunle and Ngozi have been notified. Nothing more goes on his record.' : 'Kunle and Ngozi see what must improve. Ngozi writes one more check-in on 30/04/2027.'}
       </ResultHead>
       <Details variant="stacked-boxed" rows={closed
         ? [['Outcome', 'Targets met · plan closed'], ['Your note', d.note], ['Closed by', <span className="num">Funke Adeyemi (HR) with Ngozi Eze · 31/03/2027, 10:00</span>], ['Next', '2027 appraisal cycle']]
@@ -282,7 +282,7 @@ export function SkillsPage() {
   const gap = (v: string) => v.includes('needs')
   const actions = <div className="row gsm wrap-row"><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('skills')}>Export</Btn><Btn icon={<GraduationCapIcon />} onClick={() => nav(`${P}/training`)}>Turn gaps into a training plan</Btn></div>
   return (
-    <Page title="Skills · Operations, Kano" back={P} backLabel="Performance and learning" sub="0 none · 1 learning · 2 can do it · 3 can teach it. Gaps against what each role needs are shown in amber." actions={!mobile ? actions : undefined}>
+    <Page title="Skills · Operations, Kano" back={P} backLabel="Performance and learning" sub="0 Not yet developed · 1 Developing · 2 Proficient · 3 Expert. Gaps against what each role needs are shown in amber." actions={!mobile ? actions : undefined}>
       {mobile ? (
         <div className="list">{SKILLS.map(([n, r, v]) => <div key={n} className="lrow"><span className="t"><span className="n">{n}</span><span className="s">{r}</span><span className="s num">{v.map((x, i) => `${SKILLS_COLS[i]} ${x}`).join(' · ')}</span></span>{v.some(gap) && <Badge tone="warning">{`${v.filter(gap).length} gap${v.filter(gap).length > 1 ? 's' : ''}`}</Badge>}</div>)}</div>
       ) : (
@@ -317,7 +317,7 @@ export function TrainingPlan() {
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '26%' }} /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
-            <thead><tr><th>Course</th><th>Who</th><th>When</th><th>Cost</th><th>ITF evidence</th></tr></thead>
+            <thead><tr><th>Course</th><th>Name</th><th>When</th><th>Cost</th><th>ITF evidence</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r[0]} className={cx(added && r[0] === added.course && 'sel')}><td><div className="stack"><span>{r[0]}</span><span className="small c2">{r[1]}</span></div></td><td>{r[2]}</td><td className="num">{r[3]}</td><td className="num">{naira(r[4])}</td><td>{r[5]}</td></tr>)}</tbody>
           </table>
         </div>
@@ -352,7 +352,7 @@ export function AddCourse() {
       <div className="form-grid">
         <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course)} />
         <Field label="Provider" required value={f.provider} onChange={set('provider')} error={req(f.provider)} />
-        <Select label="Who" required value={f.who} onChange={set('who')} options={[
+        <Select label="Name" required value={f.who} onChange={set('who')} options={[
           { value: 'All Lagos HQ staff · 148', label: 'All Lagos HQ staff', sub: '148 people' }, { value: 'All Kano branch staff · 57', label: 'All Kano branch staff', sub: '57 people' },
           { value: 'One department', label: 'One department', sub: 'Choose next' }, { value: 'Chosen people', label: 'Choose people', sub: 'Search by name' },
         ]} />
@@ -370,7 +370,7 @@ export function SurveyPage() {
   const mobile = useIsMobile()
   const dl = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('survey', undefined, 'Comments stay without names.')}>Download (Excel)</Btn>
   return (
-    <Page title="How is work going? · December 2026" back={P} backLabel="Performance and learning" sub="138 of 205 answered (67%) · closes 11/12/2026 · average out of 5" actions={!mobile ? dl : undefined}>
+    <Page title="Staff engagement survey · December 2026" back={P} backLabel="Performance and learning" sub="138 of 205 answered (67%) · closes 11/12/2026 · average out of 5" actions={!mobile ? dl : undefined}>
       <div><Badge tone="info">Open</Badge></div>
       {mobile ? (
         <div className="list">{SURVEY.map((r) => <div key={r[0]} className="lrow"><span className="t"><span className="n">{r[0]} · <span className="num">{r[1]}</span></span><span className="s num">{r[3] === '—' ? r[2] : `Workload ${r[2]} · tools ${r[3]} · would recommend ${r[4]}`}</span></span></div>)}</div>
@@ -383,7 +383,7 @@ export function SurveyPage() {
           </table>
         </div>
       )}
-      <InfoCard title="What people wrote"><p className="body">The most common topic in comments was power cuts at the Kano branch (11 comments). Comments are shown without names and with details that could identify someone removed.</p></InfoCard>
+      <InfoCard title="Written comments"><p className="body">The most common topic in comments was power cuts at the Kano branch (11 comments). Comments are shown without names and with details that could identify someone removed.</p></InfoCard>
       {mobile && dl}
     </Page>
   )

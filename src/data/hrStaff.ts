@@ -46,7 +46,7 @@ export const CHANGE_REQS: ChangeReq[] = [
       { ok: true, title: 'She confirmed it with the code sent to her phone', sub: '+234 803 ••• 4521 · the number on her record' },
       { ok: true, title: 'No other bank change in the last 12 months' },
     ],
-    note: 'If you approve, Adebayo Okafor (MD) gives the second approval. Approved by 15/12/2026, it’s used from the December pay run (24/12). Halima gets an SMS either way.',
+    note: 'If you approve, Adebayo Okafor (MD) gives the second approval. Approved by 15/12/2026, it is used from the December pay run (24/12). Halima receives an SMS either way.',
   },
   {
     id: 'addr-musa', initials: 'MD', who: 'Musa Danjuma', line: 'Home address', date: '01/12',
@@ -62,8 +62,8 @@ export const CHANGE_REQS: ChangeReq[] = [
   },
 ]
 /** H2 · 21: what the bank says when the name doesn't match (the "things go wrong" login). */
-export const BANK_WRONG_NAME = { title: 'Account name doesn’t match her record', sub: 'Access Bank says HALIMA B. MUSA · her record says Halima Bello' }
-export const BANK_REJECT_REASON = 'The account name at Access Bank is “HALIMA B. MUSA”. It doesn’t match your HR record, “Halima Bello”.'
+export const BANK_WRONG_NAME = { title: 'Account name does not match her record', sub: 'Access Bank says HALIMA B. MUSA · her record says Halima Bello' }
+export const BANK_REJECT_REASON = 'The account name at Access Bank is “HALIMA B. MUSA”. It does not match your HR record, “Halima Bello”.'
 
 /** Halima's profile tabs (H2 · 02, 08 – 12, 16 – 20). */
 export const PROFILE_TABS = [
@@ -89,13 +89,13 @@ export const HALIMA_PROFILE: Record<string, Card[]> = {
     { title: 'IDs', rows: [['BVN', '•••••••3321 · Show'], ['NIN', '•••••••0457 · Show'], ['Tax ID', '••••••8830 · Kano State IRS · Show'], ['Pension', 'Stanbic IBTC · PEN••••••4471'], ['NHF number', '••••2290']] },
   ],
   benefits: [
-    { title: 'Health insurance (HMO)', rows: [['Plan', 'Hygeia HMO · Silver'], ['Member ID', 'HYG-••••-2281'], ['Her hospital', 'Kano Clinic, Zoo Road'], ['Valid until', '31/03/2027'], ['Family', 'Abdullahi Bello (spouse) · waiting for you']] },
-    { title: 'Group life', rows: [['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', '₦11,160,000 · 3 × her yearly pay'], ['Renews', '31/12/2026']] },
-    { title: 'Pension and housing fund', rows: [['Pension', 'Stanbic IBTC Pension · PEN••••••4471 · 8% + 10%'], ['Extra pension', '₦10,000 a month from January 2027 · recorded 05/12/2026'], ['National Housing Fund (NHF)', 'Stops from January 2027 · recorded 05/12/2026']] },
+    { title: 'Health insurance (HMO)', rows: [['Plan', 'Hygeia HMO · Silver'], ['Member ID', 'HYG-••••-2281'], ['Her hospital', 'Kano Clinic, Zoo Road'], ['Valid until', '31/03/2027'], ['Family', 'Abdullahi Bello (spouse) · awaiting your action']] },
+    { title: 'Group life', rows: [['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', '₦11,160,000 · 3 × her annual pay'], ['Renews', '31/12/2026']] },
+    { title: 'Pension and housing fund', rows: [['Pension', 'Stanbic IBTC Pension · PEN••••••4471 · 8% + 10%'], ['Additional pension', '₦10,000 a month from January 2027 · recorded 05/12/2026'], ['National Housing Fund (NHF)', 'Stops from January 2027 · recorded 05/12/2026']] },
   ],
   loans: [
     { title: 'Cooperative', rows: [['Member', 'McGeorge Staff Cooperative · since 2024'], ['Saves', '₦20,000 a month · savings ₦260,000']] },
-    { title: 'Deductions against the one-third limit', rows: [['Monthly pay', '₦310,000 · one-third is ₦103,333'], ['Now', '₦70,000 · staff loan ₦50,000 and cooperative ₦20,000'], ['Room left', '₦33,333 a month']] },
+    { title: 'Deductions against the one-third limit', rows: [['Monthly pay', '₦310,000 · one-third is ₦103,333'], ['Now', '₦70,000 · staff loan ₦50,000 and cooperative ₦20,000'], ['Remaining capacity', '₦33,333 a month']] },
   ],
   performance: [
     { title: '2026 appraisal', rows: [['Self-review', 'Sent 04/12/2026'], ['Bala Usman’s review', 'Due 18/12/2026'], ['Results shared', '12/01/2027, after HR balances and the MD signs']] },
@@ -152,13 +152,13 @@ export const ACC_APPROVED = [
 ]
 export const ACC_DECLINED = [
   ['GU', 'Grace Udoh', 'Sales officer · Lagos', 'MCG-0250', 'Phone on record is out of date', 'Declined 18/11/2026'],
-  ['N', 'Not on our records', '+234 812 ••• 7730', '—', 'Date of birth didn’t match 3 times', 'Declined 21/11/2026'],
+  ['N', 'Not on our records', '+234 812 ••• 7730', '—', 'Date of birth did not match 3 times', 'Declined 21/11/2026'],
 ]
 export const ACC_INVITED = [
   ['IC', 'Ifeoma Chukwu', 'Accountant · Lagos HQ', 'Invited 02/12/2026'],
   ['BS', 'Bello Sule', 'Driver · Lagos HQ', 'Invited 01/12/2026'],
 ]
-export const ACC_DECLINE_REASON = 'Your date of birth didn’t match. Please visit HR with your ID so we can check your record.'
+export const ACC_DECLINE_REASON = 'Your date of birth did not match. Please visit HR with your ID so we can check your record.'
 
 /* ---------------- Onboarding (H17 · 01 – 05, H1 · 05 – 07) ---------------- */
 export const ONBOARDING = [
@@ -202,7 +202,7 @@ export const JOBS = [
 /** H1 · 10: once posted, requisition 029 is live until 23/12. */
 export const JOB_029_LIVE = { status: 'Live', tone: 'success' as Tone, apps: '0', closes: '23/12/2026', post: false }
 export const REQUISITIONS = [
-  { role: 'Store assistant', where: 'Kano · Grade 2', by: ['BU', 'Bala Usman', 'Head of Operations'], places: '1', raised: '25/11/2026', status: 'Waiting for you', tone: 'warning' as Tone, to: '/hr/approvals/req-029' },
+  { role: 'Store assistant', where: 'Kano · Grade 2', by: ['BU', 'Bala Usman', 'Head of Operations'], places: '1', raised: '25/11/2026', status: 'Awaiting your action', tone: 'warning' as Tone, to: '/hr/approvals/req-029' },
   { role: 'Sales supervisor', where: 'Lagos HQ · Grade 6', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '1', raised: '02/12/2026', status: 'With the MD', tone: 'info' as Tone },
   { role: 'Sales officer', where: 'Kano · Grade 4', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '2', raised: '10/08/2026', status: 'Approved · job posted', tone: 'success' as Tone },
   { role: 'Accountant', where: 'Lagos HQ · Grade 6', by: ['CN', 'Chidi Nwosu', 'Finance manager'], places: '1', raised: '12/10/2026', status: 'Filled', tone: 'neutral' as Tone },
@@ -215,14 +215,14 @@ export const TALENT = [
 ]
 export const CAREERS_LINK = 'careers.workmerate.com/mcgeorge-consulting/sales-officer-kano-2'
 export const JOB_POST = {
-  about: 'You’ll grow our sales to shops and distributors across Kano, working with a team of 12.',
+  about: 'You will grow our sales to shops and distributors across Kano, working with a team of 12.',
   need: 'OND or degree in any field. 2 years in field sales, ideally FMCG. Speak Hausa and English. Live in or near Kano.',
   criteria: ['Communication', 'Field sales experience', 'Knows Kano markets', 'Hausa fluency'],
 }
 export const OFFER_LETTER = 'We are pleased to offer you the role of Sales officer (Grade 4, Step 2) in our Kano sales team, starting on Monday 04/05/2026. You will report to Ngozi Eze, Head of Sales. Your gross pay is ₦220,000 a month, made up of basic, housing, transport and a motorbike allowance. The first 6 months are probation. Please accept or decline online by 24/04/2026.'
 
 /* ---------------- Letters (H3 · 01 – 10, H13 · 02) ---------------- */
-export const LETTER_KPIS = [['Waiting for you', '3', ''], ['Issued in November', '112', ''], ['Issued automatically', '71%', ''], ['Average time to issue', '22 min', 'Target under 5 min']]
+export const LETTER_KPIS = [['Awaiting your action', '3', ''], ['Issued in November', '112', ''], ['Issued automatically', '71%', ''], ['Average time to issue', '22 min', 'Target under 5 min']]
 export const LETTER_REQS = [
   { id: 'kemi', initials: 'KO', who: 'Kemi Ojo', role: 'Accountant · Lagos HQ', letter: 'Employment letter', sub: 'With salary · visa application', at: '02/12/2026, 11:05', wait: '22 h' },
   { id: 'emeka', initials: 'EO', who: 'Emeka Obi', role: 'Store assistant · Kano', letter: 'Reference letter', sub: 'For Lagos Business School', at: '02/12/2026, 16:40', wait: '17 h' },
@@ -243,11 +243,11 @@ export const HALIMA_LETTER = {
   subject: 'Employment confirmation: Halima Bello',
   body: 'This is to confirm that Halima Bello has worked for McGeorge Consulting Ltd since 06/03/2023. She is a Customer service officer in our Kano branch, on a permanent, full-time contract. Her gross pay is ₦310,000 a month. This letter was requested by Halima for a loan application. Please contact us if you need anything else.',
   checks: [['Still employed', 'Active. Not on notice or suspension.'], ['Salary matches payroll', '₦310,000 gross on her November 2026 payslip.'], ['Start date', '06/03/2023, from her staff file.']],
-  when: [['Signed with', 'Your signature on file'], ['Registry number', 'Next in sequence: MCG/HR/2026/0145'], ['Filed in', 'Halima Bello’s file › Letters'], ['Halima is told by', 'App notification and email']] as Rows,
+  when: [['Signed with', 'Your signature on file'], ['Registry number', 'Next in sequence: MCG/HR/2026/0145'], ['Filed in', 'Halima Bello’s file › Letters'], ['Halima is notified by', 'App notification and email']] as Rows,
   issued: [['Registry number', 'MCG/HR/2026/0145'], ['Signed by', 'Funke Adeyemi, HR manager'], ['Filed in', 'Halima Bello’s file › Letters'], ['Sent to Halima', 'App and email, 20/11/2026, 09:31'], ['Check link', 'verify.workmerate.com/MCG-HR-2026-0145']] as Rows,
   returnReason: 'Add the bank’s branch address so the letter is addressed properly.',
   withdrawWhy: 'Sent to the wrong addressee',
-  withdrawNext: 'She asked for it to go to Access Bank instead. We’re issuing a new letter today.',
+  withdrawNext: 'She has requested it to be addressed to Access Bank instead. We are issuing a new letter today.',
 }
 export const TRANSFER_LETTER = {
   body: 'We confirm your transfer from Operations, Kano branch to Operations, Lagos HQ from 01/02/2027. You will report to Kemi Adebayo, Customer service supervisor. Your grade, pay and other terms stay the same. A one-off relocation allowance of ₦150,000.00 will be paid with your January 2027 pay.',

@@ -79,7 +79,7 @@ function Nav({ step, onNext, nextLabel = 'Continue', noLater, disabled }: { step
     <div className="stack gsm">
       <Btn block onClick={onNext} disabled={disabled}>{nextLabel}</Btn>
       {step > 1 && <Btn block v="secondary" onClick={() => nav(`/onboarding/step/${step - 1}`)}>Back</Btn>}
-      {!noLater && <Btn block v="tertiary" onClick={() => { save({ done: Math.max(step - 1, 0) }); toast('Saved. Sign in again to carry on.'); signOut(); nav('/sign-in') }}>Save and finish later</Btn>}
+      {!noLater && <Btn block v="tertiary" onClick={() => { save({ done: Math.max(step - 1, 0) }); toast('Saved. Sign in again to continue.'); signOut(); nav('/sign-in') }}>Save and finish later</Btn>}
     </div>
   )
 }
@@ -105,9 +105,9 @@ export function OnboardingStart() {
   if (o.sent === 'returned') {
     return (
       <CareersLayout>
-        <Head title="One item needs correcting">Funke Adeyemi in HR checked your details. Everything else is fine.</Head>
-        <Details variant="stacked-boxed" rows={[['What to fix', 'Passport photo'], ['Funke’s note', 'Your face isn’t clear in this photo. Please upload a new one with a plain background.']]} />
-        <Attachment name="Passport photo.jpg" meta="Sent back on 27/04/2026" />
+        <Head title="One item needs correcting">Funke Adeyemi in HR checked your details. All other details are correct.</Head>
+        <Details variant="stacked-boxed" rows={[['Corrections required', 'Passport photo'], ['Funke’s note', 'Your face is not clear in this photo. Please upload a new one with a plain background.']]} />
+        <Attachment name="Passport photo.jpg" meta="Returned on 27/04/2026" />
         <div className="stack gsm">
           <Btn block onClick={() => { save({ sent: 'resent' }); nav('/onboarding/sent') }}>Upload a new photo</Btn>
           <Btn block v="secondary" onClick={() => setContact(true)}>Contact HR</Btn>
@@ -125,7 +125,7 @@ export function OnboardingStart() {
           <span className="small c2">Step {next} of 8 · {STEPS[next - 1]}</span>
           <Progress value={(o.done / 8) * 100} />
         </div>
-        <Head title="Welcome back, Aisha">You’ve done {o.done} of 8 steps. Carry on where you stopped.</Head>
+        <Head title="Welcome back, Aisha">You have done {o.done} of 8 steps. Continue where you stopped.</Head>
         <Details variant="card" rows={STEPS.map((s, i) => [`${i + 1} · ${s}`, i < o.done ? <span className="cs">Done</span> : i === o.done ? <b>Next</b> : <span className="c2">To do</span>])} />
         <Btn block to={`/onboarding/step/${next}`}>Carry on: {STEPS[next - 1]}</Btn>
         <p className="small c2 center">Please finish by Thu 30/04/2026 so we can pay you from your first month.</p>
@@ -137,10 +137,10 @@ export function OnboardingStart() {
       <div className="hero" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
         <span className="ring success"><CheckCircleIcon /></span>
         <h1 className="h1">Welcome to McGeorge, Aisha</h1>
-        <p className="body c2">You start as a sales officer in Kano on Mon 04/05/2026. Before then, fill in a few details so we can pay you from your first month. It takes about 15 minutes, and you can stop and carry on later.</p>
+        <p className="body c2">You start as a sales officer in Kano on Mon 04/05/2026. Before then, complete a few details so we can pay you from your first month. It takes about 15 minutes, and you can stop and continue later.</p>
       </div>
       <div className="stack gsm">
-        <h2 className="h4">Have these ready</h2>
+        <h2 className="h4">Information required</h2>
         <Details variant="stacked" className="card" rows={[
           ['Bank Verification Number (BVN) and National Identification Number (NIN)', 'For payroll and tax'],
           ['Your bank account number', 'Where we pay your salary'],
@@ -183,7 +183,7 @@ export function OnboardingStep() {
 
   if (step === 1) return (
     <CareersLayout step={1}>
-      <Head title="About you">We’ve filled in what you gave us when you applied. Check it and add anything missing.</Head>
+      <Head title="About you">These details were taken from your application. Please check them and add any missing information.</Head>
       <div className="form-grid">
         <Field label="Full name" required value={f.name} onChange={u('name')} error={errs.name} />
         <DateField dob max={new Date(2026, 11, 4)} label="Date of birth" required value={f.dob} onChange={u('dob')} error={errs.dob} />
@@ -215,13 +215,13 @@ export function OnboardingStep() {
             help={bvnChecked === 'ok' ? <span className="cs">Checked: matches Aisha Lawal</span> : 'Enter the 11 digits'} />
           <Field label="National Identification Number (NIN)" required inputMode="numeric" maxLength={11} value={f.nin} onChange={(v) => u('nin')(v.replace(/\D/g, ''))}
             error={errs.nin} help={f.nin.length === 11 ? <span className="cs">Checked: matches Aisha Lawal</span> : 'Enter the 11 digits'} />
-          <Field label="Tax ID (TIN)" optional value={f.tin} onChange={u('tin')} help="Don’t have one? Leave it empty. HR gets it for you with your NIN." />
+          <Field label="Tax ID (TIN)" optional value={f.tin} onChange={u('tin')} help="If you do not have one, leave this blank. HR will obtain it using your NIN." />
           {mismatch && (
             <div className="stack gsm">
-              <span className="label">Is Aishat Lawal you?</span>
+              <span className="label">Is Aishat Lawal your correct name?</span>
               <RadioCards name="bvnc" value={f.bvnChoice} onChange={(v) => { u('bvnChoice')(v); if (v === 'typo') setF({ ...f, bvnChoice: v, bvn: '' }) }} options={[
-                { value: 'me', label: 'Yes, that’s me', sub: 'HR will ask for a letter from your bank or a sworn statement to match the names' },
-                { value: 'typo', label: 'No, I typed it wrong', sub: 'Check the 11 digits and type it again' },
+                { value: 'me', label: 'Yes, this is my name', sub: 'HR will request a letter from your bank or a sworn statement to match the names' },
+                { value: 'typo', label: 'No, I entered it incorrectly', sub: 'Check the 11 digits and enter them again' },
               ]} />
               {errs.bvnChoice && <span className="small ce">{errs.bvnChoice}</span>}
             </div>
@@ -233,11 +233,11 @@ export function OnboardingStep() {
           if (f.nin.length !== 11) e.nin = 'Enter the 11-digit NIN.'
           if (Object.keys(e).length) { setErrs(e); return }
           if (f.bvn !== '22198743561' && !mismatch) { setBvnChecked('mismatch'); return }
-          if (mismatch && f.bvnChoice !== 'me') { setErrs({ bvnChoice: 'Choose an answer to carry on.' }); return }
+          if (mismatch && f.bvnChoice !== 'me') { setErrs({ bvnChoice: 'Choose an answer to continue.' }); return }
           if (bvnChecked !== 'ok' && !mismatch) setBvnChecked('ok')
           go()
         }} />
-        <p className="small c3 center">Prototype: change the BVN to any other 11 digits to see a name that doesn’t match.</p>
+        <p className="small c3 center">Prototype: change the BVN to any other 11 digits to see a name that does not match.</p>
       </CareersLayout>
     )
   }
@@ -247,7 +247,7 @@ export function OnboardingStep() {
       <Head title="Pension">Each month 8% of your pay and McGeorge’s 10% go into your pension account (RSA).</Head>
       <RadioCards name="rsa" value={f.rsa} onChange={u('rsa')} options={[
         { value: 'yes', label: 'I have an RSA PIN (Retirement Savings Account number)', sub: 'From a previous job or your NYSC year' },
-        { value: 'no', label: 'I don’t have one yet', sub: 'HR helps you open one with the PFA you choose' },
+        { value: 'no', label: 'I do not have one yet', sub: 'HR helps you open one with the PFA you choose' },
       ]} />
       <div className="form-grid">
         {f.rsa === 'yes' && <Field label="RSA PIN" required value={f.pin} onChange={(v) => u('pin')(v.toUpperCase())} error={errs.pin} help="PEN followed by 12 digits" />}
@@ -262,13 +262,13 @@ export function OnboardingStep() {
 
   if (step === 4) return (
     <CareersLayout step={4}>
-      <Head title="Bank account">Where we pay your salary on the 25th of each month. It must be in your name.</Head>
+      <Head title="Bank account">The account for your salary, paid on the 25th of each month. It must be in your name.</Head>
       <div className="form-grid">
         <Select label="Bank" required value={f.bank} onChange={u('bank')} options={BANKS} />
         <Field label="Account number" required inputMode="numeric" maxLength={10} value={f.acct} onChange={(v) => u('acct')(v.replace(/\D/g, ''))}
           error={errs.acct} help={f.acct.length === 10 ? <span className="cs">Account name: AISHA LAWAL</span> : 'Enter the 10-digit account number'} />
       </div>
-      <Alert tone="info">We checked the name with your bank. If it’s wrong, check the number or choose another bank.</Alert>
+      <Alert tone="info">We checked the name with your bank. If it is wrong, check the number or choose another bank.</Alert>
       <Nav step={4} onNext={() => { if (f.acct.length !== 10) { setErrs({ acct: 'Enter the 10-digit account number.' }); return } go() }} />
     </CareersLayout>
   )
@@ -285,18 +285,18 @@ export function OnboardingStep() {
       </div>
       <div className="card stack gmd">
         <h2 className="h4">Guarantor forms (2)</h2>
-        <p className="body c2">Two people who know you sign these: a civil servant of Grade 10 or above, and a business owner or professional.</p>
+        <p className="body c2">These must be signed by two people who know you: a civil servant of Grade 10 or above, and a business owner or professional.</p>
         <div className="btn-row stack-mobile">
           <DownloadBtn label="Download guarantor form (PDF)" />
           <UploadBtn label="Upload signed forms" onFile={(x) => { setFiles([...files, x]); setLater({ ...later, guarantor: false }) }} />
         </div>
-        <Check checked={later.guarantor} onChange={(v) => setLater({ ...later, guarantor: v })}>I’ll add these later, by Fri 01/05/2026</Check>
+        <Check checked={later.guarantor} onChange={(v) => setLater({ ...later, guarantor: v })}>I will add these later, by Fri 01/05/2026</Check>
       </div>
       <div className="card stack gmd">
         <h2 className="h4">Medical fitness certificate</h2>
         <p className="body c2">From any government hospital, dated in the last 3 months. Only the HR staff McGeorge names can see it.</p>
         <div className="btn-row stack-mobile"><UploadBtn label="Upload certificate" onFile={(x) => { setFiles([...files, x]); setLater({ ...later, medical: false }) }} /></div>
-        <Check checked={later.medical} onChange={(v) => setLater({ ...later, medical: v })}>I’ll add this later, by Fri 01/05/2026</Check>
+        <Check checked={later.medical} onChange={(v) => setLater({ ...later, medical: v })}>I will add this later, by Fri 01/05/2026</Check>
       </div>
       <Nav step={5} onNext={() => go()} />
     </CareersLayout>
@@ -304,7 +304,7 @@ export function OnboardingStep() {
 
   if (step === 6) return (
     <CareersLayout step={6}>
-      <Head title="Your choices">Health insurance starts on your first day. National Housing Fund (NHF) is up to you.</Head>
+      <Head title="Your choices">Health insurance starts on your first day. National Housing Fund (NHF) is optional.</Head>
       <div className="stack gmd">
         <h2 className="h4">Health insurance (HMO)</h2>
         <Details variant="stacked-boxed" rows={[['Plan', 'Hygeia HMO · Silver · paid by McGeorge']]} />
@@ -312,10 +312,10 @@ export function OnboardingStep() {
       </div>
       <div className="stack gmd">
         <h2 className="h4">National Housing Fund (NHF)</h2>
-        <p className="body c2">A savings fund that can help you get a home loan later. It takes 2.5% of your basic pay each month.</p>
+        <p className="body c2">A savings fund that can help you receive a home loan later. It takes 2.5% of your basic pay each month.</p>
         <RadioCards name="nhf" value={f.nhf} onChange={u('nhf')} options={[
-          { value: 'yes', label: 'Yes, join NHF', sub: 'You can stop any time in Me › NHF' },
-          { value: 'no', label: 'No, not now', sub: 'You can join later' },
+          { value: 'yes', label: 'Yes, join NHF', sub: 'You can stop at any time in Me › NHF' },
+          { value: 'no', label: 'No, not at this time', sub: 'You can join later' },
         ]} />
       </div>
       <Nav step={6} onNext={() => go()} />
@@ -324,7 +324,7 @@ export function OnboardingStep() {
 
   if (step === 7) return (
     <CareersLayout step={7}>
-      <Head title="Read and sign">Open each document before you sign. You get a copy by email.</Head>
+      <Head title="Read and sign">Open each document before you sign. You receive a copy by email.</Head>
       <div className="stack gsm">
         <Attachment sign name="Employment contract.pdf" meta="PDF · 7 pages" />
         <Attachment sign name="Non-disclosure agreement.pdf" meta="PDF · 2 pages" />
@@ -332,16 +332,16 @@ export function OnboardingStep() {
       </div>
       <div className="card stack gmd">
         <h2 className="h4">Your signature</h2>
-        <p className="body c2">I’ve read my employment contract, the non-disclosure agreement (NDA) and the staff handbook, and I agree to them. My typed name is my signature.</p>
+        <p className="body c2">I have read my employment contract, the non-disclosure agreement (NDA) and the staff handbook, and I agree to them. My typed name is my signature.</p>
         <Check checked={agree} onChange={setAgree}>I have read these documents and agree to be bound by them</Check>
         {errs.agree && <span className="small ce">{errs.agree}</span>}
       </div>
-      <Field label="Type your full name to sign" required value={f.sign} onChange={u('sign')} error={errs.sign}
+      <Field label="Enter your full name to sign" required value={f.sign} onChange={u('sign')} error={errs.sign}
         help={f.sign.trim().toLowerCase() === f.name.trim().toLowerCase() ? 'Signed 24/04/2026, 10:12' : undefined} />
       <Nav step={7} disabled={!agree} onNext={() => {
         const e: Record<string, string> = {}
-        if (!agree) e.agree = 'Tick “I agree” to sign.'
-        if (f.sign.trim().toLowerCase() !== f.name.trim().toLowerCase()) e.sign = `Type your full name exactly: ${f.name}.`
+        if (!agree) e.agree = 'Select “I agree” to sign.'
+        if (f.sign.trim().toLowerCase() !== f.name.trim().toLowerCase()) e.sign = `Enter your full name exactly: ${f.name}.`
         if (Object.keys(e).length) { setErrs(e); return }
         go()
       }} />
@@ -357,13 +357,13 @@ export function OnboardingStep() {
   )
   return (
     <CareersLayout step={8}>
-      <Head title="Check and send">Make sure everything is right. You can change anything until HR checks it.</Head>
+      <Head title="Check and send">Please confirm that all details are correct. You can change anything until HR checks it.</Head>
       {sec('About you', 1, [['You', `${f.name} · ${f.dob} · ${f.phone}`], ['Home', `${f.street}, ${f.lga}, ${f.state} State`], ['Next of kin', `${f.kin} (${f.kinRel.toLowerCase()}) · ${f.kinPhone}`]])}
-      {sec('IDs for payroll', 2, [['Bank Verification Number (BVN) and National Identification Number (NIN)', f.bvnChoice === 'me' ? 'NIN checked · BVN name to confirm with HR' : 'Both checked'], ['Tax ID', f.tin || 'HR will get it']])}
+      {sec('IDs for payroll', 2, [['Bank Verification Number (BVN) and National Identification Number (NIN)', f.bvnChoice === 'me' ? 'NIN checked · BVN name to confirm with HR' : 'Both checked'], ['Tax ID', f.tin || 'HR will receive it']])}
       {sec('Pension', 3, [['Retirement Savings Account (RSA)', f.rsa === 'yes' ? `${f.pfa.replace(' Pension Managers', '')} · PEN••••${f.pin.slice(-4)}` : `HR will open one with ${f.pfa}`]])}
       {sec('Bank account', 4, [['Salary paid into', `${f.bank} ••••${f.acct.slice(-4)} · AISHA LAWAL`]])}
       {sec('Documents', 5, [['Added', files.length ? `Passport photo, 2 certificates, ${files.length} more` : 'Passport photo, 2 certificates'], ['Later', later.guarantor || later.medical ? [later.guarantor && 'Guarantor forms', later.medical && 'medical certificate'].filter(Boolean).join(' and ') + ' by 01/05/2026' : 'Nothing']])}
-      {sec('Your choices', 6, [['HMO (health insurance)', `Hygeia Silver · ${f.hospital}`], ['National Housing Fund (NHF)', f.nhf === 'yes' ? 'Joining' : 'Not joining']])}
+      {sec('Your choices', 6, [['HMO (health insurance)', `Hygeia Silver · ${f.hospital}`], ['National Housing Fund (NHF)', f.nhf === 'yes' ? 'Joining' : 'Not contributing']])}
       {sec('Signed', 7, [['Documents', 'Contract, non-disclosure agreement (NDA), staff handbook · 24/04/2026']])}
       <Nav step={8} nextLabel="Send to HR" noLater onNext={() => go({ sent: 'sent', sentAt: Date.now() })} />
     </CareersLayout>
@@ -403,11 +403,11 @@ export function OnboardingSent() {
       <div className="hero" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
         <span className="ring success"><CheckCircleIcon /></span>
         <h1 className="h1">Sent to HR</h1>
-        <p className="body c2">Funke Adeyemi in HR checks your details within 2 working days. We’ll email and text you when they’re done.</p>
+        <p className="body c2">Funke Adeyemi in HR checks your details within 2 working days. We will email and text you when they are done.</p>
       </div>
       <div className="stack gsm">
         <h2 className="h4">Your first day</h2>
-        <Details variant="stacked-boxed" rows={[['Date', 'Mon 04/05/2026, 08:00'], ['Where', 'McGeorge office, 12 Bompai Road, Kano'], ['Ask for', 'HR at reception'], ['Bring', 'Your original certificates and a valid ID']]} />
+        <Details variant="stacked-boxed" rows={[['Date', 'Mon 04/05/2026, 08:00'], ['Where', 'McGeorge office, 12 Bompai Road, Kano'], ['Report to', 'HR at reception'], ['Bring', 'Your original certificates and a valid ID']]} />
       </div>
       {(o.later.guarantor || o.later.medical) && (
         <div className="stack gsm">
@@ -417,7 +417,7 @@ export function OnboardingSent() {
         </div>
       )}
       <Btn v="tertiary" block to="/">Go to my portal</Btn>
-      {o.sent === 'sent' && <Alert tone="info" icon={<InfoIcon />}>Prototype: in about 20 seconds HR sends one thing back, so you can see that screen.</Alert>}
+      {o.sent === 'sent' && <Alert tone="info" icon={<InfoIcon />}>Prototype: in about 20 seconds HR returns one item, so you can see that screen.</Alert>}
     </CareersLayout>
   )
 }

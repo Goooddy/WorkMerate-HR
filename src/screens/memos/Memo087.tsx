@@ -19,7 +19,7 @@ import { Timeline, type TlItem } from '../common'
 import { download, review } from '../../docs'
 
 type Flags = AppState['flags']
-export const MEMO_BACK_TEXT = 'Get a second agency quote, then send it again.'
+export const MEMO_BACK_TEXT = 'Get a second agency quote, then resubmit it.'
 
 /** The stored events, plus a decision the stand-in MD has made since (that one is only a time in HR's decision). */
 export function memoEvents(f: Flags): MemoEvent[] {
@@ -113,7 +113,7 @@ const Signature = ({ by, when }: { by: string; when: string }) => (
 
 /* ---------------- Minute trail ---------------- */
 const KIND: Record<EvKind, [string, string]> = {
-  created: ['Created', ''], minute: ['Minute', ''], forwarded: ['Forwarded', 'info'], approved: ['Approved · signed', 'success'], returned: ['Returned', 'warning'], rejected: ['Rejected', 'error'], resent: ['Sent again', 'info'],
+  created: ['Created', ''], minute: ['Minute', ''], forwarded: ['Forwarded', 'info'], approved: ['Approved · signed', 'success'], returned: ['Returned', 'warning'], rejected: ['Rejected', 'error'], resent: ['Resubmitted', 'info'],
 }
 const KIND_ICON: Record<EvKind, ReactNode> = {
   created: <NotePencilIcon />, minute: <ChatTextIcon />, forwarded: <PaperPlaneTiltIcon />, approved: <CheckCircleIcon />, returned: <ArrowCounterClockwiseIcon />, rejected: <XCircleIcon />, resent: <PaperPlaneTiltIcon />,
@@ -146,7 +146,7 @@ export function MemoChain({ log }: { log: MemoEvent[] }) {
   const from = log.map((e) => e.k).lastIndexOf('resent')
   const round = log.slice(from + 1)
   const sent = from >= 0 ? log[from] : undefined
-  const items: TlItem[] = [{ title: 'Zainab Ibrahim', sub: step === 'zainab' ? 'Fixing it now, then it goes round again' : sent ? `Sent again ${sent.at}` : 'Sent 03/12/2026, 11:20', state: step === 'zainab' ? 'now' : 'done' }]
+  const items: TlItem[] = [{ title: 'Zainab Ibrahim', sub: step === 'zainab' ? 'Corrections in progress; the memo will then be recirculated' : sent ? `Resubmitted ${sent.at}` : 'Sent 03/12/2026, 11:20', state: step === 'zainab' ? 'now' : 'done' }]
   const ORDER: { by: Actor; step: Step; what: string }[] = [{ by: 'bala', step: 'bala', what: 'Head of Operations' }, { by: 'funke', step: 'funke', what: 'HR manager' }, { by: 'md', step: 'md', what: 'Managing Director' }]
   for (const o of ORDER) {
     const d = round.find((e) => e.by === o.by && ['approved', 'returned', 'rejected'].includes(e.k))
@@ -159,7 +159,7 @@ export function MemoChain({ log }: { log: MemoEvent[] }) {
     round.forEach((e, i) => {
       if (e.k !== 'forwarded' || e.by !== o.by) return
       const m = round.slice(i + 1).find((x) => x.k === 'minute' && x.who === e.to)
-      items.push({ title: e.to, sub: m ? `Added a minute ${m.at}` : `Asked by ${e.who.split(' ')[0]} for a minute`, state: m ? 'done' : 'now' })
+      items.push({ title: e.to, sub: m ? `Added a minute ${m.at}` : `Requested by ${e.who.split(' ')[0]} for a minute`, state: m ? 'done' : 'now' })
     })
   }
   return (
@@ -185,7 +185,7 @@ export function ForwardDialog({ who, onClose }: { who: 'bala' | 'funke' | 'md'; 
   const { toast } = useApp()
   const [to, setTo] = useState(TARGETS[who][0].value)
   return (
-    <DecideDialog d={{ title: 'Forward to someone', text: 'They can read the memo and add a minute. It stays with you to approve.', label: 'Minute', value: '', placeholder: 'Tell them what you need', button: 'Forward' }}
+    <DecideDialog d={{ title: 'Forward to someone', text: 'They can read the memo and add a minute. It stays with you to approve.', label: 'Minute', value: '', placeholder: 'Notify them what you need', button: 'Forward' }}
       onClose={onClose} onDone={(t) => { act(who, 'forwarded', { to, text: t || undefined }); onClose(); toast(`Forwarded to ${to}. The memo is still with you.`) }}>
       <Select label="Forward to" required value={to} onChange={setTo} options={TARGETS[who]} />
     </DecideDialog>
@@ -197,7 +197,7 @@ export function MinuteDialog({ who, value = '', onClose }: { who: 'bala' | 'funk
   const [file, setFile] = useState(false)
   const name = 'Overtime – Operations.xlsx'
   return (
-    <DecideDialog d={{ title: 'Add a minute', text: 'Everyone on this memo will see your minute. It can’t be edited after you post it.', label: 'Minute', required: true, value, button: 'Post minute' }}
+    <DecideDialog d={{ title: 'Add a minute', text: 'Everyone on this memo will see your minute. It cannot be edited after you post it.', label: 'Minute', required: true, value, button: 'Post minute' }}
       onClose={onClose} onDone={(t) => { act(who, 'minute', { text: t, file: file ? name : undefined }); onClose(); toast('Minute added. Everyone on the memo can see it.') }}>
       {who === 'bala' && (file
         ? <div className="file-row"><PaperclipIcon /><span className="grow ellipsis body">{name}</span><button className="link" onClick={() => setFile(false)}>Remove</button></div>
@@ -221,21 +221,21 @@ export function Memo087Page({ from }: { from: 'hr' | 'hod' | 'md' | 'me' }) {
     setTried(true)
     if (!fix.trim()) return
     m.act('zainab', 'resent', { text: fix.trim() }, clearedDecisions(s.flags))
-    toast('Sent again. It goes to Bala Usman first.')
+    toast('Resubmitted. It goes to Bala Usman first.')
   }
   return (
     <Page title="Internal Memo" dTitle={MEMO_087.title} noHeading back={BACK[from][0]} backLabel={BACK[from][1]} bare>
       {m.step === 'signed' && <Alert tone="success" title={`Approved and signed · ${MEMO_087.ref}`}>The signed memo is filed in HR › Memos and in Zainab Ibrahim’s staff file.</Alert>}
-      {m.step === 'rejected' && m.last?.text && <Alert tone="error" title={`${m.last.who} didn’t approve this memo`}>{m.last.text}</Alert>}
+      {m.step === 'rejected' && m.last?.text && <Alert tone="error" title={`${m.last.who} did not approve this memo`}>{m.last.text}</Alert>}
       {mine && (
         <section className="card pad-xl stack gmd no-print">
-          <Alert tone="warning" title={`${m.last?.who ?? 'Your approver'} sent this back to you`}>{m.last?.text}</Alert>
-          <Field label="What you changed" required multiline value={fix} onChange={setFix} maxLength={500} count error={tried && !fix.trim() ? 'Say what you changed.' : undefined} />
-          <div><Btn icon={<PaperPlaneTiltIcon />} disabled={!s.online} onClick={send}>Send again</Btn></div>
+          <Alert tone="warning" title={`${m.last?.who ?? 'Your approver'} returned this to you`}>{m.last?.text}</Alert>
+          <Field label="What you changed" required multiline value={fix} onChange={setFix} maxLength={500} count error={tried && !fix.trim() ? 'Describe your changes.' : undefined} />
+          <div><Btn icon={<PaperPlaneTiltIcon />} disabled={!s.online} onClick={send}>Resend</Btn></div>
         </section>
       )}
       {m.asked && (
-        <Alert tone="info" title="You were asked for a minute" action={<Btn v="secondary" size="sm" onClick={() => setMinute(true)}>Add a minute</Btn>}>The memo stays with the person who asked you.</Alert>
+        <Alert tone="info" title="Your minute was requested" action={<Btn v="secondary" size="sm" onClick={() => setMinute(true)}>Add a minute</Btn>}>The memo stays with the person who asked you.</Alert>
       )}
       <div className="memo-grid memo-print">
         <MemoDoc log={m.log} badge={<Badge tone={tone} dot={m.step === 'signed'} icon={m.step === 'signed' || m.step === 'rejected' ? undefined : <HourglassMediumIcon />}>{word}</Badge>} />

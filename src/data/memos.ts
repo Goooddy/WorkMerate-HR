@@ -58,7 +58,7 @@ export const nextNumber = (f: Flags) => String(Math.max(200, ...hrDocs(f).map((d
 export const readOn = (f: Flags, n: string, p: PersonaId) => f[`read:${n}:${p}`] as string | undefined
 export const questionOf = (f: Flags, n: string, p: PersonaId) => f[`memoq:${n}:${p}`] as MemoQuestion | undefined
 export const draftsOf = (f: Flags) => (f['hr:drafts'] as HrDraft[] | undefined) ?? []
-export const DEFAULT_REPLY = 'Thank you for asking. I’ll call you today so we can go through it together.'
+export const DEFAULT_REPLY = 'Thank you for asking. I will call you today so we can go through it together.'
 
 /* ---------------- Memo 087: who has it, and what each person did ---------------- */
 export type Step = 'zainab' | 'bala' | 'funke' | 'md' | 'signed' | 'rejected'
@@ -130,5 +130,5 @@ export function upTo(log: MemoEvent[], who: 'funke' | 'md'): MemoEvent[] {
 export const fullLog = (log: MemoEvent[]) => [CREATED, ...log]
 export const signedInStory = (): MemoEvent[] => { const l = upTo([], 'md'); return [...l, event(l, 'md', 'approved')] }
 export const STEP_WORD: Record<Step, [string, string]> = {
-  zainab: ['Sent back to Zainab', 'warning'], bala: ['With Bala Usman', 'warning'], funke: ['With Funke Adeyemi (HR)', 'info'], md: ['With the MD', 'info'], signed: ['Approved and signed', 'success'], rejected: ['Not approved', 'error'],
+  zainab: ['Returned to Zainab', 'warning'], bala: ['With Bala Usman', 'warning'], funke: ['With Funke Adeyemi (HR)', 'info'], md: ['With the MD', 'info'], signed: ['Approved and signed', 'success'], rejected: ['Not approved', 'error'],
 }

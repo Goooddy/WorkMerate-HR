@@ -33,7 +33,7 @@ export function StartOnboarding() {
           ]} />
         </div>
         <Row leadPlain lead={<CheckCircleIcon weight="fill" className="cs" />} title="Credential checks · 3 of 3 confirmed" sub="They go into her staff file" to="/rec/candidates/khadija" />
-        <Alert tone="info">Funke Adeyemi’s onboarding list gets Khadija. She gets a link to set up her account and do her new starter steps in the app.</Alert>
+        <Alert tone="info">Funke Adeyemi’s onboarding list receives Khadija. She receives a link to set up her account and do her new starter steps in the app.</Alert>
         {!mobile && btn}
       </div>
     </Page>

@@ -31,7 +31,7 @@ export function SlipJournal({ s, back }: { s: SlipRec; back?: boolean }) {
   return (
     <Section title={back ? 'Reversal journal' : 'Journal'}>
       <Details variant="stacked-boxed" rows={s.calc.journal.map(([a, d, c]) => [a, <span className="num">{(d > 0) !== !!back ? 'Debit' : 'Credit'} {naira(d || c)}</span>])} />
-      {!mobile && <p className="small c2">Posts to Workmerate ERP when it’s approved.</p>}
+      {!mobile && <p className="small c2">Posts to Workmerate ERP when it is approved.</p>}
     </Section>
   )
 }
@@ -81,11 +81,11 @@ export function NewSlip() {
   const extraBad = xk !== 'none' && (!amount || !xn.trim())
   const dup = c && slipsOf(p.f).find((x) => x.who === who && x.month === month && x.id !== old?.id && !['Cancelled', 'Reversed'].includes(slipState(p.f, x)))
   const block = !c ? undefined
-    : c.status === 'New' ? ['The contract isn’t signed yet', `HR has to send or record ${c.name}’s signed contract before you can pay them.`]
+    : c.status === 'New' ? ['The contract is not signed yet', `HR has to send or record ${c.name}’s signed contract before you can pay them.`]
     : parseDate(c.start)! > new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0) ? [`${c.name} starts on ${c.start}`, 'Choose a month after they start.']
-    : c.leaving && parseDate(c.leaving)! < new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1) ? [`${c.name} leaves on ${c.leaving}`, 'What they’re owed goes into the final settlement.']
-    : month === '2026-12' && !c.added ? [`${c.name} is in the December pay run`, 'For extra pay use a one-off payment. To fix a payslip, use a correction.']
-    : dup ? [`There’s already a ${MONTHS[month].label} payslip for ${c.name}`, 'Open that one, or cancel or reverse it first.'] : undefined
+    : c.leaving && parseDate(c.leaving)! < new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1) ? [`${c.name} leaves on ${c.leaving}`, 'What they are owed goes into the final settlement.']
+    : month === '2026-12' && !c.added ? [`${c.name} is in the December pay run`, 'For extra pay use a one-off payment. To amend a payslip, use a correction.']
+    : dup ? [`There is already a ${MONTHS[month].label} payslip for ${c.name}`, 'Open that one, or cancel or reverse it first.'] : undefined
   const calc = c && !daysBad ? workOut(p.f, { contract: c, month, days: dn, extra, reqs: p.s.requests, essentials: p.locked }) : undefined
   const negative = !!calc && calc.net <= 0
   const save = (send: boolean) => {
@@ -94,7 +94,7 @@ export function NewSlip() {
     const id = old?.id ?? nextSlipId(p.f)
     p.put('slip:' + id, { id, who, month, days: dn, why: why.trim(), extra, payOn, at: stampOn(), calc } satisfies SlipRec)
     if (send) p.send('slip-' + id, stampOn(), { net: calc.net, why: why.trim() })
-    p.toast(send ? 'Sent to Chidi Nwosu for second approval.' : 'Draft saved. Nothing is paid until it’s approved.')
+    p.toast(send ? 'Sent to Chidi Nwosu for second approval.' : 'Draft saved. Nothing is paid until it is approved.')
     nav(`/payroll/runs/payslips/${id}`, { replace: true })
   }
   const btns = <><Btn v="secondary" block={mobile} onClick={() => save(false)}>Save draft</Btn><Btn block={mobile} onClick={() => save(true)}>Send for second approval</Btn></>
@@ -108,7 +108,7 @@ export function NewSlip() {
             <Field label="Days worked" required inputMode="decimal" suffix={`of ${MONTH_DAYS}`} value={days} onChange={(v) => setDays(v.replace(/[^\d.]/g, ''))} help={dn < MONTH_DAYS && !daysBad ? 'Pay is cut to the days worked' : 'A full month is 22 working days'} error={(tried || !!days) && daysBad ? `Enter 1 to ${MONTH_DAYS} days.` : undefined} />
             <DateField label="Pay on" required value={payOn} onChange={setPayOn} error={tried && !payOn ? 'Select the pay day.' : undefined} />
           </div>
-          <Field label="Why outside the pay run?" required multiline value={why} onChange={setWhy} maxLength={300} count placeholder="Joined after the December cut-off" error={tried && !why.trim() ? 'Enter a reason.' : undefined} />
+          <Field label="Reason for paying outside the pay run" required multiline value={why} onChange={setWhy} maxLength={300} count placeholder="Joined after the December cut-off" error={tried && !why.trim() ? 'Enter a reason.' : undefined} />
           <div className="form-grid">
             <Select label="Add a line" value={xk} onChange={setXk} options={[{ value: 'none', label: 'No extra line' }, { value: 'earn', label: 'Extra pay', sub: 'Taxed with pay' }, { value: 'refund', label: 'Refund of a cost', sub: 'Not taxed' }, { value: 'deduct', label: 'Deduction', sub: 'After tax' }]} />
             {xk !== 'none' && <><Field label="Name on the payslip" required value={xn} onChange={setXn} maxLength={40} error={tried && !xn.trim() ? 'Enter a name.' : undefined} /><Field label="Amount" required prefix="₦" inputMode="numeric" value={xa} onChange={(v) => setXa(groupDigits(v))} error={tried && !amount ? 'Enter the amount.' : undefined} /></>}
@@ -117,8 +117,8 @@ export function NewSlip() {
       } aside={
         <>
           {block && <Alert tone="error" title={block[0]}>{block[1]}</Alert>}
-          {negative && <Alert tone="error" title="Net pay can’t be below zero">Reduce the deduction or add more days.</Alert>}
-          {calc && !block ? <SlipLines calc={calc} /> : !c && <Alert tone="info">Choose a person to see their pay worked out.</Alert>}
+          {negative && <Alert tone="error" title="Net pay cannot be below zero">Reduce the deduction or add more days.</Alert>}
+          {calc && !block ? <SlipLines calc={calc} /> : !c && <Alert tone="info">Select a person to view their pay calculation.</Alert>}
           {calc && !block && <p className="small c2">{calc.net >= MD_FROM ? '₦250,000.00 or more, so it also goes to the Managing Director (MD) after Chidi Nwosu.' : 'Under ₦250,000.00, so only Chidi Nwosu approves it.'}</p>}
           {!mobile && <div className="stack gsm">{btns}</div>}
         </>
@@ -146,24 +146,24 @@ export function SlipPage() {
   const btns = can && (st === 'Draft' || st === 'Not approved') ? <>
     <Btn v="tertiary" block={mobile} onClick={() => { p.put('slip:' + id, { ...x, cancelled: stampOn() }); p.toast({ text: 'Payslip cancelled.', undo: () => p.put('slip:' + id, x) }) }}>Cancel payslip</Btn>
     <Btn v="secondary" block={mobile} to={`/payroll/runs/payslips/new?edit=${id}`}>Change it</Btn>
-    <Btn block={mobile} disabled={!!stale} onClick={() => { p.send(key, stampOn(), { net: x.calc.net, why: x.why }); p.toast('Sent to Chidi Nwosu for second approval.') }}>{st === 'Draft' ? 'Send for second approval' : 'Send again'}</Btn>
+    <Btn block={mobile} disabled={!!stale} onClick={() => { p.send(key, stampOn(), { net: x.calc.net, why: x.why }); p.toast('Sent to Chidi Nwosu for second approval.') }}>{st === 'Draft' ? 'Send for second approval' : 'Resend'}</Btn>
   </> : can && st === 'Done' ? <Btn v="secondary" block={mobile} onClick={() => setBack(true)}>Reverse payslip</Btn> : undefined
   return (
     <Page title={`Payslip · ${slipName(p.f, x)}`} back="/payroll/runs/payslips" backLabel="Single payslips" sub={<span className="num">{slipRef(id)} · {MONTHS[x.month].label}</span>} bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       <div><Badge tone={SLIP_TONE[st]}>{st}</Badge></div>
-      {st === 'Waiting' && <Alert tone="info" title={withMd ? 'With Adebayo Okafor (Managing Director)' : 'With Chidi Nwosu'}><span className="num">Sent {p.sent(key)?.at}.{approversOf(p.f, key).length > 1 && !withMd ? ' The Managing Director (MD) approves it next, because it’s ₦250,000.00 or more.' : ''} Nothing is paid until it’s approved.</span></Alert>}
-      {st === 'Not approved' && no && <Alert tone="error" title={`${p.dec(key, 'md') ? 'Adebayo Okafor' : 'Chidi Nwosu'} didn’t approve it`}><span className="num">“{no.text}” · {no.at}</span></Alert>}
+      {st === 'Waiting' && <Alert tone="info" title={withMd ? 'With Adebayo Okafor (Managing Director)' : 'With Chidi Nwosu'}><span className="num">Sent {p.sent(key)?.at}.{approversOf(p.f, key).length > 1 && !withMd ? ' The Managing Director (MD) approves it next, because it is ₦250,000.00 or more.' : ''} Nothing is paid until it is approved.</span></Alert>}
+      {st === 'Not approved' && no && <Alert tone="error" title={`${p.dec(key, 'md') ? 'Adebayo Okafor' : 'Chidi Nwosu'} did not approve it`}><span className="num">“{no.text}” · {no.at}</span></Alert>}
       {st === 'Done' && <Alert tone="success" title="Approved and sent">The employee can see it in Payslips. The journal is posted.</Alert>}
-      {st === 'Done' && noBack?.status === 'rejected' && <Alert tone="error" title="Chidi Nwosu didn’t approve the reversal"><span className="num">“{noBack.text}” · {noBack.at}</span></Alert>}
+      {st === 'Done' && noBack?.status === 'rejected' && <Alert tone="error" title="Chidi Nwosu did not approve the reversal"><span className="num">“{noBack.text}” · {noBack.at}</span></Alert>}
       {st === 'Reversal waiting' && <Alert tone="info" title="The reversal is with Chidi Nwosu">The payslip stays as it is until he approves.</Alert>}
       {st === 'Reversed' && <Alert tone="warning" title="Reversed">The payslip no longer counts. You can make a new one for the same month.</Alert>}
-      {stale && <Alert tone="warning" title="Something changed since you saved this" action={<button className="link" onClick={() => { p.put('slip:' + id, { ...x, calc: fresh }); p.toast('Worked out again.') }}>Work it out again</button>}><span className="num">The contract, salary rules or deductions are different now. Net pay would be {naira(fresh.net)}.</span></Alert>}
+      {stale && <Alert tone="warning" title="Something changed since you saved this" action={<button className="link" onClick={() => { p.put('slip:' + id, { ...x, calc: fresh }); p.toast('Recalculated.') }}>Recalculate</button>}><span className="num">The contract, salary rules or deductions are different now. Net pay would be {naira(fresh.net)}.</span></Alert>}
       <TwoCol main={<SlipLines calc={x.calc} />} aside={<>
-        <Details variant="stacked-boxed" rows={([['Staff', `${slipName(p.f, x)} · ${c?.staffId ?? ''}`], ['Contract', `${c?.ref} · ${c?.grade}`], ['Days worked', `${x.days} of ${MONTH_DAYS}`], ['Pay on', x.payOn], ['Why', x.why], ...(['Done', 'Reversal waiting', 'Reversed'].includes(st) ? [['Journal', slipJv(id) + (st === 'Reversed' ? ` · reversed by ${slipJv(id, true)}` : '')]] : [])] as [string, string][]).map(([k, v]) => [k, <span className="num">{v}</span>])} />
+        <Details variant="stacked-boxed" rows={([['Staff', `${slipName(p.f, x)} · ${c?.staffId ?? ''}`], ['Contract', `${c?.ref} · ${c?.grade}`], ['Days worked', `${x.days} of ${MONTH_DAYS}`], ['Pay on', x.payOn], ['Reason', x.why], ...(['Done', 'Reversal waiting', 'Reversed'].includes(st) ? [['Journal', slipJv(id) + (st === 'Reversed' ? ` · reversed by ${slipJv(id, true)}` : '')]] : [])] as [string, string][]).map(([k, v]) => [k, <span className="num">{v}</span>])} />
         <SlipJournal s={x} />
       </>} />
       {!mobile && btns && <div className="row gsm">{btns}</div>}
-      {back && <ReasonSheet title="Reverse this payslip?" text="Chidi Nwosu approves it first. The employee is told, and the journal is reversed." button="Send for second approval" onClose={() => setBack(false)} onDone={(t) => { p.send('slipback-' + id, stampOn(), { why: t }); setBack(false); p.toast('Reversal sent to Chidi Nwosu.') }} />}
+      {back && <ReasonSheet title="Reverse this payslip?" text="Chidi Nwosu approves it first. The employee is notified, and the journal is reversed." button="Send for second approval" onClose={() => setBack(false)} onDone={(t) => { p.send('slipback-' + id, stampOn(), { why: t }); setBack(false); p.toast('Reversal sent to Chidi Nwosu.') }} />}
     </Page>
   )
 }

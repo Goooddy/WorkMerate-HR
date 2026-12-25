@@ -63,8 +63,8 @@ export interface ApItem {
 }
 
 /** Ngozi's minute on Aisha's maternity leave (D2 · 11, E3 · 19). */
-export const AISHA_MINUTE = 'Congratulations, Aisha. Musa Bello looks after your Kano accounts while you’re away.'
-const BALA_LEAVE_CHECK = 'Halima and Aminat will be told. HR gets a copy and the team calendar updates.'
+export const AISHA_MINUTE = 'Congratulations, Aisha. Musa Bello will manage your Kano accounts while you are away.'
+const BALA_LEAVE_CHECK = 'Halima and Aminat will be notified. HR receives a copy and the team calendar updates.'
 
 export const APPROVALS: ApItem[] = [
   // ---- Bala Usman (Head of Operations) · D1 · 01
@@ -74,11 +74,11 @@ export const APPROVALS: ApItem[] = [
     blocks: [
       { t: 'leaveHead', kind: 'Annual leave', dates: '14/12/2026 – 18/12/2026', sub: '5 working days · back Mon 21/12/2026', now: '11 days', after: '6 days' },
       { t: 'note', title: 'Her 2026 leave', text: '20 days earned · 9 taken · 11 left. Up to 5 unused days carry into 2027.' },
-      { t: 'rows', rows: [['Covering', 'Musa Danjuma'], ['Phone while away', '+234 803 555 0144'], ['Asked', '30/11, 14:20']] },
+      { t: 'rows', rows: [['Covering', 'Musa Danjuma'], ['Phone while away', '+234 803 555 0144'], ['Requested', '30/11, 14:20']] },
     ],
-    approve: { title: 'Approve Fatima’s leave', text: 'Fatima and Musa will be told. HR gets a copy and the team calendar updates.', label: 'Minute', value: '', placeholder: 'e.g. Approved. Enjoy the break.', button: 'Approve leave' },
+    approve: { title: 'Approve Fatima’s leave', text: 'Fatima and Musa will be notified. HR receives a copy and the team calendar updates.', label: 'Minute', value: '', placeholder: 'e.g. Approved. Have a pleasant leave.', button: 'Approve leave' },
     reject: { title: 'Reject Fatima’s leave', text: 'Fatima will see your reason. Her balance stays at 11 days.', label: 'Reason', value: '', required: true, button: 'Reject leave' },
-    approvedToast: 'Leave approved. Fatima Bako has been told, and the days are on the team calendar.',
+    approvedToast: 'Leave approved. Fatima Bako has been notified, and the days are on the team calendar.',
     rejectedToast: 'Leave rejected. Fatima Bako can see your reason.',
   },
   {
@@ -88,22 +88,22 @@ export const APPROVALS: ApItem[] = [
       { t: 'leaveHead', kind: 'Annual leave', dates: '22/12/2026 – 31/12/2026', sub: '6 working days · back Mon 04/01/2027', now: '14 days', after: '8 days' },
       { t: 'alert', tone: 'warning', title: '3 of 7 in Customer service will be away', text: 'Musa Lawal and Joy Eke are also off 28/12 – 31/12. Aminat Yusuf is covering Halima and is at work all those days.' },
       { t: 'note', title: 'Her 2026 leave', text: '20 days earned · 6 taken · 14 left. Up to 5 unused days carry into 2027.' },
-      { t: 'rows', rows: [['Covering', 'Aminat Yusuf'], ['Phone while away', '+234 803 555 0199'], ['Asked', '03/12, 10:05']] },
+      { t: 'rows', rows: [['Covering', 'Aminat Yusuf'], ['Phone while away', '+234 803 555 0199'], ['Requested', '03/12, 10:05']] },
     ],
     approve: { title: 'Approve Halima’s leave', text: BALA_LEAVE_CHECK, label: 'Minute', value: 'Approved. Please hand over the front desk to Aminat on 21/12.', button: 'Approve leave' },
     reject: { title: 'Reject Halima’s leave', text: 'Halima will see your reason. Her balance stays at 14 days.', label: 'Reason', value: 'Year-end close needs the full team on 28–31/12. Could you take 04/01 – 13/01 instead?', required: true, button: 'Reject leave' },
-    approvedToast: 'Leave approved. Halima Bello has been told, and the days are on the team calendar.',
+    approvedToast: 'Leave approved. Halima Bello has been notified, and the days are on the team calendar.',
     rejectedToast: 'Leave rejected. Halima Bello can see your reason.',
   },
   {
     id: 'lv-musa', owner: 'bala', group: 'Leave', who: 'Musa Danjuma', initials: 'MD', role: 'Customer service officer · Kano',
     line: 'Casual · Fri 11/12 · 1 day', date: '04/12', topTitle: 'Leave request', bulk: true, bulkLabel: 'Musa Danjuma (1 day)',
     blocks: [
-      { t: 'rows', rows: [['Leave', 'Casual leave · Fri 11/12/2026 · 1 day'], ['Balance', '3 casual days now · 2 after this'], ['Team that day', 'Nobody else in Customer service is off'], ['Why', 'Family event in Zaria']] },
+      { t: 'rows', rows: [['Leave', 'Casual leave · Fri 11/12/2026 · 1 day'], ['Balance', '3 casual days now · 2 after this'], ['Team that day', 'No one else in Customer service is off'], ['Reason', 'Family event in Zaria']] },
     ],
     minute: { label: 'Minute', value: '' },
     reject: { title: 'Reject Musa’s leave', text: 'Musa will see your reason. His balance stays at 3 casual days.', label: 'Reason', value: '', required: true, button: 'Reject leave' },
-    approvedToast: 'Leave approved. Musa Danjuma has been told.',
+    approvedToast: 'Leave approved. Musa Danjuma has been notified.',
     rejectedToast: 'Leave rejected. Musa Danjuma can see your reason.',
   },
   {
@@ -113,7 +113,7 @@ export const APPROVALS: ApItem[] = [
       { t: 'rows', rows: [
         ['Day', 'Tue 24/11/2026 · shift 08:00 – 17:00, 15 minutes’ grace'],
         ['The app recorded', 'In 08:21 (late) · out 17:30 · from the app at the Kano branch'],
-        ['She asks for', 'Clock-in at 08:00 instead of 08:21'],
+        ['Requested change', 'Clock-in at 08:00 instead of 08:21'],
         ['Her note', 'The gate reader was down. I signed the paper register at 07:58. Zainab was at the desk. Photo of the register attached.'],
       ] },
       { t: 'checks', items: [
@@ -122,7 +122,7 @@ export const APPROVALS: ApItem[] = [
       ] },
     ],
     minute: { label: 'Minute', value: 'Reader was down that morning, register confirms 07:58.' },
-    reject: { title: 'Keep Halima’s time as 08:21', text: 'Halima will see your reason. The day stays late. Lateness doesn’t come off her pay.', label: 'Reason', value: 'The reader was working that morning and the register shows 08:19.', required: true, button: 'Keep 08:21' },
+    reject: { title: 'Keep Halima’s time as 08:21', text: 'Halima will see your reason. The day stays late. Lateness is not deducted from her pay.', label: 'Reason', value: 'The reader was working that morning and the register shows 08:19.', required: true, button: 'Keep 08:21' },
     approvedToast: 'Time corrected. Halima’s 24/11 now counts as on time.',
     rejectedToast: 'Kept 08:21. Halima Bello can see your reason.',
   },
@@ -133,17 +133,17 @@ export const APPROVALS: ApItem[] = [
       { t: 'rows', rows: [
         ['Day', 'Thu 03/12/2026 · shift 08:00 – 17:00'],
         ['Clocked', 'In 07:52 · out 19:10 (app, at the Kano branch)'],
-        ['Asking for', '2 h 10 min at 1.5× · about ₦5,724.00'],
-        ['Why', 'Month-end customer calls backlog.'],
+        ['Requested', '2 h 10 min at 1.5× · about ₦5,724.00'],
+        ['Reason', 'Month-end customer calls backlog.'],
       ] },
       { t: 'checks', items: [
-        { ok: true, title: 'Clock-out matches the hours asked for' },
+        { ok: true, title: 'Clock-out matches the hours requested' },
         { ok: true, title: 'First overtime this month · limit 40 hours' },
       ] },
     ],
-    minute: { label: 'Minute', value: 'Thanks for clearing the month-end backlog.' },
+    minute: { label: 'Minute', value: 'Thank you for clearing the month-end backlog.' },
     // Copy audit #16: formal policy wording
-    reject: { title: 'Reject Halima’s overtime', text: 'Halima will see your reason. The 2 h 10 min stay on her timesheet but aren’t paid.', label: 'Reason', value: 'Overtime must be approved by your manager before the shift.', required: true, button: 'Reject overtime' },
+    reject: { title: 'Reject Halima’s overtime', text: 'Halima will see your reason. The 2 h 10 min stay on her timesheet but are not paid.', label: 'Reason', value: 'Overtime must be approved by your manager before the shift.', required: true, button: 'Reject overtime' },
     approvedToast: 'Overtime approved. It goes into the December pay run.',
     rejectedToast: 'Overtime rejected. Halima Bello can see your reason.',
   },
@@ -156,12 +156,12 @@ export const APPROVALS: ApItem[] = [
       { t: 'checks', items: [
         { ok: true, title: 'Repayment is 16% of her pay', sub: 'Limit 30%' },
         { ok: true, title: 'All deductions within one-third', sub: '₦70,000.00 of ₦103,333.33' },
-        { ok: true, title: 'No other loan running', sub: 'Last loan paid off 30/06/2025' },
-        { ok: false, title: 'Her ₦2,400,000.00 car loan is also waiting for you', sub: 'Approving both would take deductions to ₦136,666.67, over the ₦103,333.33 limit' },
+        { ok: true, title: 'No other active loan', sub: 'Last loan fully repaid 30/06/2025' },
+        { ok: false, title: 'Her ₦2,400,000.00 car loan is also awaiting your action', sub: 'Approving both would take deductions to ₦136,666.67, over the ₦103,333.33 limit' },
       ] },
       { t: 'alert', tone: 'info', text: 'After you, it goes to Funke Adeyemi (HR) and then Adebayo Okafor (MD).' },
     ],
-    reject: { title: 'Reject Halima’s loan', text: 'Halima will see your reason. Nothing is taken from her pay.', label: 'Reason', value: 'Please see me first. A smaller loan of ₦300,000.00 may cover the rent; ask again with that.', required: true, button: 'Reject loan' },
+    reject: { title: 'Reject Halima’s loan', text: 'Halima will see your reason. Nothing is taken from her pay.', label: 'Reason', value: 'Please see me first. A smaller loan of ₦300,000.00 may cover the rent; please resubmit for that amount.', required: true, button: 'Reject loan' },
     approvedToast: 'Loan approved. It goes to Funke Adeyemi (HR) next.',
     rejectedToast: 'Loan rejected. Halima Bello can see your reason.',
   },
@@ -175,11 +175,11 @@ export const APPROVALS: ApItem[] = [
         { ok: true, title: 'Repayment is 22% of her pay', sub: 'Limit 30% (₦93,000.00)' },
         { ok: true, title: 'All deductions within one-third', sub: '₦86,666.67 of ₦103,333.33, with her ₦20,000.00 cooperative savings' },
         { ok: true, title: 'Guarantor accepted', sub: 'Zainab Ibrahim, customer service supervisor, accepted on 03/12' },
-        { ok: false, title: 'Her ₦600,000.00 staff loan is also waiting for you', sub: 'Approving both would take deductions to ₦136,666.67, over the ₦103,333.33 limit' },
+        { ok: false, title: 'Her ₦600,000.00 staff loan is also awaiting your action', sub: 'Approving both would take deductions to ₦136,666.67, over the ₦103,333.33 limit' },
       ] },
       { t: 'alert', tone: 'info', text: 'After you, it goes to Funke Adeyemi (HR) and then Adebayo Okafor (MD).' },
     ],
-    reject: { title: 'Reject Halima’s car loan', text: 'Halima will see your reason. Her staff loan request isn’t affected.', label: 'Reason', value: 'Please choose the staff loan or the car loan. Together they go over the one-third limit.', required: true, button: 'Reject loan' },
+    reject: { title: 'Reject Halima’s car loan', text: 'Halima will see your reason. Her staff loan request is not affected.', label: 'Reason', value: 'Please choose the staff loan or the car loan. Together they go over the one-third limit.', required: true, button: 'Reject loan' },
     approvedToast: 'Car loan approved. It goes to Funke Adeyemi (HR) next.',
     rejectedToast: 'Car loan rejected. Halima Bello can see your reason.',
   },
@@ -190,7 +190,7 @@ export const APPROVALS: ApItem[] = [
       { t: 'rows', rows: [
         ['Course', 'CRM admin · online on McTechy'],
         ['When', 'February 2027 · 4 weeks, 2 hours a week'],
-        ['Why', 'So I can train the Lagos customer desk on the CRM after their move.'],
+        ['Reason', 'So I can train the Lagos customer desk on the CRM after their move.'],
         ['After you', 'HR books her place and adds it to her record'],
       ] },
       { t: 'checks', items: [
@@ -198,9 +198,9 @@ export const APPROVALS: ApItem[] = [
         { ok: true, title: 'Counts as Industrial Training Fund (ITF) evidence', sub: 'Attendance and the certificate are saved automatically.' },
       ] },
     ],
-    minute: { label: 'Minute', value: 'Good idea. Go ahead.' },
+    minute: { label: 'Minute', value: 'Approved. Please proceed.' },
     // Copy audit #17: formal decision note
-    reject: { title: 'Reject Halima’s training request', text: 'Halima will see your reason and can ask for another month.', label: 'Reason', value: 'CRM admin training will be scheduled for March, after the year-end close.', required: true, button: 'Reject request' },
+    reject: { title: 'Reject Halima’s training request', text: 'Halima will see your reason and may request another month.', label: 'Reason', value: 'CRM admin training will be scheduled for March, after the year-end close.', required: true, button: 'Reject request' },
     approvedToast: 'Training approved. HR will book Halima’s place.',
     rejectedToast: 'Training request rejected. Halima Bello can see your reason.',
   },
@@ -218,9 +218,9 @@ export const APPROVALS: ApItem[] = [
     line: 'Maternity · 04/01 – 23/04/2027 · 16 weeks', date: '01/12', topTitle: 'Maternity leave',
     blocks: [
       { t: 'rows', rows: [['Leave', 'Maternity leave · 04/01/2027 – 23/04/2027 · 16 weeks'], ['Back at work', 'Mon 26/04/2027'], ['Pay', 'Full pay for 16 weeks (McGeorge policy)'], ['Sent', '01/12/2026, 10:20'], ['Medical certificate', 'Attached · only HR can open it']] },
-      { t: 'alert', tone: 'info', text: 'After you approve, Funke Adeyemi (HR) records it and tells payroll.' },
+      { t: 'alert', tone: 'info', text: 'After you approve, Funke Adeyemi (HR) records it and notifies payroll.' },
     ],
-    approve: { title: 'Approve Aisha’s maternity leave', text: 'Funke Adeyemi (HR) records it and tells payroll. Aisha will be told.', label: 'Minute (optional · Aisha sees this)', value: AISHA_MINUTE, button: 'Approve' },
+    approve: { title: 'Approve Aisha’s maternity leave', text: 'Funke Adeyemi (HR) records it and notifies payroll. Aisha will be notified.', label: 'Minute (optional · Aisha sees this)', value: AISHA_MINUTE, button: 'Approve' },
     approvedToast: 'Maternity leave approved. Funke Adeyemi (HR) records it next.',
     rejectedToast: '',
   },
@@ -230,13 +230,13 @@ export const APPROVALS: ApItem[] = [
     home: { req: 'Leave · 3 days', reqSub: '21/12 – 23/12/2026', mobileTitle: 'Leave · Chiamaka Okeke', mobileSub: '3 days · 21/12 – 23/12', waiting: '2 days', waitingShort: '2 days' },
     blocks: [
       { t: 'leaveHead', kind: 'Annual leave', dates: '21/12/2026 – 23/12/2026', sub: '3 working days · back Thu 24/12/2026', now: '9 days', after: '6 days' },
-      { t: 'alert', tone: 'warning', title: '9 of 61 Lagos staff would be off', text: 'McGeorge asks for at least 50 in Lagos before Christmas. Bisi Alade is covering Chiamaka and is at work all those days.' },
+      { t: 'alert', tone: 'warning', title: '9 of 61 Lagos staff would be off', text: 'McGeorge requires at least 50 in Lagos before Christmas. Bisi Alade is covering Chiamaka and is at work all those days.' },
       { t: 'note', title: 'Her 2026 leave', text: '20 days earned · 11 taken · 9 left. Up to 5 unused days carry into 2027.' },
-      { t: 'rows', rows: [['Covering', 'Bisi Alade'], ['Phone while away', '+234 802 610 4482'], ['Asked', '02/12, 09:15']] },
+      { t: 'rows', rows: [['Covering', 'Bisi Alade'], ['Phone while away', '+234 802 610 4482'], ['Requested', '02/12, 09:15']] },
     ],
-    approve: { title: 'Approve Chiamaka’s leave', text: 'Chiamaka and Bisi will be told. HR gets a copy and the team calendar updates.', label: 'Minute', value: '', placeholder: 'e.g. Approved. Please hand over your accounts to Bisi.', button: 'Approve leave' },
+    approve: { title: 'Approve Chiamaka’s leave', text: 'Chiamaka and Bisi will be notified. HR receives a copy and the team calendar updates.', label: 'Minute', value: '', placeholder: 'e.g. Approved. Please hand over your accounts to Bisi.', button: 'Approve leave' },
     reject: { title: 'Reject Chiamaka’s leave', text: 'Chiamaka will see your reason. Her balance stays at 9 days.', label: 'Reason', value: '', required: true, button: 'Reject leave' },
-    approvedToast: 'Leave approved. Chiamaka Okeke has been told, and the days are on the team calendar.',
+    approvedToast: 'Leave approved. Chiamaka Okeke has been notified, and the days are on the team calendar.',
     rejectedToast: 'Leave rejected. Chiamaka Okeke can see your reason.',
     after: '/hod',
   },
@@ -252,9 +252,9 @@ export const APPROVALS: ApItem[] = [
         { ok: true, title: 'He was away on those days', sub: 'Recorded at a customer site, Abuja, 01–02/12' },
       ] },
     ],
-    minute: { label: 'Minute', value: 'Approved. Thanks for the receipts.' },
-    reject: { title: 'Reject Kunle’s claim', text: 'Kunle will see your reason. Nothing is paid.', label: 'Reason', value: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', required: true, button: 'Reject claim' },
-    approvedToast: 'Expense approved. It goes to Finance next, as it’s over ₦100,000.00.',
+    minute: { label: 'Minute', value: 'Approved. Receipts verified.' },
+    reject: { title: 'Reject Kunle’s claim', text: 'Kunle will see your reason. Nothing is paid.', label: 'Reason', value: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.', required: true, button: 'Reject claim' },
+    approvedToast: 'Expense approved. It goes to Finance next, as it is over ₦100,000.00.',
     rejectedToast: 'Expense rejected. Kunle Adebisi can see your reason.',
     after: '/hod',
   },
@@ -266,16 +266,16 @@ export const APPROVALS: ApItem[] = [
       { t: 'rows', rows: [
         ['Day', 'Thu 03/12/2026 · shift 08:00 – 17:00'],
         ['Clocked', 'In 07:58 · out 19:02 (app, at Kantin Kwari market)'],
-        ['Asking for', '2 hours at 1.5× · about ₦5,288.00'],
-        ['Why', 'Year-end stock count with Dangote distributors.'],
+        ['Requested', '2 hours at 1.5× · about ₦5,288.00'],
+        ['Reason', 'Year-end stock count with Dangote distributors.'],
       ] },
       { t: 'checks', items: [
-        { ok: true, title: 'Clock-out matches the hours asked for' },
+        { ok: true, title: 'Clock-out matches the hours requested' },
         { ok: true, title: 'Second overtime this month · 4 of 40 hours used' },
       ] },
     ],
     minute: { label: 'Minute', value: '' },
-    reject: { title: 'Reject Yusuf’s overtime', text: 'Yusuf will see your reason. The 2 hours stay on his timesheet but aren’t paid.', label: 'Reason', value: '', required: true, button: 'Reject overtime' },
+    reject: { title: 'Reject Yusuf’s overtime', text: 'Yusuf will see your reason. The 2 hours stay on his timesheet but are not paid.', label: 'Reason', value: '', required: true, button: 'Reject overtime' },
     approvedToast: 'Overtime approved. It goes into the December pay run.',
     rejectedToast: 'Overtime rejected. Yusuf Garba can see your reason.',
     after: '/hod',
@@ -285,9 +285,9 @@ export const APPROVALS: ApItem[] = [
     line: 'Resignation · last day Thu 31/12', date: '01/12', topTitle: 'Resignation',
     home: { req: 'Resignation · Tunde Bakare', reqSub: 'Last working day 31/12/2026', mobileTitle: 'Resignation · Tunde Bakare', mobileSub: 'Last working day 31/12/2026', waiting: '3 days', waitingShort: '3 days' },
     blocks: [],
-    minute: { label: 'Minute', value: 'Thank you, Tunde. Let’s plan the Kano handover this week.' },
+    minute: { label: 'Minute', value: 'Thank you, Tunde. Please let us plan the Kano handover this week.' },
     approveLabel: 'Accept resignation',
-    approvedToast: 'Resignation accepted. Tunde’s clearance has started and HR is told.',
+    approvedToast: 'Resignation accepted. Tunde’s clearance has started and HR is notified.',
     rejectedToast: '',
     after: '/hod',
   },
@@ -388,13 +388,13 @@ export const STATUS_TONE: Record<string, string> = { Active: 'success', 'On prob
 
 /** D1 · 79 Team member: Kunle in full; others built from the same pattern. */
 export const MEMBER_DETAIL: Record<string, { manager: string; grade: string; email: string; phone: string; leave: string; time: string; expenses: string; appraisal: string; plan?: boolean }> = {
-  kunle: { manager: 'Bisi Alade, Sales supervisor', grade: 'Grade 5', email: 'kunle.adebisi@mcgeorgeconsulting.com', phone: '+234 803 412 7781', leave: '6 days of annual leave left · casual leave on 11/12 approved', time: 'On time 18 of 20 days · late twice', expenses: '1 waiting for you · ₦120,000.00 hotel', appraisal: 'Self-review sent 30/11 · your review due 18/12', plan: true },
+  kunle: { manager: 'Bisi Alade, Sales supervisor', grade: 'Grade 5', email: 'kunle.adebisi@mcgeorgeconsulting.com', phone: '+234 803 412 7781', leave: '6 days of annual leave left · casual leave on 11/12 approved', time: 'On time 18 of 20 days · late twice', expenses: '1 awaiting your action · ₦120,000.00 hotel', appraisal: 'Self-review sent 30/11 · your review due 18/12', plan: true },
 }
 
 /* ---------------- Team leave (D1 · 06 / D1 · 82) ---------------- */
 export const TEAM_LEAVE = [
-  { who: 'Yusuf Garba', role: 'Sales officer · Kano', kind: 'Annual leave', dates: '03/12 – 09/12/2026', days: '5', daysLong: '5 days', branch: 'Kano', status: 'Off now', tone: 'info', when: 'upcoming' },
-  { who: 'Chiamaka Okeke', role: 'Sales officer · Lagos', kind: 'Annual leave', dates: '21/12 – 23/12/2026', days: '3', daysLong: '3 days', branch: 'Lagos', status: 'Waiting for you', tone: 'warning', when: 'waiting', to: '/hod/approvals/lv-chiamaka' },
+  { who: 'Yusuf Garba', role: 'Sales officer · Kano', kind: 'Annual leave', dates: '03/12 – 09/12/2026', days: '5', daysLong: '5 days', branch: 'Kano', status: 'Currently on leave', tone: 'info', when: 'upcoming' },
+  { who: 'Chiamaka Okeke', role: 'Sales officer · Lagos', kind: 'Annual leave', dates: '21/12 – 23/12/2026', days: '3', daysLong: '3 days', branch: 'Lagos', status: 'Awaiting your action', tone: 'warning', when: 'waiting', to: '/hod/approvals/lv-chiamaka' },
   { who: 'Bisi Alade', role: 'Sales supervisor · Lagos', kind: 'Annual leave', dates: '14/12 – 18/12/2026', days: '5', daysLong: '5 days', branch: 'Lagos', status: 'Approved', tone: 'success', when: 'upcoming' },
   { who: 'Kunle Adebisi', role: 'Sales officer · Lagos', kind: 'Casual leave', dates: '11/12/2026', days: '1', daysLong: '1 day', branch: 'Lagos', status: 'Approved', tone: 'success', when: 'upcoming' },
   { who: 'Aisha Lawal', role: 'Sales officer · Kano', kind: 'Maternity leave', dates: '04/01 – 23/04/2027', days: '16 weeks', daysLong: '16 weeks', branch: 'Kano', status: 'Approved', tone: 'success', when: 'upcoming' },
@@ -404,10 +404,10 @@ export const TEAM_LEAVE_TAKEN = [
   { who: 'Tunde Bakare', role: 'Sales officer · Kano', kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '14', daysLong: '14 days', branch: 'Kano', status: 'Taken', tone: '', when: 'taken' },
 ]
 export const LEAVE_CALENDAR = [
-  { when: 'Thu 03/12 – Wed 09/12', what: 'Yusuf Garba · annual leave · Kano', status: 'Off now', tone: 'info' },
+  { when: 'Thu 03/12 – Wed 09/12', what: 'Yusuf Garba · annual leave · Kano', status: 'Currently on leave', tone: 'info' },
   { when: 'Fri 11/12', what: 'Kunle Adebisi · casual leave · Lagos', status: 'Approved', tone: 'success' },
   { when: 'Mon 14/12 – Fri 18/12', what: 'Bisi Alade · annual leave · Lagos', status: 'Approved', tone: 'success' },
-  { when: 'Mon 21/12 – Wed 23/12', what: 'Chiamaka Okeke · annual leave · Lagos', status: 'Waiting for you', tone: 'warning', to: '/hod/approvals/lv-chiamaka' },
+  { when: 'Mon 21/12 – Wed 23/12', what: 'Chiamaka Okeke · annual leave · Lagos', status: 'Awaiting your action', tone: 'warning', to: '/hod/approvals/lv-chiamaka' },
   { when: 'Fri 25/12', what: 'Christmas Day · public holiday', status: 'Holiday', tone: 'neutral' },
   { when: 'Mon 28/12', what: 'Boxing Day · public holiday', status: 'Holiday', tone: 'neutral' },
   { when: 'Fri 01/01/2027', what: 'New Year’s Day · public holiday', status: 'Holiday', tone: 'neutral' },
@@ -423,15 +423,15 @@ export const ATTENDANCE = [
   { who: 'Emeka Nnaji', initials: 'EN', branch: 'Lagos HQ', time: '09:05', what: 'Recorded by you · phone had no data', status: 'Recorded by manager', tone: 'info', kind: 'manual' },
 ]
 export const OVERTIME_CLAIMS = [
-  { who: 'Yusuf Garba', initials: 'YG', branch: 'Kano', time: '19:02', what: '2 hours on Thu 03/12 · waiting for you', status: 'Waiting for you', tone: 'warning', kind: 'ot', to: '/hod/approvals/ot-yusuf' },
+  { who: 'Yusuf Garba', initials: 'YG', branch: 'Kano', time: '19:02', what: '2 hours on Thu 03/12 · awaiting your action', status: 'Awaiting your action', tone: 'warning', kind: 'ot', to: '/hod/approvals/ot-yusuf' },
 ]
 
 /* ---------------- Hiring (D1 · 08, D3) ---------------- */
 export const POSITIONS = [
   { value: 'so5', label: 'Sales officer · Grade 4', sub: '2 vacant places in Kano', branch: 'Kano', approved: 14, filled: 12, vacant: 2, budget: '₦3,360,000.00', left: '₦6,900,000.00', pay: '₦200,000.00 – ₦280,000.00 a month', grade: 'Grade 4', role: 'Sales officers' },
   { value: 'se6', label: 'Sales executive · Grade 6', sub: '1 vacant place at Lagos HQ', branch: 'Lagos HQ', approved: 8, filled: 7, vacant: 1, budget: '₦3,240,000.00', left: '₦6,900,000.00', pay: '₦220,000.00 – ₦270,000.00 a month', grade: 'Grade 6', role: 'Sales executives' },
-  { value: 'sso7', label: 'Senior sales officer · Grade 7', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 4, filled: 4, vacant: 0, budget: '₦3,600,000.00', left: '₦1,350,000.00', pay: '₦260,000.00 – ₦300,000.00 a month', grade: 'Grade 7', role: 'Senior sales officers', over: '₦2,250,000.00' },
-  { value: 'ss8', label: 'Sales supervisor · Grade 6', sub: 'No vacant place · ask HR to add one', branch: 'Lagos HQ', approved: 3, filled: 3, vacant: 0, budget: '₦5,400,000.00', left: '₦1,350,000.00', pay: '₦380,000.00 – ₦450,000.00 a month', grade: 'Grade 6', role: 'Sales supervisors', over: '₦4,050,000.00' },
+  { value: 'sso7', label: 'Senior sales officer · Grade 7', sub: 'No vacant place · contact HR to add one', branch: 'Lagos HQ', approved: 4, filled: 4, vacant: 0, budget: '₦3,600,000.00', left: '₦1,350,000.00', pay: '₦260,000.00 – ₦300,000.00 a month', grade: 'Grade 7', role: 'Senior sales officers', over: '₦2,250,000.00' },
+  { value: 'ss8', label: 'Sales supervisor · Grade 6', sub: 'No vacant place · contact HR to add one', branch: 'Lagos HQ', approved: 3, filled: 3, vacant: 0, budget: '₦5,400,000.00', left: '₦1,350,000.00', pay: '₦380,000.00 – ₦450,000.00 a month', grade: 'Grade 6', role: 'Sales supervisors', over: '₦4,050,000.00' },
 ]
 export const REASONS = [
   { value: 'tunde', label: 'Replacing Tunde Bakare (leaving)', sub: 'Leaves 31/12/2026 · his place opens then' },
@@ -521,15 +521,15 @@ export const OLD_HOD_MEMOS: Record<string, { body: string }> = {
 /* ---------------- Notifications (D1 · 55) ---------------- */
 export const HOD_NOTES = {
   bala: [
-    { id: 'hb1', icon: 'Stamp', title: 'Leave request waiting on you', sub: 'Fatima Bako · Annual · 14/12 – 18/12 · 5 days', time: '2 min ago', unread: true, to: '/hod/approvals/lv-fatima', ap: 'lv-fatima' },
+    { id: 'hb1', icon: 'Stamp', title: 'Leave request awaiting your action', sub: 'Fatima Bako · Annual · 14/12 – 18/12 · 5 days', time: '2 min ago', unread: true, to: '/hod/approvals/lv-fatima', ap: 'lv-fatima' },
     { id: 'hb2', icon: 'ChatText', title: 'Zainab Ibrahim sent you a memo', sub: '“Temporary staff for December” · ₦195,000.00', time: '1 h ago', unread: true, to: '/hod/approvals/memo-087', ap: 'memo-087' },
-    { id: 'hb3', icon: 'PaperPlaneTilt', title: 'Overtime waiting on you', sub: 'Halima Bello · 2 h 10 min on 03/12 · month-end calls', time: '3 h ago', unread: true, to: '/hod/approvals/ot-halima', ap: 'ot-halima' },
+    { id: 'hb3', icon: 'PaperPlaneTilt', title: 'Overtime awaiting your action', sub: 'Halima Bello · 2 h 10 min on 03/12 · month-end calls', time: '3 h ago', unread: true, to: '/hod/approvals/ot-halima', ap: 'ot-halima' },
     { id: 'hb4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My Space to see it', time: '25/11/2026', to: '@myspace' },
     { id: 'hb5', icon: 'Warning', title: 'Fatima Bako was late 3 times this month', sub: 'Attendance · Kano customer desk', time: '24/11/2026', to: '/hod/attendance' },
   ],
   ngozi: [
     { id: 'hn0', icon: 'Stamp', title: 'Tunde Bakare has resigned', sub: 'Last working day 31/12/2026 · accept it', time: '01/12/2026', unread: true, to: '/hod/approvals/rs-tunde', ap: 'rs-tunde' },
-    { id: 'hn1', icon: 'Stamp', title: 'Expense claim waiting on you', sub: 'Kunle Adebisi · ₦120,000.00 hotel in Abuja', time: '1 day ago', unread: true, to: '/hod/approvals/ex-kunle', ap: 'ex-kunle' },
+    { id: 'hn1', icon: 'Stamp', title: 'Expense claim awaiting your action', sub: 'Kunle Adebisi · ₦120,000.00 hotel in Abuja', time: '1 day ago', unread: true, to: '/hod/approvals/ex-kunle', ap: 'ex-kunle' },
     { id: 'hn2', icon: 'Star', title: 'Peace Uche’s probation ends 18/12', sub: 'Send your probation review to HR', time: '03/12/2026', unread: true, to: '/hod/probation' },
     { id: 'hn3', icon: 'FileText', title: 'HR memo: Appraisal outcomes 2026: Sales', sub: 'Please confirm by 11/12/2026', time: '02/12/2026', to: '/hod/memos/appraisal-outcomes' },
     { id: 'hn4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Switch to My Space to see it', time: '25/11/2026', to: '@myspace' },

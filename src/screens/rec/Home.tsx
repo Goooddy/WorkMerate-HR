@@ -25,10 +25,10 @@ export function useWaiting(): Item[] {
   if (d >= 9 && !r.get('chk:khadija:ref')) out.push({ key: 'ref', title: 'Record Khadija Umar’s reference', sub: 'Nigerian Bottling Company replied 08/12', age: '1 day', to: '/rec/candidates/khadija' })
   for (const who of ['khadija', 'joy'] as const) if (r.move(who).st === 'asked') out.push({ key: who, title: `${MOVES[who].name} asked to move her interview`, sub: r.move(who).short, age: 'Today', to: `/rec/interviews/${who}` })
   if (r.invited && !r.hire && (r.get<number>('scoresIn') ?? 0) >= 15) out.push({ key: 'hire', title: 'Send the hire choice to Ngozi', sub: 'Sales officer · Kano · after the panel scores are in', age: 'Today', to: '/rec/interviews/scorecards' })
-  if (r.hireDec?.status === 'changes') out.push({ key: 'hire2', title: 'Ngozi asked for changes to the hire choice', sub: r.hireDec.text ?? '', age: 'Today', to: '/rec/interviews/hire/sent' })
+  if (r.hireDec?.status === 'changes') out.push({ key: 'hire2', title: 'Ngozi requested changes to the hire choice', sub: r.hireDec.text ?? '', age: 'Today', to: '/rec/interviews/hire/sent' })
   const k = r.offer('khadija')
   if (r.hireDec?.status === 'agreed' && !k) out.push({ key: 'offer', title: 'Make Khadija Umar’s offer', sub: 'Hire choice agreed by Ngozi Eze on 09/12', age: 'Today', to: '/rec/offers/khadija/new' })
-  if (k && (k.stage === 'back-ngozi' || k.stage === 'back-funke')) out.push({ key: 'back', title: 'Change Khadija Umar’s offer', sub: `Sent back by ${k.stage === 'back-ngozi' ? 'Ngozi Eze' : 'Funke Adeyemi (HR)'}`, age: 'Today', to: '/rec/offers/khadija' })
+  if (k && (k.stage === 'back-ngozi' || k.stage === 'back-funke')) out.push({ key: 'back', title: 'Change Khadija Umar’s offer', sub: `Returned by ${k.stage === 'back-ngozi' ? 'Ngozi Eze' : 'Funke Adeyemi (HR)'}`, age: 'Today', to: '/rec/offers/khadija' })
   if (k?.stage === 'accepted' && !r.get('onb:khadija')) out.push({ key: 'onb', title: 'Start Khadija Umar’s onboarding', sub: 'She accepted on 11/12/2026 at 08:45', age: 'Today', to: '/rec/onboarding/khadija' })
   return out
 }
@@ -51,11 +51,11 @@ export function RecHome() {
           {r.locked && <Alert tone="info" icon={<LockIcon />} title="Recruitment is on the Growth plan">Jobs, the careers page and the pipeline are locked on Essentials. Requisitions still work.</Alert>}
           <div className="kpi-grid two">
             <Kpi label="Interviews" value={<span className="num">{r.interviewCount}</span>} icon={<UserFocusIcon />} />
-            <Kpi label="Waiting on you" value={<span className="num">{waiting.length}</span>} icon={<TrayIcon />} />
+            <Kpi label="Awaiting your action" value={<span className="num">{waiting.length}</span>} icon={<TrayIcon />} />
           </div>
           <section className="stack gsm">
-            <h2 className="label c2">Waiting on you</h2>
-            {waiting.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+            <h2 className="label c2">Awaiting your action</h2>
+            {waiting.length === 0 ? <div className="card"><p className="body c2">No items are awaiting your action.</p></div> : (
               <div className="list">
                 {waiting.map((w) => <Row key={w.key} title={w.title} sub={<span className="num">{w.sub}</span>} end={<Badge tone="warning">{w.age}</Badge>} to={w.to} />)}
               </div>
@@ -71,7 +71,7 @@ export function RecHome() {
           <section className="stack gsm">
             <h2 className="label c2">Coming up</h2>
             <div className="list">
-              <Row lead={<FilePlusIcon />} leadPlain title="Sales supervisor · Lagos HQ" sub={<span className="num">Requisition with the MD since 02/12 · can’t be posted yet</span>} to="/rec/requisitions/supervisor" />
+              <Row lead={<FilePlusIcon />} leadPlain title="Sales supervisor · Lagos HQ" sub={<span className="num">Requisition with the MD since 02/12 · cannot be posted yet</span>} to="/rec/requisitions/supervisor" />
               <Row lead={<BookmarkSimpleIcon />} leadPlain title="Talent Pool" sub="2 people’s consent ends in February 2027" to="/rec/talent-pool" />
             </div>
           </section>
@@ -105,7 +105,7 @@ export function RecMe() {
       <section className="stack gsm">
         <h2 className="label c2">App</h2>
         <div className="list">
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="View only your own records" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" sub="App, email and SMS" to="/me/notifications" />
           <Row lead={<GearIcon />} title="Your Settings" sub="Appearance, password and devices" to="/me/settings" />
           <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
@@ -131,9 +131,9 @@ export function RecMySpaceHome() {
       {loading ? <Skeleton lines={3} kpis={3} /> : (
         <>
           <div className="kpi-grid">
-            <Kpi label="Leave balance" value={<span className="num">{REC_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
-            <Kpi label="Last net pay" value={<span className="num">{REC_MY.pay}</span>} meta={REC_MY.paid} icon={<MoneyIcon />} link="See payslips" to="/payslips" />
-            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing waiting'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+            <Kpi label="Leave balance" value={<span className="num">{REC_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
+            <Kpi label="Last net pay" value={<span className="num">{REC_MY.pay}</span>} meta={REC_MY.paid} icon={<MoneyIcon />} link="View payslips" to="/payslips" />
+            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'No pending items'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">
             <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Funke Adeyemi (HR manager)" onClick={() => nav('/leave/new')} />
@@ -149,7 +149,7 @@ export function RecMySpaceHome() {
 export function RecMemos() {
   return (
     <Page title="Internal Memos" width="narrow" boxed>
-      <Alert tone="info" title="Not designed yet">Memos for the recruiter aren’t in the designs yet. Requisitions reach you as memos once the MD approves them; you’ll find those under Requisitions.</Alert>
+      <Alert tone="info" title="Not designed yet">Memos for the recruiter are not in the designs yet. Requisitions reach you as memos once the MD approves them; you will find those under Requisitions.</Alert>
       <Btn to="/rec/requisitions">Open Requisitions</Btn>
     </Page>
   )

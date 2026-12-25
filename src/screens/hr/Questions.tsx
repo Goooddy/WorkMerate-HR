@@ -36,7 +36,7 @@ export function CircQuestionPage() {
         ['Sent', <span className="num">{c.sent}</span>],
         ['Her question', c.q],
       ]} />
-      <Alert tone="info">She hasn’t confirmed the circular yet. Her manager, Bala Usman, is copied on your reply.</Alert>
+      <Alert tone="info">She has not confirmed the circular yet. Her manager, Bala Usman, is copied on your reply.</Alert>
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}><Btn onClick={() => nav(`${P}/circular/question/reply`)}>Reply</Btn></div>}
     </Page>
   )
@@ -64,7 +64,7 @@ export function CircReplyPage() {
     <Page title="Reply" dTitle="Reply to Halima Bello" back={`${P}/circular/question`} backLabel="Halima Bello’s question" width="form" bar={mobile ? btn : undefined}>
       <section className="card pad-xl stack gmd">
         <Details variant="stacked" rows={[['To', 'Halima Bello'], ['Copied', 'Bala Usman, Head of Operations'], ['Her question', c.q]]} />
-        <Field label="Your reply" required multiline maxLength={400} count value={text} onChange={setText} error={tried && !text.trim() ? 'Write your reply.' : undefined} />
+        <Field label="Your reply" required multiline maxLength={400} count value={text} onChange={setText} error={tried && !text.trim() ? 'Enter your reply.' : undefined} />
         <p className="small c2">It goes to her memos and is filed with the circular.</p>
         {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
       </section>
@@ -76,7 +76,7 @@ export function CircReplyPage() {
 function CircReplySent() {
   return (
     <Page title="Reply sent" back={`${P}?tab=circulars`} backLabel="Circulars" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Reply sent to Halima">It’s in her memos. Bala Usman is copied. She can now confirm the circular.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Reply sent to Halima">It is in her memos. Bala Usman is copied. She can now confirm the circular.</ResultHead>
       <Details variant="stacked-boxed" rows={[['To', 'Halima Bello'], ['Copied', 'Bala Usman (Head of Operations)'], ['Sent', <span className="num">04/12/2026, 16:05</span>], ['About', 'Circular MCG/ADM/2026/208']]} />
       <Btn block to={`${P}?tab=circulars`}>Back to Circulars</Btn>
     </Page>
@@ -84,8 +84,8 @@ function CircReplySent() {
 }
 
 /* ---------------- Aminat Yusuf's grievance (H18 · 04 – 06) ---------------- */
-export const AMINAT_WORDS = 'I’ve covered the walk-in desk and the phone line on my own since October. I can’t take my breaks and I’m often still there after closing.'
-const AMINAT_REPLY = 'Thank you for raising this. Two temporary staff join the Kano desk on 14/12 for December. I’ll meet you and Bala Usman on 08/12 at 11:00, by video, to agree who covers the phone line from January.'
+export const AMINAT_WORDS = 'I have covered the walk-in desk and the phone line on my own since October. I cannot take my breaks and I am often still there after closing.'
+const AMINAT_REPLY = 'Thank you for raising this. Two temporary staff join the Kano desk on 14/12 for December. I will meet you and Bala Usman on 08/12 at 11:00, by video, to agree who covers the phone line from January.'
 interface Griev { text: string; bala: boolean }
 
 /* H18 · 04 */
@@ -100,7 +100,7 @@ export function GrievancePage() {
     <Page title="Grievance" dTitle="Aminat Yusuf · grievance" back={`${P}?tab=grievances`} backLabel="Grievances and reports" width="narrow" bar={mobile ? <Btn block onClick={go}>Reply</Btn> : undefined}>
       <Details variant="stacked-boxed" rows={[
         ['From', 'Aminat Yusuf · Customer service · Operations, Kano'],
-        ['What', 'Grievance · workload'],
+        ['Description', 'Grievance · workload'],
         ['Sent', <span className="num">27/11/2026, 18:10</span>],
         ['In her words', AMINAT_WORDS],
         ['Her manager', 'Bala Usman · not copied; she asked HR first'],
@@ -131,7 +131,7 @@ export function GrievanceReplyPage() {
     <Page title="Reply" dTitle="Reply to Aminat Yusuf" back={`${P}/grievance/aminat`} backLabel="Aminat Yusuf · grievance" width="form" bar={mobile ? btn : undefined}>
       <section className="card pad-xl stack gmd">
         <Details variant="stacked" rows={[['To', 'Aminat Yusuf'], ['About', <span className="num">Grievance · workload · 27/11/2026</span>]]} />
-        <Field label="Your reply (Aminat sees this)" required multiline maxLength={400} count value={text} onChange={setText} error={tried && !text.trim() ? 'Write your reply.' : undefined} />
+        <Field label="Your reply (Aminat sees this)" required multiline maxLength={400} count value={text} onChange={setText} error={tried && !text.trim() ? 'Enter your reply.' : undefined} />
         <Check checked={bala} onChange={setBala} sub="He needs to be at the meeting">Copy Bala Usman</Check>
         <p className="small c2">The grievance stays open until you close it after the meeting.</p>
         {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
@@ -144,7 +144,7 @@ export function GrievanceReplyPage() {
 function GrievanceSent({ g }: { g: Griev }) {
   return (
     <Page title="Reply sent" back={`${P}?tab=grievances`} backLabel="Grievances and reports" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Reply sent to Aminat">It’s in her memos and filed in her staff file.{g.bala ? ' Bala Usman is copied.' : ''} The grievance stays open.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Reply sent to Aminat">It is in her memos and filed in her staff file.{g.bala ? ' Bala Usman is copied.' : ''} The grievance stays open.</ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Sent', <span className="num">07/12/2026, 10:40</span>],
         ['Next', <span className="num">Meeting with Aminat and Bala Usman · 08/12/2026, 11:00 · video</span>],

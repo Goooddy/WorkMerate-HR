@@ -28,9 +28,9 @@ export function TenderSheets({ open, files, onClose, reason = TENDER.reason }: {
     md.put('tender', { status, text, at: TENDER.at, ...(files.length ? { files } : {}) } satisfies Tender)
     nav('/md/tender-packs/fct/done', { replace: true })
   }
-  if (open === 'approve') return <DecideSheet d={{ button: 'Approve', title: 'Send this pack?', text: `The link goes to ${TENDER.to} when you approve. You’ll see every time it’s opened.`, head: '', result: '', rows: [] }} onClose={onClose} onDone={() => done('approved')} />
-  const marked = files.length ? ` Marked as wrong: ${files.map((f) => f.title).join(', ')}.` : ''
-  return <DecideSheet danger d={{ button: 'Reject', title: 'Reject this pack', text: `Nothing is sent. Amaka Obi sees your reason${files.length ? ' and which files to fix' : ''}.${marked}`, label: 'Reason (needed)', required: true, value: reason, head: '', result: '', rows: [] }} onClose={onClose} onDone={(x) => done('rejected', x)} />
+  if (open === 'approve') return <DecideSheet d={{ button: 'Approve', title: 'Send this pack?', text: `The link goes to ${TENDER.to} when you approve. You will see every time it is opened.`, head: '', result: '', rows: [] }} onClose={onClose} onDone={() => done('approved')} />
+  const marked = files.length ? ` Marked as incorrect: ${files.map((f) => f.title).join(', ')}.` : ''
+  return <DecideSheet danger d={{ button: 'Reject', title: 'Reject this pack', text: `Nothing is sent. Amaka Obi sees your reason${files.length ? ' and which files to correct' : ''}.${marked}`, label: 'Reason (needed)', required: true, value: reason, head: '', result: '', rows: [] }} onClose={onClose} onDone={(x) => done('rejected', x)} />
 }
 
 export function MdTenderPreview() {
@@ -56,7 +56,7 @@ export function MdTenderPreview() {
   useEffect(() => { reader.current?.scrollTo(0, 0); if (mobile) window.scrollTo(0, 0); else document.querySelector('.tp-on')?.scrollIntoView({ block: 'nearest' }) }, [picked, mobile])
 
   if (md.get<Tender>('tender')) return <Navigate to="/md/tender-packs/fct/done" replace />
-  if (failed) return <Page title="Preview the pack" back="/md/tender-packs/fct" backLabel="Tender pack"><Alert tone="error" title="The pack couldn’t be opened">Check your connection and try again.</Alert></Page>
+  if (failed) return <Page title="Preview the pack" back="/md/tender-packs/fct" backLabel="Tender pack"><Alert tone="error" title="The pack could not be opened">Check your connection and try again.</Alert></Page>
   if (!pack) return <Page title="Preview the pack" back="/md/tender-packs/fct" backLabel="Tender pack"><Skeleton /></Page>
 
   const docs = pack.files.map((f) => f.doc as PdfDoc)
@@ -71,8 +71,8 @@ export function MdTenderPreview() {
   const approve = <Btn block={mobile} onClick={() => setAsk('approve')} disabled={!md.s.online || files.length > 0}>Approve</Btn>
   const reject = <Btn block={mobile} v="danger" onClick={() => setAsk('reject')} disabled={!md.s.online}>Reject</Btn>
   const getAll = <Btn v="secondary" block={mobile} icon={<DownloadSimpleIcon />} onClick={save}>Download all (ZIP)</Btn>
-  const markBtn = <Btn v="secondary" block={mobile} onClick={toggle}>{bad ? 'Remove the mark' : 'Mark as wrong'}</Btn>
-  const note = files.length > 0 && <Alert tone="warning" title={files.length === 1 ? '1 file marked as wrong' : `${files.length} files marked as wrong`}>Reject the pack so Amaka Obi can fix {files.length === 1 ? 'it' : 'them'}, or remove the {files.length === 1 ? 'mark' : 'marks'} to approve.</Alert>
+  const markBtn = <Btn v="secondary" block={mobile} onClick={toggle}>{bad ? 'Remove the mark' : 'Mark as incorrect'}</Btn>
+  const note = files.length > 0 && <Alert tone="warning" title={files.length === 1 ? '1 file marked as incorrect' : `${files.length} files marked as incorrect`}>Reject the pack so Amaka Obi can correct {files.length === 1 ? 'it' : 'them'}, or remove the {files.length === 1 ? 'mark' : 'marks'} to approve.</Alert>
   const sheet = ask && <TenderSheets open={ask} files={files} reason="" onClose={() => setAsk(null)} />
   const groups = [...new Set(pack.files.map((f) => f.path))]
   const list = groups.map((g) => (
@@ -100,11 +100,11 @@ export function MdTenderPreview() {
         <button type="button" className="icon-btn" aria-label="Previous file" disabled={i === 0} onClick={() => go(i - 1)}><CaretLeftIcon /></button>
         <button type="button" className="icon-btn" aria-label="Next file" disabled={i === docs.length - 1} onClick={() => go(i + 1)}><CaretRightIcon /></button>
       </div>
-      {bad && <Alert tone="error" title="You marked this file as wrong">Amaka Obi sees it when you reject the pack.</Alert>}
+      {bad && <Alert tone="error" title="You marked this file as incorrect">Amaka Obi sees it when you reject the pack.</Alert>}
       {paper}
     </Page>
   )
-  const sub = 'This is what FCT Water Board gets when you approve. The tender watermark is on every page.'
+  const sub = 'This is what FCT Water Board receives when you approve. The tender watermark is on every page.'
   if (mobile) return (
     <Page title="Preview the pack" back="/md/tender-packs/fct" backLabel="Tender pack" sub={sub} bar={<div className="stack gsm">{approve}{reject}</div>}>
       {note}

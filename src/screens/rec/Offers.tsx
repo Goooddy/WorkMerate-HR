@@ -18,7 +18,7 @@ const naira = (n: number) => '₦' + n.toLocaleString('en-NG', { minimumFraction
 const time = (t?: string) => (t ?? '').split(', ')[1] ?? ''
 export const STAGE_PILL: Record<OfferStage, [string, string]> = {
   ngozi: ['With Ngozi', 'info'], funke: ['With HR', 'info'], md: ['With the MD', 'info'], sent: ['Sent', 'info'], accepted: ['Accepted', 'success'], declined: ['Declined', 'error'],
-  noreply: ['No reply', 'warning'], 'back-ngozi': ['Sent back', 'warning'], 'back-funke': ['Sent back', 'warning'], notapproved: ['Not approved', 'error'], closed: ['Closed', ''],
+  noreply: ['No reply', 'warning'], 'back-ngozi': ['Returned', 'warning'], 'back-funke': ['Returned', 'warning'], notapproved: ['Not approved', 'error'], closed: ['Closed', ''],
 }
 /** The offer memo as Ngozi, Funke and the MD read it (R10 · 10). */
 export function OfferMemo({ o }: { o: Offer }) {
@@ -50,7 +50,7 @@ export function OfferMemo({ o }: { o: Offer }) {
         <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title="Credential checks · 3 of 3 confirmed" sub="Degree, National Youth Service Corps (NYSC) certificate and reference" chevron={false} />
       </div>
       {o.note && <Alert><span className="num">Tolulope’s note: {o.note}</span></Alert>}
-      <div className="list"><Row lead={<FileTextIcon />} title={`Offer letter · ${name}.pdf`} sub="Draft · gets its QR code when the MD approves" onClick={() => review('offer', `${o.who}|draft`)} /></div>
+      <div className="list"><Row lead={<FileTextIcon />} title={`Offer letter · ${name}.pdf`} sub="Draft · receives its QR code when the MD approves" onClick={() => review('offer', `${o.who}|draft`)} /></div>
     </div>
   )
 }
@@ -70,8 +70,8 @@ export function OffersPage() {
       case 'ngozi': return `Memo ${ref.memo} · with Ngozi Eze since ${time(o.t.again ?? o.t.prep)}`
       case 'funke': return `Memo ${ref.memo} · Ngozi approved · with Funke Adeyemi (HR) since ${time(o.t.ngozi)}`
       case 'md': return `Memo ${ref.memo} · Ngozi and Funke approved · with the MD since ${time(o.t.funke)}`
-      case 'back-ngozi': return `Memo ${ref.memo} · sent back by Ngozi Eze · ${o.t.back}`
-      case 'back-funke': return `Memo ${ref.memo} · sent back by Funke Adeyemi · ${o.t.back}`
+      case 'back-ngozi': return `Memo ${ref.memo} · returned by Ngozi Eze · ${o.t.back}`
+      case 'back-funke': return `Memo ${ref.memo} · returned by Funke Adeyemi · ${o.t.back}`
       case 'notapproved': return `Memo ${ref.memo} · not approved by the MD · ${o.t.md}`
       case 'accepted': return `Letter ${ref.letter} · accepted ${o.t.accepted} · starts ${o.terms.start}`
       case 'declined': return `Letter ${ref.letter} · declined ${o.t.declined}`
@@ -80,7 +80,7 @@ export function OffersPage() {
     }
   }
   const groups: [string, OfferStage[]][] = [
-    ['Needs you', ['back-ngozi', 'back-funke', 'noreply']], ['Sent · waiting for a reply', ['sent']], ['Waiting for approval', ['ngozi', 'funke', 'md']],
+    ['Requires your attention', ['back-ngozi', 'back-funke', 'noreply']], ['Sent · waiting for a reply', ['sent']], ['Waiting for approval', ['ngozi', 'funke', 'md']],
     ['Accepted', ['accepted']], ['Not approved', ['notapproved']], ['Declined or closed', ['declined', 'closed']],
   ]
   const hireOk = r.hireDec?.status === 'agreed'
@@ -92,7 +92,7 @@ export function OffersPage() {
           {hireOk && !r.offer('khadija') && (
             <div className="card stack gsm"><h2 className="h4">Hire choice agreed</h2><p className="body c2 num">Ngozi Eze agreed on {r.hireDec!.at.split(', ')[0]}. Prepare each offer; it goes to Ngozi, Funke and the MD before the candidate sees anything.</p><Btn to="/rec/offers/khadija/new">Make Khadija Umar’s offer</Btn></div>
           )}
-          {!offers.length && !hireOk && <div className="card"><Empty icon={<CertificateIcon />} title="No offers yet">After the interviews, Ngozi agrees who gets an offer.</Empty></div>}
+          {!offers.length && !hireOk && <div className="card"><Empty icon={<CertificateIcon />} title="No offers yet">After the interviews, Ngozi agrees who receives an offer.</Empty></div>}
           {groups.map(([label, stages]) => {
             const l = offers.filter((o) => stages.includes(o.stage))
             if (!l.length) return null
@@ -151,7 +151,7 @@ export function MakeOffer() {
       <section className="stack gsm">
         <div className="stack g2xs">
           <h2 className="label c2">Pay a month</h2>
-          <p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They can’t be edited here.</p>
+          <p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They cannot be edited here.</p>
         </div>
         <Details variant="boxed" rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">{naira(pay.gross)}</span>, 'total']]} />
         <div className="list">
@@ -171,7 +171,7 @@ export function MakeOffer() {
           <li className="lrow"><span className="rec-step num">3</span><span className="t"><span className="n">Adebayo Okafor, Managing Director (MD)</span><span className="s">Signs the letter</span></span></li>
         </ol>
       </section>
-      <Alert>{first} sees nothing until the MD approves. Then she gets the letter with a QR code by email and text.</Alert>
+      <Alert>{first} sees nothing until the MD approves. Then she receives the letter with a QR code by email and text.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -192,9 +192,9 @@ export function EditOffer() {
   const send = () => {
     r.putOffer({ ...o, stage: 'ngozi', due: Date.now() + REC_DECIDE_AFTER, round: o.round + 1, terms: byFunke ? { ...o.terms } : { ...o.terms, route }, note: note.trim(), backText: undefined, t: { ...o.t, again: '10/12/2026, 10:40' } })
     nav(`/rec/offers/${w}`, { replace: true })
-    r.toast('Sent again to Ngozi.')
+    r.toast('Resubmitted to Ngozi.')
   }
-  const btn = <Btn block={mobile} onClick={send} disabled={byFunke ? !clause.trim() : !route.trim()}>Send again</Btn>
+  const btn = <Btn block={mobile} onClick={send} disabled={byFunke ? !clause.trim() : !route.trim()}>Resend</Btn>
   return (
     <Page title="Edit the offer" dTitle={`Offer for ${OFFER_NAME[w]}`} back={`/rec/offers/${w}`} backLabel="Offer" width="form" bar={mobile ? btn : undefined}>
       <Alert tone="warning" icon={<ArrowUUpLeftIcon />}>{byFunke ? 'Funke' : 'Ngozi'} asked: {o.backText}</Alert>
@@ -230,7 +230,7 @@ export function OfferPage() {
   const ref = OFFER_REF[w]
   const back = <Btn block={mobile} v="secondary" onClick={() => nav('/rec/offers')}>Back to Offers</Btn>
   let head: ReactNode, rows: ([ReactNode, ReactNode] | null)[] = [], btns: ReactNode = back, extra: ReactNode = null
-  const pageTitle = { sent: 'Offer sent', accepted: 'Offer accepted', declined: 'Offer declined', noreply: 'No reply', notapproved: 'Not approved', 'back-ngozi': 'Sent back', 'back-funke': 'Sent back', closed: 'Offer closed' }[o.stage as string] ?? 'Offer'
+  const pageTitle = { sent: 'Offer sent', accepted: 'Offer accepted', declined: 'Offer declined', noreply: 'No reply', notapproved: 'Not approved', 'back-ngozi': 'Returned', 'back-funke': 'Returned', closed: 'Offer closed' }[o.stage as string] ?? 'Offer'
   switch (o.stage) {
     case 'ngozi': case 'funke': case 'md': {
       const withWho = o.stage === 'ngozi' ? 'Ngozi Eze' : o.stage === 'funke' ? 'Funke Adeyemi (HR)' : 'Adebayo Okafor (MD)'
@@ -238,13 +238,13 @@ export function OfferPage() {
       head = (
         <>
           <div className="stack g2xs"><p className="small c2 num">{name} · Sales officer, Kano · memo {ref.memo}</p></div>
-          <Alert tone="info" icon={<HourglassMediumIcon />} title={o.round > 1 && o.stage === 'ngozi' ? 'With Ngozi Eze again' : 'Waiting for approval'}><span className="num">{o.round > 1 && o.stage === 'ngozi' ? `Sent ${o.t.again}. ` : `With ${withWho} since ${since}. `}{first} hasn’t been told anything yet.</span></Alert>
+          <Alert tone="info" icon={<HourglassMediumIcon />} title={o.round > 1 && o.stage === 'ngozi' ? 'With Ngozi Eze again' : 'Waiting for approval'}><span className="num">{o.round > 1 && o.stage === 'ngozi' ? `Sent ${o.t.again}. ` : `With ${withWho} since ${since}. `}{first} has not been notified.</span></Alert>
         </>
       )
       const step = (done: boolean, now: boolean, title: string, sub: ReactNode) => <Row key={title} lead={done ? <CheckCircleIcon weight="fill" className="cs" /> : <HourglassMediumIcon className={now ? 'cw' : 'c2'} />} leadPlain title={title} sub={<span className="num">{sub}</span>} chevron={false} />
       extra = (
         <div className="list">
-          {step(true, false, 'You prepared it', o.round > 1 ? `${o.t.prep} · sent again ${o.t.again}` : o.t.prep)}
+          {step(true, false, 'You prepared it', o.round > 1 ? `${o.t.prep} · resubmitted ${o.t.again}` : o.t.prep)}
           {step(o.stage !== 'ngozi', o.stage === 'ngozi', o.stage === 'ngozi' ? 'Ngozi Eze (hiring manager) · waiting' : 'Ngozi Eze (hiring manager) approved', o.stage === 'ngozi' ? 'She approves first' : `${o.t.ngozi}${o.minute ? ` · “${o.minute}”` : ''}`)}
           {step(o.stage === 'md', o.stage === 'funke', o.stage === 'md' ? 'Funke Adeyemi (HR) approved' : 'Funke Adeyemi (HR) · waiting', o.stage === 'md' ? o.t.funke ?? '' : 'Checks the pay and the letter')}
           {step(false, o.stage === 'md', 'Adebayo Okafor (MD) · waiting', 'Signs the letter. We remind him after 2 working days.')}
@@ -260,14 +260,14 @@ export function OfferPage() {
       break
     case 'back-ngozi': case 'back-funke': {
       const byF = o.stage === 'back-funke'
-      head = <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title={byF ? 'Funke sent the offer back' : 'Ngozi sent the offer back'}>{byF ? `Change it and send it again. It goes back to Ngozi, then Funke. ${first} hasn’t been told anything.` : 'Change it and send it again. It goes back to Ngozi first.'}</ResultHead>
-      rows = [['Memo', <span className="num">{ref.memo}</span>], ['Sent back', <span className="num">{o.t.back} by {byF ? 'Funke Adeyemi (HR manager)' : 'Ngozi Eze'}</span>], ['What should change', o.backText]]
+      head = <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title={byF ? 'Funke returned the offer' : 'Ngozi returned the offer'}>{byF ? `Amend it and resubmit. It goes back to Ngozi, then Funke. ${first} has not been notified.` : 'Amend it and resubmit. It goes back to Ngozi first.'}</ResultHead>
+      rows = [['Memo', <span className="num">{ref.memo}</span>], ['Returned', <span className="num">{o.t.back} by {byF ? 'Funke Adeyemi (HR manager)' : 'Ngozi Eze'}</span>], ['Changes required', o.backText]]
       btns = <><Btn block={mobile} onClick={() => nav(`/rec/offers/${w}/edit`)}>Edit the offer</Btn>{back}</>
       break
     }
     case 'notapproved':
-      head = <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="The MD didn’t approve the offer">Nothing was sent to {first}. {he === 'she' ? 'She’s' : 'He’s'} still at Interview in the pipeline.</ResultHead>
-      rows = [['Memo', <span className="num">{ref.memo}</span>], ['Decided', <span className="num">{o.t.md} by Adebayo Okafor (MD)</span>], ['His reason', o.backText], ['What you can do', `Tell ${first} there’s a short delay, then send the offer again after 15/01/2027`]]
+      head = <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="The MD did not approve the offer">Nothing was sent to {first}. {he === 'she' ? 'She is' : 'He is'} still at Interview in the pipeline.</ResultHead>
+      rows = [['Memo', <span className="num">{ref.memo}</span>], ['Decided', <span className="num">{o.t.md} by Adebayo Okafor (MD)</span>], ['His reason', o.backText], ['Options available', `Notify ${first} there is a short delay, then send the offer again after 15/01/2027`]]
       btns = <><Btn block={mobile} onClick={() => setMsg(true)} disabled={!!r.get('msg:' + w)}>{r.get('msg:' + w) ? 'Message sent' : `Message ${first}`}</Btn>{back}</>
       break
     case 'accepted':
@@ -278,8 +278,8 @@ export function OfferPage() {
     case 'declined':
       head = <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title={`${name} declined the offer`}>Place 2 is open again. Ibrahim Yakubu, from the talent pool, was next.</ResultHead>
       rows = [['Letter', <span className="num">{ref.letter} · now withdrawn</span>], ['Declined', <span className="num">{o.t.declined}</span>], ['Reason for declining', r.get<string>('declineWhy:' + w) ?? AMINU_REASON],
-        [w === 'aminu' ? 'His details' : 'Her details', <span className="num">{r.kept(w) ? `In the talent pool until ${KEEP_UNTIL}, as ${he} asked` : `Deleted. ${he === 'she' ? 'She' : 'He'} didn’t ask us to keep them`}</span>]]
-      btns = <><Btn block={mobile} disabled={!!r.get('askIbrahim')} onClick={() => { r.put('askIbrahim', true); r.toast('Message sent to Ngozi Eze about Ibrahim Yakubu.') }}>{r.get('askIbrahim') ? 'Ngozi has been asked' : 'Ask Ngozi about Ibrahim Yakubu'}</Btn>{back}</>
+        [w === 'aminu' ? 'His details' : 'Her details', <span className="num">{r.kept(w) ? `In the talent pool until ${KEEP_UNTIL}, as ${he} asked` : `Deleted. ${he === 'she' ? 'She' : 'He'} did not ask us to keep them`}</span>]]
+      btns = <><Btn block={mobile} disabled={!!r.get('askIbrahim')} onClick={() => { r.put('askIbrahim', true); r.toast('Message sent to Ngozi Eze about Ibrahim Yakubu.') }}>{r.get('askIbrahim') ? 'Request sent to Ngozi' : 'Ask Ngozi about Ibrahim Yakubu'}</Btn>{back}</>
       break
     case 'noreply':
       head = <ResultHead tone="warning" icon={<WarningCircleIcon weight="fill" />} title={`No reply from ${name}`}>The reply-by date passed, so the link stopped working. You can give {w === 'aminu' ? 'him' : 'her'} more time or close the offer.</ResultHead>
@@ -304,8 +304,8 @@ export function OfferPage() {
       {letter && (
         <Sheet title={`Offer letter · ${name}`} onClose={() => setLetter(false)}>
           <Details variant="stacked-boxed" rows={[['Letter', <span className="num">{ref.letter}</span>], ['Signed by', 'Adebayo Okafor, Managing Director (MD)'], ['Start', <span className="num">Monday {o.terms.start}</span>], ['Pay', <span className="num">{naira(payFor(o.terms.grade).gross)} a month · {o.terms.grade}</span>], o.terms.route ? ['Sales route', o.terms.route] : null]} />
-          <div className="row gsm"><QrCodeIcon size={40} /><p className="small c2 num">Anyone can check it’s real at verify.workmerate.com with code {ref.code}.</p></div>
-          <Btn block v="secondary" to={`/rec/offers/${w}/preview`}>See what {first} sees</Btn>
+          <div className="row gsm"><QrCodeIcon size={40} /><p className="small c2 num">Anyone can check it is real at verify.workmerate.com with code {ref.code}.</p></div>
+          <Btn block v="secondary" to={`/rec/offers/${w}/preview`}>View what {first} sees</Btn>
           <Btn block v="tertiary" onClick={() => setLetter(false)}>Close</Btn>
         </Sheet>
       )}
@@ -321,7 +321,7 @@ function EarlierOfferPage({ x }: { x: EarlierOffer }) {
   const yes = x.status === 'Accepted'
   const His = x.he === 'she' ? 'Her' : 'His'
   const pooled = !!x.keepUntil && r.get('pool:' + x.id) !== 'removed'
-  const btns = <>{pooled && <Btn block={mobile} to={`/rec/talent-pool/${x.id}`}>See {x.he === 'she' ? 'her' : 'him'} in the talent pool</Btn>}<Btn block={mobile} v="secondary" to="/rec/offers">Back to Offers</Btn></>
+  const btns = <>{pooled && <Btn block={mobile} to={`/rec/talent-pool/${x.id}`}>View {x.he === 'she' ? 'her' : 'him'} in the talent pool</Btn>}<Btn block={mobile} v="secondary" to="/rec/offers">Back to Offers</Btn></>
   return (
     <Page title={yes ? 'Offer accepted' : 'Offer declined'} back="/rec/offers" backLabel="Offers" width="narrow" noHeading bar={mobile ? btns : undefined}>
       <ResultHead tone={yes ? 'success' : 'error'} icon={yes ? <CheckCircleIcon weight="fill" /> : <XCircleIcon weight="fill" />} title={`${x.name} ${yes ? 'accepted' : 'declined'} the offer`}>{x.job}</ResultHead>
@@ -339,11 +339,11 @@ function EarlierOfferPage({ x }: { x: EarlierOffer }) {
 }
 
 function MessageSheet({ first, onClose, onSend }: { first: string; onClose: () => void; onSend: () => void }) {
-  const [t, setT] = useState(`Dear ${first}, thank you for your patience. There’s a short delay with your offer while we finish our January planning. We’ll be in touch after 15/01/2027.`)
+  const [t, setT] = useState(`Dear ${first}, thank you for your patience. There is a short delay with your offer while we finish our January planning. We will contact you after 15/01/2027.`)
   return (
     <Sheet title={`Message ${first}`} onClose={onClose}>
       <Field label="Message" required multiline value={t} onChange={setT} maxLength={500} count />
-      <p className="small c2">Sent by email and text. It doesn’t say why the offer is on hold.</p>
+      <p className="small c2">Sent by email and text. It does not state why the offer is on hold.</p>
       <div className="stack gsm"><Btn block disabled={!t.trim()} onClick={onSend}>Send</Btn><Btn block v="tertiary" onClick={onClose}>Cancel</Btn></div>
     </Sheet>
   )

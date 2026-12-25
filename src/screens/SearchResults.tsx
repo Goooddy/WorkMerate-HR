@@ -58,7 +58,7 @@ function SearchResults() {
   const second = (h: Hit) => hr && h.group !== 'Pages' ? h.sub : h.group === 'Requests' ? (h.date ?? '') : h.group === 'Payslips' ? h.sub.replace(/^.*Net pay /, '') : h.group === 'Memos' ? h.sub.split(' · ')[1] ?? h.sub : h.sub
   const first = (h: Hit) => hr ? '' : h.group === 'Memos' ? h.sub.split(' · ')[0] : h.group === 'Requests' ? h.sub.split(' · ')[1] : h.group === 'Payslips' && h.sub.startsWith('Preview') ? 'Preview' : ''
   return (
-    <Page title={q ? (hr ? `Search results for “${q}”` : `Results for “${q}”`) : 'Search'} sub={q ? (portalOf(s.flags.space as string) ? `${hits.length} result${hits.length === 1 ? '' : 's'}. Only things you’re allowed to see are shown.` : s.flags.space === 'md' ? 'Searching all of McGeorge Consulting Ltd: people, approvals and memos.' : rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr && s.flags.space !== 'payroll' && s.flags.space !== 'md' ? 'HR sees everyone at McGeorge. Pay and bank details stay hidden here.' : `${hits.length} result${hits.length === 1 ? '' : 's'}. Only things you’re allowed to see are shown.`) : 'Type in the search bar at the top and press Enter.'}>
+    <Page title={q ? (hr ? `Search results for “${q}”` : `Results for “${q}”`) : 'Search'} sub={q ? (portalOf(s.flags.space as string) ? `${hits.length} result${hits.length === 1 ? '' : 's'}. Only records you are authorised to view are shown.` : s.flags.space === 'md' ? 'Searching all of McGeorge Consulting Ltd: people, approvals and memos.' : rec ? 'You can search candidates, jobs, requisitions and offers. Staff records are not open to recruiters.' : hr && s.flags.space !== 'payroll' && s.flags.space !== 'md' ? 'HR sees everyone at McGeorge. Pay and bank details stay hidden here.' : `${hits.length} result${hits.length === 1 ? '' : 's'}. Only records you are authorised to view are shown.`) : 'Enter a search term in the search bar at the top and press Enter.'}>
       {q && hits.length > 0 && (
         <Tabs value={tab} onChange={setTab} tabs={[
           { value: 'all', label: <span className="row gsm">All<span className="count-pill num">{hits.length}</span></span> },
@@ -66,7 +66,7 @@ function SearchResults() {
         ]} />
       )}
       {q && hits.length === 0 && (
-        <div className="card"><Empty icon={<MagnifyingGlassIcon />} title={`No results for “${q}”`}>{rec ? 'Try a candidate’s name or a job title.' : hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</Empty></div>
+        <div className="card"><Empty icon={<MagnifyingGlassIcon />} title={`No results for “${q}”`}>{rec ? 'Try a candidate’s name or a job title.' : hr ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another search term, such as “leave”, “payslip” or “loan”. Staff names are not searchable from the employee portal.'}</Empty></div>
       )}
       {shown.map((g) => {
         const list = hits.filter((h) => h.group === g)
@@ -74,7 +74,7 @@ function SearchResults() {
         const [c1, c2, c3] = COLS[g] ?? ['Name', '', '']
         return (
           <section key={g} className="card stack gmd">
-            <div className="row gmd"><h2 className="h4 grow">{g}</h2>{tab === 'all' && list.length > cut.length && <button className="link small" onClick={() => setTab(g)}>See all {list.length}</button>}</div>
+            <div className="row gmd"><h2 className="h4 grow">{g}</h2>{tab === 'all' && list.length > cut.length && <button className="link small" onClick={() => setTab(g)}>View all {list.length}</button>}</div>
             <div className="table-card">
               <table className="table">
                 <colgroup><col style={{ width: '45%' }} /><col style={{ width: '25%' }} /><col /></colgroup>

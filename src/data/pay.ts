@@ -18,7 +18,7 @@ export const DEC_JOURNAL: [string, string, string][] = [
 ]
 export const DEC_JOURNAL_TOTAL = '₦80,702,030.82'
 
-export const RUN_NOTE = 'Leave allowance for 31 staff on annual leave this month and overtime for 23 staff are included. Bello Sule’s and Hauwa Sani’s details were fixed today.'
+export const RUN_NOTE = 'Leave allowance for 31 staff on annual leave this month and overtime for 23 staff are included. Bello Sule’s and Hauwa Sani’s details were corrected today.'
 
 /** Pay runs list (F7 · 02). */
 export const PAST_RUNS = [
@@ -31,7 +31,7 @@ export const PAST_RUNS = [
 export const LOOK_AT: { title: string; sub: string; count: string }[] = [
   { title: 'Pay effect from a disciplinary outcome · Kunle Adebisi', sub: '5 days’ unpaid suspension, 14/12 – 18/12/2026 (letter MCG/HR/2026/0152): −₦63,636.36.', count: '1 staff' },
   { title: 'Bank account changed since November · Halima Bello', sub: 'Access Bank ••••7781, approved by the Managing Director (MD) on 04/12. The name matches.', count: '1 staff' },
-  { title: 'New staff · Hauwa Sani and Bello Sule', sub: 'Joined 01/12/2026, so they’re paid for the full month. HR’s checks passed.', count: '2 staff' },
+  { title: 'New staff · Hauwa Sani and Bello Sule', sub: 'Joined 01/12/2026, so they are paid for the full month. HR’s checks passed.', count: '2 staff' },
   { title: 'Leaving · Tunde Bakare', sub: 'Last day 31/12/2026. Full December pay here; his final settlement is paid separately.', count: '1 staff' },
   { title: 'Overtime approved by heads of department · 23 staff', sub: '₦412,860.43 from the locked timesheet (21/11 – 20/12).', count: '23 staff' },
   { title: 'Pay changed by more than 20% · 33 staff', sub: '31 are on annual leave this month and get leave allowance (₦4,836,000.00). Open the register to see each change.', count: '33 staff' },

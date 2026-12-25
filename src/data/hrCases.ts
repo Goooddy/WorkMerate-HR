@@ -11,14 +11,14 @@ export const GRIEVANCES = [
   { from: 'Aminat Yusuf', fromSub: 'Customer service · Kano', what: 'Grievance · workload', whatSub: 'Covering two desks since October', sent: '27/11/2026', by: ['FA', 'Funke Adeyemi', 'HR manager'], status: 'Meeting 07/12', tone: 'info' as Tone },
 ]
 export const CIRCULARS = [
-  ['Staff survey: How is work going?', 'Answer by 11/12/2026', 'All staff · 205', '01/12/2026', '138 answered', 'Open', 'info'],
+  ['Staff engagement survey', 'Answer by 11/12/2026', 'All staff · 205', '01/12/2026', '138 answered', 'Open', 'info'],
   ['Christmas closure: 24/12 to 01/01', 'MCG/ADM/2026/044', 'All staff · 205', '25/11/2026', '198 of 205', '7 not yet', 'warning'],
   ['Overtime policy from 01/12/2026', 'MCG/HR/2026/0158', 'All staff · 205', '19/11/2026', '205 of 205', 'All confirmed', 'success'],
   ['Kano generator hours', 'Read only', 'Kano branch · 64', '10/11/2026', '—', 'Sent', 'neutral'],
 ]
 export const NEW_CIRCULAR = {
   title: 'New closing time for the Kano branch from 04/01/2027',
-  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay doesn’t change. Speak to your head of department if this causes a problem for you.',
+  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay does not change. Speak to your head of department if this causes a problem for you.',
 }
 export const NOT_CONFIRMED = [
   ['ML', 'Musa Lawal', 'Kano branch', 'Customer service', 'Opened 02/12, not confirmed'],
@@ -32,18 +32,18 @@ export const QUERY = {
   subject: 'Absent without permission on 24/11 and 25/11/2026',
   body: 'Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.',
 }
-export const KUNLE_REPLY = 'I travelled to Ibadan for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going.'
+export const KUNLE_REPLY = 'I travelled to Ibadan for a family emergency on 23/11 and had no network to call. I am sorry I did not request leave before going.'
 export const NGOZI_MINUTE = 'No call or message reached me on either day. Two customer visits had to be moved.'
 export const HEARING = {
-  said: 'He travelled to Ibadan on 23/11 for a family emergency and couldn’t reach anyone. He accepts he should have called or messaged before leaving and says it won’t happen again.',
+  said: 'He travelled to Ibadan on 23/11 for a family emergency and could not reach anyone. He accepts he should have called or messaged before leaving and says it will not happen again.',
   found: 'He was absent for two working days without asking or telling his manager. The reason was genuine but he had time to send a message. First offence in 3 years.',
 }
 export const PANEL_DECISIONS = ['No action', 'Written warning', 'Final written warning', 'Suspension without pay', 'Demotion by two steps', 'Dismissal']
 export const WARNING_LETTER = 'After the disciplinary hearing on 09/12/2026, the panel found that you were absent from work on 24/11 and 25/11/2026 without permission and without telling your manager. This letter is a written warning. It stays on your file for 12 months, until 10/12/2027. Any further absence without permission in that time may lead to a final written warning. You can appeal to the Managing Director by Thursday 17/12/2026, in the app or in writing.'
 export const APPEAL = {
   words: 'I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note.',
-  upheld: 'The hospital note confirms the emergency and Ngozi was told that morning.',
-  notUpheld: 'The note covers 24/11 but not 25/11, when you didn’t call in.',
+  upheld: 'The hospital note confirms the emergency and Ngozi was notified that morning.',
+  notUpheld: 'The note covers 24/11 but not 25/11, when you did not call in.',
 }
 
 /* Exit (H14, H7) */
@@ -65,7 +65,7 @@ export const ACCESS_ENDS = ['WorkMerate HR account closed on every device', 'Rem
 export const CERT_TEXT = 'This is to certify that Mr Tunde Bakare (MCG-0166) was employed by McGeorge Consulting Ltd from 05/12/2022 to 31/12/2026. During this time he worked as a Sales officer in our Kano branch. He resigned of his own accord and has completed his clearance. We wish him the best in his future endeavours.'
 export const RETIRE_CHECKLIST = [
   [true, 'Retirement notice sent', 'To Sani · 01/09/2026, six months before'],
-  [true, 'Pension company told', 'Leadway Pensure · retirement benefit forms sent 02/09/2026'],
+  [true, 'Pension company notified', 'Leadway Pensure · retirement benefit forms sent 02/09/2026'],
   [false, 'Handover of vehicle KAN 312 XY', 'Transport · Bala Usman · due 26/02/2027'],
   [false, 'Long service award', '25-year award not reached · 20-year award paid 2024'],
   [false, 'Final settlement', 'Pay to 28/02, unused leave, gratuity per company policy'],

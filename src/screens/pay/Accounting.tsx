@@ -74,7 +74,7 @@ export function MappingChange() {
     <Page title="Change a mapping" back="/payroll/mapping" backLabel="Account mapping" width="form" sub="Salary advances only · staff loans keep 1310" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[['Pay item', 'Staff loans and salary advances'], ['Used by', 'Loan payouts, payroll repayments, final settlements']]} />
       <div className="form-grid">
-        <Select label="Account in Workmerate ERP" required value={acct} onChange={setAcct} error={tried && acct === '1310' ? 'That’s the account used now. Choose a new one.' : undefined} options={[
+        <Select label="Account in Workmerate ERP" required value={acct} onChange={setAcct} error={tried && acct === '1310' ? 'That is the account used now. Choose a new one.' : undefined} options={[
           { value: '1310', label: '1310 Staff loans receivable', sub: 'Asset · used now' },
           { value: '1315', label: '1315 Salary advances receivable', sub: 'Asset · new' },
           { value: '1320', label: '1320 Other staff receivables', sub: 'Asset' },
@@ -82,8 +82,8 @@ export function MappingChange() {
         ]} />
         <Field label="Cost centre" value="None (balance sheet account)" onChange={() => {}} readOnly />
       </div>
-      <Field label="Why are you changing it? (audit log)" required multiline value={why} onChange={setWhy} maxLength={500} error={tried && !why.trim() ? 'Say why. It goes in the audit log.' : undefined} />
-      <Alert tone="info">Journals already posted don’t change. The new account is used from the next journal.</Alert>
+      <Field label="Reason for the change (audit log)" required multiline value={why} onChange={setWhy} maxLength={500} error={tried && !why.trim() ? 'Enter a reason. It is recorded in the audit log.' : undefined} />
+      <Alert tone="info">Journals already posted do not change. The new account is used from the next journal.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -187,15 +187,15 @@ export function JournalQueued() {
   const [trying, setTrying] = useState(false)
   const posted = !!p.get('jv331')
   const retry = () => { setTrying(true); setTimeout(() => { p.put('jv331', true); setTrying(false); p.toast('JV-2026-0331 posted to Workmerate ERP.') }, 1200) }
-  const btn = !posted ? <Btn block={mobile} loading={trying} onClick={retry}>Try again now</Btn> : undefined
+  const btn = !posted ? <Btn block={mobile} loading={trying} onClick={retry}>Retry now</Btn> : undefined
   return (
     <Page title="JV-2026-0331 · one-off payment" back="/payroll/journals" backLabel="Journals" sub={<Badge tone={posted ? 'success' : 'warning'}>{posted ? 'Posted to Workmerate ERP' : 'Queued · waiting for Workmerate ERP'}</Badge>} width="form" bar={mobile ? btn : undefined}>
       {posted ? <Alert tone="success" title="Posted">JV-2026-0331 is now in Workmerate ERP. It was posted once.</Alert>
-        : <Alert tone="warning" title="JV-2026-0331 couldn’t post to Workmerate ERP">Workmerate ERP didn’t answer at 08/12/2026, 16:05. The journal is queued and posts by itself when the connection is back. Nothing was lost and the payment still went out.</Alert>}
+        : <Alert tone="warning" title="JV-2026-0331 could not post to Workmerate ERP">Workmerate ERP did not answer at 08/12/2026, 16:05. The journal is queued and posts automatically when the connection is back. Nothing was lost and the payment still went out.</Alert>}
       <Details variant="stacked-boxed" rows={[
         ['Journal', <span className="num">JV-2026-0331 · one-off payment · Musa Danjuma · ₦80,000.00</span>],
         ['Tries', <span className="num">{posted ? '4 · posted' : '3 · next try 16:35'}</span>],
-        ['If it keeps failing', 'Tell WorkMerate support; the journal stays queued, never posted twice'],
+        ['If it keeps failing', 'Notify WorkMerate support; the journal stays queued, never posted twice'],
       ]} />
       {!mobile && btn && <div>{btn}</div>}
     </Page>
@@ -209,7 +209,7 @@ const RECON = [
   ['2220 Pension', '6 PFAs', '₦9,240,300.00', '₦9,240,300.00', '₦0.00', 'Matched'],
   ['2230 NHF', 'Paid 22/12/2026', '₦640,500.00', '₦640,500.00', '₦0.00', 'Matched'],
   ['2240 NSITF', 'Employee compensation', '₦684,500.00', '₦684,500.00', '₦0.00', 'Matched'],
-  ['2250 ITF', 'Paid yearly by 01/04/2027', '₦684,500.00', '₦0.00', '₦684,500.00', 'Explained'],
+  ['2250 ITF', 'Paid annually by 01/04/2027', '₦684,500.00', '₦0.00', '₦684,500.00', 'Explained'],
   ['2260 Cooperative', 'McGeorge Staff Cooperative', '₦1,335,000.00', '₦1,335,000.00', '₦0.00', 'Matched'],
 ]
 export function PayReconciliation() {
@@ -220,19 +220,19 @@ export function PayReconciliation() {
   const ex = p.get<Explain>('recon:lagos')
   const closed = p.get<{ at: string }>('closed:nov')
   const can = p.chidi
-  const rows = [['2210 PAYE · Lagos', 'Lagos State IRS', '₦3,912,400.00', '₦3,912,900.00', '−₦500.00', ex ? 'Explained' : 'Not explained'], ...RECON]
+  const rows = [['2210 PAYE · Lagos', 'Lagos State IRS', '₦3,912,400.00', '₦3,912,900.00', '−₦500.00', ex ? 'Explained' : 'Unexplained'], ...RECON]
   const btns = can && !closed ? <>{!ex && <Btn v="secondary" block={mobile} onClick={() => nav('/payroll/reconciliation/explain')}>Explain the difference</Btn>}<Btn block={mobile} disabled={!ex} onClick={() => nav('/payroll/reconciliation/close')}>Close November</Btn></> : !closed ? <Btn block={mobile} disabled>Close November</Btn> : undefined
   return (
-    <Page title="Reconciliation · November 2026" tab section="Accounting" sub="Each statutory payable in the ledger against what the remittance register says was paid. A difference blocks the close until it’s explained."
+    <Page title="Reconciliation · November 2026" tab section="Accounting" sub="Each statutory payable in the ledger against what the remittance register says was paid. A difference blocks the close until it is explained."
       bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       {closed ? <Alert tone="success" title="November 2026 is closed">Closed by Chidi Nwosu · {closed.at}. The audit pack is ready.</Alert>
         : ex ? <Alert tone="success" title="Everything is matched or explained">{can ? 'You can close November now.' : 'Chidi Nwosu can close November now.'}</Alert>
-          : <Alert tone="warning" title="1 difference isn’t explained">PAYE · Lagos was paid ₦500.00 more than the ledger shows. Explain it before you close.</Alert>}
+          : <Alert tone="warning" title="1 difference is not explained">PAYE · Lagos was paid ₦500.00 more than the ledger shows. Explain it before you close.</Alert>}
       {loading ? <Skeleton kind="table" lines={7} /> : (
         <PayTable cols={[{ label: 'Account', w: '26%' }, { label: 'In the ledger', right: true }, { label: 'Paid (register)', right: true }, { label: 'Difference', right: true }, { label: 'Status' }]}
           rows={rows.map((r) => {
             const pill = <Badge tone={r[5] === 'Matched' ? 'success' : r[5] === 'Explained' ? 'info' : 'warning'}>{r[5]}</Badge>
-            return { key: r[0], to: r[5] === 'Not explained' && can ? '/payroll/reconciliation/explain' : undefined, title: r[0], sub: `Difference ${r[4]} · ${r[1]}`, end: pill, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], pill] }
+            return { key: r[0], to: r[5] === 'Unexplained' && can ? '/payroll/reconciliation/explain' : undefined, title: r[0], sub: `Difference ${r[4]} · ${r[1]}`, end: pill, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], pill] }
           })} />
       )}
       {!can && !closed && <p className="small c2">Only the finance controller can explain differences and close a period. You can view and download.</p>}
@@ -338,10 +338,10 @@ export function AuditNov() {
   const btns = state === 'ready' ? <><Btn v="secondary" block={mobile} onClick={() => p.toast('Oluwaseun Adebayo can open the November pack, read-only, until 31/03/2027.')}>Share with the auditor</Btn><Btn block={mobile} onClick={() => setState('making')}>Download pack (ZIP)</Btn></> : undefined
   return (
     <Page title="Audit pack · November 2026" back="/payroll/audit" backLabel="Audit pack" sub="34 files · closed 23/12/2026" bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
-      {state === 'making' && <Alert tone="info" title="Making the November pack">About a minute. You can leave this page; we’ll tell you when it’s ready.</Alert>}
+      {state === 'making' && <Alert tone="info" title="Making the November pack">About a minute. You can leave this page; you will be notified when it is ready.</Alert>}
       {state === 'done' && <Alert tone="success" title="Downloaded and shared">MCG_audit_pack_2026-11.zip (18.4 MB) is in your downloads. Oluwaseun Adebayo can open the same pack, read-only, until 31/03/2027.</Alert>}
       {state === 'making' ? <Skeleton kind="list" lines={4} /> : (
-        <Section title="What’s in it">
+        <Section title="Contents">
           <Details variant="stacked-boxed" rows={[...PACK.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Auditor access', <span className="num">Oluwaseun Adebayo · read-only · ends 31/03/2027</span>]]} />
         </Section>
       )}

@@ -40,7 +40,7 @@ export function moveOf(f: Flags, who: Mover): Move {
   const time = ask?.time ?? '14:00 the same day'
   return {
     st: rget<Move['st']>(f, who), time, why: ask ? ask.why : m.reason, at: rget<string>(f, who + 'At') ?? '14:00', msg: rget<string>(f, who + 'Msg'), free,
-    short: time.endsWith('the same day') ? `From ${m.booked} to ${time.slice(0, 5)} today` : time === 'Another day' ? `Another day instead of ${m.booked} today` : `Can’t come at ${m.booked} today`,
+    short: time.endsWith('the same day') ? `From ${m.booked} to ${time.slice(0, 5)} today` : time === 'Another day' ? `Another day instead of ${m.booked} today` : `Unable to attend at ${m.booked} today`,
   }
 }
 
@@ -86,7 +86,7 @@ export function checksFor(f: Flags, id: string): Check[] {
     if (!r) return c
     if (r.result === 'Confirmed') return { ...c, ok: 'yes', sub: c.key === 'ref' && id === 'khadija' ? `Confirmed by Sadiq Bello (area manager) on ${r.date} · recorded by Tolulope Ade, ${r.at}` : `Confirmed by ${r.who} on ${r.date}` }
     if (r.result === 'Not confirmed') return { ...c, ok: 'no', sub: id === 'grace' && c.key === 'diploma' ? `Not confirmed: the registry has no record of certificate number UJ/DM/2016/0441 (${r.date})` : `Not confirmed by ${r.who} (${r.date})` }
-    return { ...c, ok: 'pending', sub: `No reply yet from ${r.who} · we’ll remind them in 3 working days` }
+    return { ...c, ok: 'pending', sub: `No reply yet from ${r.who} · we will remind them in 3 working days` }
   })
 }
 
@@ -134,11 +134,11 @@ type N = Note & { unread: boolean }
 const OFFER_NOTE: Partial<Record<Offer['stage'], [Note['icon'], string, string]>> = {
   sent: ['CheckCircle', 'Adebayo Okafor (MD) approved {n}’s offer', 'The letter went to {f} with its QR code'],
   accepted: ['CheckCircle', '{n} accepted the offer', 'Starts Monday 04/01/2027 · start onboarding'],
-  declined: ['XCircle', '{n} declined the offer', '“I’ve accepted a counter-offer from Nestlé.”'],
+  declined: ['XCircle', '{n} declined the offer', '“I have accepted a counter-offer from Nestlé.”'],
   noreply: ['Warning', 'No reply from {n}', 'The reply-by date passed'],
-  'back-ngozi': ['ArrowUUpLeft', 'Ngozi Eze sent {n}’s offer back', 'Change it and send it again'],
-  'back-funke': ['ArrowUUpLeft', 'Funke Adeyemi sent {n}’s offer back', 'Change it and send it again'],
-  notapproved: ['XCircle', 'The MD didn’t approve {n}’s offer', 'Nothing was sent to {f}'],
+  'back-ngozi': ['ArrowUUpLeft', 'Ngozi Eze returned {n}’s offer', 'Amend and resubmit'],
+  'back-funke': ['ArrowUUpLeft', 'Funke Adeyemi returned {n}’s offer', 'Amend and resubmit'],
+  notapproved: ['XCircle', 'The MD did not approve {n}’s offer', 'Nothing was sent to {f}'],
 }
 const FULL: Record<string, string> = { khadija: 'Khadija Umar', aminu: 'Aminu Bello' }
 
@@ -155,7 +155,7 @@ export function recNotes(s: AppState): N[] {
   const hd = rget<HireDec>(f, 'hireDec')
   if (hd && rget<Hire>(f, 'hire')) push('rn-hire-' + hd.status + (rget<Hire>(f, 'hire')?.round ?? 1), hd.status === 'agreed'
     ? { icon: 'CheckCircle', title: 'Ngozi Eze agreed the hire choice', sub: 'You can prepare the offers', time: hd.at.split(', ')[0], to: '/rec/interviews/hire/sent' }
-    : { icon: 'ArrowUUpLeft', title: 'Ngozi Eze asked for changes to the hire choice', sub: hd.text ?? '', time: hd.at.split(', ')[0], to: '/rec/interviews/hire/sent' })
+    : { icon: 'ArrowUUpLeft', title: 'Ngozi Eze requested changes to the hire choice', sub: hd.text ?? '', time: hd.at.split(', ')[0], to: '/rec/interviews/hire/sent' })
   const sd = rget<ShortlistDec>(f, 'shortlistDec')
   const day = recDay(f)
   if (sd && n(day) <= 3) push('rn-short-' + sd.status, { icon: 'CheckCircle', title: sd.status === 'swapped' ? 'Ngozi Eze agreed the shortlist, with one change' : 'Ngozi Eze agreed the shortlist', sub: 'You can invite the 5 people now', time: sd.at.split(', ')[0], to: '/rec/interviews/schedule' })

@@ -27,7 +27,7 @@ export function TrackStart() {
   return (
     <CareersShell page>
       <Head title="Track your application" sub="No password needed. We send a sign-in link to the email you applied with." />
-      {!s.online && <Alert tone="warning" title="You’re offline">Connect to get your link.</Alert>}
+      {!s.online && <Alert tone="warning" title="You are offline">Connect to get your link.</Alert>}
       <Field label="Email" required type="email" value={email} onChange={(v) => { setEmail(v); setErr(undefined) }} error={err} autoComplete="email" />
       <Btn block onClick={send} disabled={!s.online}>Send me a link</Btn>
     </CareersShell>
@@ -41,7 +41,7 @@ export function TrackSent() {
   return (
     <CareersShell page>
       <Head title="Check your email" sub={`We sent a link to ${mask(email)}. It works for 30 minutes.`} />
-      <Btn block v="secondary" onClick={() => toast('Link sent again.')}>Send it again</Btn>
+      <Btn block v="secondary" onClick={() => toast('Link sent again.')}>Resend</Btn>
       {who && <TextLink to={`/careers/status/${who}`} className="center">Open the link in the email (prototype)</TextLink>}
     </CareersShell>
   )
@@ -54,13 +54,13 @@ export function PoolQuestion() {
   const [sure, setSure] = useState(false)
   const del = () => { r.put('keep:ibrahim', 'no'); r.put('pool:ibrahim', 'removed'); setSure(false) }
   const again = <Again onClick={() => { r.put('keep:ibrahim', undefined); if (said === 'no') r.put('pool:ibrahim', undefined) }} />
-  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We’ve deleted your details">Your CV, certificates and answers are gone. Thank you for the time you gave us, Ibrahim. We wish you all the best.</Hero>{again}</CareersShell>
+  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We have deleted your details">Your CV, certificates and answers are gone. Thank you for the time you gave us, Ibrahim. We wish you all the best.</Hero>{again}</CareersShell>
   return (
     <CareersShell page>
       {said === 'yes' ? (
         <>
           <Head title="Your details are kept" />
-          <Hero tone="success" icon={<CheckCircleIcon weight="fill" />} title="You’re in McGeorge’s talent pool"><span className="num">We’ll keep your details until 10/06/2027 and reach out when a job that suits you opens. You can delete them any time from this page.</span></Hero>
+          <Hero tone="success" icon={<CheckCircleIcon weight="fill" />} title="You are in McGeorge’s talent pool"><span className="num">We will keep your details until 10/06/2027 and reach out when a job that suits you opens. You can delete them at any time from this page.</span></Hero>
           <Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn>
           {again}
         </>
@@ -72,9 +72,9 @@ export function PoolQuestion() {
             { t: 'Interview', s: 'Wednesday 09/12/2026, 11:00 · McGeorge office, 12 Bompai Road, Kano', st: 'done' },
             { t: 'Decision', s: '10/12/2026', st: 'now', children: (
               <>
-                <p className="body">Thank you for interviewing with us, Ibrahim. We enjoyed meeting you, and we know the time you put in. This was a very difficult decision, and we won’t be going further with your application for this job.</p>
+                <p className="body">Thank you for interviewing with us, Ibrahim. We enjoyed meeting you, and we know the time you put in. This was a very difficult decision, and we will not be going further with your application for this job.</p>
                 <h2 className="h4">We’d love to stay in touch</h2>
-                <p className="body c2 num">With your permission, we’ll keep your details in our talent pool until 10/06/2027 and reach out when a job that suits you opens. Only McGeorge’s recruiters see them.</p>
+                <p className="body c2 num">With your permission, we will keep your details in our talent pool until 10/06/2027 and reach out when a job that suits you opens. Only McGeorge’s recruiters see them.</p>
                 <div className="careers-pair"><Btn block onClick={() => r.put('keep:ibrahim', 'yes')}>Keep my details</Btn><Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn></div>
               </>
             ) },
@@ -125,8 +125,8 @@ export function AccountInvite() {
   const [err, setErr] = useState<string>()
   const [done, setDone] = useState(false)
   const create = () => {
-    if (!passwordOk(pw, first)) { setErr('The password doesn’t meet all the rules above.'); return }
-    if (pw !== again) { setErr('The passwords don’t match.'); return }
+    if (!passwordOk(pw, first)) { setErr('The password does not meet all the rules above.'); return }
+    if (pw !== again) { setErr('The passwords do not match.'); return }
     setDone(true)
   }
   if (o?.stage !== 'accepted') return <Navigate to={`/careers/offer/${w}`} replace />

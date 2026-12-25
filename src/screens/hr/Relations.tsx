@@ -61,7 +61,7 @@ export function RelationsPage() {
   )
   const openCase = (id: string) => {
     if (id === 'kunle') nav(`${P}/kunle`)
-    else h.toast(`${CASES.find((x) => x.id === id)!.who}’s case file isn’t drawn in this prototype. Kunle Adebisi’s case shows every step.`)
+    else h.toast(`${CASES.find((x) => x.id === id)!.who}’s case file is not drawn in this prototype. Kunle Adebisi’s case shows every step.`)
   }
   const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...CIRCULARS.map((r) => [...r, ''])]
   let body: ReactNode
@@ -94,7 +94,7 @@ export function RelationsPage() {
           <div className="table-card">
             <table className="table">
               <colgroup><col style={{ width: '22%' }} /><col style={{ width: '28%' }} /><col style={{ width: '12%' }} /><col style={{ width: '22%' }} /><col /></colgroup>
-              <thead><tr><th>From</th><th>What</th><th>Sent</th><th>Handled by</th><th>Status</th></tr></thead>
+              <thead><tr><th>From</th><th>Description</th><th>Sent</th><th>Handled by</th><th>Status</th></tr></thead>
               <tbody>{griev.map((r) => (
                 <tr key={r.what} className={r.from === 'Aminat Yusuf' ? 'click' : undefined} tabIndex={r.from === 'Aminat Yusuf' ? 0 : undefined}
                   onClick={() => r.from === 'Aminat Yusuf' && nav(`${P}/grievance/aminat`)} onKeyDown={(e) => { if (e.key === 'Enter' && r.from === 'Aminat Yusuf') nav(`${P}/grievance/aminat`) }}>
@@ -114,7 +114,7 @@ export function RelationsPage() {
     const question = (
       <Alert tone={cq.replied ? 'success' : 'warning'} icon={<ChatTextIcon />} title={cq.replied ? 'You replied to Halima Bello’s question' : 'Halima Bello asked a question about MCG/ADM/2026/208'}
         action={<Btn v="secondary" size="sm" onClick={() => nav(`${P}/circular/question`)}>{cq.replied ? 'View' : 'Reply'}</Btn>}>
-        <span className="num">{cq.replied ? 'Sent 04/12/2026, 16:05 · Bala Usman copied' : `Sent ${cq.sent} · she hasn’t confirmed the circular yet`}</span>
+        <span className="num">{cq.replied ? 'Sent 04/12/2026, 16:05 · Bala Usman copied' : `Sent ${cq.sent} · she has not confirmed the circular yet`}</span>
       </Alert>
     )
     body = mobile ? (
@@ -169,7 +169,7 @@ export function IssueQuery() {
         <section className="card pad-xl stack gmd">
           <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales officer · Lagos HQ' }]} />
           <Field label="Subject" required value={subject} onChange={setSubject} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
-          <Field label="What happened" required multiline value={what} onChange={setWhat} maxLength={2000} count error={tried && !what.trim() ? 'Say what happened.' : undefined} />
+          <Field label="Description of the incident" required multiline value={what} onChange={setWhat} maxLength={2000} count error={tried && !what.trim() ? 'Describe what happened.' : undefined} />
           <div className="stack g2xs">
             <span className="label">Evidence</span>
             <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="stack" style={{ minWidth: 0 }}><span className="body ellipsis">Attendance 24–25 Nov 2026.pdf</span><span className="small c2">From Attendance · no clock-in either day</span></span></div>
@@ -182,8 +182,8 @@ export function IssueQuery() {
           {btns}
         </section>
         <div className="stack glg">
-          <InfoCard title="What Kunle gets" rows={[['Sent as', 'Memo MCG/HRM/2026/402 (on sending)'], ['Told by', 'App, email and SMS'], ['He replies', 'In the app, with attachments'], ['If he doesn’t reply', 'You can decide without his reply after the deadline']]} />
-          <Alert tone="info">Keep it to facts. Don’t decide the outcome in the query — that comes after his reply.</Alert>
+          <InfoCard title="What Kunle receives" rows={[['Sent as', 'Memo MCG/HRM/2026/402 (on sending)'], ['Notified by', 'App, email and SMS'], ['Reply', 'In the app, with attachments'], ['If he does not reply', 'You can decide without his reply after the deadline']]} />
+          <Alert tone="info">Keep it to facts. Do not decide the outcome in the query — that comes after his reply.</Alert>
         </div>
       </div>
     </Page>
@@ -194,7 +194,7 @@ export function QuerySent() {
   const by = useHr().get<string>('query:by') ?? 'Fri 04/12/2026, 17:00'
   return (
     <Page title="Query" back={P} backLabel="Employee relations" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He’s told by app, email and SMS (text message), and replies in the app. Ngozi Eze gets a copy.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He is notified by app, email and SMS (text message), and replies in the app. Ngozi Eze receives a copy.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', QUERY.subject], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
       <Btn block to={P}>Back to employee relations</Btn>
     </Page>
@@ -221,7 +221,7 @@ function History() {
   const reply = (s.flags['kunle:queryReplyText'] as string | undefined) ?? KUNLE_REPLY
   return (
   <section className="card pad-xl stack gmd">
-    <h2 className="h3">What has happened</h2>
+    <h2 className="h3">Case history</h2>
     <ul className="stack glg" role="list">
       <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by {by}.</Event>
       <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{reply}</Event>
@@ -250,7 +250,7 @@ function CaseReplied() {
   const [time, setTime] = useState('10:00')
   const [where, setWhere] = useState('Board room, Lagos HQ')
   const [tried, setTried] = useState(false)
-  const label = choice === 'panel' ? 'Book the hearing and tell Kunle' : choice === 'warn' ? 'Give the warning' : 'Close the case'
+  const label = choice === 'panel' ? 'Book the hearing and notify Kunle' : choice === 'warn' ? 'Issue the warning' : 'Close the case'
   const go = () => {
     if (choice === 'panel') {
       setTried(true)
@@ -265,7 +265,7 @@ function CaseReplied() {
       <div className="hr-profile-grid">
         <History />
         <section className="card pad-xl stack gmd">
-          <h2 className="h3">Decide what happens next</h2>
+          <h2 className="h3">Decide the next steps</h2>
           <RadioCards name="case" value={choice} onChange={setChoice} options={[
             { value: 'close', label: 'Accept the reply and close', sub: 'Nothing goes on his record' },
             { value: 'warn', label: 'Give a warning without a hearing', sub: 'For a first, minor case' },
@@ -273,7 +273,7 @@ function CaseReplied() {
           ]} />
           {choice === 'panel' && (
             <>
-              <Select label="Panel" required value="p1" onChange={() => undefined} help="3 people; the line manager can’t chair" options={[{ value: 'p1', label: 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi' }]} />
+              <Select label="Panel" required value="p1" onChange={() => undefined} help="3 people; the line manager cannot chair" options={[{ value: 'p1', label: 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi' }]} />
               <div className="form-grid">
                 <DateField label="Hearing date" required value={date} onChange={setDate} error={tried && !date ? 'Enter a date.' : undefined} />
                 <Select label="Time" required value={time} onChange={setTime} options={TIMES} />
@@ -292,7 +292,7 @@ export function HearingBooked() {
   const c = useCase()
   return (
     <Page title="Kunle Adebisi · absent without permission" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CalendarCheckIcon />} title="Hearing booked">Kunle has been told by app, email and SMS (text message). He can bring a colleague and speak at the hearing.</ResultHead>
+      <ResultHead tone="success" icon={<CalendarCheckIcon />} title="Hearing booked">Kunle has been notified by app, email and SMS (text message). He can bring a colleague and speak at the hearing.</ResultHead>
       <Details variant="stacked-boxed" rows={[['When', <span className="num">{c.when ?? HEARING_AT.when}</span>], ['Where', c.where ?? HEARING_AT.where], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)'], ['Memo', <span className="num">MCG/HRM/2026/411</span>]]} />
       <Btn block to={`${P}/kunle`}>Back to the case</Btn>
     </Page>
@@ -331,8 +331,8 @@ function HearingMinutes() {
         <section className="card pad-xl stack gmd">
           <h2 className="h3">Minutes</h2>
           <Details className="hr-kv" rows={[['Present', 'Chidi Nwosu (chair) · Ngozi Eze · Funke Adeyemi (secretary) · Kunle Adebisi, with Peace Uche as his colleague']]} />
-          <Field label="What Kunle said" required multiline value={said} onChange={setSaid} maxLength={3000} count error={tried && !said.trim() ? 'Write what Kunle said.' : undefined} />
-          <Field label="What the panel found" required multiline value={found} onChange={setFound} maxLength={3000} count error={tried && !found.trim() ? 'Write what the panel found.' : undefined} />
+          <Field label="What Kunle said" required multiline value={said} onChange={setSaid} maxLength={3000} count error={tried && !said.trim() ? 'Enter what Kunle said.' : undefined} />
+          <Field label="What the panel found" required multiline value={found} onChange={setFound} maxLength={3000} count error={tried && !found.trim() ? 'Enter what the panel found.' : undefined} />
           <div className="stack gsm">
             <span className="label">Panel decision</span>
             <RadioCards name="panel" value={dec} onChange={(v) => setDec(v as Outcome)} options={PANEL_DECISIONS.map((l, i) => ({ value: OUT[i], label: l }))} />
@@ -343,7 +343,7 @@ function HearingMinutes() {
           <h2 className="h3">Panel sign-off</h2>
           <ul className="stack gmd" role="list">
             {[['CN', 'Chidi Nwosu', 'Chair · signed 09/12, 11:20', true], ['NE', 'Ngozi Eze', 'Member · signed 09/12, 11:22', true], ['FA', 'Funke Adeyemi', 'Secretary · you', false]].map(([i, n, s, ok]) => (
-              <li key={n as string} className="row gsm"><Who initials={i as string} name={n as string} sub={s as string} /><span className="grow" /><Badge tone={ok ? 'success' : 'warning'}>{ok ? 'Signed' : 'Your turn'}</Badge></li>
+              <li key={n as string} className="row gsm"><Who initials={i as string} name={n as string} sub={s as string} /><span className="grow" /><Badge tone={ok ? 'success' : 'warning'}>{ok ? 'Signed' : 'Awaiting your signature'}</Badge></li>
             ))}
           </ul>
           <Btn block icon={<SignatureIcon />} disabled={!h.s.online} onClick={sign}>Sign and issue the outcome letter</Btn>
@@ -391,7 +391,7 @@ function CaseClosed() {
           </div>
         </div>
         <div className="stack glg">
-          <InfoCard title="Filed and sent" rows={[['Filed in', 'Kunle Adebisi’s file › Discipline'], ['Kunle told', 'App and email, 10/12/2026, 09:05'], ['Kunle read it', '10/12/2026, 09:40'], ['Appeal by', 'Thu 17/12/2026, to Adebayo Okafor'], ['Comes off his record', '10/12/2027, automatically']]} />
+          <InfoCard title="Filed and sent" rows={[['Filed in', 'Kunle Adebisi’s file › Discipline'], ['Kunle notified', 'App and email, 10/12/2026, 09:05'], ['Kunle read it', '10/12/2026, 09:40'], ['Appeal by', 'Thu 17/12/2026, to Adebayo Okafor'], ['Removed from his record', '10/12/2027, automatically']]} />
           <Alert tone="info">The query, his reply, the minutes and this letter are kept together as one case file. Only HR and the panel can open it.</Alert>
         </div>
       </div>
@@ -409,7 +409,7 @@ export function OutcomeIssued() {
   return (
     <Page title="Kunle Adebisi · absent without permission" back={P} backLabel="Employee relations" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={sus ? 'Suspension letter issued' : 'Demotion letter issued'}>
-        {sus ? 'Kunle has the letter in the app. Payroll has been told about the pay effect.' : 'Kunle has the letter in the app. His job stays the same. Payroll has the new pay for January.'}
+        {sus ? 'Kunle has the letter in the app. Payroll has been notified about the pay effect.' : 'Kunle has the letter in the app. His job stays the same. Payroll has the new pay for January.'}
       </ResultHead>
       <Details variant="stacked-boxed" rows={sus
         ? [['Letter', <span className="num">MCG/HR/2026/0152</span>], ['Suspension days', <span className="num">Mon 14/12 – Fri 18/12/2026</span>], ['Pay effect', <span className="num">₦63,636.36 less in his December pay (5 of 22 working days) · sent to payroll</span>], ['Appeal by', <span className="num">Fri 11/12/2026, to Adebayo Okafor (MD)</span>]]
@@ -432,26 +432,26 @@ export function KunleAppeal() {
     return (
       <Page title="Kunle Adebisi · appeal" back={P} backLabel="Employee relations" width="narrow" noHeading>
         <ResultHead tone={up ? 'success' : 'error'} icon={up ? <CheckCircleIcon weight="fill" /> : <XCircleIcon weight="fill" />} title={up ? 'Warning removed' : 'Warning stays'}>
-          {up ? 'Adebayo Okafor agreed with the appeal. The written warning has been removed from Kunle’s file. Kunle and Ngozi have been told.' : 'Adebayo Okafor kept the panel’s decision. The written warning stays on Kunle’s file until 10/12/2027.'}
+          {up ? 'Adebayo Okafor agreed with the appeal. The written warning has been removed from Kunle’s file. Kunle and Ngozi have been notified.' : 'Adebayo Okafor kept the panel’s decision. The written warning stays on Kunle’s file until 10/12/2027.'}
         </ResultHead>
-        <Details variant="stacked-boxed" rows={[['His minute', up ? APPEAL.upheld : APPEAL.notUpheld], ['Decided', <span className="num">14/12/2026, 11:30</span>], up ? ['Case', 'Closed'] : ['What happens next', 'This decision is final inside McGeorge.']]} />
+        <Details variant="stacked-boxed" rows={[['His minute', up ? APPEAL.upheld : APPEAL.notUpheld], ['Decided', <span className="num">14/12/2026, 11:30</span>], up ? ['Case', 'Closed'] : ['Next steps', 'This decision is final inside McGeorge.']]} />
         <Btn block to={P}>Back to employee relations</Btn>
       </Page>
     )
   }
-  const send = () => { h.decide(HR_APPEAL_ITEM, 'approved'); h.toast('Case file sent to Adebayo Okafor (MD). You’ll be told when he decides.') }
+  const send = () => { h.decide(HR_APPEAL_ITEM, 'approved'); h.toast('Case file sent to Adebayo Okafor (MD). You will be notified when he decides.') }
   const btn = m === 'waiting'
     ? <Btn block={mobile} v="secondary" disabled icon={<HourglassMediumIcon />}>Waiting for the MD</Btn>
     : <Btn block={mobile} icon={<FileTextIcon />} disabled={!h.s.online} onClick={send}>Send the case file to the MD</Btn>
   return (
     <Page title="Kunle Adebisi · appeal" back={`${P}/kunle`} backLabel="Kunle Adebisi · absent without permission" width="form">
       {m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) has the case file. The warning stays on Kunle’s file until he decides.</Alert>}
-      <InfoCard title="Why it should change (Kunle’s words)">
+      <InfoCard title="Grounds for appeal (as stated by Kunle)">
         <p className="body num">{String(h.s.requests.find((r) => r.persona === 'kunle' && r.data?.kind === 'appeal' && r.data?.outcome === 'warning')?.data?.why ?? APPEAL.words)}</p>
         <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="body ellipsis grow">Hospital note, Ibadan.pdf</span></div>
         <p className="small c2 num">Signed by Funke Adeyemi · MCG/HR/2026/0151</p>
       </InfoCard>
-      <InfoCard title="What happens next" rows={[['Decided by', 'Adebayo Okafor (MD)'], ['He reads', 'The appeal, the panel’s minutes, the hearing letter and Kunle’s evidence'], ['Until he decides', 'The warning stays on Kunle’s file'], ['You', 'Send the case file; you don’t decide the appeal']]} />
+      <InfoCard title="Next steps" rows={[['Decided by', 'Adebayo Okafor (MD)'], ['Documents for review', 'The appeal, the panel’s minutes, the hearing letter and Kunle’s evidence'], ['Until he decides', 'The warning stays on Kunle’s file'], ['You', 'Send the case file; you do not decide the appeal']]} />
       <div className="row gsm">{btn}</div>
     </Page>
   )
@@ -493,22 +493,22 @@ export function SendCircular() {
     </div>
   )
   return (
-    <Page title="Send a circular" back={`${P}?tab=circulars`} backLabel="Employee relations" sub="Staff get it in the app and by email. You can ask them to confirm they’ve read it.">
+    <Page title="Send a circular" back={`${P}?tab=circulars`} backLabel="Employee relations" sub="Staff get it in the app and by email. You can ask them to confirm they have read it.">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <Field label="Title" required value={title} onChange={setTitle} error={tried && !title.trim() ? 'Enter a title.' : undefined} />
-          <Field label="Message" required multiline value={body} onChange={setBody} maxLength={5000} count error={tried && !body.trim() ? 'Write the message.' : undefined} />
+          <Field label="Message" required multiline value={body} onChange={setBody} maxLength={5000} count error={tried && !body.trim() ? 'Enter the message.' : undefined} />
           <div className="stack gsm">
-            <span className="label">Who gets it</span>
+            <span className="label">Recipients</span>
             <RadioCards name="who" value={who} onChange={setWho} options={[{ value: 'all', label: 'All staff · 205' }, { value: 'some', label: 'Some groups' }]} />
           </div>
           {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 64 staff' }]} />}
           <div className="form-grid">
-            <Select label="From" required value={approved ? 'md' : 'hr'} onChange={() => undefined} help={approved ? 'He approved it on 01/12/2026' : 'The MD hasn’t approved this wording, so it goes out from HR'}
+            <Select label="From" required value={approved ? 'md' : 'hr'} onChange={() => undefined} help={approved ? 'He approved it on 01/12/2026' : 'The MD has not approved this wording, so it goes out from HR'}
               options={[approved ? { value: 'md', label: 'Adebayo Okafor · Managing Director' } : { value: 'hr', label: 'Funke Adeyemi · HR manager' }]} />
             {confirm && <DateField label="Confirm by" required value={by} onChange={setBy} error={tried && !by ? 'Choose a date.' : undefined} />}
           </div>
-          <Check checked={confirm} onChange={setConfirm} sub="They tick “I’ve read and understood it”. You can see who hasn’t.">Ask staff to confirm they’ve read it</Check>
+          <Check checked={confirm} onChange={setConfirm} sub="They confirm “I have read and understood it”. You can see who has not.">Ask staff to confirm they have read it</Check>
           {btns}
         </section>
         <InfoCard title="When you send" rows={[['Number', ref], ['Staff without the app', 'Get an SMS with a short link'], ['Filed in', 'Each person’s file › Circulars']]} />
@@ -522,7 +522,7 @@ export function CircularReads() {
   const mobile = useIsMobile()
   const c = h.get<Circ>('circ:kano')
   if (!c) return <Navigate to={`${P}?tab=circulars`} replace />
-  const remind = () => { h.put('circ:kano', { reminded: true }); h.toast('Reminder sent to the 13 who haven’t confirmed.') }
+  const remind = () => { h.put('circ:kano', { reminded: true }); h.toast('Reminder sent to the 13 who have not confirmed.') }
   const btn = <Btn v="secondary" icon={<BellIcon />} disabled={!h.s.online} onClick={remind}>Remind the 13</Btn>
   return (
     <Page title="New closing time for the Kano branch" back={`${P}?tab=circulars`} backLabel="Circulars" sub="Sent 01/12/2026 to 64 staff · confirm by 11/12/2026" actions={!mobile ? btn : undefined}>

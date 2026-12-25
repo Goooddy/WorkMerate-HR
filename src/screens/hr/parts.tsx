@@ -46,7 +46,7 @@ export function TickList({ items }: { items: [boolean, ReactNode][] }) {
     <ul className="tick-list" role="list">
       {items.map(([ok, t], i) => (
         <li key={i} className={cx('row gsm', ok ? 'ok' : 'warn')}>
-          {ok ? <CheckCircleIcon weight="fill" aria-label="Done" /> : <WarningCircleIcon weight="fill" aria-label="Needs a look" />}
+          {ok ? <CheckCircleIcon weight="fill" aria-label="Done" /> : <WarningCircleIcon weight="fill" aria-label="Requires review" />}
           <span className="body num">{t}</span>
         </li>
       ))}
@@ -58,7 +58,7 @@ const REASONS = [
   { value: 'payroll', label: 'Checking a payroll query' },
   { value: 'letter', label: 'Preparing a letter' },
   { value: 'audit', label: 'Audit or compliance check' },
-  { value: 'request', label: 'Asked by the staff member' },
+  { value: 'request', label: 'Requested by the staff member' },
 ]
 
 /** "₦•••,••• · Show": every Show is logged with a reason, and the value hides again after 60 seconds (H2 · 10). */

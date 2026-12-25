@@ -106,8 +106,8 @@ export function SelfReview() {
       <div className="only-mobile stack"><Alert tone="info">Due 15/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</Alert></div>
       {tried && missing && <Alert tone="error">Rate all three goals before you send.</Alert>}
       {REVIEW_GOALS.map((g) => <Scale key={g.k} label={g.title} sub={g.sub} value={r[g.k]} onChange={(n) => setR({ ...r, [g.k]: n })} />)}
-      <Field label="What went well, and what you need next year" multiline maxLength={1000} count value={text} onChange={setText}
-        placeholder="Hit 88% first-call resolution from June. I’d like the CRM admin course so I can train the Lagos team." />
+      <Field label="Achievements this year and support required next year" multiline maxLength={1000} count value={text} onChange={setText}
+        placeholder="Hit 88% first-call resolution from June. I would like the CRM admin course so I can train the Lagos team." />
     </Page>
   )
 }
@@ -117,7 +117,7 @@ export function SelfReviewSent() {
   const m = useManager()
   return (
     <Page title="Done" back="/appraisals" backLabel="Appraisals" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Self-review sent">{m.name} can see it now. You’ll get your result after HR and the MD sign off.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Self-review sent">{m.name} can see it now. You will receive your result after HR and the MD sign off.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{pflag<string>('selfReview') ?? fmtDate(TODAY)}</span>], ['Manager review due', <span className="num">11/12/2026</span>]]} />
       <div className="stack gsm">
         <Btn block to="/">Back to Home</Btn>
@@ -211,7 +211,7 @@ export function ImprovementPlan() {
     return (
       <Page title="Improvement plan" back="/appraisals" backLabel="Appraisals" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Plan completed">You met your targets. {m.name} and HR closed the plan on 31/03/2027.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['What happens now', 'Nothing more. The plan stays on your file as completed.']]} />
+        <Details variant="stacked-boxed" rows={[['Next steps', 'Nothing more. The plan stays on your file as completed.']]} />
         <Btn block to="/appraisals">Back to Appraisals</Btn>
       </Page>
     )
@@ -222,7 +222,7 @@ export function ImprovementPlan() {
       <Page title="Improvement plan" back="/appraisals" backLabel="My appraisals" width="narrow" noHeading>
         <ResultHead tone="info" icon={<CalendarCheckIcon />} title="Plan extended to 30/04/2027">You met two of the three targets. Ngozi Eze and HR gave you one more month to keep customer call logging (CRM) above 95%. Ngozi writes one more check-in on 30/04/2027.</ResultHead>
         <Details variant="stacked-boxed" rows={[['What must improve', 'Keep CRM logging above 95% every week.'], ['New end date', <span className="num">30/04/2027</span>], ['Decided by', <span className="num">Funke Adeyemi (HR) with Ngozi Eze · 31/03/2027, 10:00</span>]]} />
-        <Btn block to="/appraisals/plan/targets">See the plan</Btn>
+        <Btn block to="/appraisals/plan/targets">View the plan</Btn>
       </Page>
     )
   }
@@ -245,7 +245,7 @@ export function PlanDetail({ loading, commented }: { loading?: boolean; commente
       {loading ? <Skeleton lines={6} /> : (
         <>
           <p className="body c2 num">3 months · 04/01/2027 – 31/03/2027</p>
-          <Details variant="stacked-boxed" rows={[['Why', 'Your 2026 appraisal: 2 · Below expectations'], ['Your manager', `${m.name} (${m.title})`], ['Support', 'Weekly 15-minute check-in · sales coaching on McTechy']]} />
+          <Details variant="stacked-boxed" rows={[['Reason', 'Your 2026 appraisal: 2 · Below expectations'], ['Your manager', `${m.name} (${m.title})`], ['Support', 'Weekly 15-minute check-in · sales coaching on McTechy']]} />
           <div className="stack gsm">
             <h2 className="h4">Targets</h2>
             <div className="list card flush">
@@ -289,7 +289,7 @@ export function PlanComment() {
     <Page title="Check-in · 31/01/2027" back="/appraisals/plan" backLabel="Improvement plan" width="form" bar={<Btn block onClick={send}>Send comment</Btn>}>
       <Details variant="stacked-boxed" rows={[[`${m.first}’s note`, 'Good start on time-keeping. CRM logging is at 70%; aim for every call.']]} />
       <Field label="Your comment" required multiline maxLength={200} count value={text} onChange={setText}
-        placeholder="I now log calls straight after each one. I missed some when the CRM was slow on 12/01." error={tried && !text.trim() ? 'Write your comment.' : undefined} />
+        placeholder="I now log calls straight after each one. I missed some when the CRM was slow on 12/01." error={tried && !text.trim() ? 'Enter your comment.' : undefined} />
     </Page>
   )
 }
@@ -304,7 +304,7 @@ export function TrainingPage() {
     <Page title="Training" back="/me" backLabel="Me" section="Training" boxed dTitle="My training">
       {loading ? <Skeleton lines={6} /> : (
         <>
-          <Btn block to="/requests/new/training">Ask for training</Btn>
+          <Btn block to="/requests/new/training">Request training</Btn>
           <div className="stack gsm">
             <h2 className="h4">Also</h2>
             <div className="list card flush">
@@ -374,7 +374,7 @@ export function CoursePage() {
   return (
     <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" sub="McTechy course · 5 lessons">
       <Details variant="stacked-boxed" rows={[['Progress', <span className="num">Lesson {Math.max(1, lesson)} of 5 · {pct}%</span>], ['This lesson', pct >= 80 ? 'All lessons done · quiz next' : 'Creating and closing a customer ticket · 12 minutes']]} />
-      <Alert tone="info">Your progress saves as you go, so you can carry on later or on another device.</Alert>
+      <Alert tone="info">Your progress saves as you go, so you can continue later or on another device.</Alert>
       <div className="stack gsm">
         <Btn block onClick={next} disabled={pct >= 80}>Continue lesson</Btn>
         <Btn block v="secondary" to="/training/course/quiz">Take the quiz</Btn>
@@ -385,10 +385,10 @@ export function CoursePage() {
 
 const QUIZ = [
   { q: 'Where do you log a new customer complaint?', a: ['As a new ticket in the CRM', 'In a WhatsApp group', 'On paper at the front desk', 'In an email to your manager'], right: 0 },
-  { q: 'A customer’s problem is fixed but they haven’t replied. What should you do with the ticket?', a: ['Close it straight away', 'Mark it “Waiting for customer” and close it after 3 days', 'Leave it open until they reply', 'Delete it'], right: 1 },
+  { q: 'A customer’s problem is resolved but they have not replied. What should you do with the ticket?', a: ['Close it immediately', 'Mark it “Waiting for customer” and close it after 3 days', 'Leave it open until they reply', 'Delete it'], right: 1 },
   { q: 'Who can see a ticket marked “Internal note”?', a: ['Only staff', 'The customer', 'Everyone', 'No one'], right: 0 },
-  { q: 'What should every ticket title say?', a: ['The customer’s problem in a few words', 'The customer’s phone number', 'Your name', 'The date'], right: 0 },
-  { q: 'When should you escalate a ticket?', a: ['When it’s past the 48-hour target', 'Never', 'Every Friday', 'When the customer is polite'], right: 0 },
+  { q: 'What should every ticket title say?', a: ['A brief summary of the customer’s problem', 'The customer’s phone number', 'Your name', 'The date'], right: 0 },
+  { q: 'When should you escalate a ticket?', a: ['When it is past the 48-hour target', 'Never', 'Every Friday', 'When the customer is polite'], right: 0 },
 ]
 export function CourseQuiz() {
   const { setPflag } = useApp()

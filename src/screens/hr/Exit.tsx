@@ -19,7 +19,7 @@ const useTunde = () => useHr().get<TundeState>('exit:tunde') ?? {}
 
 const settleStatus = (d: HrDecision | undefined) => {
   const m = mdState(d)
-  return m === 'waiting' ? { status: 'Waiting for the MD', tone: 'warning' } : m === 'approved' ? { status: 'Settlement approved', tone: 'success' } : m === 'rejected' ? { status: 'MD didn’t approve', tone: 'error' } : null
+  return m === 'waiting' ? { status: 'Waiting for the MD', tone: 'warning' } : m === 'approved' ? { status: 'Settlement approved', tone: 'success' } : m === 'rejected' ? { status: 'MD did not approve', tone: 'error' } : null
 }
 
 /* ---------------- Leaving (H14 · 01, 04) ---------------- */
@@ -35,14 +35,14 @@ export function ExitPage() {
   const open = (to: string) => to ? nav(to) : h.toast('Chika Nnamdi’s exit is closed. The record is in his staff file.')
   const action = <Btn icon={<UserMinusIcon />} onClick={() => nav(`${P}/start`)}>Start an exit</Btn>
   return (
-    <Page title="Leaving" sub="Every way someone can leave, each with its own checklist, letters and settlement." actions={!mobile ? action : undefined}>
+    <Page title="Leaving" sub="All types of exit, each with its own checklist, letters and settlement." actions={!mobile ? action : undefined}>
       {loading ? <Skeleton lines={4} kind={mobile ? 'list' : 'table'} /> : mobile ? (
         <div className="list">{rows.map((r) => <button key={r.id} className="lrow" onClick={() => open(r.to)}><span className="t"><span className="n">{r.who} · {r.how}</span><span className="s">{r.role}</span><span className="s num">Last day {r.last} · {r.settle}</span></span><Badge tone={r.tone}>{r.status}</Badge></button>)}</div>
       ) : (
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '24%' }} /><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col style={{ width: '20%' }} /><col /></colgroup>
-            <thead><tr><th>Staff</th><th>How they’re leaving</th><th>Last day</th><th>Settlement</th><th>Status</th></tr></thead>
+            <thead><tr><th>Staff</th><th>Type of exit</th><th>Last day</th><th>Settlement</th><th>Status</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className="click" tabIndex={0} onClick={() => open(r.to)} onKeyDown={(e) => { if (e.key === 'Enter') open(r.to) }}>
                 <td><div className="stack"><span>{r.who}</span><span className="small c2">{r.role}</span></div></td>
@@ -52,7 +52,7 @@ export function ExitPage() {
           </table>
         </div>
       )}
-      <Alert tone="info">For a death in service, HR starts the case for the family: next of kin, group life claim, pension, final pay and a letter of condolence. It’s handled with care and never shows in team views.</Alert>
+      <Alert tone="info">For a death in service, HR starts the case for the family: next of kin, group life claim, pension, final pay and a letter of condolence. It is handled with care and never shows in team views.</Alert>
       {mobile && action}
     </Page>
   )
@@ -71,10 +71,10 @@ export function TundeExit() {
   const clearance = CLEARANCE.map((r) => r[0] === 'Exit interview' && t.interview ? [r[0], r[1], 'Booked 30/12, 11:00', 'success'] : r)
   const done = clearance.filter((r) => r[3] === 'success').length
   const send = () => { h.decide(HR_SETTLE_TUNDE, 'approved'); h.toast('Tunde Bakare’s settlement of ₦212,290.91 sent to Adebayo Okafor (MD) for second approval.'); nav(P) }
-  const settleSt = m === 'waiting' ? 'Waiting for Adebayo Okafor (MD)' : m === 'approved' ? 'Approved by the MD · Ibrahim Musa pays it' : m === 'rejected' ? 'The MD didn’t approve · talk to Ibrahim Musa' : 'Draft · Ibrahim Musa'
+  const settleSt = m === 'waiting' ? 'Waiting for Adebayo Okafor (MD)' : m === 'approved' ? 'Approved by the MD · Ibrahim Musa pays it' : m === 'rejected' ? 'The MD did not approve · contact Ibrahim Musa' : 'Draft · Ibrahim Musa'
   const actions = (
     <div className={mobile ? 'stack gsm' : 'row gsm wrap-row'}>
-      <Btn v="secondary" block={mobile} icon={<CalendarCheckIcon />} disabled={t.interview} onClick={() => { set({ interview: true }); h.toast('Exit interview booked for 30/12/2026, 11:00. Tunde can say no, it’s optional.') }}>{t.interview ? 'Exit interview booked' : 'Book exit interview'}</Btn>
+      <Btn v="secondary" block={mobile} icon={<CalendarCheckIcon />} disabled={t.interview} onClick={() => { set({ interview: true }); h.toast('Exit interview booked for 30/12/2026, 11:00. Tunde may decline, as it is optional.') }}>{t.interview ? 'Exit interview booked' : 'Book exit interview'}</Btn>
       {m === 'none' ? <Btn block={mobile} disabled={!h.s.online} onClick={send}>Send settlement for second approval</Btn> : <Btn block={mobile} v="secondary" disabled icon={<HourglassMediumIcon />}>{m === 'waiting' ? 'Waiting for the MD' : 'Second approval given'}</Btn>}
     </div>
   )
@@ -112,7 +112,7 @@ export function TundeExit() {
       </div>
       {confirmEnd && (
         <Sheet title="End Tunde’s access now?" onClose={() => setConfirmEnd(false)}>
-          <p className="body c2">He’s signed out on every device straight away, instead of at 18:00 on 31/12/2026. He can still ask HR for his payslips and letters by email.</p>
+          <p className="body c2">He is signed out on every device immediately, instead of at 18:00 on 31/12/2026. He can still contact HR for his payslips and letters by email.</p>
           <div className="stack gsm">
             <Btn block v="danger" onClick={() => { set({ accessEnded: true }); setConfirmEnd(false); h.toast('Tunde’s access has ended on every device.') }}>End access now</Btn>
             <Btn block v="tertiary" onClick={() => setConfirmEnd(false)}>Cancel</Btn>
@@ -135,7 +135,7 @@ export function PensionNotice() {
   return (
     <Page title="Pension notice" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" width="form" actions={!mobile ? btn : undefined}>
       <InfoCard title="What the notice says" rows={[['Pension fund administrator', 'ARM Pension Managers'], ['RSA PIN (Retirement Savings Account number)', 'PEN••••••3390'], ['Last day at McGeorge', '31/12/2026'], ['Last contribution', 'From his December 2026 pay · sent by 10/01/2027']]} />
-      <InfoCard title="Tunde gets it with" rows={[['Starting a new job', 'Give your RSA PIN to your new employer. Your RSA moves with you, so don’t open a new one.'], ['Not working for a while', 'After 4 months without a job, PenCom (the National Pension Commission) rules let you ask your PFA for up to 25% of your balance.']]} />
+      <InfoCard title="Tunde receives it with" rows={[['Starting a new job', 'Give your RSA PIN to your new employer. Your RSA moves with you, so do not open a new one.'], ['If you are out of work', 'After 4 months without a job, PenCom (the National Pension Commission) rules let you ask your PFA for up to 25% of your balance.']]} />
       {mobile && btn}
     </Page>
   )
@@ -146,7 +146,7 @@ export function PensionSent() {
   if (!t.pension) return <Navigate to={`${P}/tunde/pension`} replace />
   return (
     <Page title="Pension notice" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Pension notice sent">Tunde has it in the app and by email. ARM Pension Managers has been told he has left.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Pension notice sent">Tunde has it in the app and by email. ARM Pension Managers has been notified he has left.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">31/12/2026, 15:00</span>], ['Filed in', 'Tunde Bakare’s file › Leaving'], ['Next', 'Certificate of service']]} />
       <div className="stack gsm">
         <Btn block to={`${P}/tunde/certificate`}>Certificate of service</Btn>
@@ -174,7 +174,7 @@ export function Certificate() {
     )
   const [body, wish] = text.split(' We wish')
   return (
-    <Page title="Certificate of service" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" sub="Issued after clearance is complete. It’s filed in his staff file and he gets it by email." actions={!mobile ? btns : undefined}>
+    <Page title="Certificate of service" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" sub="Issued after clearance is complete. It is filed in his staff file and he receives it by email." actions={!mobile ? btns : undefined}>
       {t.cert && <Alert tone="success" title="Issued">Filed in Tunde Bakare’s file › Leaving and emailed to him on 31/12/2026.</Alert>}
       <div className="hr-profile-grid">
         <div className="doc letter">
@@ -212,11 +212,11 @@ export function StartExit() {
     </div>
   )
   return (
-    <Page title="Start an exit" back={P} backLabel="Leaving" width="form" sub="Pick how they’re leaving. The checklist, letters and settlement change to match." actions={!mobile ? btns : undefined}>
+    <Page title="Start an exit" back={P} backLabel="Leaving" width="form" sub="Select the type of exit. The checklist, letters and settlement change to match." actions={!mobile ? btns : undefined}>
       <section className="card pad-xl stack gmd">
         <Select label="Staff member" required value="peter" onChange={() => undefined} options={[{ value: 'peter', label: 'Peter Okon · Sales officer · MCG-0172' }]} />
         <div className="form-grid">
-          <Select label="How they’re leaving" required value={how} onChange={setHow} options={HOW.map((x) => ({ value: x, label: x }))} />
+          <Select label="Type of exit" required value={how} onChange={setHow} options={HOW.map((x) => ({ value: x, label: x }))} />
           <DateField label="Last working day" required value={last} onChange={setLast} />
         </div>
         {how === 'Dismissal' && <Select label="Based on" required value="panel" onChange={() => undefined} options={[{ value: 'panel', label: 'Disciplinary panel outcome, 15/12/2026' }]} />}
@@ -239,7 +239,7 @@ export function SaniRetirement() {
   const actions = (
     <div className={mobile ? 'stack gsm' : 'row gsm wrap-row'}>
       <Btn block={mobile} v="secondary" icon={<CalendarCheckIcon />} disabled={booked} onClick={() => { setBooked(true); h.toast('Exit interview booked for 25/02/2027, 11:00.') }}>{booked ? 'Exit interview booked' : 'Book exit interview'}</Btn>
-      {m === 'none' ? <Btn block={mobile} disabled={!h.s.online} onClick={send}>Send for second approval</Btn> : <Btn block={mobile} v="secondary" disabled icon={<HourglassMediumIcon />}>{m === 'waiting' ? 'Waiting for the MD' : m === 'approved' ? 'Second approval given' : 'MD didn’t approve'}</Btn>}
+      {m === 'none' ? <Btn block={mobile} disabled={!h.s.online} onClick={send}>Send for second approval</Btn> : <Btn block={mobile} v="secondary" disabled icon={<HourglassMediumIcon />}>{m === 'waiting' ? 'Waiting for the MD' : m === 'approved' ? 'Second approval given' : 'MD did not approve'}</Btn>}
     </div>
   )
   return (

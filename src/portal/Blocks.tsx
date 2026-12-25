@@ -45,7 +45,7 @@ function PButton({ b, block, first }: { b: BtnData; block?: boolean; first?: boo
   const c = useB()
   const main = b.v === 'primary' || b.v === 'danger' || !!first
   const v = b.v === 'danger' ? (first ? 'danger' : 'danger-outline') : (b.v as 'primary' | 'secondary' | 'tertiary')
-  const goes = !/^(back|cancel|close$|see |open|show|try again|choose|check another|done$)/i.test(b.l)
+  const goes = !/^(back|cancel|close$|see |view |open|show|try again|choose|check another|done$)/i.test(b.l)
   return <Btn block={block} v={v} icon={b.icon ? <Ico n={b.icon} /> : undefined} disabled={(main && c.gated && goes) || (c.offline && goes && main)} onClick={() => c.act(b.l, main && goes)}>{b.l}</Btn>
 }
 export function Buttons({ items, stack }: { items: BtnData[]; stack?: boolean }) {
@@ -89,7 +89,7 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
 const indent = (x: string) => (x.startsWith('  ') ? { paddingLeft: 'var(--inset-lg)' } : undefined)
 const cell = (x: Cell): ReactNode => typeof x === 'string' ? <span className={cx('num pre', /^\d{2}\/\d{2}\/\d{4}$|^₦[\d,.]+$/.test(x) && 'nowrap')} style={indent(x)}>{x.trim()}</span> : Array.isArray(x) ? <span className="stack"><span className="label num">{x[0]}</span>{x[1] && <span className="small c2 num">{x[1]}</span>}</span> : <Badge tone={toneOf(x.b)}>{x.b}</Badge>
 export const match = (hay: string, fs: string[]) => { const h = hay.toLowerCase(); return fs.every((f) => h.includes(f.toLowerCase())) }
-const NoMatch = () => { const c = useB(); return <div className="card"><Empty icon={<MagnifyingGlassIcon />} title="Nothing matches" action={<Btn v="secondary" onClick={c.clear}>Clear filters</Btn>}>Try another word, or clear the filters.</Empty></div> }
+const NoMatch = () => { const c = useB(); return <div className="card"><Empty icon={<MagnifyingGlassIcon />} title="Nothing matches" action={<Btn v="secondary" onClick={c.clear}>Clear filters</Btn>}>Try another search term, or clear the filters.</Empty></div> }
 
 function PTable({ b }: { b: Extract<Block, { k: 'table' }> }) {
   const c = useB()

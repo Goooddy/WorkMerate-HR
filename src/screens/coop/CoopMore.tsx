@@ -46,7 +46,7 @@ export function ChangeSaving() {
     const id = 'CS-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'cooperative', title: 'Change monthly saving', sub: `${n0(c.monthly)} → ${n0(a)} · waiting for ${SEC}`, status: 'waiting', waitingOn: SEC, to: `/requests/${id}`,
-      rejectReason: 'The society changes savings in January, April, July and October. Ask again from 02/01/2027.',
+      rejectReason: 'The society changes savings in January, April, July and October. Please reapply from 02/01/2027.',
       data: { kind: 'saving', from: c.monthly, amount: a, autoDecide: outcomeFor(s.persona) },
     })
     toast({ text: `Sent to ${SEC}. Your saving stays ${n0(c.monthly)} until she approves.`, tone: 'success' })
@@ -57,7 +57,7 @@ export function ChangeSaving() {
       <h2 className="h4">Now</h2>
       <Details variant="stacked-boxed" rows={[['Monthly saving', <span className="num">{n0(c.monthly)} · since {c.since}</span>]]} />
       <Field label="New monthly saving" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => { setV(groupDigits(x)); setTried(false) }}
-        error={tried && !a ? 'Enter an amount.' : tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : tried && !underThird ? `That takes your deductions to ${n0(all)}, over one-third of your pay (${n0(p.third)}). The most you can save is ${n0(Math.max(0, p.third - p.other))}.` : tried && a === c.monthly ? 'That’s what you save now.' : undefined} />
+        error={tried && !a ? 'Enter an amount.' : tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : tried && !underThird ? `That takes your deductions to ${n0(all)}, over one-third of your pay (${n0(p.third)}). The maximum you can save is ${n0(Math.max(0, p.third - p.other))}.` : tried && a === c.monthly ? 'That is what you save now.' : undefined} />
       <div className="stack gsm">
         <h2 className="h4">Checks</h2>
         <Details variant="stacked-boxed" rows={[
@@ -78,7 +78,7 @@ const GUARANTORS = [
   { value: 'Fatima Bako', label: 'Fatima Bako', sub: 'Member since 2023 · can guarantee' },
   { value: 'Sani Garba', label: 'Sani Garba', sub: 'Member since 2020 · can guarantee' },
   { value: 'Musa Danjuma', label: 'Musa Danjuma', sub: 'Member since 2021 · already guarantees 2 loans', disabled: true },
-  { value: 'Ibrahim Musa', label: 'Ibrahim Musa', sub: 'Not a member · can’t guarantee', disabled: true },
+  { value: 'Ibrahim Musa', label: 'Ibrahim Musa', sub: 'Not a member · cannot guarantee', disabled: true },
 ]
 const CANT = (g: string) => GUARANTORS.find((x) => x.value === g)?.disabled
 
@@ -104,7 +104,7 @@ export function Borrow() {
   const within2x = a > 0 && a <= maxBorrow
   const all = p.other + c.monthly + monthly
   const underThird = all <= p.third
-  const gErr = (g: string, other: string) => (!g ? 'Choose a guarantor.' : CANT(g) ? 'This person can’t guarantee your loan. Choose someone else.' : g === other ? 'Choose two different people.' : g === `${person.first} ${person.last}` ? 'You can’t guarantee your own loan.' : undefined)
+  const gErr = (g: string, other: string) => (!g ? 'Choose a guarantor.' : CANT(g) ? 'This person cannot guarantee your loan. Please select another person.' : g === other ? 'Choose two different people.' : g === `${person.first} ${person.last}` ? 'You cannot guarantee your own loan.' : undefined)
   const e1 = gErr(g1, g2), e2 = gErr(g2, g1)
   const blocked = !within2x || !underThird || !!e1 || !!e2
   const monthOpts = [3, 6, 10, 12, 18, 24].map((n) => {
@@ -134,12 +134,12 @@ export function Borrow() {
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" section="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={tried && blocked}>Send to my guarantors</Btn>}>
       <Details variant="stacked-boxed" rows={[['You can borrow', <span className="num">Up to {n0(maxBorrow)} · twice your savings</span>]]} />
       <div className="form-grid">
-        <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setTried(false) }}
+        <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setTried(false) }}
           error={tried && !within2x ? `Up to ${n0(maxBorrow)}, twice your savings.` : undefined} />
-        <Select label="Pay back over" required value={months} onChange={setMonths} options={monthOpts} title="Pay back over"
+        <Select label="Repayment period" required value={months} onChange={setMonths} options={monthOpts} title="Repayment period"
           error={tried && !underThird ? `Over your one-third limit. Choose more months.` : undefined} />
         <Select label="First guarantor" required value={g1} onChange={setG1} options={GUARANTORS} title="First guarantor" error={tried ? e1 : undefined} />
-        <Select label="Second guarantor" required value={g2} onChange={setG2} options={GUARANTORS} title="Second guarantor" error={tried ? e2 : undefined} help={editing ? `${String(ed.g2)} declined. Choose someone else.` : undefined} />
+        <Select label="Second guarantor" required value={g2} onChange={setG2} options={GUARANTORS} title="Second guarantor" error={tried ? e2 : undefined} help={editing ? `${String(ed.g2)} declined. Please select another person.` : undefined} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Checks</h2>
@@ -148,7 +148,7 @@ export function Borrow() {
           ['Monthly repayment', <span className="num">{n0(monthly)} from January 2027 pay</span>],
           ['Twice your savings', <span className={within2x ? 'num' : 'num ce'}>{n0(a)} of {n0(maxBorrow)}{ok(within2x)}</span>],
           ['All deductions', <span className={underThird ? 'num' : 'num ce'}>{n0(all)} of {n0(p.third)} (one-third of pay){ok(underThird)}</span>],
-          ['Running society loan', 'None ✓'],
+          ['Active society loan', 'None ✓'],
         ]} />
       </div>
       <Alert tone="info">Both guarantors must accept in the app. Then {SEC}, the cooperative secretary, approves it.</Alert>
@@ -168,7 +168,7 @@ export function JoinCoop() {
       <div className={mobile ? 'list card flush' : 'card list flush checks'}>
         <Row leadPlain={mobile} lead={<PiggyBankIcon />} chevron={false} title="Save from your pay" sub="Select an amount from ₦5,000 to ₦100,000 a month." />
         <Row leadPlain={mobile} lead={<HandCoinsIcon />} chevron={false} title="Borrow from the society" sub="Up to twice your savings, 5% flat, over up to 24 months." />
-        <Row leadPlain={mobile} lead={<ArrowCounterClockwiseIcon />} chevron={false} title="Take it with you" sub="Your savings are paid back when you withdraw or leave." />
+        <Row leadPlain={mobile} lead={<ArrowCounterClockwiseIcon />} chevron={false} title="Your savings are yours" sub="Your savings are repaid when you withdraw or leave." />
       </div>
       <div className="stack gsm">
         <Btn block to="/cooperative/join/form">Join the cooperative</Btn>
@@ -203,16 +203,16 @@ export function JoinForm() {
   }
   return (
     <Page title="Join the cooperative" back="/cooperative/join" backLabel="Cooperative" section="Loans & Cooperative" width="form" bar={<Btn block onClick={send} disabled={!agree || !signed}>Send to the cooperative</Btn>}>
-      <Field label="How much to save each month?" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => setV(groupDigits(x))}
+      <Field label="Monthly savings amount" required prefix="₦" inputMode="numeric" value={v} onChange={(x) => setV(groupDigits(x))}
         help="₦5,000 to ₦100,000. You can change it once a quarter." error={tried && !inRange ? 'Choose an amount from ₦5,000 to ₦100,000.' : undefined} />
       <Details variant="stacked-boxed" rows={[['First deduction', 'January 2027 pay'], ['Joining fee', <span className="num">₦2,000 · once, with your first deduction</span>], ['Paid to', 'McGeorge Staff Cooperative']]} />
       <div className="card stack gsm">
         <h2 className="h4">Your written consent</h2>
         <Check checked={agree} onChange={setAgree}>
-          I agree that McGeorge Consulting Ltd can deduct {a ? n0(a) : 'this amount'} from my pay each month, plus a one-time ₦2,000 joining fee, and pay it to McGeorge Staff Cooperative, until I change or stop it in writing.
+          I agree that McGeorge Consulting Ltd can deduct {a ? n0(a) : 'this amount'} from my pay each month, plus a one-off ₦2,000 joining fee, and pay it to McGeorge Staff Cooperative, until I change or stop it in writing.
         </Check>
-        <Field label="Type your full name to sign" required value={sign} onChange={setSign} placeholder={full}
-          error={tried && !signed ? `Type ${full} exactly as it is on your record.` : undefined}
+        <Field label="Enter your full name to sign" required value={sign} onChange={setSign} placeholder={full}
+          error={tried && !signed ? `Enter ${full} exactly as it is on your record.` : undefined}
           help={signed ? `Signed ${fmtDate(TODAY)}. A copy goes to your staff file.` : undefined} />
       </div>
     </Page>
@@ -232,7 +232,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
     if (r.status === 'rejected') return (
       <Page title="Request" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Saving change not approved">{SEC} kept your saving at {n0(Number(d.from))} a month.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['What you can do', 'Keep your saving as it is for now, or withdraw part of your savings if you need funds.']]} />
+        <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['Options available', 'Keep your saving as it is for now, or withdraw part of your savings if you need funds.']]} />
         <Btn block to="/cooperative">Back to statement</Btn>
       </Page>
     )
@@ -242,7 +242,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   if (d.kind === 'leave') {
     if (r.status === 'rejected') return (
       <Page title="Cooperative" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Can’t leave yet">{SEC} couldn’t approve your request to leave.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Cannot leave yet">{SEC} could not approve your request to leave.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason]]} />
         <Btn block to="/cooperative">Back to statement</Btn>
       </Page>
@@ -254,8 +254,8 @@ export function CoopRequestStatus({ r }: { r: Req }) {
     if (r.status === 'approved') return <Navigate to="/cooperative" replace />
     if (r.status === 'rejected') return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Not approved yet">{SEC} (cooperative secretary) couldn’t approve {n0(Number(d.amount))} a month.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Why', r.rejectReason], ['What you can do', 'Save ₦5,000 a month instead, or join after your loan ends.']]} />
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Not approved yet">{SEC} (cooperative secretary) could not approve {n0(Number(d.amount))} a month.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Reason', r.rejectReason], ['Options available', 'Save ₦5,000 a month instead, or join after your loan ends.']]} />
         <div className="stack gsm">
           <Btn block onClick={() => { updateRequest(r.id, { status: 'cancelled' }); nav('/cooperative/join/form') }}>Change the amount</Btn>
           <Btn block v="secondary" to="/">Back to Home</Btn>
@@ -267,7 +267,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
       <Page title="Cooperative" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="warning" icon={<HourglassMediumIcon />} title="Waiting for the cooperative secretary" overline={<Badge tone="warning">Request to join sent</Badge>} />
         <Details variant="stacked-boxed" rows={[['Monthly savings', <span className="num">{n0(Number(d.amount))}</span>], ['First deduction', 'January 2027 pay'], ['Signed', <span className="num">{String(d.signedAt)}</span>]]} />
-        <Alert tone="info">{SEC} (secretary) checks new members every Friday. December’s list has gone to payroll, so your first saving comes out of your January 2027 pay.</Alert>
+        <Alert tone="info">{SEC} (secretary) checks new members every Friday. December’s list has gone to payroll, so your first saving is deducted from your January 2027 pay.</Alert>
         <div className="stack gsm">
           <Btn block to="/">Back to Home</Btn>
           <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>
@@ -283,28 +283,28 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   const title = `${n0(Number(d.amount))} over ${String(d.months)} months`
   if (r.status === 'approved') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Cooperative loan approved">{SEC} approved {n0(Number(d.amount))}. It’s paid into {bank} by 10/12, and {n0(Number(d.monthly))} comes off your pay from January 2027.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Cooperative loan approved">{SEC} approved {n0(Number(d.amount))}. It is paid into {bank} by 10/12, and {n0(Number(d.monthly))} is deducted from your pay from January 2027.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Yetunde’s minute', 'Approved. Both guarantors accepted.']]} />
-      <Btn block to="/cooperative">See statement</Btn>
+      <Btn block to="/cooperative">View statement</Btn>
     </Page>
   )
   if (r.status === 'returned') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-      <ResultHead tone="error" icon={<XCircleIcon />} title="Cooperative loan not sent">{String(d.g2)} declined to guarantee your loan, so it didn’t go to the secretary.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Her note', r.returnReason], ['What you can do', `Choose another guarantor. ${String(d.g1).split(' ')[0]}’s acceptance still counts.`]]} />
+      <ResultHead tone="error" icon={<XCircleIcon />} title="Cooperative loan not sent">{String(d.g2)} declined to guarantee your loan, so it did not go to the secretary.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Her note', r.returnReason], ['Options available', `Choose another guarantor. ${String(d.g1).split(' ')[0]}’s acceptance still counts.`]]} />
       <Btn block onClick={() => nav('/cooperative/borrow', { state: { edit: r.id } })}>Choose another guarantor</Btn>
     </Page>
   )
   if (r.status === 'rejected') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-      <ResultHead tone="error" icon={<XCircleIcon />} title="Cooperative loan not approved">{SEC} didn’t approve your {n0(Number(d.amount))} loan. Nothing comes off your pay.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['What you can do', 'Apply again in January. Your guarantors will be asked again.']]} />
+      <ResultHead tone="error" icon={<XCircleIcon />} title="Cooperative loan not approved">{SEC} did not approve your {n0(Number(d.amount))} loan. No deduction will be made from your pay.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Her reason', r.rejectReason], ['Options available', 'Apply again in January. Your guarantors will be asked again.']]} />
       <Btn block to="/cooperative">Back to statement</Btn>
     </Page>
   )
   if (r.status === 'cancelled') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-      <ResultHead tone="neutral" icon={<HourglassMediumIcon />} title="Request cancelled">Nothing comes off your pay.</ResultHead>
+      <ResultHead tone="neutral" icon={<HourglassMediumIcon />} title="Request cancelled">No deduction will be made from your pay.</ResultHead>
       <Btn block to="/cooperative">Back to statement</Btn>
     </Page>
   )
@@ -315,7 +315,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
         sec ? { title: String(d.g2), sub: 'Accepted ✓', state: 'done' } : { title: String(d.g2), sub: 'Waiting', state: 'now' },
         { title: sec ? SEC : 'Then', sub: sec ? 'Cooperative secretary · approves it' : `${SEC} approves it`, state: sec ? 'now' : 'todo' },
       ]} />
-      {!sec && <Alert tone="info">We’ve sent both guarantors a message. If one declines, you can choose someone else.</Alert>}
+      {!sec && <Alert tone="info">We have sent both guarantors a message. If one declines, you can select another person.</Alert>}
       <div className="stack gsm">
         <Btn block v="secondary" to="/cooperative">Back to statement</Btn>
         <Btn block v="tertiary" onClick={cancel}>Cancel request</Btn>

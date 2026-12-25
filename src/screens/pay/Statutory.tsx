@@ -52,7 +52,7 @@ function Register() {
   const { st, paid } = useNhf()
   const loading = useLoading()
   const [month, setMonth] = useState('nov')
-  const nhfStatus: [string, string, string] = paid ? ['Confirmed', 'success', `FMBN · ${paid.ref}`] : st === 'approved' ? ['Approved · to pay', 'success', 'Approved by Chidi Nwosu · pay by 24/12'] : st === 'chidi' ? ['Due', 'warning', 'With Chidi Nwosu for approval'] : st === 'rejected' ? ['Due', 'warning', 'Not approved · send it again'] : ['Due', 'warning', 'Send it for approval']
+  const nhfStatus: [string, string, string] = paid ? ['Confirmed', 'success', `FMBN · ${paid.ref}`] : st === 'approved' ? ['Approved · to pay', 'success', 'Approved by Chidi Nwosu · pay by 24/12'] : st === 'chidi' ? ['Due', 'warning', 'With Chidi Nwosu for approval'] : st === 'rejected' ? ['Due', 'warning', 'Not approved · resubmit'] : ['Due', 'warning', 'Send it for approval']
   const rows = [
     ['PAYE (income tax) · Lagos', 'Lagos State IRS · November', '₦3,912,400.00', '10/12/2026', '05/12/2026', 'LIRS-PAYE-5520194377', 'Confirmed', 'success', undefined],
     ['PAYE · Kano', 'Kano State IRS · November', '₦2,148,750.00', '10/12/2026', '09/12/2026', 'KIRS/PAYE/1126/88210', 'Confirmed', 'success', '/payroll/statutory/paye-kano'],
@@ -73,7 +73,7 @@ function Register() {
         : month !== 'nov' ? <Alert tone="success" title={`${month === 'oct' ? 'October' : 'September'} 2026 · all confirmed`}>Every remittance for the month was paid on time and confirmed by the authority.</Alert> : <>
           <div className="kpi-grid">
             <Kpi label="Confirmed" value={<span className="num">{paid ? '5 of 5' : '4 of 5'}</span>} meta={paid ? 'All confirmed' : 'Due this month: NHF'} icon={<BankIcon />} />
-            <Kpi label="Due" value={<span className="num">{paid ? 'None' : '₦640,500.00'}</span>} meta={paid ? 'Nothing left for November' : 'NHF · 25/12/2026'} icon={<CalendarBlankIcon />} />
+            <Kpi label="Due" value={<span className="num">{paid ? 'None' : '₦640,500.00'}</span>} meta={paid ? 'November is complete' : 'NHF · 25/12/2026'} icon={<CalendarBlankIcon />} />
             <Kpi label="Overdue" value="None" meta="Reminders 5 days, 2 days and on the day" icon={<WarningIcon />} />
           </div>
           {loading ? <Skeleton kind="table" lines={6} /> : (
@@ -83,7 +83,7 @@ function Register() {
                 return { key: r[0], to: r[8], title: r[0], sub: `${r[2]} · due ${r[3]}`, end: pill, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], <Two a={r[4]} b={r[5]} />, pill] }
               })} />
           )}
-          <p className="small c2">ITF is yearly: ₦7,890,000.00 for 2026 was paid on 28/03/2026 (confirmed). It’s under Annual returns.</p>
+          <p className="small c2">ITF is annual: ₦7,890,000.00 for 2026 was paid on 28/03/2026 (confirmed). It is under Annual returns.</p>
         </>}
     </>
   )
@@ -106,7 +106,7 @@ function Calendar() {
   const { st, paid } = useNhf()
   return (
     <>
-      <Alert tone="info">Reminders go to you 5 days and 2 days before, and on the day. If a payment is overdue, Chidi Nwosu and the Managing Director (MD) are told.</Alert>
+      <Alert tone="info">Reminders go to you 5 days and 2 days before, and on the day. If a payment is overdue, Chidi Nwosu and the Managing Director (MD) are notified.</Alert>
       <Section title="December 2026">
         <div className="list card flush">
           <Row leadPlain lead={<BankIcon />} title={<span className="num">NHF for November · ₦640,500.00</span>} sub={<span className="num">Friday 25/12/2026 (moved to Thursday 24/12: public holiday){st === 'chidi' ? ' · with Chidi for approval' : ''}</span>} end={paid ? <Badge tone="success">Confirmed</Badge> : <Badge tone="info">4 days</Badge>} to="/payroll/statutory/nhf" />
@@ -115,13 +115,13 @@ function Calendar() {
       </Section>
       <Section title="January 2027">
         <div className="list card flush">
-          {[['Pension for December', '06/01/2027 · 7 working days after pay day'], ['PAYE for December · Lagos and Kano', '10/01/2027'], ['NHF for December', '25/01/2027'], ['NSITF for December', '31/01/2027'], ['Form H1 returns for 2026 · Lagos and Kano', '31/01/2027 · Kano has 3 to fix']].map(([t, s]) => (
+          {[['Pension for December', '06/01/2027 · 7 working days after pay day'], ['PAYE for December · Lagos and Kano', '10/01/2027'], ['NHF for December', '25/01/2027'], ['NSITF for December', '31/01/2027'], ['Form H1 returns for 2026 · Lagos and Kano', '31/01/2027 · Kano has 3 to correct']].map(([t, s]) => (
             <Row key={t} leadPlain lead={t.startsWith('Form') ? <PercentIcon /> : <BankIcon />} title={t} sub={<span className="num">{s}</span>} end={<Badge>January</Badge>} chevron={false} />
           ))}
         </div>
       </Section>
       <Section title="Later">
-        <div className="list card flush"><Row leadPlain lead={<PercentIcon />} title="ITF for 2026 · 1% of 2026 payroll" sub={<span className="num">01/04/2027 · with the yearly return</span>} end={<Badge>April</Badge>} chevron={false} /></div>
+        <div className="list card flush"><Row leadPlain lead={<PercentIcon />} title="ITF for 2026 · 1% of 2026 payroll" sub={<span className="num">01/04/2027 · with the annual return</span>} end={<Badge>April</Badge>} chevron={false} /></div>
       </Section>
     </>
   )
@@ -134,18 +134,18 @@ function Returns() {
   return (
     <>
       {lagos ? <Alert tone="success" title="Lagos return marked as filed">Acknowledgement {lagos.ack}, filed {lagos.date}. Lagos staff can now download their 2026 tax summary from Payslips.</Alert>
-        : !runDone && <Alert tone="info" title="December’s pay run isn’t done yet">Returns cover January to December, so they can be finished only after the December pay run (pay date 24/12/2026). You can check them now.</Alert>}
+        : !runDone && <Alert tone="info" title="December’s pay run is not done yet">Returns cover January to December, so they can be finished only after the December pay run (pay date 24/12/2026). You can check them now.</Alert>}
       <PayTable cols={[{ label: 'Tax office', w: '26%' }, { label: 'Staff in 2026', right: true }, { label: 'Total pay', right: true }, { label: 'PAYE or ITF', right: true }, { label: 'Status' }]}
         rows={[
           { key: 'lagos', to: '/payroll/statutory/returns/lagos', title: 'Lagos State IRS', sub: lagos ? `${lagos.date} · ${lagos.ack}` : '152 staff · ₦46,105,300.00 PAYE', end: <Badge tone={lagos ? 'success' : 'info'}>{lagos ? 'Filed' : 'Ready to check'}</Badge>,
             cells: [<Two a="Lagos State IRS" b={lagos ? `${lagos.date} · ${lagos.ack}` : 'Form H1 · Excel and PDF'} />, '152', '₦712,840,000.00', '₦46,105,300.00', <Badge tone={lagos ? 'success' : 'info'}>{lagos ? 'Filed' : 'Ready to check'}</Badge>] },
-          { key: 'kano', title: 'Kano State IRS', sub: '61 staff · 3 tax IDs still missing · due 31/01/2027', end: <Badge tone="warning">3 to fix</Badge>,
-            cells: [<Two a="Kano State IRS" b="Form H1 · Excel and PDF" />, '61', '₦236,910,000.00', '₦25,602,750.00', <Badge tone="warning">3 to fix</Badge>] },
+          { key: 'kano', title: 'Kano State IRS', sub: '61 staff · 3 tax IDs still missing · due 31/01/2027', end: <Badge tone="warning">3 to correct</Badge>,
+            cells: [<Two a="Kano State IRS" b="Form H1 · Excel and PDF" />, '61', '₦236,910,000.00', '₦25,602,750.00', <Badge tone="warning">3 to correct</Badge>] },
           { key: 'itf', title: 'ITF', sub: '205 staff · ₦7,890,000.00 · paid 28/03', end: <Badge tone="success">Paid 28/03 for 2026</Badge>,
-            cells: [<Two a="ITF" b="Yearly · 1% of 2025 payroll" />, '205', '₦789,000,000.00', '₦7,890,000.00', <Badge tone="success">Paid 28/03 for 2026</Badge>] },
+            cells: [<Two a="ITF" b="Annual · 1% of 2025 payroll" />, '205', '₦789,000,000.00', '₦7,890,000.00', <Badge tone="success">Paid 28/03 for 2026</Badge>] },
         ]} />
       {!lagos && (
-        <Section title="Kano State IRS · what to fix">
+        <Section title="Kano State IRS · what to correct">
           <div className="list card flush">
             <Issue tone="error" title="3 staff have no tax ID" sub="Emeka Obi, Grace Adamu and Zainab Ibrahim · ask them, or add it on their record" count="3 staff" />
             <Issue tone="warning" title="2 staff moved from Lagos in 2026" sub="Their months are split between the two returns" count="2 staff" />
@@ -176,7 +176,7 @@ export function NhfPage() {
   const btns = <><Btn v="secondary" block={mobile} onClick={() => review('nhf-file')}>Download e-collection file</Btn><Btn block={mobile} onClick={send}>Send for approval</Btn></>
   return (
     <Page title="NHF · Federal Mortgage Bank of Nigeria" back="/payroll/statutory" backLabel="Statutory" sub="National Housing Fund (NHF) · November 2026 · built from the approved November pay run" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      {st === 'rejected' && d && <Alert tone="error" title="Chidi Nwosu didn’t approve the NHF payment"><span className="num">“{d.text}” · {d.at}</span><br />Rebuild the schedule from the November pay run and send it again. It’s due on 25/12/2026, so the reminder on 23/12 still applies.</Alert>}
+      {st === 'rejected' && d && <Alert tone="error" title="Chidi Nwosu did not approve the NHF payment"><span className="num">“{d.text}” · {d.at}</span><br />Rebuild the schedule from the November pay run and resubmit it. It is due on 25/12/2026, so the reminder on 23/12 still applies.</Alert>}
       <Stepper steps={nhfSteps(st)} />
       <TwoCol main={
         <>
@@ -201,7 +201,7 @@ export function NhfPage() {
 export function NhfSent() {
   const { p, st } = useNhf()
   if (st !== 'chidi') return <Navigate to="/payroll/statutory/nhf" replace />
-  return <ResultPage title="Sent for approval" tone="info" head="Sent to Chidi Nwosu for approval" text={`${p.sent('nhf')?.at}. You’ll be told when he decides.`}
+  return <ResultPage title="Sent for approval" tone="info" head="Sent to Chidi Nwosu for approval" text={`${p.sent('nhf')?.at}. You will be notified when he decides.`}
     rows={[['Schedule', 'NHF · November 2026 · 198 staff'], ['Amount', '₦640,500.00'], ['Due', '25/12/2026']]} back="/payroll/statutory" backLabel="Statutory" button="Back to statutory" />
 }
 
@@ -223,7 +223,7 @@ function NhfRecord() {
       <TwoCol main={
         <div className="card stack gmd">
           <div className="form-grid">
-            <Field label="Amount paid" required value={amount} onChange={setAmount} error={tried && !amtOk ? 'This doesn’t match the schedule (₦640,500.00).' : undefined} />
+            <Field label="Amount paid" required value={amount} onChange={setAmount} error={tried && !amtOk ? 'This does not match the schedule (₦640,500.00).' : undefined} />
             <DateField label="Paid on" required value={date} onChange={setDate} />
             <Select label="From account" required value="gtb" onChange={() => {}} options={[{ value: 'gtb', label: 'GTBank ••••0917 · salaries' }]} />
             <Field label="Payment reference" required value={ref} onChange={setRef} error={tried && !ref.trim() ? 'Enter the payment reference.' : undefined} />
@@ -315,7 +315,7 @@ export function OverduePage() {
   return (
     <Page title="Statutory" back="/payroll/statutory" backLabel="Statutory" sub="Saturday 26/12/2026 · what happens if a payment is missed" bar={mobile ? btn : undefined}>
       {paid ? <Alert tone="success" title="NHF for November was paid on time">Nothing is overdue. This page shows what happens when a payment is missed.</Alert>
-        : <Alert tone="error" title="NHF for November is overdue">Due 25/12/2026 · no payment recorded. Chidi Nwosu and Adebayo Okafor (Managing Director) were told on 26/12/2026, 08:00.</Alert>}
+        : <Alert tone="error" title="NHF for November is overdue">Due 25/12/2026 · no payment recorded. Chidi Nwosu and Adebayo Okafor (Managing Director) were notified on 26/12/2026, 08:00.</Alert>}
       <PayTable cols={[{ label: 'Authority', w: '40%' }, { label: 'Amount', right: true }, { label: 'Status' }]}
         rows={[['PAYE · Lagos and Kano', '₦6,061,150.00', 'Confirmed'], ['Pension', '₦9,240,300.00', 'Confirmed'], ['NHF', '₦640,500.00', paid ? 'Confirmed' : 'Overdue'], ['NSITF', '₦684,500.00', 'Confirmed']].map((r) => {
           const pill = <Badge tone={r[2] === 'Overdue' ? 'error' : 'success'}>{r[2]}</Badge>

@@ -102,7 +102,7 @@ export function useHr() {
       if (status === 'rejected') app.updateRequest(r.id, { status: 'rejected', rejectReason: text || r.rejectReason, decidedAt: it.at.slice(0, 10), data: base })
       else if (status === 'returned') app.updateRequest(r.id, { status: 'returned', returnReason: text || r.returnReason, decidedAt: it.at.slice(0, 10), data: base })
       // The MD's second approval lands on the employee's request too (decided on her device ~20 s later).
-      else if (it.toMd) app.updateRequest(r.id, { waitingOn: 'Adebayo Okafor (MD)', rejectReason: 'Adebayo Okafor (MD) didn’t give the second approval. HR will tell you what you can do next.', data: { ...base, stage: 'md', hrMinute: text } })
+      else if (it.toMd) app.updateRequest(r.id, { waitingOn: 'Adebayo Okafor (MD)', rejectReason: 'Adebayo Okafor (MD) did not give the second approval. HR will inform you of your options.', data: { ...base, stage: 'md', hrMinute: text } })
       else app.updateRequest(r.id, { status: 'approved', decidedAt: it.at.slice(0, 10), data: { ...base, hrMinute: text, recorded: true, ...data } })
     },
   }
@@ -128,7 +128,7 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
     if (m === 'approved' || m === 'rejected') {
       const id = `hr-md-${it.id}-${m}`
       out.push({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: it.path ?? `/hr/approvals?tab=done`,
-        title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor didn’t approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
+        title: m === 'approved' ? `Adebayo Okafor approved ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}` : `Adebayo Okafor did not approve ${it.who.split(' ')[0]}’s ${it.line.split(' · ')[0].toLowerCase()}`,
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }
   }
@@ -154,7 +154,7 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
   // The MD's answer on requests people sent themselves.
   for (const r of hrDecided(s)) {
     const m = mdPart(r), it = hrItem(r), id = `hr-md-${r.id}-${m}`
-    if (it.toMd && (m === 'approved' || m === 'rejected')) out.unshift({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: `/hr/approvals/${r.id}/done`, title: `Adebayo Okafor ${m === 'approved' ? 'approved' : 'didn’t approve'} ${it.who}’s ${it.topTitle.toLowerCase()}`, sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
+    if (it.toMd && (m === 'approved' || m === 'rejected')) out.unshift({ id, icon: m === 'approved' ? 'CheckCircle' : 'XCircle', unread: !s.readNotes.includes(id), time: 'Just now', to: `/hr/approvals/${r.id}/done`, title: `Adebayo Okafor ${m === 'approved' ? 'approved' : 'did not approve'} ${it.who}’s ${it.topTitle.toLowerCase()}`, sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
   }
   return [...live, ...out, ...base]
 }

@@ -35,7 +35,7 @@ export function TeamPage() {
     .filter((m) => !q.trim() || `${m.name} ${m.title}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => branch === 'all' || m.branch === branch)
     .filter((m) => status === 'all' || (status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
-  const intro = 'Sales · 90 staff · Lagos 61, Kano 29. Pay and bank details aren’t shown to heads of department.'
+  const intro = 'Sales · 90 staff · Lagos 61, Kano 29. Pay and bank details are not shown to heads of department.'
   const filters = (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder={mobile ? 'Search your team' : 'Search by name or staff ID'} aria-label="Search your team" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -58,7 +58,7 @@ export function TeamPage() {
         <section className="stack gsm">
           <h2 className="label c2">More for your team</h2>
           <div className="list">
-            <Row lead={<CalendarBlankIcon />} title="Team Leave" sub="5 upcoming · 1 waiting for you" to="/hod/team-leave" />
+            <Row lead={<CalendarBlankIcon />} title="Team Leave" sub="5 upcoming · 1 awaiting your action" to="/hod/team-leave" />
             <Row lead={<ClockIcon />} title="Attendance" sub="2 late and 3 not in yet today" to="/hod/attendance" />
             <Row lead={<BriefcaseIcon />} title="Hiring" sub="4 requisitions · 1 with HR, 1 with the MD" to="/hod/hiring" />
             <Row lead={<StarIcon />} title="Performance" sub="2026 appraisals, transfers and acting roles" to="/hod/performance" />
@@ -128,12 +128,12 @@ export function MemberPage() {
       {(d.plan || id === 'peace' || id === 'tunde' || id === 'kunle') && (
         <div className="list">
           {d.plan && <Row lead={<StarIcon />} title="Improvement plan" sub="04/01/2027 – 31/03/2027 · from his 2026 appraisal" to="/hod/plan" />}
-          {id === 'kunle' && !h.decided['ex-kunle'] && <Row lead={<HourglassMediumIcon />} title="Expense claim waiting for you" sub="₦120,000.00 · hotel in Abuja" to="/hod/approvals/ex-kunle" />}
+          {id === 'kunle' && !h.decided['ex-kunle'] && <Row lead={<HourglassMediumIcon />} title="Expense claim awaiting your action" sub="₦120,000.00 · hotel in Abuja" to="/hod/approvals/ex-kunle" />}
           {id === 'peace' && !confirmed && <Row lead={<StarIcon />} title="Probation review" sub="Probation ends 18/12/2026" to={h.stateOf('probation') === 'none' ? '/hod/probation' : '/hod/probation/outcome'} />}
           {id === 'tunde' && <Row lead={<UserMinusIcon />} title="Leaving · clearance" sub="Last working day 31/12/2026" to="/hod/leaving" />}
         </div>
       )}
-      <Alert tone="info">Pay, bank and medical details aren’t shown to heads of department. HR can see them.</Alert>
+      <Alert tone="info">Pay, bank and medical details are not shown to heads of department. HR can see them.</Alert>
     </Page>
   )
 }
@@ -147,7 +147,7 @@ function useTeamLeave() {
     .map((r) => (r.to && dec?.status === 'approved' ? { ...r, status: 'Approved', tone: 'success', when: 'upcoming', to: undefined } : r))
   return { rows, waiting: !dec }
 }
-const LagosAlert = () => <Alert tone="warning">21/12 to 23/12: 9 of 61 Lagos staff would be off if you approve Chiamaka Okeke. McGeorge asks for at least 50 in Lagos before Christmas.</Alert>
+const LagosAlert = () => <Alert tone="warning">21/12 to 23/12: 9 of 61 Lagos staff would be off if you approve Chiamaka Okeke. McGeorge requires at least 50 in Lagos before Christmas.</Alert>
 
 export function TeamLeave() {
   const nav = useNavigate()
@@ -170,14 +170,14 @@ export function TeamLeave() {
   const tabs = (
     <Tabs value={tab} onChange={setTab} tabs={[
       { value: 'upcoming', label: <span className="row gsm">Upcoming{count(upcoming.length)}</span> },
-      { value: 'waiting', label: <span className="row gsm">{mobile ? 'Waiting' : 'Waiting for you'}{count(wait.length)}</span> },
+      { value: 'waiting', label: <span className="row gsm">{mobile ? 'Waiting' : 'Awaiting your action'}{count(wait.length)}</span> },
       { value: 'taken', label: mobile ? 'Taken' : 'Taken this year' },
     ]} />
   )
   const go = (to?: string) => { if (to) nav(to) }
-  const empty = <div className="card"><Empty icon={<CalendarBlankIcon />} title={tab === 'waiting' ? 'Nothing waiting for you' : 'No leave to show'}>{tab === 'waiting' ? 'New leave requests show here and in Approvals.' : 'Try All upcoming.'}</Empty></div>
+  const empty = <div className="card"><Empty icon={<CalendarBlankIcon />} title={tab === 'waiting' ? 'No items awaiting your action' : 'No leave to show'}>{tab === 'waiting' ? 'New leave requests show here and in Approvals.' : 'Try All upcoming.'}</Empty></div>
   return (
-    <Page title="Team leave" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="Who’s off and when. Approve requests from Approvals.">
+    <Page title="Team leave" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="Team leave dates. Approve requests from Approvals.">
       {head}
       {waiting && <LagosAlert />}
       {tabs}
@@ -219,7 +219,7 @@ export function TeamLeaveCalendar() {
     .map((c) => (c.to && dec?.status === 'approved' ? { ...c, status: 'Approved', tone: 'success', to: undefined } : c))
     .filter((c) => month === 'all' || (month === 'dec' ? !c.when.includes('2027') : c.when.includes('2027')))
   return (
-    <Page title="Team leave · calendar" back="/hod/team-leave" backLabel="Team leave" sub="Who’s off each day, with public holidays. Approve requests from Approvals.">
+    <Page title="Team leave · calendar" back="/hod/team-leave" backLabel="Team leave" sub="Daily team leave, with public holidays. Approve requests from Approvals.">
       <div className="row gsm wrap-row">
         <FilterChip label="December 2026" value={month} onChange={setMonth} options={[{ value: 'dec', label: 'December 2026' }, { value: 'jan', label: 'January 2027' }, { value: 'all', label: 'December and January' }]} />
         <Btn v="secondary" size="sm" icon={<ListIcon />} onClick={() => nav('/hod/team-leave')}>List view</Btn>
@@ -228,7 +228,7 @@ export function TeamLeaveCalendar() {
       <div className="list">
         {items.map((c) => <Row key={c.when} lead={<CalendarBlankIcon />} title={<span className="num">{c.when}</span>} sub={c.what} end={<Badge tone={c.tone}>{c.status}</Badge>} onClick={c.to ? () => nav(c.to!) : undefined} />)}
       </div>
-      <Alert tone="info">If a public holiday is announced at short notice, HR adds it and it shows here straight away.</Alert>
+      <Alert tone="info">If a public holiday is announced at short notice, HR adds it and it shows here immediately.</Alert>
     </Page>
   )
 }
@@ -282,7 +282,7 @@ export function Attendance() {
             <div className="table-card">
               <table className="table">
                 <colgroup><col style={{ width: '26%' }} /><col style={{ width: '13%' }} /><col style={{ width: '12%' }} /><col style={{ width: '29%' }} /><col /></colgroup>
-                <thead><tr><th>Name</th><th>Branch</th><th>Clock-in</th><th>What happened</th><th>Status</th></tr></thead>
+                <thead><tr><th>Name</th><th>Branch</th><th>Clock-in</th><th>Description of the incident</th><th>Status</th></tr></thead>
                 <tbody>
                   {list.map((r) => {
                     const click = ('to' in r && r.to) || r.kind === 'missing'
@@ -304,7 +304,7 @@ export function Attendance() {
       )}
       {mark && (
         <Sheet title={`${mark} · not in yet`} onClose={() => setMark(undefined)}>
-          <p className="body c2">No clock-in and no leave booked today. If {mark.split(' ')[0]} is at work but couldn’t clock in, you can record it. HR sees that you recorded it.</p>
+          <p className="body c2">No clock-in and no leave booked today. If {mark.split(' ')[0]} is at work but could not clock in, you can record it. HR sees that you recorded it.</p>
           <div className="stack gsm">
             <Btn block onClick={() => { h.put('recorded', [...recorded, mark]); h.toast(`Clock-in recorded for ${mark} at 09:30. HR can see you recorded it.`); setMark(undefined) }}>Record clock-in for today</Btn>
             <Btn block v="tertiary" onClick={() => setMark(undefined)}>Cancel</Btn>
@@ -364,7 +364,7 @@ export function PlanNote() {
     <Page title="Check-in note" back="/hod/plan" backLabel="Improvement plan" width="narrow" bar={<Btn block onClick={send}>Send to Kunle</Btn>} noHeading>
       <div className="stack g2xs"><h1 className="h2 num">Check-in · 31/01/2027</h1><p className="body c2">Kunle Adebisi · improvement plan, month 1 of 3</p></div>
       <PlanTargets />
-      <Field label="Your note (Kunle sees this)" multiline required value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Write a note for Kunle.' : undefined} />
+      <Field label="Your note (Kunle sees this)" multiline required value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Enter a note for Kunle.' : undefined} />
     </Page>
   )
 }
@@ -378,7 +378,7 @@ export function ProbationReview() {
   const prev = h.sent('probation')?.data as { scores?: Record<string, number>; decision?: string; text?: string } | undefined
   const [scores, setScores] = useState<Record<string, number>>(prev?.scores ?? {})
   const [decision, setDecision] = useState(prev?.decision ?? '')
-  const [text, setText] = useState(prev?.text ?? 'Strong start; opened 14 new retail accounts in Lekki.')
+  const [text, setText] = useState(prev?.text ?? 'Strong start: opened 14 new retail accounts in Lekki.')
   const [tried, setTried] = useState(false)
   const [st] = useState(h.stateOf('probation'))
   if (st === 'waiting' || st === 'approved') return <Navigate to="/hod/probation/outcome" replace />
@@ -390,8 +390,8 @@ export function ProbationReview() {
     nav('/hod/probation/sent', { replace: true })
   }
   return (
-    <Page title="Probation review" back="/hod" backLabel="Home" width="narrow" bar={<Btn block={mobile} onClick={send}>{again ? 'Send to HR again' : 'Send to HR'}</Btn>}>
-      {again && <Alert tone="warning" title="HR sent this back">Add one thing Peace should work on next, so her first appraisal has a goal.</Alert>}
+    <Page title="Probation review" back="/hod" backLabel="Home" width="narrow" bar={<Btn block={mobile} onClick={send}>{again ? 'Resubmit to HR' : 'Send to HR'}</Btn>}>
+      {again && <Alert tone="warning" title="HR returned this">Add one area for Peace to develop next, so her first appraisal has a goal.</Alert>}
       <PersonHead initials="PU" name="Peace Uche" role={<span className="num">Sales officer · Lagos · probation ends 18/12/2026</span>} />
       {PROBATION_CRITERIA.map((c) => <Scale key={c.key} label={c.title} sub={c.sub} value={scores[c.key]} onChange={(n) => setScores({ ...scores, [c.key]: n })} />)}
       {tried && PROBATION_CRITERIA.some((c) => !scores[c.key]) && <span className="small ce">Give a score for each one.</span>}
@@ -399,7 +399,7 @@ export function ProbationReview() {
         <legend className="label">Your decision <span className="ce">*</span></legend>
         <RadioCards name="prob" value={decision} onChange={setDecision} options={[
           { value: 'confirm', label: 'Confirm', sub: 'She becomes permanent from 18/12/2026' },
-          { value: 'extend', label: 'Extend by 3 months', sub: 'New end date 18/03/2027 · say what must improve' },
+          { value: 'extend', label: 'Extend by 3 months', sub: 'New end date 18/03/2027 · state what must improve' },
           { value: 'end', label: 'End employment', sub: 'HR reviews it first, with the notice in her contract' },
         ]} />
         {tried && !decision && <span className="small ce">Select a decision.</span>}
@@ -430,7 +430,7 @@ export function ProbationOutcome() {
   if (st === 'waiting') {
     return (
       <Page title="Probation review" back="/hod/team" backLabel="Team" width="narrow" noHeading>
-        <ResultHead tone="info" icon={<HourglassMediumIcon />} title="With HR">Funke Adeyemi (HR) is checking your review of Peace Uche. You’ll get a notification when she decides.</ResultHead>
+        <ResultHead tone="info" icon={<HourglassMediumIcon />} title="With HR">Funke Adeyemi (HR) is checking your review of Peace Uche. You will receive a notification when she decides.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Your decision', DECISION_WORDS[d?.decision ?? 'confirm']], ['Sent', 'Just now']]} />
         <Btn block to="/hod/team">Back to Team</Btn>
       </Page>
@@ -440,17 +440,17 @@ export function ProbationOutcome() {
     return (
       <Page title="Probation confirmed" back="/hod/team" backLabel="Team" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Peace Uche is confirmed">Funke Adeyemi (HR) agreed with your review. Peace is permanent from 18/12/2026.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Confirmation letter', <span className="num">MCG/HR/2026/0181 · with a QR code, filed in her staff file</span>], ['What changes', '“On probation” comes off her name in your team list.']]} />
+        <Details variant="stacked-boxed" rows={[['Confirmation letter', <span className="num">MCG/HR/2026/0181 · with a QR code, filed in her staff file</span>], ['What changes', '“On probation” is removed from her name in your team list.']]} />
         <Btn block to="/hod/team">Back to Team</Btn>
       </Page>
     )
   }
   return (
-    <Page title="Sent back for a change" back="/hod/team" backLabel="Team" width="narrow" noHeading>
-      <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing before she confirms Peace.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['What to fix', 'Add one thing Peace should work on next, so her first appraisal has a goal.'], ['Review', <span className="num">Peace Uche · probation ends 18/12/2026 · you chose {d?.decision === 'extend' ? 'Extend' : d?.decision === 'end' ? 'End employment' : 'Confirm'}</span>]]} />
+    <Page title="Returned for amendment" back="/hod/team" backLabel="Team" width="narrow" noHeading>
+      <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Returned for amendment">Funke Adeyemi (HR) requires one amendment before she confirms Peace.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Corrections required', 'Add one area for Peace to develop next, so her first appraisal has a goal.'], ['Review', <span className="num">Peace Uche · probation ends 18/12/2026 · you chose {d?.decision === 'extend' ? 'Extend' : d?.decision === 'end' ? 'End employment' : 'Confirm'}</span>]]} />
       <div className="stack gsm">
-        <Btn block onClick={() => nav('/hod/probation')}>Edit and send again</Btn>
+        <Btn block onClick={() => nav('/hod/probation')}>Edit and resubmit</Btn>
         <Btn block v="secondary" to="/hod/team">Back to Team</Btn>
       </div>
     </Page>
@@ -462,7 +462,7 @@ export function Leaving() {
   const h = useHod()
   const [open, setOpen] = useState(false)
   const signed = h.get<string>('handoverSigned')
-  const [text, setText] = useState('Musa Bello takes his 42 Kano accounts. List checked with him on 04/12.')
+  const [text, setText] = useState('Musa Bello will take over his 42 Kano accounts. List checked with him on 04/12.')
   const [tried, setTried] = useState(false)
   const items = CLEARANCE.map((c) => (c.yours && signed ? { ...c, sub: 'Sales · Ngozi Eze · 04/12', done: true } : c))
   const done = items.filter((c) => c.done).length
@@ -476,12 +476,12 @@ export function Leaving() {
           {items.map((c) => <Row key={c.title} title={c.title} sub={<span className="num">{c.sub}</span>} end={badge(c)} onClick={c.yours && !c.done ? () => setOpen(true) : undefined} />)}
         </div>
       </section>
-      <Alert tone="info">HR and payroll work out his final settlement. Heads of department don’t see his pay.</Alert>
+      <Alert tone="info">HR and payroll calculate his final settlement. Heads of department do not see his pay.</Alert>
       {!signed && <Btn block onClick={() => setOpen(true)}>Sign off the customer list handover</Btn>}
       {open && (
         <Sheet title="Sign off the customer list handover" onClose={() => setOpen(false)}>
           <p className="body c2">Confirm Tunde has handed over his Kano customers. HR and Tunde see this.</p>
-          <Field label="Who takes over" multiline required value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Say who takes over his customers.' : undefined} />
+          <Field label="Who takes over" multiline required value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Enter who will take over his customers.' : undefined} />
           <div className="stack gsm">
             <Btn block onClick={() => { setTried(true); if (!text.trim()) return; h.put('handoverSigned', text.trim()); setOpen(false); h.toast(`Handover signed off. Clearance is ${done + 1} of 6 done.`) }}>Sign off handover</Btn>
             <Btn block v="tertiary" onClick={() => setOpen(false)}>Cancel</Btn>

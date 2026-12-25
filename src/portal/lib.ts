@@ -10,9 +10,9 @@ export const rowKeys = (r: Cell[]) => {
   return b ? [`${a} · ${b}`, a, b] : [a]
 }
 
-const ERR = /^(not |rejected|declined|suspended|deactivated|expired|overdue|failed|withdrawn|blocked|unpaid|didn|late|no reply|closed for good|error)/i
+const ERR = /^(not |rejected|declined|suspended|deactivated|expired|overdue|failed|withdrawn|blocked|unpaid|did not|late|no reply|closed for good|error)/i
 const OK = /(approved|active|paid|closed|sent|confirmed|complete|done|valid|live|published|genuine|yes|on time|hired|resolved|passed|ready|accepted|saved|current|included|allowed|uploaded|up to date|matched|posted|covered|on file)/i
-const WARN = /(waiting|to confirm|due|expir|renew|invited|soon|draft|with the|to do|missing|review|pending|open|needs|ends|not started|partly|to send|check)/i
+const WARN = /(waiting|to confirm|due|expir|renew|invited|soon|draft|with the|to do|missing|review|pending|open|needs|ends|not started|partly|to send|check|requires|returned|to correct)/i
 export function toneOf(l: string): string | undefined {
   if (ERR.test(l)) return 'error'
   if (WARN.test(l)) return 'warning'

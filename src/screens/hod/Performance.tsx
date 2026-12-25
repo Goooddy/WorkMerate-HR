@@ -137,7 +137,7 @@ export function Appraisal() {
       <div className="row gsm wrap-row"><span className="label">Overall rating</span><Badge tone="success">{`${overall} · ${RATING_WORDS[overall]}`}</Badge></div>
       <Field label="Your comments (Halima sees these)" multiline required value={text} onChange={setText} maxLength={1000} count error={tried && !text.trim() ? 'Enter your comments.' : undefined} />
       <fieldset className="plain stack gsm">
-        <legend className="label">What do you recommend?</legend>
+        <legend className="label">Recommendation</legend>
         <RadioCards name="rec" value={rec} onChange={setRec} options={RECOMMEND} />
       </fieldset>
       <Alert tone="info">HR balances ratings across departments before anything is final. Halima sees the result only after the MD approves.</Alert>
@@ -163,9 +163,9 @@ export function AppraisalOutcome() {
     return (
       <Page title="HR changed one rating" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
         <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="HR changed one rating">Funke Adeyemi changed a rating while balancing Operations against the other departments.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Musa Danjuma', <span className="num">Overall 4 → 3 · Meets expectations</span>], ['Funke’s reason', 'Operations rated well above other departments. Musa’s escalations were over target from July to September.'], ['If you disagree', 'Talk to Funke before the MD signs. Musa sees only the final rating.']]} />
+        <Details variant="stacked-boxed" rows={[['Musa Danjuma', <span className="num">Overall 4 → 3 · Meets expectations</span>], ['Funke’s reason', 'Operations rated well above other departments. Musa’s escalations were over target from July to September.'], ['If you disagree', 'Speak with Funke before the MD signs. Musa sees only the final rating.']]} />
         <div className="stack gsm">
-          <Btn block v="secondary" to="/hod/performance">See Musa’s appraisal</Btn>
+          <Btn block v="secondary" to="/hod/performance">View Musa’s appraisal</Btn>
           <Btn block v="tertiary" to="/hod">Back to Home</Btn>
         </div>
       </Page>
@@ -174,7 +174,7 @@ export function AppraisalOutcome() {
   return (
     <Page title="Appraisals are final" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Appraisals are final">Adebayo Okafor (MD) signed the 2026 outcomes. Your team can now see their results.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Halima Bello', <span className="num">{d.overall} · {RATING_WORDS[d.overall]} · {recWords}</span>], ['Pay changes', <span className="num">Start with January 2027 pay</span>], ['Your team', 'Each person sees their result in the app. Anyone whose pay changes gets a letter.']]} />
+      <Details variant="stacked-boxed" rows={[['Halima Bello', <span className="num">{d.overall} · {RATING_WORDS[d.overall]} · {recWords}</span>], ['Pay changes', <span className="num">Start with January 2027 pay</span>], ['Your team', 'Each person sees their result in the app. Anyone whose pay changes receives a letter.']]} />
       <Btn block to="/hod">Back to Home</Btn>
     </Page>
   )
@@ -231,7 +231,7 @@ export function Transfer() {
   const form = (
     <>
       <fieldset className="plain stack gsm">
-        <legend className="label">What kind?</legend>
+        <legend className="label">Request type</legend>
         <RadioCards name="kind" value={kind} onChange={setKind} options={[{ value: 'transfer', label: 'Transfer' }, { value: 'acting', label: 'Acting appointment' }, { value: 'secondment', label: 'Secondment' }]} />
       </fieldset>
       <div className="form-grid">
@@ -241,7 +241,7 @@ export function Transfer() {
         <Select label="New line manager" required value={manager} onChange={setManager} options={MANAGERS} placeholder="Select a manager" title="New line manager" error={tried && !manager ? 'Select a manager.' : undefined} />
         <DateField label="From" required value={from} onChange={setFrom} min={new Date(2026, 11, 7)} title="From" error={tried && !from ? 'Enter a date.' : undefined} />
         <Field label="Relocation allowance (one-off)" optional prefix="₦" inputMode="decimal" value={allowance} onChange={setAllowance} help="Paid with January pay" />
-        <Field className="full" label="Why" multiline required value={why} onChange={setWhy} maxLength={500} count error={tried && !why.trim() ? 'Say why.' : undefined} />
+        <Field className="full" label="Reason" multiline required value={why} onChange={setWhy} maxLength={500} count error={tried && !why.trim() ? 'Enter a reason.' : undefined} />
       </div>
     </>
   )
@@ -291,10 +291,10 @@ export function TransferOutcome() {
   if (st === 'rejected') {
     return (
       <Page title="Transfer not approved" back="/hod/performance" backLabel="Performance" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Transfer not approved">Adebayo Okafor (MD) didn’t approve {who}’s move to {dest.split(' · ')[1]}. Nothing changes for {her}.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', sales ? `${home === 'Lagos HQ' ? 'Lagos' : 'Kano'} needs ${her} through the January peak. Ask again for a move from 01/04/2027.` : 'Kano needs her through the January peak. Ask again for a move from 01/04/2027.'], ['What stays the same', `${first} stays in your team in ${home}, on the same grade and pay.`]]} />
+        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Transfer not approved">Adebayo Okafor (MD) did not approve {who}’s move to {dest.split(' · ')[1]}. Nothing changes for {her}.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', sales ? `${home === 'Lagos HQ' ? 'Lagos' : 'Kano'} needs ${her} through the January peak. Please submit a new transfer request from 01/04/2027.` : 'Kano needs her through the January peak. Please submit a new transfer request from 01/04/2027.'], ['What stays the same', `${first} stays in your team in ${home}, on the same grade and pay.`]]} />
         <div className="stack gsm">
-          <Btn block onClick={() => { h.put('trDraft', { ...d, from: '01/04/2027' }); h.put('sent:transfer', undefined); nav('/hod/performance/transfer') }}>Ask again</Btn>
+          <Btn block onClick={() => { h.put('trDraft', { ...d, from: '01/04/2027' }); h.put('sent:transfer', undefined); nav('/hod/performance/transfer') }}>Submit a new request</Btn>
           <Btn block v="secondary" to="/hod/team">Back to Team</Btn>
         </div>
       </Page>

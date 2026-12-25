@@ -48,9 +48,9 @@ export function InviteEmail() {
             <span>Subject: Activate your WorkMerate HR account</span>
           </div>
           <hr className="divider" />
-          <p className="body">{who === 'md' ? 'Hi Adebayo, WorkMerate has set up McGeorge Consulting Ltd on WorkMerate HR. You’re a client super admin: you approve admin accounts, give second approvals and set company rules.' : who === 'payroll' ? 'Hi Ibrahim, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run payroll for 207 staff, pay loans and remittances, and see your own payslips.' : hr ? `${who === 'rec' ? 'Hi' : 'Dear'} ${name}, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll run HR for 207 staff, sign memos and see your own payslips.` : 'Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR — where you’ll see your payslips, request leave and sign memos.'}</p>
+          <p className="body">{who === 'md' ? 'Dear Adebayo, WorkMerate has set up McGeorge Consulting Ltd on WorkMerate HR. You are a client super admin: you approve admin accounts, give second approvals and set company rules.' : who === 'payroll' ? 'Dear Ibrahim, McGeorge Consulting Ltd has invited you to WorkMerate HR, where you will run payroll for 207 staff, pay loans and remittances, and see your own payslips.' : hr ? `${who === 'rec' ? 'Hi' : 'Dear'} ${name}, McGeorge Consulting Ltd has invited you to WorkMerate HR, where you will run HR for 207 staff, sign memos and see your own payslips.` : 'Dear Halima, McGeorge Consulting Ltd has invited you to WorkMerate HR, where you will see your payslips, request leave and sign memos.'}</p>
           <Btn block to="/activate">Activate my account</Btn>
-          <p className="small c2">This link works for 7 days. If you weren’t expecting it, ignore this email or tell HR.</p>
+          <p className="small c2">This link works for 7 days. If you were not expecting it, please ignore this email or inform HR.</p>
         </div>
         <TextLink to="/sign-in">← Back to sign in (prototype)</TextLink>
       </div>
@@ -73,7 +73,7 @@ export function Welcome() {
     <AuthLayout>
       <div className="stack gsm"><h1 className="h1">Welcome, {P.first}</h1><p className="body c2">{md ? 'WorkMerate has set up McGeorge Consulting Ltd for you.' : 'McGeorge Consulting Ltd has invited you to WorkMerate HR.'} Setting up takes about 2 minutes.</p></div>
       <div className="steps">
-        {['Confirm it’s you with a code sent to your phone', 'Enter your date of birth to match your HR record', md ? 'Create a password — your account is ready straight away' : hr ? 'Create a password — the MD then approves your account' : 'Create a password — HR then approves your account'].map((t, i) => (
+        {['Verify your identity with a code sent to your phone', 'Enter your date of birth to match your HR record', md ? 'Create a password — your account is ready immediately' : hr ? 'Create a password — the MD then approves your account' : 'Create a password — HR then approves your account'].map((t, i) => (
           <div className="step" key={i}><span className="num">{i + 1}</span><span className="body" style={{ paddingTop: 3 }}>{t}</span></div>
         ))}
       </div>
@@ -89,7 +89,7 @@ export function ActivateCode() {
   const [err, setErr] = useState(false)
   return (
     <AuthLayout>
-      <Step n={1} label="Confirm it’s you" />
+      <Step n={1} label="Verify your identity" />
       <div className="stack gsm"><h1 className="h1">Enter the code we texted you</h1><p className="body c2">We sent it to <span className="num">{P.phoneMasked}</span> — {md ? 'the phone number on your company’s setup' : 'the phone number HR has for you'}.</p></div>
       <div className="field">
         <span className="field-label">Code</span>
@@ -97,7 +97,7 @@ export function ActivateCode() {
         <span className={err ? 'field-help ce' : 'field-help'}>{err ? 'Enter all 6 digits of the code.' : <ResendCode sentTo={P.phoneMasked} />}</span>
       </div>
       <Btn block onClick={() => (code.length === 6 ? nav('/activate/dob') : setErr(true))}>Continue</Btn>
-      <p className="small c2">Not your number? Ask HR to update your phone number, then use the invite link again.</p>
+      <p className="small c2">If this is not your number, contact HR to update it, then use the invitation link again.</p>
       <p className="small c3 center">Prototype: any 6 digits work.</p>
     </AuthLayout>
   )
@@ -119,8 +119,8 @@ export function ActivateDob() {
   return (
     <AuthLayout>
       <Step n={2} label="Match your record" />
-      <div className="stack gsm"><h1 className="h1">What’s your date of birth?</h1><p className="body c2">We check it against your HR record so only you can activate this account.</p></div>
-      {wrong && <Alert tone="error" title="That doesn’t match your HR record">You have {Math.max(0, tries - 1)} more tries. If you’re sure it’s right, your record may be wrong — contact HR to fix it.</Alert>}
+      <div className="stack gsm"><h1 className="h1">Enter your date of birth</h1><p className="body c2">It is checked against your HR record so that only you can activate this account.</p></div>
+      {wrong && <Alert tone="error" title="That does not match your HR record">You have {Math.max(0, tries - 1)} more tries. If you are certain it is correct, your record may need updating. Please contact HR.</Alert>}
       <DateField dob max={new Date(2026, 11, 4)} label="Date of birth" required value={dob} onChange={(v) => { setDob(v); setEmpty(false) }}
         error={wrong ? 'Check the day, month and year.' : empty ? 'Enter your date of birth.' : undefined} help="Format: DD/MM/YYYY" />
       <div className="stack gsm">
@@ -143,13 +143,13 @@ export function ActivatePassword() {
   return (
     <AuthLayout>
       <Step n={3} label="Create a password" />
-      <div className="stack gsm"><h1 className="h1">Create a password</h1><p className="body c2">You’ll use it with {md ? P.email : P.personalEmail} to sign in.</p></div>
+      <div className="stack gsm"><h1 className="h1">Create a password</h1><p className="body c2">You will use it with {md ? P.email : P.personalEmail} to sign in.</p></div>
       <div className="stack glg">
         <Field label="Password" type="password" value={a} onChange={setA} />
         <PasswordRules pw={a} name={P.first.toLowerCase()} />
         <Field label="Confirm password" type="password" value={b} onChange={setB} error={err} />
       </div>
-      <Btn block onClick={() => { if (!valid) { setErr('The password doesn’t meet all the rules above.'); return } if (a !== b) { setErr('The passwords don’t match.'); return } nav(md ? '/activate/ready' : '/activate/waiting') }}>Finish</Btn>
+      <Btn block onClick={() => { if (!valid) { setErr('The password does not meet all the rules above.'); return } if (a !== b) { setErr('The passwords do not match.'); return } nav(md ? '/activate/ready' : '/activate/waiting') }}>Finish</Btn>
     </AuthLayout>
   )
 }
@@ -161,14 +161,14 @@ export function ActivateWaiting() {
     <AuthLayout>
       <div className="hero">
         <span className="ring warning"><HourglassMediumIcon /></span>
-        <h1 className="h2">{hr ? 'Almost there — the MD needs to approve your account' : 'Almost there — HR needs to approve your account'}</h1>
-        <p className="body c2">This usually takes less than one working day. We’ll text and email you as soon as it’s ready.</p>
+        <h1 className="h2">{hr ? 'Awaiting approval of your account by the MD' : 'Awaiting approval of your account by HR'}</h1>
+        <p className="body c2">This usually takes less than one working day. We will text and email you as soon as it is ready.</p>
       </div>
       <Details variant="stacked-boxed" rows={[['Company', COMPANY.name], ['Approver', hr ? 'Adebayo Okafor, Managing Director' : 'Funke Adeyemi, HR manager'], ['Submitted', <span className="num">02/12/2026, 21:40</span>]]} />
       <div className="row" style={{ justifyContent: 'center' }}><TextLink onClick={() => setContact(true)}>Contact HR</TextLink></div>
       <div className="card subtle stack gsm">
-        <span className="small c2">Prototype: see what {P.first} gets once {hr ? 'the MD' : 'HR'} decides.</span>
-        <div className="row gmd wrap-row"><TextLink to="/activate/ready" caret>{hr ? 'The MD approved' : 'HR approved'}</TextLink><TextLink to="/activate/not-approved" caret>{hr ? 'The MD didn’t approve' : 'HR didn’t approve'}</TextLink></div>
+        <span className="small c2">Prototype: see what {P.first} receives once {hr ? 'the MD' : 'HR'} decides.</span>
+        <div className="row gmd wrap-row"><TextLink to="/activate/ready" caret>{hr ? 'The MD approved' : 'HR approved'}</TextLink><TextLink to="/activate/not-approved" caret>{hr ? 'The MD did not approve' : 'HR did not approve'}</TextLink></div>
       </div>
       {contact && <ContactHrSheet onClose={() => setContact(false)} />}
     </AuthLayout>
@@ -184,7 +184,7 @@ export function ActivateReady() {
       <div className="hero">
         <span className="ring success"><CheckCircleIcon /></span>
         <h1 className="h2">Your account is ready</h1>
-        <p className="body c2">{md ? '' : hr ? 'Adebayo Okafor (MD) approved it. ' : 'Funke Adeyemi approved it. '}Sign in with your email and password — we’ll text a code to <span className="num">{P.phoneMasked}</span> {hr ? 'each time you sign in on a new device' : 'the first time'}.</p>
+        <p className="body c2">{md ? '' : hr ? 'Adebayo Okafor (MD) approved it. ' : 'Funke Adeyemi approved it. '}Sign in with your email and password — we will text a code to <span className="num">{P.phoneMasked}</span> {hr ? 'each time you sign in on a new device' : 'the first time'}.</p>
       </div>
       <Btn block to="/sign-in">Sign in</Btn>
     </AuthLayout>
@@ -199,9 +199,9 @@ export function ActivateNotApproved() {
       <div className="hero">
         <span className="ring error"><XCircleIcon /></span>
         <h1 className="h2">Account not approved</h1>
-        <p className="body c2">{hr ? 'Adebayo Okafor (MD) couldn’t approve your WorkMerate account yet.' : 'HR couldn’t approve your WorkMerate account yet.'}</p>
+        <p className="body c2">{hr ? 'Adebayo Okafor (MD) could not approve your WorkMerate account yet.' : 'HR could not approve your WorkMerate account yet.'}</p>
       </div>
-      <Details variant="stacked-boxed" rows={[['Why', 'The phone number on your HR record is out of date.'], ['What to do', hr ? 'Ask Tolulope Ade (HR officer) to update it. They’ll send a new invite.' : `Visit HR or call ${COMPANY.hrPhone} to update it. They’ll send a new invite.`]]} />
+      <Details variant="stacked-boxed" rows={[['Reason', 'The phone number on your HR record is out of date.'], ['Next steps', hr ? 'Ask Tolulope Ade (HR officer) to update it. They will send a new invite.' : `Visit HR or call ${COMPANY.hrPhone} to update it. They will send a new invite.`]]} />
       <a className="btn primary block" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`} onClick={() => toast('Calling HR…')}>Call HR</a>
       <div className="row" style={{ justifyContent: 'center' }}><TextLink to="/sign-in">Back to sign in</TextLink></div>
     </AuthLayout>

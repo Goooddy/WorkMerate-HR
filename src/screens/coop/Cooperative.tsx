@@ -44,11 +44,11 @@ export function CooperativePage() {
   const [mode, setMode] = useState('part')
   const [amount, setAmount] = useState('')
   const [err, setErr] = useState('')
-  if (!full) return <Page title="Cooperative" back="/" backLabel="Home"><div className="card"><Empty icon={<PiggyBankIcon />} title="Not on your company’s plan">Loans and the cooperative aren’t part of McGeorge’s WorkMerate plan.</Empty></div></Page>
+  if (!full) return <Page title="Cooperative" back="/" backLabel="Home"><div className="card"><Empty icon={<PiggyBankIcon />} title="Not on your company’s plan">Loans and the cooperative are not part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   if (!c && leaving?.status === 'approved') {
     return (
       <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & Cooperative" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="You’ve left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="You have left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents']]} />
         <Btn block icon={<DownloadSimpleIcon />} onClick={() => download('coop', 'final')}>Download final statement</Btn>
       </Page>
@@ -58,7 +58,7 @@ export function CooperativePage() {
   if (!c) {
     return (
       <Page title="Cooperative" back="/" backLabel="Home" section="Loans & Cooperative">
-        <div className="card"><Empty icon={<PiggyBankIcon />} title="You’re not a member yet" action={<Btn to="/cooperative/join">Join the cooperative</Btn>}>
+        <div className="card"><Empty icon={<PiggyBankIcon />} title="You are not a member yet" action={<Btn to="/cooperative/join">Join the cooperative</Btn>}>
           McGeorge Staff Cooperative helps you save from your pay and borrow at 5% flat. Save ₦5,000 to ₦100,000 a month.
         </Empty></div>
       </Page>
@@ -70,7 +70,7 @@ export function CooperativePage() {
       const id = 'CX-' + Date.now().toString().slice(-4)
       addRequest({
         id, persona: s.persona, type: 'cooperative', title: 'Leave the cooperative', sub: `${n0(c.balance)} · waiting for Yetunde Bakare`, status: 'waiting', waitingOn: 'Yetunde Bakare', to: `/requests/${id}`,
-        rejectReason: 'You’re a guarantor for Musa Danjuma’s loan until 06/2027. Ask him to find another guarantor, then try again.',
+        rejectReason: 'You are a guarantor for Musa Danjuma’s loan until 06/2027. Ask him to find another guarantor, then try again.',
         data: { kind: 'leave', amount: c.balance, autoDecide: s.persona === 'zainab' ? 'rejected' : outcomeFor(s.persona) },
       })
       setSheet(false)
@@ -78,12 +78,12 @@ export function CooperativePage() {
       return
     }
     const a = parseNaira(amount)
-    if (!a) { setErr('Enter how much.'); return }
+    if (!a) { setErr('Enter an amount.'); return }
     if (a > maxOut) { setErr(`Up to ${n0(maxOut)}. You must keep at least ${n0(MIN_KEEP)} in.`); return }
     const id = 'CW-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'withdrawal', title: 'Cooperative withdrawal', sub: `${n0(a)} · waiting for Yetunde Bakare`, status: 'waiting', waitingOn: 'Yetunde Bakare', to: `/requests/${id}`,
-      rejectReason: 'The cooperative’s withdrawal funds for this month have been fully allocated. Ask again from 05/01/2027.',
+      rejectReason: 'The cooperative’s withdrawal funds for this month have been fully allocated. Please reapply from 05/01/2027.',
       data: { amount: a, balance: c.balance },
     })
     setSheet(false)
@@ -98,27 +98,27 @@ export function CooperativePage() {
   const withdrawSheet = (
         <Sheet title="Withdraw" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>{mode === 'leave' ? 'Ask to leave' : 'Send request'}</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
           <RadioCards name="mode" value={mode} onChange={setMode} options={[
-            { value: 'part', label: 'Take out part of my savings', sub: 'Stay a member and keep saving' },
-            { value: 'leave', label: 'Leave the cooperative', sub: `Get all ${n0(c.balance)} and stop the monthly deduction` },
+            { value: 'part', label: 'Withdraw part of my savings', sub: 'Stay a member and keep saving' },
+            { value: 'leave', label: 'Leave the cooperative', sub: `Receive all ${n0(c.balance)} and stop the monthly deduction` },
           ]} />
           {mode === 'part' && (
             <>
-              <Field label="How much?" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="100,000"
+              <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="100,000"
                 error={err} help={`Up to ${n0(maxOut)}. You must keep at least ${n0(MIN_KEEP)} in.`} />
               <p className="small c2">The secretary approves it, then the society pays it into your {currentBank(s).split(' ')[0]} account within 14 days.</p>
             </>
           )}
-          {mode === 'leave' && <p className="small c2">You get all {n0(c.balance)}, plus your share of the 2026 dividend when it’s declared. The secretary checks you have no society loan and aren’t a guarantor, then the society pays into {currentBank(s)} within 14 days. Deductions stop from January 2027.</p>}
+          {mode === 'leave' && <p className="small c2">You will receive all {n0(c.balance)}, plus your share of the 2026 dividend when it is declared. The secretary checks you have no society loan and are not a guarantor, then the society pays into {currentBank(s)} within 14 days. Deductions stop from January 2027.</p>}
         </Sheet>
   )
   const alerts = (
     <>
       {saving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Sent to Yetunde Bakare. Your saving stays {n0(c.monthly)} until she approves.</Alert>}
       {saving?.status === 'approved' && <Alert tone="success">Approved by Yetunde Bakare. {n0(Number(saving.data?.amount))} from your January pay.</Alert>}
-      {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>See why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
+      {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>View why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
       {leaving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Request to leave sent to Yetunde Bakare. Your savings stay in until she approves.</Alert>}
-      {leaving?.status === 'rejected' && <Alert tone="error" title="Can’t leave yet" action={<button className="link" onClick={() => nav(`/requests/${leaving.id}`)}>See why</button>}>Yetunde Bakare couldn’t approve your request to leave.</Alert>}
-      {loanReq && loanReq.status !== 'approved' && loanReq.status !== 'rejected' && <Alert tone="info" icon={<HourglassMediumIcon />} action={<button className="link" onClick={() => nav(`/requests/${loanReq.id}`)}>See progress</button>}>Cooperative loan of {n0(Number(loanReq.data?.amount))}: {loanReq.status === 'returned' ? 'a guarantor declined' : 'waiting for your guarantors'}.</Alert>}
+      {leaving?.status === 'rejected' && <Alert tone="error" title="Cannot leave yet" action={<button className="link" onClick={() => nav(`/requests/${leaving.id}`)}>View why</button>}>Yetunde Bakare could not approve your request to leave.</Alert>}
+      {loanReq && loanReq.status !== 'approved' && loanReq.status !== 'rejected' && <Alert tone="info" icon={<HourglassMediumIcon />} action={<button className="link" onClick={() => nav(`/requests/${loanReq.id}`)}>View progress</button>}>Cooperative loan of {n0(Number(loanReq.data?.amount))}: {loanReq.status === 'returned' ? 'a guarantor declined' : 'waiting for your guarantors'}.</Alert>}
     </>
   )
   const canBorrow = !c.loan && !(loanReq && loanReq.status !== 'rejected')
@@ -145,7 +145,7 @@ export function CooperativePage() {
                 <h2 className="h4">2026 statement</h2>
                 <div className="table-card">
                   <table className="table">
-                    <thead><tr><th>Month</th><th>What</th><th className="num-r">Amount</th><th className="num-r">Balance</th></tr></thead>
+                    <thead><tr><th>Month</th><th>Description</th><th className="num-r">Amount</th><th className="num-r">Balance</th></tr></thead>
                     <tbody>{tRows.map((r, i) => <tr key={i}><td>{r.mth}</td><td>{r.what}</td><td className="num num-r">{n0(r.amt)}</td><td className="num num-r">{n0(r.bal)}</td></tr>)}</tbody>
                   </table>
                 </div>
@@ -214,7 +214,7 @@ export function WithdrawalStatus({ r }: { r: Req }) {
     <Page title="Done" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
       {r.status === 'waiting' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Request sent">The cooperative secretary reviews it. Chiamaka Okeke (treasurer) pays it within 14 days of approval.</ResultHead>}
       {r.status === 'approved' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Withdrawal approved">Yetunde Bakare approved it. Chiamaka Okeke (treasurer) pays {naira(a)} into your bank account within 14 days.</ResultHead>}
-      {r.status === 'rejected' && <ResultHead tone="error" icon={<XCircleIcon />} title="Withdrawal not approved">Yetunde Bakare didn’t approve it: {r.rejectReason} Your savings are unchanged.</ResultHead>}
+      {r.status === 'rejected' && <ResultHead tone="error" icon={<XCircleIcon />} title="Withdrawal not approved">Yetunde Bakare did not approve it: {r.rejectReason} Your savings are unchanged.</ResultHead>}
       {r.status === 'cancelled' && <ResultHead tone="neutral" icon={<HourglassMediumIcon />} title="Request cancelled" />}
       <Details variant="stacked-boxed" rows={rows} />
       <Btn block to="/cooperative">Back to statement</Btn>

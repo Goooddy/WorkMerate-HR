@@ -27,7 +27,7 @@ function halimaLeave(s: AppState) {
   const range = next ? `${String(next.data?.from).slice(0, 5)} – ${String(next.data?.to).slice(0, 5)}` : ''
   return {
     leaveLeft: `${L.annualFree} days`,
-    leaveMeta: next ? `Annual · ${range} ${next.status === 'approved' ? 'booked' : 'waiting'}` : 'Annual · nothing booked yet',
+    leaveMeta: next ? `Annual · ${range} ${next.status === 'approved' ? 'booked' : 'waiting'}` : 'Annual · no leave booked yet',
   }
 }
 
@@ -46,7 +46,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
 
   switch (p) {
     case 'aisha':
-      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · nothing booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, { title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }] }
+      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · no leave booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, { title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }] }
     case 'kunle':
       return { date: DATE, clockIn: '08:02', leaveLeft: '11 days', leaveMeta: 'Annual · nothing booked', lastPay: '₦206,153.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', todo }
     case 'tunde':

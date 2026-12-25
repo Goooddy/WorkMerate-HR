@@ -114,7 +114,7 @@ export const hrRoutes = [
 function HrComingSoon() {
   return (
     <Page title="Reports" back="/hr" backLabel="Dashboard" width="narrow">
-      <Alert tone="info" title="Not designed yet">Reports aren’t in the HR manager designs yet. Everything else in this workspace can be clicked through.</Alert>
+      <Alert tone="info" title="Not designed yet">Reports are not in the HR manager designs yet. Everything else in this workspace can be clicked through.</Alert>
       <Btn to="/hr">Back to Dashboard</Btn>
     </Page>
   )

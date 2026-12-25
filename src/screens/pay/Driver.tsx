@@ -71,7 +71,7 @@ export function PayDriver() {
             seen.current.add(id)
             if (now - d.t > 15000) continue
             const name = who === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu'
-            const word = d.status === 'approved' ? (key === 'run' && who === 'chidi' ? 'finance review done; it’s with the MD' : `approved by ${name}`) : d.status === 'returned' ? `sent back by ${name}` : `not approved by ${name}`
+            const word = d.status === 'approved' ? (key === 'run' && who === 'chidi' ? 'finance review done; it is with the MD' : `approved by ${name}`) : d.status === 'returned' ? `returned by ${name}` : `not approved by ${name}`
             const live = liveInfo(f, key)
             toast({ text: `${live?.what ?? WORD[key]}: ${word}.`, tone: d.status === 'approved' ? 'success' : undefined, action: { label: 'View', onClick: () => nav(live?.to ?? TO[key]) } })
           }

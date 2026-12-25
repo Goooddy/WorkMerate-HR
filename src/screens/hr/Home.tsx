@@ -40,20 +40,20 @@ export function HrHome() {
       {loading ? <Skeleton lines={4} kpis={4} /> : (
         <>
           <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>
-            <Kpi label="Waiting on you" value={<span className="num">{h.waiting.length}</span>} icon={<StampIcon />} />
+            <Kpi label="Awaiting your action" value={<span className="num">{h.waiting.length}</span>} icon={<StampIcon />} />
             <Kpi label="On leave today" value={<span className="num">{HR_HOME.kpis.leave}</span>} icon={<CalendarBlankIcon />} />
             <Kpi label="Staff" value={<span className="num">{HR_HOME.kpis.staff}</span>} icon={<UsersIcon />} />
-            <Kpi label="Late today" value={<span className="num">{HR_HOME.kpis.late}</span>} icon={<ClockIcon />} />
+            <Kpi label="Late arrivals today" value={<span className="num">{HR_HOME.kpis.late}</span>} icon={<ClockIcon />} />
           </div>
           <div className={mobile ? 'stack glg' : 'hr-home-grid'}>
             <section className="stack gsm">
-              <h2 className="label c2">Waiting on you</h2>
-              {waiting.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+              <h2 className="label c2">Awaiting your action</h2>
+              {waiting.length === 0 ? <div className="card"><p className="body c2">No items are awaiting your action.</p></div> : (
                 <div className="list">
                   {waiting.map((w) => <Row key={w.id} title={w.title} sub={<span className="num">{w.sub}</span>} end={<Badge tone="warning">{w.age}</Badge>} onClick={() => open(w.id)} />)}
                 </div>
               )}
-              <div><Btn block={mobile} v="secondary" to="/hr/approvals">{h.waiting.length ? `See all ${h.waiting.length} in Approvals` : 'Open Approvals'}</Btn></div>
+              <div><Btn block={mobile} v="secondary" to="/hr/approvals">{h.waiting.length ? `View all ${h.waiting.length} in Approvals` : 'Open Approvals'}</Btn></div>
             </section>
             <div className="stack glg">
               <section className="stack gsm">
@@ -61,7 +61,7 @@ export function HrHome() {
                 <div className="list">
                   {tasks.map((t) => <Row key={t.id} title={t.title} sub={<span className="num">{t.homeSub ?? t.sub}</span>} end={<Badge tone={tone(t.tone)}>{t.badge}</Badge>} to={t.to} />)}
                 </div>
-                <div><Btn block={mobile} v="secondary" to="/hr/tasks">See all my tasks</Btn></div>
+                <div><Btn block={mobile} v="secondary" to="/hr/tasks">View all my tasks</Btn></div>
               </section>
               <section className="stack gsm">
                 <h2 className="label c2">Coming up</h2>
@@ -82,7 +82,7 @@ export function HrTasks() {
   const loading = useLoading()
   const groups = [...new Set(HR_TASKS.map((t) => t.group))]
   return (
-    <Page title="My tasks" back="/hr" backLabel="Dashboard" width="form" bare sub="Things only you can do, sorted by when they’re due. Approvals stay in the Approvals tab.">
+    <Page title="My tasks" back="/hr" backLabel="Dashboard" width="form" bare sub="Tasks assigned to you, sorted by due date. Approvals stay in the Approvals tab.">
       {loading ? <Skeleton lines={6} /> : groups.map((g) => (
         <section key={g} className="stack gsm">
           <h2 className="label c2">{g}</h2>
@@ -111,7 +111,7 @@ export const MORE_HR = [
 const SUBS: Record<string, string> = {
   '/hr/recruitment': 'Jobs, requisitions, offers', '/hr/onboarding': 'New starters and their checks', '/hr/leave': 'Calendar, requests, balances',
   '/hr/attendance': 'Today, timesheets, rosters', '/hr/performance': 'Probation, appraisals, training', '/hr/relations': 'Queries, cases, circulars',
-  '/hr/exit': 'People leaving and settlements', '/hr/letters': 'Requests and issued letters', '/hr/reports': 'Headcount, turnover, leave',
+  '/hr/exit': 'Leavers and settlements', '/hr/letters': 'Requests and issued letters', '/hr/reports': 'Headcount, turnover, leave',
 }
 /** Phone Staff tab (H2 · 01 phone): "More HR work" with a line under each. */
 export const MORE_HR_SUBS = MORE_HR.map((m) => ({ ...m, sub: SUBS[m.to] }))
@@ -163,7 +163,7 @@ export function HrMe() {
         <h2 className="label c2">App</h2>
         <div className="list">
           {h.s.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub="Before you go on leave" to="/hr/delegate" />}
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="View only your own records" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
           <Row lead={<GearIcon />} title="Your Settings" sub="Password and devices" to="/me/settings" />
           <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
@@ -189,9 +189,9 @@ export function HrMySpaceHome() {
       {loading ? <Skeleton lines={3} kpis={3} /> : (
         <>
           <div className="kpi-grid">
-            <Kpi label="Leave balance" value={<span className="num">{HR_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
+            <Kpi label="Leave balance" value={<span className="num">{HR_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
             <Kpi label="Last net pay" value={<span className="num">{HR_MY.pay}</span>} meta={HR_MY.paid} icon={<MoneyIcon />} />
-            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing waiting'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'No pending items'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">
             <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Adebayo Okafor (Managing Director)" onClick={() => nav('/leave/new')} />

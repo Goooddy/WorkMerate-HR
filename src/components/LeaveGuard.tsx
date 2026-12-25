@@ -49,8 +49,8 @@ export function LeaveGuard() {
 
   if (blocker.state !== 'blocked') return null
   return (
-    <Sheet title="Leave without finishing?" onClose={() => blocker.reset?.()}>
-      <p className="body c2">What you’ve filled in here won’t be saved.</p>
+    <Sheet title="Leave without saving?" onClose={() => blocker.reset?.()}>
+      <p className="body c2">What you have filled in here will not be saved.</p>
       <div className="stack gsm">
         <Btn block onClick={() => blocker.reset?.()}>Stay and finish</Btn>
         <Btn block v="secondary" className="danger-outline" onClick={() => { setDirty(false); blocker.proceed?.() }}>Leave</Btn>

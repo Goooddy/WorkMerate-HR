@@ -15,7 +15,7 @@ import { AskHr, HrDocPage, QuestionCard, docRows } from '../memos/HrDocs'
 
 const TODAY = new Date(2026, 11, 4)
 const DATE_OPTS = [
-  { value: 'any', label: 'Any time', sub: 'All memos' },
+  { value: 'any', label: 'At any time', sub: 'All memos' },
   { value: '7d', label: 'Last 7 days', sub: 'Since 27/11/2026' },
   { value: 'month', label: 'This month', sub: 'December 2026' },
   { value: '3m', label: 'Last 3 months', sub: 'Since 04/09/2026' },
@@ -36,11 +36,11 @@ function useHodMemos() {
   const mine = st !== 'none' && p ? [{
     id: 'req-new', title: `Requisition: 1 ${p.label.split(' · ')[0].toLowerCase()}, ${p.branch}`, meta: 'MCG/SAL/2026/029 · you sent this',
     from: st === 'waiting' ? 'Funke Adeyemi' : 'Adebayo Okafor', role: st === 'waiting' ? 'HR manager' : 'Managing Director', initials: st === 'waiting' ? 'FA' : 'AO', date: '04/12/2026',
-    status: st === 'waiting' ? 'With HR' : st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Sent back', tone: st === 'waiting' ? 'info' : st === 'approved' ? 'success' : st === 'rejected' ? 'error' : 'warning', kind: 'yours', act: false,
+    status: st === 'waiting' ? 'With HR' : st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Returned', tone: st === 'waiting' ? 'info' : st === 'approved' ? 'success' : st === 'rejected' ? 'error' : 'warning', kind: 'yours', act: false,
   }] : []
   // The Sales memos in the design are Ngozi's. Bala has Zainab's memo through him instead.
   const m087 = useMemo087()
-  const [word, tone] = m087.step === 'bala' ? ['Waiting on you', 'warning'] : m087.asked ? ['Add your minute', 'warning'] : STEP_WORD[m087.step]
+  const [word, tone] = m087.step === 'bala' ? ['Awaiting your action', 'warning'] : m087.asked ? ['Add your minute', 'warning'] : STEP_WORD[m087.step]
   const zainab = { id: '087', title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · through you', from: 'Zainab Ibrahim', role: 'Customer service supervisor', initials: 'ZI', date: '03/12/2026', status: word, tone, act: m087.step === 'bala' || m087.asked, kind: 'hr' }
   const base = h.me === 'bala' ? [zainab, ...HOD_MEMOS.filter((m) => m.id !== 'appraisal-outcomes' && m.id !== 'req-kano')] : HOD_MEMOS
   return [...docRows(h.s, h.me), ...mine, ...base].map((m) => ({ ...(m.id === 'appraisal-outcomes' && m.act && confirmed ? { ...m, act: false, status: 'Confirmed', tone: 'success' } : m) }))
@@ -62,7 +62,7 @@ export function HodMemos() {
     .filter((m) => !q.trim() || `${m.title} ${m.meta} ${m.from}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => from === 'any' || (from === 'yours' ? m.kind === 'yours' : m.from === from && m.kind !== 'yours'))
     .filter((m) => inDateFilter(m.date, date, PRESETS))
-    .filter((m) => status === 'all' || (status === 'waiting' ? m.act : status === 'confirm' ? /confirm/i.test(m.status) && !!m.act : status === 'approved' ? m.status === 'Approved' : status === 'rejected' ? /Rejected|Sent back/.test(m.status) : true))
+    .filter((m) => status === 'all' || (status === 'waiting' ? m.act : status === 'confirm' ? /confirm/i.test(m.status) && !!m.act : status === 'approved' ? m.status === 'Approved' : status === 'rejected' ? /Rejected|Returned/.test(m.status) : true))
   const n = (k: (m: (typeof all)[number]) => boolean) => { const c = all.filter(k).length; return c === 0 ? 'None' : `${c} memo${c === 1 ? '' : 's'}` }
   const tabs = (
     <Tabs value={tab} onChange={setTab} tabs={[
@@ -79,18 +79,18 @@ export function HodMemos() {
         { value: 'yours', label: 'Your requests', sub: 'Memos your requisitions and transfers created' }]} />
       <DateFilterChip label="Date" value={date} onChange={setDate} options={DATE_OPTS} />
       <FilterChip label="Status" value={status} onChange={setStatus} options={[
-        { value: 'all', label: 'All', sub: n(() => true) }, { value: 'waiting', label: 'Waiting on you', sub: n((m) => !!m.act) },
+        { value: 'all', label: 'All', sub: n(() => true) }, { value: 'waiting', label: 'Awaiting your action', sub: n((m) => !!m.act) },
         { value: 'confirm', label: 'Read and confirm', sub: n((m) => /confirm/i.test(m.status) && !!m.act) }, { value: 'approved', label: 'Approved', sub: n((m) => m.status === 'Approved') },
-        { value: 'rejected', label: 'Rejected or sent back', sub: 'None' }]} />
+        { value: 'rejected', label: 'Rejected or returned', sub: 'None' }]} />
     </div>
   )
   const clear = !q.trim() && from === 'any' && date === 'any' && status === 'all'
   const empty = clear && tab === 'act'
-    ? <Empty icon={<CheckCircleIcon />} title="You’re all caught up">Nothing to confirm or reply to. Everything you’ve received is under All.</Empty>
+    ? <Empty icon={<CheckCircleIcon />} title="No outstanding items">Nothing to confirm or reply to. All memos you have received are under All.</Empty>
     : clear
     ? <Empty icon={<FileTextIcon />} title="No memos yet">HR memos sent to you show here.</Empty>
-    : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
-  const to = (id: string) => (id === '087' && all.find((m) => m.id === id)?.status === 'Waiting on you' ? '/hod/approvals/memo-087' : `/hod/memos/${id}`)
+    : <Empty icon={<FileTextIcon />} title="No memos match">Try another search term or clear the filters.</Empty>
+  const to = (id: string) => (id === '087' && all.find((m) => m.id === id)?.status === 'Awaiting your action' ? '/hod/approvals/memo-087' : `/hod/memos/${id}`)
   if (mobile) {
     return (
       <Page title="Internal Memos" tab noHeading>
@@ -128,7 +128,7 @@ export function HodMemos() {
   )
 }
 
-const APPRAISAL_BODY = 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please don’t discuss individual ratings with your team before then. You can see their ratings under Performance.'
+const APPRAISAL_BODY = 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please do not discuss individual ratings with your team before then. You can see their ratings under Performance.'
 
 export function HodMemo() {
   const { id = '' } = useParams()
@@ -146,7 +146,7 @@ export function HodMemo() {
   const body = isHr ? APPRAISAL_BODY : OLD_HOD_MEMOS[id]?.body
   const confirm = () => {
     h.put('memoConfirmed', '04/12/2026')
-    h.toast('Confirmed. Funke Adeyemi (HR) can see you’ve read it.')
+    h.toast('Confirmed. Funke Adeyemi (HR) can see you have read it.')
     nav('/hod/memos', { replace: true })
   }
   const actions = isHr && !confirmed && (
@@ -166,7 +166,7 @@ export function HodMemo() {
       {isHr && <QuestionCard n="0170" />}
       {isHr && !confirmed && (
         <>
-          <Check checked={ok} onChange={setOk} sub="Confirming means you’ve read it, not that you agree. If something worries you, ask HR first. You can confirm after.">
+          <Check checked={ok} onChange={setOk} sub="Confirming means you have read it, not that you agree. If you have a concern, contact HR first. You can confirm afterwards.">
             I confirm that I have read and understood this memo from Funke Adeyemi (HR).
           </Check>
           {actions}

@@ -39,9 +39,9 @@ export function MdPeople() {
         <h2 className="label c2">Reports of wrongdoing</h2>
         <div className="list card flush">
           <Row lead={<ChatTextIcon />} leadPlain title={`Report ${WB.code}`} sub={<span className="num">Fraud or theft · anonymous · sent 03/12/2026</span>}
-            end={<Badge tone={wb.closed ? 'success' : open ? 'warning' : undefined}>{wb.closed ? 'Closed' : 'Being looked into'}</Badge>} to="/md/people/wb" />
+            end={<Badge tone={wb.closed ? 'success' : open ? 'warning' : undefined}>{wb.closed ? 'Closed' : 'Under investigation'}</Badge>} to="/md/people/wb" />
         </div>
-        <p className="small c2">Only you can open these. Nobody knows who sent them, and HR can’t open them.</p>
+        <p className="small c2">Only you can open these. No one knows who sent them, and HR cannot open them.</p>
       </section>
       <section className="stack gsm">
         <h2 className="label c2">Everyone at McGeorge</h2>
@@ -72,11 +72,11 @@ export function MdWb() {
   const btns = !wb.closed && <><Btn block={mobile} onClick={() => setSheet('reply')} disabled={!md.s.online}>Reply</Btn><Btn block={mobile} v="secondary" onClick={() => setSheet('close')} disabled={!md.s.online}>Close the report</Btn></>
   return (
     <Page title={`Report ${WB.code}`} back="/md/people" backLabel="People" sub="Anonymous · only you can open this · sent 03/12/2026" bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
-      <Alert tone="info" icon={<LockIcon />}>Nobody knows who sent this, and HR can’t open it. The sender checks replies with their code.</Alert>
-      <section className="card"><Details variant="stacked" rows={[...(report ? [['About', report.about], ['What happened', `“${report.what}”`]] as [string, string][] : WB.rows), ['Status', wb.closed ? 'Closed' : `Being looked into by ${md.olumide ? 'Adebayo Okafor' : 'you'}`]]} /></section>
+      <Alert tone="info" icon={<LockIcon />}>No one knows who sent this, and HR cannot open it. The sender checks replies with their code.</Alert>
+      <section className="card"><Details variant="stacked" rows={[...(report ? [['About', report.about], ['Description of the incident', `“${report.what}”`]] as [string, string][] : WB.rows), ['Status', wb.closed ? 'Closed' : `Under investigation by ${md.olumide ? 'Adebayo Okafor' : 'you'}`]]} /></section>
       <Trail title="Replies" items={replies} />
       {!mobile && btns && <div className="row gsm">{btns}</div>}
-      {sheet === 'reply' && <DecideSheet d={{ button: 'Reply', title: 'Reply to the sender', text: 'They see it when they check with their code. You can’t see who they are.', label: 'Your reply', required: true, value: WB.reply, head: '', result: '', rows: [] }}
+      {sheet === 'reply' && <DecideSheet d={{ button: 'Reply', title: 'Reply to the sender', text: 'They see it when they check with their code. You cannot see who they are.', label: 'Your reply', required: true, value: WB.reply, head: '', result: '', rows: [] }}
         onClose={() => setSheet(null)} onDone={(t) => { md.put('wb', { ...wb, reply: t, replyAt: WB.at }); md.setFlag('wbThread', [...thread, { by: 'md', who: me, text: t }] satisfies WbLine[]); nav('/md/people/wb/replied', { replace: true }) }} />}
       {sheet === 'close' && <DecideSheet d={{ button: 'Close the report', title: 'Close this report', text: 'The sender sees the outcome. The report is kept for 6 years.', label: 'What was done (needed)', required: true, value: WB.close, head: '', result: '', rows: [] }}
         onClose={() => setSheet(null)} onDone={(t) => { md.put('wb', { ...wb, closed: t, closedAt: WB.at }); nav('/md/people/wb/closed', { replace: true }) }} />}
@@ -87,7 +87,7 @@ export function MdWbReplied() {
   const md = useMd()
   const wb = md.get<Wb>('wb')
   if (!wb?.reply) return <Navigate to="/md/people/wb" replace />
-  return <ResultPage title="Reply sent" head="Reply sent" text="The sender sees your reply when they check with their code." rows={[['Sent', wb.replyAt ?? WB.at], ['Status', wb.closed ? 'Closed' : 'Being looked into by you']]} back="/md/people" backLabel="People" button="Back to reports" />
+  return <ResultPage title="Reply sent" head="Reply sent" text="The sender sees your reply when they check with their code." rows={[['Sent', wb.replyAt ?? WB.at], ['Status', wb.closed ? 'Closed' : 'Under investigation by you']]} back="/md/people" backLabel="People" button="Back to reports" />
 }
 export function MdWbClosed() {
   const md = useMd()
@@ -100,7 +100,7 @@ export function MdWbClosed() {
 export function MdPayroll() {
   const md = useMd()
   const run = flowState(md.f, 'run')
-  const status: [string, string] = run === 'md' ? ['Waiting for your second approval', 'warning'] : run === 'approved' ? ['Approved · paid on 24/12/2026', 'success'] : run === 'chidi' ? ['With Chidi Nwosu for finance review', 'info'] : run === 'none' ? ['Being prepared by Ibrahim Musa', ''] : ['Sent back to Ibrahim Musa', 'error']
+  const status: [string, string] = run === 'md' ? ['Waiting for your second approval', 'warning'] : run === 'approved' ? ['Approved · paid on 24/12/2026', 'success'] : run === 'chidi' ? ['With Chidi Nwosu for finance review', 'info'] : run === 'none' ? ['Being prepared by Ibrahim Musa', ''] : ['Returned to Ibrahim Musa', 'error']
   return (
     <Page title="Payroll">
       <p className="body c2">View only. Ibrahim Musa (payroll) runs pay and Chidi Nwosu (finance) reviews it. You give the second approval.</p>
@@ -136,8 +136,8 @@ export function MdCompliance() {
       {loading ? <Skeleton lines={6} kpis={2} /> : (
         <>
           {over && (
-            <Alert tone="error" title="NHF for November is overdue" action={<Btn size="sm" to="/md/compliance/nhf">{reminded ? 'See the reminder' : 'Remind Chidi Nwosu'}</Btn>}>
-              <span className="num">Due 25/12/2026 · no payment recorded. Chidi Nwosu and you were told on 26/12/2026, 08:00.</span>
+            <Alert tone="error" title="NHF for November is overdue" action={<Btn size="sm" to="/md/compliance/nhf">{reminded ? 'View the reminder' : 'Remind Chidi Nwosu'}</Btn>}>
+              <span className="num">Due 25/12/2026 · no payment recorded. Chidi Nwosu and you were notified on 26/12/2026, 08:00.</span>
             </Alert>
           )}
           <div className="kpi-grid">
@@ -175,8 +175,8 @@ export function MdCertificate() {
   return (
     <Page title="NSITF certificate" back="/md/compliance" backLabel="Compliance" sub="Renewed on 08/12/2026 after November’s contribution was paid." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={[
-        ['Certificate', 'NSITF compliance (Nigeria Social Insurance Trust Fund)'], ['Renewed', <span className="num">08/12/2026</span>], ['Who’s on it', 'Amaka Obi, Compliance officer'],
-        ['Latest contribution', <span className="num">November · ₦684,500.00 · paid 01/12/2026</span>], ['Asked for by', 'Tenders, bank loans, some clients'], ['File', 'NSITF_certificate_2026-12.pdf · in the compliance vault'],
+        ['Certificate', 'NSITF compliance (Nigeria Social Insurance Trust Fund)'], ['Renewed', <span className="num">08/12/2026</span>], ['Assigned to', 'Amaka Obi, Compliance officer'],
+        ['Latest contribution', <span className="num">November · ₦684,500.00 · paid 01/12/2026</span>], ['Requested by', 'Tenders, bank loans, some clients'], ['File', 'NSITF_certificate_2026-12.pdf · in the compliance vault'],
       ]} /></section>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
@@ -189,7 +189,7 @@ export function MdRisk() {
       <Alert tone="info" title="Coming later" icon={<InfoIcon />}>The risk score is planned for a later release (PRD REP-03). This shows how it will work.</Alert>
       <Kpi label="Score today" value={<span className="num">82 of 100</span>} meta="Low risk · up from 74 in November" icon={<GaugeIcon />} />
       <section className="stack gsm">
-        <h2 className="label c2">What lowers it</h2>
+        <h2 className="label c2">Factors reducing the score</h2>
         <div className="list card flush">
           {[['Form H1 for Kano State not filed yet', 'Due 31/01/2027', '−8'], ['Pension certificate renewal not back yet', 'Expires 31/12/2026', '−6'], ['NHF for November due this week', 'With Chidi Nwosu', '−4']].map(([a, b, c]) => (
             <Row key={a} title={a} sub={<span className="num">{b}</span>} end={<span className="label num">{c}</span>} chevron={false} />
@@ -209,11 +209,11 @@ export function MdNhfOverdue() {
   const [open, setOpen] = useState(false)
   const reminded = md.get<{ text: string; at: string }>('nhfReminded')
   if (md.day !== '26/12') return <Navigate to="/md/compliance" replace />
-  const btns = <><Btn block={mobile} onClick={() => (reminded ? nav('/md/compliance/nhf/reminded') : setOpen(true))}>{reminded ? 'See the reminder' : 'Remind Chidi Nwosu'}</Btn><Btn block={mobile} v="secondary" onClick={() => md.toast('The register opens with Ibrahim Musa in Payroll › Statutory.')}>See the register</Btn></>
+  const btns = <><Btn block={mobile} onClick={() => (reminded ? nav('/md/compliance/nhf/reminded') : setOpen(true))}>{reminded ? 'View the reminder' : 'Remind Chidi Nwosu'}</Btn><Btn block={mobile} v="secondary" onClick={() => md.toast('The register opens with Ibrahim Musa in Payroll › Statutory.')}>View the register</Btn></>
   return (
     <Page title="NHF for November is overdue" back="/md/compliance" backLabel="Compliance" sub="Saturday 26/12/2026, 08:00" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      <Alert tone="error" title="NHF for November is overdue"><span className="num">Due 25/12/2026 · no payment recorded. Chidi Nwosu and you were told on 26/12/2026, 08:00.</span></Alert>
-      <div className="list card flush"><Row lead={<BankIcon />} leadPlain title={<span className="num">NHF · ₦640,500.00</span>} sub="Federal Mortgage Bank of Nigeria · Ibrahim Musa hasn’t recorded a payment" end={<Badge tone="error">Overdue</Badge>} chevron={false} /></div>
+      <Alert tone="error" title="NHF for November is overdue"><span className="num">Due 25/12/2026 · no payment recorded. Chidi Nwosu and you were notified on 26/12/2026, 08:00.</span></Alert>
+      <div className="list card flush"><Row lead={<BankIcon />} leadPlain title={<span className="num">NHF · ₦640,500.00</span>} sub="Federal Mortgage Bank of Nigeria · Ibrahim Musa has not recorded a payment" end={<Badge tone="error">Overdue</Badge>} chevron={false} /></div>
       {!mobile && <div className="row gsm">{btns}</div>}
       {open && <DecideSheet d={{ button: 'Send reminder', title: 'Remind Chidi Nwosu', text: 'Chidi Nwosu and Ibrahim Musa get your note by email and text.', label: 'Your note', required: true, value: REMIND_TEXT, head: '', result: '', rows: [] }}
         onClose={() => setOpen(false)} onDone={(t) => { md.put('nhfReminded', { text: t, at: '26/12/2026, 08:20' }); nav('/md/compliance/nhf/reminded', { replace: true }) }} />}
@@ -232,12 +232,12 @@ export function MdTenders() {
   const md = useMd()
   const t = md.get<Tender>('tender')
   const waiting = !!md.get('open:tender') && !t
-  const row = <Row lead={<FilesIcon />} leadPlain title={TENDER.title} sub={<span className="num">{t ? (t.status === 'approved' ? `Approved ${t.at.slice(0, 10)} · link works until ${TENDER.until}${t.withdrawn ? ' · withdrawn' : ''}` : `Rejected ${t.at.slice(0, 10)} · with Amaka Obi to fix`) : 'From Amaka Obi · 09/12/2026 · tender closes 15/12'}</span>}
+  const row = <Row lead={<FilesIcon />} leadPlain title={TENDER.title} sub={<span className="num">{t ? (t.status === 'approved' ? `Approved ${t.at.slice(0, 10)} · link works until ${TENDER.until}${t.withdrawn ? ' · withdrawn' : ''}` : `Rejected ${t.at.slice(0, 10)} · with Amaka Obi to correct`) : 'From Amaka Obi · 09/12/2026 · tender closes 15/12'}</span>}
     end={<Badge tone={waiting ? 'warning' : t?.status === 'approved' && !t.withdrawn ? 'success' : t ? 'error' : undefined}>{waiting ? 'Waiting' : t?.status === 'approved' ? (t.withdrawn ? 'Withdrawn' : 'Sent') : t ? 'Rejected' : 'Waiting'}</Badge>}
     to={t?.status === 'approved' ? '/md/tender-packs/fct/activity' : t ? '/md/tender-packs/fct/done' : '/md/tender-packs/fct'} />
   return (
     <Page title="Tender packs" sub="Packs Amaka Obi builds from the compliance vault. You approve before a link goes out.">
-      {waiting && <section className="stack gsm"><h2 className="label c2 num">Waiting for you · 1</h2><div className="list card flush">{row}</div></section>}
+      {waiting && <section className="stack gsm"><h2 className="label c2 num">Awaiting your action · 1</h2><div className="list card flush">{row}</div></section>}
       <section className="stack gsm">
         <h2 className="label c2">Earlier</h2>
         <div className="list card flush">
@@ -274,8 +274,8 @@ export function MdTenderDone() {
   const md = useMd()
   const t = md.get<Tender>('tender')
   if (!t) return <Navigate to="/md/tender-packs/fct" replace />
-  if (t.status === 'approved') return <ResultPage title="Tender pack approved" head="Tender pack approved" text={`The link has gone to ${TENDER.to}. You’ll see every time it’s opened.`} rows={[['Tender', TENDER.title], ['Approved', t.at], ['Link works until', TENDER.until]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" second="Who opened the link" secondTo="/md/tender-packs/fct/activity" />
-  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been told and can fix the pack." rows={[['Your reason', t.text ?? ''], ...(t.files?.length ? [[t.files.length === 1 ? 'File to fix' : 'Files to fix', t.files.map((f) => f.title).join(', ')] as [string, string]] : []), ['Decided', t.at]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" />
+  if (t.status === 'approved') return <ResultPage title="Tender pack approved" head="Tender pack approved" text={`The link has gone to ${TENDER.to}. You will see every time it is opened.`} rows={[['Tender', TENDER.title], ['Approved', t.at], ['Link works until', TENDER.until]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" second="Who opened the link" secondTo="/md/tender-packs/fct/activity" />
+  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been notified and can correct the pack." rows={[['Your reason', t.text ?? ''], ...(t.files?.length ? [[t.files.length === 1 ? 'File to correct' : 'Files to correct', t.files.map((f) => f.title).join(', ')] as [string, string]] : []), ['Decided', t.at]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" />
 }
 export function MdTenderActivity() {
   const md = useMd()
@@ -294,8 +294,8 @@ export function MdTenderActivity() {
         </div>
       </section>
       {!t.withdrawn && <div><Btn v="danger" onClick={() => setOpen(true)}>Withdraw link</Btn></div>}
-      {open && <DecideSheet danger d={{ button: 'Withdraw link', title: 'Withdraw the link?', text: 'Nobody can open the pack after this, even the named email. Amaka Obi is told.', head: '', result: '', rows: [] }}
-        onClose={() => setOpen(false)} onDone={() => { md.put('tender', { ...t, withdrawn: true, by: 'md' }); setOpen(false); md.toast('Link withdrawn. Nobody can open the pack now.') }} />}
+      {open && <DecideSheet danger d={{ button: 'Withdraw link', title: 'Withdraw the link?', text: 'No one can open the pack after this, even the named email. Amaka Obi is notified.', head: '', result: '', rows: [] }}
+        onClose={() => setOpen(false)} onDone={() => { md.put('tender', { ...t, withdrawn: true, by: 'md' }); setOpen(false); md.toast('Link withdrawn. No one can open the pack now.') }} />}
     </Page>
   )
 }
@@ -310,7 +310,7 @@ export function MdRules() {
   return (
     <Page title="Company rules" sub="Only a super admin (you or Olumide Bankole) can change these. Every change is signed like a memo and kept in the audit log."
       actions={!mobile ? <Btn to="/md/rules/change">Change a rule</Btn> : undefined} bar={mobile ? <Btn block to="/md/rules/change">Change a rule</Btn> : undefined}>
-      {r && fresh && <Alert tone="success" title="Company rules signed and saved" onClose={() => md.put('ruleFresh', false)}><span className="num">They apply from now. {md.olumide ? 'Adebayo Okafor' : 'Olumide Bankole'}, Chidi Nwosu and Ibrahim Musa have been told. Signed {r.at}.</span></Alert>}
+      {r && fresh && <Alert tone="success" title="Company rules signed and saved" onClose={() => md.put('ruleFresh', false)}><span className="num">They apply from now. {md.olumide ? 'Adebayo Okafor' : 'Olumide Bankole'}, Chidi Nwosu and Ibrahim Musa have been notified. Signed {r.at}.</span></Alert>}
       <section className="card stack gsm">
         <div className="stack g2xs"><h2 className="label">Second approval</h2><p className="small c2">The person who starts it can never give the second approval.</p></div>
         <Details variant="stacked" rows={MD_SECOND.map(([a, b]) => [a, b])} />
@@ -344,11 +344,11 @@ export function MdRuleChange() {
         <Field label="Above" prefix="₦" required inputMode="numeric" value={amt} onChange={setAmt} error={err || undefined} />
         <Select label="Also goes to" required value={to} onChange={setTo} options={MD_RULE_TO} />
       </div>
-      <Field label="Why the change" multiline value={why} onChange={setWhy} maxLength={500} />
+      <Field label="Reason for the change" multiline value={why} onChange={setWhy} maxLength={500} />
       {!mobile && <div className="row gsm">{btns}</div>}
       {sign && (
         <Sheet title="Sign this change" onClose={() => setSign(false)}>
-          <Details variant="stacked-boxed" rows={[['Change', <span className="num">One-off payment limit ₦{old} → ₦{fmt}</span>], ['From', 'Now · payments already waiting keep the old limit'], ['Told', others.join(', ')]]} />
+          <Details variant="stacked-boxed" rows={[['Change', <span className="num">One-off payment limit ₦{old} → ₦{fmt}</span>], ['From', 'Now · payments already waiting keep the old limit'], ['Notified', others.join(', ')]]} />
           <p className="body c2">Your signature on file is added.</p>
           <div className="row gsm sheet-btns">
             <Btn onClick={() => { md.put('rule', { oneOff: fmt, to, why, at: '22/12/2026, 10:05', by: md.person.id } satisfies Rule); md.put('ruleFresh', true); nav('/md/rules', { replace: true }) }}>Sign and save</Btn>
@@ -391,16 +391,16 @@ export function MdAuditor() {
   const [open, setOpen] = useState(false)
   const ended = md.get<boolean>('auditorEnded')
   const d = md.dec('oluwaseun') as MdDec | undefined
-  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => md.toast('Oluwaseun opened December payroll and the Kano PAYE schedule this week. Each page is in the audit log.')}>See what they opened</Btn></>
+  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => md.toast('Oluwaseun opened December payroll and the Kano PAYE schedule this week. Each page is in the audit log.')}>View access activity</Btn></>
   return (
     <Page title="Oluwaseun Adebayo" back="/md/admin-users" backLabel="Admin users" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      {ended && <Alert tone="warning">Access ended. Chidi Nwosu has been told.</Alert>}
+      {ended && <Alert tone="warning">Access ended. Chidi Nwosu has been notified.</Alert>}
       <section className="card"><Details variant="stacked" rows={[
-        ['Role', 'Auditor (read only) · PKF'], ['Asked by', <span className="num">Chidi Nwosu · 30/11/2026</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '04/12/2026, 08:40 · by you'}</span>],
-        ['Access ends', <span className="num">{ended ? 'Ended now' : '31/03/2027, then it closes by itself'}</span>], ['Can see', 'Payroll, accounting and compliance · read only'], ['Can’t do', 'Approve, pay, change or download staff IDs'],
+        ['Role', 'Auditor (read only) · PKF'], ['Requested by', <span className="num">Chidi Nwosu · 30/11/2026</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '04/12/2026, 08:40 · by you'}</span>],
+        ['Access ends', <span className="num">{ended ? 'Ended now' : '31/03/2027, then it closes automatically'}</span>], ['Access granted', 'Payroll, accounting and compliance · read only'], ['Cannot do', 'Approve, pay, change or download staff IDs'],
       ]} /></section>
       {!mobile && <div className="row gsm">{btns}</div>}
-      {open && <DecideSheet danger d={{ button: 'End access now', title: 'End Oluwaseun’s access?', text: 'They’re signed out straight away and can’t sign in again. Chidi Nwosu is told.', head: '', result: '', rows: [] }}
+      {open && <DecideSheet danger d={{ button: 'End access now', title: 'End Oluwaseun’s access?', text: 'They are signed out immediately and cannot sign in again. Chidi Nwosu is notified.', head: '', result: '', rows: [] }}
         onClose={() => setOpen(false)} onDone={() => { md.put('auditorEnded', true); setOpen(false); md.toast('Access ended for Oluwaseun Adebayo.') }} />}
     </Page>
   )
@@ -410,7 +410,7 @@ export function MdAuditor() {
 export function MdPlan() {
   const md = useMd()
   const mobile = useIsMobile()
-  const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>See invoices</Btn><Btn block={mobile} onClick={() => md.toast('WorkMerate will call you within one working day.')}>Talk to WorkMerate</Btn></>
+  const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>View invoices</Btn><Btn block={mobile} onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn></>
   return (
     <Page title="Plan and billing" sub="McGeorge Consulting Ltd" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={[
@@ -430,17 +430,17 @@ export function MdLocked() {
   const md = useMd()
   return (
     <Page title="Companies" back="/md/plan" backLabel="Plan and billing" width="narrow">
-      <div className="card"><Empty icon={<LockIcon />} title="Run more than one company" action={<Btn onClick={() => md.toast('WorkMerate will call you within one working day.')}>Talk to WorkMerate</Btn>}>
+      <div className="card"><Empty icon={<LockIcon />} title="Run more than one company" action={<Btn onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn>}>
         Add a second company, such as a subsidiary, with its own payroll and rules. This is in the Enterprise plan, priced for you.
       </Empty></div>
-      <p className="small c2">You’re on the Compliance plan. Locked features show what they do and how to get them (PRD ACC-11).</p>
+      <p className="small c2">You are on the Compliance plan. Locked features show what they do and how to get them (PRD ACC-11).</p>
     </Page>
   )
 }
 
 /* ================= Support access (M27) ================= */
 interface Support { status: 'allowed' | 'declined'; text?: string; at: string; ended?: boolean; by?: string }
-const supRows = (how: string): [string, string][] => [['Why', 'Ibrahim Musa reported the Kano PAYE Excel file is missing two columns'], ['Ticket', 'WM-SUP-20418'], ['For', `${how} · read only · hidden pay and bank details stay hidden`]]
+const supRows = (how: string): [string, string][] => [['Reason', 'Ibrahim Musa reported the Kano PAYE Excel file is missing two columns'], ['Ticket', 'WM-SUP-20418'], ['For', `${how} · read only · hidden pay and bank details stay hidden`]]
 function PastVisits({ extra }: { extra?: [string, string] }) {
   return (
     <section className="stack gsm">
@@ -465,7 +465,7 @@ export function MdSupport() {
     <Page title="Support access" sub={inNow ? undefined : 'WorkMerate support can only see your data when you say so, for a time you choose (PRD ACC-01).'} bar={mobile && asked ? <div className="stack gsm">{btns}</div> : undefined}>
       {asked && (
         <section className="card stack gmd">
-          <div className="stack g2xs"><h2 className="h4">Tolu Adewale from WorkMerate support is asking for access</h2><p className="small c2 num">Asked 22/12/2026, 09:10 · waiting for you</p></div>
+          <div className="stack g2xs"><h2 className="h4">Tolu Adewale from WorkMerate support is requesting access</h2><p className="small c2 num">Requested 22/12/2026, 09:10 · awaiting your action</p></div>
           <Details variant="stacked" rows={supRows(how).map(([a, b]) => [a, <span className="num">{b}</span>])} />
           {!mobile && <div className="row gsm">{btns}</div>}
         </section>
@@ -479,12 +479,12 @@ export function MdSupport() {
               <Row title="Compliance › Statutory schedules › PAYE · Kano · November" end={<span className="small c2 num">09:28</span>} chevron={false} />
               <Row title="Compliance › Statutory schedules › Export to Excel" end={<span className="small c2 num">09:31</span>} chevron={false} />
             </div>}
-            <div><Btn v="danger" onClick={() => { md.put('support', { ...sp, ended: true, by: 'md' }); md.toast('Access ended. Tolu Adewale can’t see McGeorge’s data now.') }}>End access now</Btn></div>
+            <div><Btn v="danger" onClick={() => { md.put('support', { ...sp, ended: true, by: 'md' }); md.toast('Access ended. Tolu Adewale cannot see McGeorge’s data now.') }}>End access now</Btn></div>
           </section>
         </>
       )}
       <PastVisits extra={sp?.status === 'allowed' && sp.ended ? ['22/12/2026, 09:25 – 09:40 · Tolu Adewale', 'Read only · Compliance › Statutory schedules (2 pages) · WM-SUP-20418'] : undefined} />
-      {open === 'allow' && <DecideSheet d={{ button: `Allow for ${how}`, title: `Allow Tolu in for ${how}?`, text: `Read only. Every page Tolu opens is logged and you can see the log. Access ends at ${until} by itself.`, head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={() => done('allowed')} />}
+      {open === 'allow' && <DecideSheet d={{ button: `Allow for ${how}`, title: `Allow Tolu in for ${how}?`, text: `Read only. Every page Tolu opens is logged and you can see the log. Access ends at ${until} automatically.`, head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={() => done('allowed')} />}
       {open === 'decline' && <DecideSheet d={{ button: 'Decline', title: 'Decline support access', text: 'Tolu Adewale sees your reason. Nothing of McGeorge’s is opened.', label: 'Reason (optional)', value: 'Ibrahim will send the file by email instead.', head: '', result: '', rows: [] }} onClose={() => setOpen(null)} onDone={(t) => done('declined', t)} />}
     </Page>
   )
@@ -495,7 +495,7 @@ export function MdSupportDone() {
   const until = supportUntil((md.f['platform:support'] as { how: string } | undefined)?.how)
   if (!sp) return <Navigate to="/md/support" replace />
   if (sp.status === 'allowed') return <ResultPage title="Access allowed" head="Access allowed" text={`Tolu Adewale can see McGeorge’s data, read only, until ${until}. You can end it sooner.`} rows={[['Allowed', `22/12/2026, 09:25 – ${until}`], ['Ticket', 'WM-SUP-20418']]} back="/md/support" backLabel="Support access" button="Back to support access" />
-  return <ResultPage title="Access declined" tone="error" head="Access declined" text="Tolu Adewale has been told. Nothing of McGeorge’s was opened." rows={[['Your reason', sp.text || 'No reason given'], ['Decided', sp.at]]} back="/md/support" backLabel="Support access" button="Back to support access" />
+  return <ResultPage title="Access declined" tone="error" head="Access declined" text="Tolu Adewale has been notified. Nothing of McGeorge’s was opened." rows={[['Your reason', sp.text || 'No reason given'], ['Decided', sp.at]]} back="/md/support" backLabel="Support access" button="Back to support access" />
 }
 
 /* ================= Reports (M25) ================= */
@@ -544,7 +544,7 @@ export function MdAudit() {
   const mine = who === (md.olumide ? 'olumide' : 'adebayo')
   const you = (s: string) => (mine ? s : s.replace(/^You /, `${who === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'} `))
   const live = Object.keys(md.f).filter((k) => k.startsWith('md:dec:')).map((k) => [k.slice(7), md.f[k] as MdDec] as const).filter(([, d]) => d.by === who).sort((a, b) => b[1].t - a[1].t)
-    .map(([k, d]) => { const it = itemOf(k); const soft = it?.reject.tone === 'warning'; return { title: you(`You ${d.status === 'approved' ? (it?.section === 'Memos' ? 'signed' : 'approved') : d.status === 'returned' || soft ? 'sent back' : 'didn’t approve'} ${(it?.title ?? String(md.f['md:lvname:' + k] ?? 'a leave request')).replace(' · ', ': ')}`), sub: d.at } })
+    .map(([k, d]) => { const it = itemOf(k); const soft = it?.reject.tone === 'warning'; return { title: you(`You ${d.status === 'approved' ? (it?.section === 'Memos' ? 'signed' : 'approved') : d.status === 'returned' || soft ? 'returned' : 'did not approve'} ${(it?.title ?? String(md.f['md:lvname:' + k] ?? 'a leave request')).replace(' · ', ': ')}`), sub: d.at } })
   const decided = (a: { title: string }) => (/Emeka/.test(a.title) && md.dec('emeka')) || (/appeal/.test(a.title) && md.dec('appeal')) || (/Hauwa/.test(a.title) && md.dec('hauwa'))
   const base = MD_AUDIT.filter((a) => !decided(a)).filter((a) => (a.key === 'rule' ? rule?.by === who : a.key === 'support' ? sp?.status === 'allowed' && who === 'adebayo' : a.key === 'run' ? runMd?.status === 'approved' && who === 'adebayo' : who === 'adebayo'))
     .map((a) => ({ title: a.key === 'rule' && rule ? you(`You changed the one-off payment limit to ₦${rule.oneOff}`) : you(a.title), sub: a.key === 'run' && runMd ? `${runMd.at} · MCG/FIN/2026/471` : a.key === 'rule' && rule ? `${rule.at} · signed` : a.sub }))
@@ -552,7 +552,7 @@ export function MdAudit() {
   return (
     <Page title="Audit log" sub="Everything a super admin signed, newest first. Nothing here can be changed or deleted.">
       <div className="row gsm wrap-row">
-        <FilterChip label="Who" value={who} onChange={setWho} options={[{ value: 'adebayo', label: 'Adebayo Okafor' }, { value: 'olumide', label: 'Olumide Bankole' }, { value: 'support', label: 'WorkMerate support visits' }]} />
+        <FilterChip label="Name" value={who} onChange={setWho} options={[{ value: 'adebayo', label: 'Adebayo Okafor' }, { value: 'olumide', label: 'Olumide Bankole' }, { value: 'support', label: 'WorkMerate support visits' }]} />
         <FilterChip label="When" value={when} onChange={setWhen} options={[{ value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }, { value: 'year', label: 'This year' }]} />
       </div>
       {list.length === 0 ? <div className="card"><p className="body c2">Nothing signed in this time.</p></div> : (

@@ -28,7 +28,7 @@ export const CIRCULAR = {
   ref: 'MCG/ADM/2026/208',
   title: 'New closing time for the Kano branch from 04/01/2027',
   from: 'From Adebayo Okafor (MD) · 01/12/2026 · circular MCG/ADM/2026/208',
-  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay doesn’t change. Speak to your head of department if this causes a problem for you.',
+  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay does not change. Speak to your head of department if this causes a problem for you.',
   due: '11/12/2026',
 }
 
@@ -41,11 +41,11 @@ export function CircularPage() {
   const [err, setErr] = useState(false)
   if (id === '087') return <Memo087Page from="me" />
   if (id?.startsWith('hr-')) return <HrDocPage n={id.slice(3)} back="/memos" />
-  if (id !== CIRCULAR.id) return <Page title="Internal Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo isn’t in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
+  if (id !== CIRCULAR.id) return <Page title="Internal Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo is not in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
   const confirm = () => {
     if (!read) { setErr(true); return }
     setPflag('circularConfirmed', fmtDate(TODAY))
-    toast({ text: 'Thanks. HR can see you’ve read it.', tone: 'success' })
+    toast({ text: 'Thank you. HR can see you have read it.', tone: 'success' })
   }
   return (
     <Page title="Circular" back="/memos" backLabel="Memos" width="narrow" noHeading>
@@ -65,9 +65,9 @@ export function CircularPage() {
         <>
           <div className="stack gxs">
             <Check checked={read} onChange={(v) => { setRead(v); setErr(false) }}>I confirm I have read and understood this circular</Check>
-            {err && <span className="small ce">Tick the box to confirm.</span>}
+            {err && <span className="small ce">Select the box to confirm.</span>}
           </div>
-          <p className="small c2">Confirming means you’ve read it, not that you agree. If something worries you, ask HR first — you can confirm after.</p>
+          <p className="small c2">Confirming means you have read it, not that you agree. If you have a concern, contact HR first. You can confirm afterwards.</p>
           <div className="stack gsm">
             <Btn block onClick={confirm} disabled={!read}>Confirm</Btn>
             <Btn block v="secondary" onClick={() => nav(`/memos/${CIRCULAR.id}/ask`)}>Ask HR a question</Btn>
@@ -84,7 +84,7 @@ export function CircularAsk() {
   const [q, setQ] = useState('')
   const [err, setErr] = useState('')
   const send = () => {
-    if (!q.trim()) { setErr('Write your question.'); return }
+    if (!q.trim()) { setErr('Enter your question.'); return }
     setPflag('circularQuestion', q)
     // Funke answers it (H18 · 02) or, with nobody signed in as HR, the story's reply comes about 20 s later.
     const data = { sentAt: '04/12/2026, 14:20', autoDecide: 'done', decideAt: Date.now() + DECIDE_AFTER }
@@ -97,7 +97,7 @@ export function CircularAsk() {
     nav(`/memos/${CIRCULAR.id}`, { replace: true })
   }
   return (
-    <Page title="Ask HR" back={`/memos/${CIRCULAR.id}`} backLabel="Circular" width="narrow" bar={<Btn block onClick={send}>Send to HR</Btn>}>
+    <Page title="Contact HR" back={`/memos/${CIRCULAR.id}`} backLabel="Circular" width="narrow" bar={<Btn block onClick={send}>Send to HR</Btn>}>
       <Badge tone="warning">About circular {CIRCULAR.ref}</Badge>
       <div className="doc stack g2xs"><h2 className="h3">{CIRCULAR.title}</h2><p className="small c2 num">{CIRCULAR.from}</p></div>
       <Field label="Your question" required multiline maxLength={200} count value={q} onChange={(v) => { setQ(v); setErr('') }} error={err}
@@ -123,7 +123,7 @@ export function CircularReply() {
         ['Your question', String(d.q ?? CIRC_Q)],
         ['Reply', String(d.reply ?? CIRC_REPLY)],
       ]} />
-      <p className="small c2">You can now confirm the circular. Confirming means you’ve read it, not that you agree.</p>
+      <p className="small c2">You can now confirm the circular. Confirming means you have read it, not that you agree.</p>
       <Btn block to={`/memos/${CIRCULAR.id}`}>Confirm the circular</Btn>
     </Page>
   )

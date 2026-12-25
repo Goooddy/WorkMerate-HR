@@ -72,9 +72,9 @@ function DropZone({ title, multiple, onFiles, describedBy, invalid }: { title: s
 }
 
 const Problems = ({ what, list }: { what: string; list: string[] }) => list.length ? (
-  <Alert tone="error" title={`Couldn’t upload your ${what}`}>{list.map((x) => <span key={x} className="careers-problem num">{x}</span>)}</Alert>
+  <Alert tone="error" title={`Your ${what} could not be uploaded`}>{list.map((x) => <span key={x} className="careers-problem num">{x}</span>)}</Alert>
 ) : null
-const problem = (f: File) => (!okType(f.name) ? `${f.name} isn’t a PDF, JPG or PNG. Save it as one of these and try again.`
+const problem = (f: File) => (!okType(f.name) ? `${f.name} is not a PDF, JPG or PNG. Save it as one of these and try again.`
   : f.size > MAX ? `${f.name} is ${(f.size / MB).toFixed(1)} MB. Files must be under 5 MB. Try a smaller scan, or take photos of each page.` : '')
 
 /* ---------------- X4 · 02 and 14 Apply ---------------- */
@@ -154,7 +154,7 @@ export function CareersApply({ job = '021' }: { job?: JobId }) {
         <h2 className="h4 only-desktop" id="ap-you">Your details</h2>
         <div className="form-grid">
           <Field className="full" label="Full name" required value={name} onChange={setName} error={tried && bad.name ? 'Enter your full name.' : undefined} autoComplete="name" />
-          <Field label="Email" required type="email" value={email} onChange={setEmail} help="We’ll send updates here." error={tried && bad.email ? 'Enter an email address like name@example.com.' : undefined} autoComplete="email" />
+          <Field label="Email" required type="email" value={email} onChange={setEmail} help="We will send updates here." error={tried && bad.email ? 'Enter an email address like name@example.com.' : undefined} autoComplete="email" />
           <Field label="Phone" required prefix="+234" inputMode="tel" value={phone} onChange={setPhone} error={tried && bad.phone ? 'Enter the 10 digits after +234.' : undefined} autoComplete="tel-national" />
           <Select label="State you live in" required value={state} onChange={(v) => { if (v !== state) setLga(''); setState(v) }} options={STATE_OPTIONS} title="State you live in" />
           <Select label="Local Government Area (LGA)" required value={lga} onChange={setLga} options={lgaOptions(state)} title={`Local Government Area (LGA) in ${state}`} error={tried && bad.lga ? 'Choose your Local Government Area.' : undefined} />
@@ -189,12 +189,12 @@ export function CareersApply({ job = '021' }: { job?: JobId }) {
 
       <section className="careers-sec" aria-labelledby="ap-use">
         <h2 className="h4" id="ap-use">How we use your details</h2>
-        <Check checked={keep} onChange={setKeep} sub="So we can tell you about other jobs">Keep my details for 6 months</Check>
+        <Check checked={keep} onChange={setKeep} sub="So we can notify you about other jobs">Keep my details for 6 months</Check>
         {aiOn && <>
           <Check checked={ai} onChange={setAi} sub="A person makes every decision">Let a computer suggest a score</Check>
           <div className="stack gsm">
             <p className="small c2">It reads your CV and suggests a score. A person reads every application and makes every decision. Untick this and a person reads your CV instead.</p>
-            <p className="small c2">We never use your age, gender, state of origin, religion or photo to score you. You can ask HR to see why you were scored as you were.</p>
+            <p className="small c2">We never use your age, gender, state of origin, religion or photo to score you. You can contact HR to see why you were scored as you were.</p>
           </div>
         </>}
       </section>
@@ -207,7 +207,7 @@ export function CareersApply({ job = '021' }: { job?: JobId }) {
   return (
     <CareersShell wide>
       <div className="stack gsm">{back}<Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" /></div>
-      {!online && <Alert tone="warning" title="You’re offline">Your answers are saved on this device. {waiting ? 'We’ll send your application as soon as you’re back online.' : 'Send your application when you’re back online.'}</Alert>}
+      {!online && <Alert tone="warning" title="You are offline">Your answers are saved on this device. {waiting ? 'We will send your application as soon as you are back online.' : 'Send your application when you are back online.'}</Alert>}
       {mobile ? form : (
         <div className="careers-job">
           {form}
@@ -228,7 +228,7 @@ export function CareersSent({ job = '021' }: { job?: JobId }) {
         <span className="ring success"><CheckCircleIcon weight="fill" /></span>
         <Head title={`Thank you, ${said.first ?? SAMPLE[job].name.split(' ')[0]}`} sub="Sales officer · McGeorge Consulting Ltd, Kano" />
       </div>
-      <Alert tone="success">Application sent. We’ve emailed and texted you a link to check where it is.</Alert>
+      <Alert tone="success">Application sent. We have emailed and texted you a link to check where it is.</Alert>
       <Details variant="stacked-boxed" rows={[
         ['Job', 'Sales officer · Kano'], ['Sent', <span className="num">{sent}</span>], ['Applications close', <span className="num">{closes}</span>],
         ['Your details', said.keep === false ? 'Used for this job only' : 'Kept for 6 months, as you agreed'],

@@ -74,7 +74,7 @@ export function QuestionCard({ n }: { n: string }) {
   return (
     <section className="stack gsm">
       <h2 className="label">Your question to HR</h2>
-      <Details variant="stacked-boxed" rows={[['You asked', q.q], ['Sent', <span className="num">{q.sent}</span>], ['Reply', q.reply ? <span>{q.reply} <span className="small c2 num">Funke Adeyemi · {q.repliedAt}</span></span> : 'Waiting for Funke Adeyemi (HR)']]} />
+      <Details variant="stacked-boxed" rows={[['Your question', q.q], ['Sent', <span className="num">{q.sent}</span>], ['Reply', q.reply ? <span>{q.reply} <span className="small c2 num">Funke Adeyemi · {q.repliedAt}</span></span> : 'Waiting for Funke Adeyemi (HR)']]} />
     </section>
   )
 }
@@ -103,17 +103,17 @@ export function HrDocPage({ n, back }: { n: string; back: string }) {
       <QuestionCard n={n} />
       {open ? (
         <>
-          <Check checked={ok} onChange={setOk} sub="Confirming means you’ve read it, not that you agree. If something worries you, ask HR first. You can confirm after.">
+          <Check checked={ok} onChange={setOk} sub="Confirming means you have read it, not that you agree. If you have a concern, contact HR first. You can confirm afterwards.">
             I confirm that I have read and understood this {word} from Funke Adeyemi (HR).
           </Check>
           <div className="stack gsm">
-            <Btn block={mobile} disabled={!ok || !s.online} onClick={() => { setFlag(`read:${n}:${s.persona}`, HR_TODAY); toast('Confirmed. Funke Adeyemi (HR) can see you’ve read it.') }}>Confirm</Btn>
+            <Btn block={mobile} disabled={!ok || !s.online} onClick={() => { setFlag(`read:${n}:${s.persona}`, HR_TODAY); toast('Confirmed. Funke Adeyemi (HR) can see you have read it.') }}>Confirm</Btn>
             <Btn block={mobile} v="secondary" onClick={() => setAsk(true)}>Ask HR a question</Btn>
           </div>
         </>
       ) : (
         <>
-          {read && <Alert tone="success">HR can see that you’ve read this {word}. It stays in your file.</Alert>}
+          {read && <Alert tone="success">HR can see that you have read this {word}. It stays in your file.</Alert>}
           <Btn block v="secondary" to={back}>Back to Memos</Btn>
           <Btn block v="tertiary" onClick={() => setAsk(true)}>Ask HR a question</Btn>
         </>

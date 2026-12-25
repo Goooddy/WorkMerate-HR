@@ -85,7 +85,7 @@ export function HodShortlist() {
   if (!sl) return <Navigate to="/hod/approvals" replace />
   const decide = (d: ShortlistDec) => { r.put('shortlistDec', d); r.put('day', '03/12'); next(); nav('/hod/approvals/rec-shortlist/done', { replace: true }) }
   const out = sl.names.includes('musa-lawan') ? 'musa-lawan' : sl.names[sl.names.length - 1]
-  const bar = <><Btn block={mobile} v="secondary" onClick={() => setSwap(true)}>Swap someone</Btn><Btn block={mobile} onClick={() => decide({ status: 'agreed', at: '03/12/2026, 09:15' })}>Agree</Btn></>
+  const bar = <><Btn block={mobile} v="secondary" onClick={() => setSwap(true)}>Replace a candidate</Btn><Btn block={mobile} onClick={() => decide({ status: 'agreed', at: '03/12/2026, 09:15' })}>Agree</Btn></>
   return (
     <HodPage title="Shortlist" dTitle="Shortlist · Sales officer, Kano" bar={<div className="row gsm ap-bar">{bar}</div>}>
       <p className="small c2 num">Sales officer · Kano · MCG/SAL/2026/021 · 2 places · from Tolulope Ade, {sl.at}</p>
@@ -96,8 +96,8 @@ export function HodShortlist() {
       <p className="small c2">Not on the shortlist: 3 more in Screened, including Ibrahim Yakubu (field sales, Dangote).</p>
       {swap && (
         <Sheet title={`Swap ${NAME[out]} for…`} onClose={() => setSwap(false)}>
-          <Select label="Put in" required value={put} onChange={setPut} options={SWAP_IN.filter((x) => !sl.names.includes(x.value))} />
-          <Field label="Why (Tolulope sees this)" required multiline value={why} onChange={setWhy} maxLength={300} count />
+          <Select label="Replacement" required value={put} onChange={setPut} options={SWAP_IN.filter((x) => !sl.names.includes(x.value))} />
+          <Field label="Reason (visible to Tolulope)" required multiline value={why} onChange={setWhy} maxLength={300} count />
           <div className="stack gsm">
             <Btn block disabled={!why.trim()} onClick={() => decide({ status: 'swapped', out, in: put, why: why.trim(), at: '03/12/2026, 09:15' })}>Agree with this change</Btn>
             <Btn block v="tertiary" onClick={() => setSwap(false)}>Cancel</Btn>
@@ -127,7 +127,7 @@ export function HodShortlistDone() {
 }
 
 /* ---------------- Ngozi's scorecard for Khadija (R2 · 04 – 05) ---------------- */
-const RECS = [{ value: 'hire', label: 'Hire' }, { value: 'maybe', label: 'Maybe' }, { value: 'no', label: 'Don’t hire' }]
+const RECS = [{ value: 'hire', label: 'Hire' }, { value: 'maybe', label: 'Maybe' }, { value: 'no', label: 'Do not hire' }]
 export function KhadijaScorecard() {
   const r = useRec()
   const nav = useNavigate()
@@ -161,7 +161,7 @@ export function KhadijaScorecard() {
     return (
       <Page title="Scorecard" back="/hod" backLabel="Home" bar={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={submit}>Submit scorecard</Btn><Btn block v="secondary" onClick={later}>Save and finish later</Btn></div>}>
         <div className="row gmd person-head"><Avatar initials="KU" /><div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">Khadija Umar</span><span className="small c2 num">Sales officer · Kano · interviewed 09/12/2026, 09:00</span></div></div>
-        <Alert>Other panel members can’t see your scores until you submit.</Alert>
+        <Alert>Other panel members cannot see your scores until you submit.</Alert>
         {body}{recBox}{notesF}
         <Btn block v="tertiary" icon={<FileTextIcon />} onClick={cv}>Open her CV</Btn>
       </Page>
@@ -196,7 +196,7 @@ export function KhadijaScorecardSent() {
     <Page title="Done" back="/hod" backLabel="Home" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Scorecard sent">You can now see the other panel members’ scores for Khadija Umar.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Your overall', <span className="num">{avg} · {word}</span>], ['Panel so far', <span className="num">{inNow ? '3 of 3 sent' : '1 of 3 sent'}</span>]]} />
-      <div className="stack gsm"><Btn block onClick={() => setAll(true)}>See all scores</Btn><Btn block v="secondary" to="/hod/hiring">Back to pipeline</Btn></div>
+      <div className="stack gsm"><Btn block onClick={() => setAll(true)}>View all scores</Btn><Btn block v="secondary" to="/hod/hiring">Back to pipeline</Btn></div>
       {all && (
         <Sheet title="Panel scores · Khadija Umar" onClose={() => setAll(false)}>
           <div className="list">
@@ -224,7 +224,7 @@ export function HodHire() {
   if (!h) return <Navigate to="/hod/approvals" replace />
   const decide = (d: HireDec) => { r.put('hireDec', d); next(); nav('/hod/approvals/rec-hire/done', { replace: true }) }
   const pick: Record<string, string> = { offer1: 'Offer for place 1', offer2: 'Offer for place 2', pool: 'Keep in the talent pool', no: 'Not taken forward' }
-  const bar = <><Btn block={mobile} v="secondary" onClick={() => setAsk(true)}>Ask for changes</Btn><Btn block={mobile} onClick={() => decide({ status: 'agreed', at: h.round > 1 ? '11/12/2026, 16:30' : '09/12/2026, 17:40' })}>Agree</Btn></>
+  const bar = <><Btn block={mobile} v="secondary" onClick={() => setAsk(true)}>Request changes</Btn><Btn block={mobile} onClick={() => decide({ status: 'agreed', at: h.round > 1 ? '11/12/2026, 16:30' : '09/12/2026, 17:40' })}>Agree</Btn></>
   return (
     <HodPage title="Hire choice" dTitle="Hire choice · Sales officer, Kano" bar={<div className="row gsm ap-bar">{bar}</div>}>
       <p className="small c2 num">Sales officer · Kano · MCG/SAL/2026/021 · 2 places · from Tolulope Ade, {h.at}</p>
@@ -237,10 +237,10 @@ export function HodHire() {
       </div>
       <Alert>Tolulope’s note: {h.why}</Alert>
       {ask && (
-        <Sheet title="Ask Tolulope for changes" onClose={() => setAsk(false)}>
-          <Field label="What should change" required multiline value={text} onChange={setText} maxLength={300} count />
+        <Sheet title="Request changes from Tolulope" onClose={() => setAsk(false)}>
+          <Field label="Changes required" required multiline value={text} onChange={setText} maxLength={300} count />
           <div className="stack gsm">
-            <Btn block disabled={!text.trim()} onClick={() => decide({ status: 'changes', text: text.trim(), at: '09/12/2026, 17:40' })}>Send back</Btn>
+            <Btn block disabled={!text.trim()} onClick={() => decide({ status: 'changes', text: text.trim(), at: '09/12/2026, 17:40' })}>Return</Btn>
             <Btn block v="tertiary" onClick={() => setAsk(false)}>Cancel</Btn>
           </div>
         </Sheet>
@@ -255,9 +255,9 @@ export function HodHireDone() {
   if (!d) return <Navigate to="/hod/approvals" replace />
   if (d.status === 'changes') {
     return (
-      <Page title="Sent back" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
-        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back to Tolulope">No offers are prepared until you agree.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Sent back', <span className="num">{d.at}</span>], ['What should change', d.text]]} />
+      <Page title="Returned" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
+        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Returned to Tolulope">No offers are prepared until you agree.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Returned', <span className="num">{d.at}</span>], ['Changes required', d.text]]} />
         <Btn to="/hod/approvals">Back to Approvals</Btn>
       </Page>
     )
@@ -286,7 +286,7 @@ export function HodOffer() {
   if (!o) return <Navigate to="/hod/approvals" replace />
   if (o.stage !== 'ngozi') return <Navigate to="/hod/approvals/rec-offer/done" replace />
   const name = OFFER_NAME.khadija
-  const bar = <><Btn block={mobile} v="secondary" onClick={() => setBack(true)}>Send back</Btn><Btn block={mobile} onClick={() => setApprove(true)}>Approve</Btn></>
+  const bar = <><Btn block={mobile} v="secondary" onClick={() => setBack(true)}>Return</Btn><Btn block={mobile} onClick={() => setApprove(true)}>Approve</Btn></>
   return (
     <HodPage title="Internal Memo" dTitle={`Offer of employment: ${name}`} bar={<div className="row gsm ap-bar">{bar}</div>}>
       <OfferMemo o={o} />
@@ -294,7 +294,7 @@ export function HodOffer() {
         <Sheet title="Approve and sign" onClose={() => setApprove(false)}>
           <Details variant="stacked-boxed" rows={[['Your signature', <span className="row gsm"><SignatureIcon />On file · Ngozi Eze</span>]]} />
           <Field label="Minute (optional)" multiline value={minute} onChange={setMinute} maxLength={300} count />
-          <Check checked={read} onChange={setRead}>I’ve read the memo and the offer letter, and I approve this offer to {name} going to Funke Adeyemi (HR) and the MD.</Check>
+          <Check checked={read} onChange={setRead}>I have read the memo and the offer letter, and I approve this offer to {name} going to Funke Adeyemi (HR) and the MD.</Check>
           <div className="stack gsm">
             <Btn block disabled={!read} onClick={() => {
               r.putOffer({ ...o, stage: 'funke', due: Date.now() + REC_DECIDE_AFTER, minute: minute.trim() || undefined, t: { ...o.t, ngozi: o.round > 1 ? '10/12/2026, 10:50' : '10/12/2026, 10:15' } })
@@ -305,10 +305,10 @@ export function HodOffer() {
         </Sheet>
       )}
       {back && (
-        <Sheet title="Send back to Tolulope" onClose={() => setBack(false)}>
-          <Field label="What should change" required multiline value={text} onChange={setText} maxLength={300} count />
+        <Sheet title="Return to Tolulope" onClose={() => setBack(false)}>
+          <Field label="Changes required" required multiline value={text} onChange={setText} maxLength={300} count />
           <div className="stack gsm">
-            <Btn block disabled={!text.trim()} onClick={() => { r.putOffer({ ...o, stage: 'back-ngozi', due: undefined, backText: text.trim(), t: { ...o.t, back: '10/12/2026, 10:15' } }); next(); nav('/hod/approvals/rec-offer/done', { replace: true }) }}>Send back</Btn>
+            <Btn block disabled={!text.trim()} onClick={() => { r.putOffer({ ...o, stage: 'back-ngozi', due: undefined, backText: text.trim(), t: { ...o.t, back: '10/12/2026, 10:15' } }); next(); nav('/hod/approvals/rec-offer/done', { replace: true }) }}>Return</Btn>
             <Btn block v="tertiary" onClick={() => setBack(false)}>Cancel</Btn>
           </div>
         </Sheet>
@@ -323,14 +323,14 @@ export function HodOfferDone() {
   if (!o) return <Navigate to="/hod/approvals" replace />
   if (o.stage === 'back-ngozi') {
     return (
-      <Page title="Sent back" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
-        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back to Tolulope">The offer doesn’t go to Funke or the MD until Tolulope changes it and sends it again.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/446</span>], ['Sent back', <span className="num">{o.t.back}</span>], ['What should change', o.backText]]} />
+      <Page title="Returned" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
+        <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Returned to Tolulope">The offer does not go to Funke or the MD until Tolulope amends and resubmits it.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/446</span>], ['Returned', <span className="num">{o.t.back}</span>], ['Changes required', o.backText]]} />
         <Btn to="/hod/approvals">Back to Approvals</Btn>
       </Page>
     )
   }
-  const where = o.stage === 'funke' ? 'It goes on to Funke Adeyemi (HR), then Adebayo Okafor (MD).' : o.stage === 'md' ? 'Funke Adeyemi (HR) approved it. It’s with Adebayo Okafor (MD) now.' : o.stage === 'sent' || o.stage === 'accepted' ? 'The MD approved it and Khadija has her letter.' : 'Tolulope is following it up.'
+  const where = o.stage === 'funke' ? 'It goes on to Funke Adeyemi (HR), then Adebayo Okafor (MD).' : o.stage === 'md' ? 'Funke Adeyemi (HR) approved it. It is with Adebayo Okafor (MD) now.' : o.stage === 'sent' || o.stage === 'accepted' ? 'The MD approved it and Khadija has her letter.' : 'Tolulope is following it up.'
   return (
     <Page title="Approved" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Offer approved">{where}</ResultHead>

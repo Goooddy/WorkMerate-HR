@@ -27,7 +27,7 @@ function useComingUp() {
   }
   return [
     { icon: <UserCheckIcon />, title: 'Peace Uche’s probation ends 18/12', to: prob === 'none' ? '/hod/probation' : '/hod/probation/outcome',
-      sub: prob === 'none' ? 'Send your review to HR by 11/12' : prob === 'waiting' ? 'Your review went to HR on 04/12' : prob === 'approved' ? 'Confirmed by HR' : 'HR sent your review back' },
+      sub: prob === 'none' ? 'Send your review to HR by 11/12' : prob === 'waiting' ? 'Your review went to HR on 04/12' : prob === 'approved' ? 'Confirmed by HR' : 'HR returned your review' },
     { icon: <UserMinusIcon />, title: 'Tunde Bakare leaves on 31/12', sub: `Clearance ${signed ? 4 : 3} of 6 done`, to: '/hod/leaving' },
     { icon: <CalendarBlankIcon />, title: 'Aisha Lawal starts maternity leave 04/01', sub: '16 weeks · cover to be agreed', to: '/hod/team-leave', desktopOnly: true },
     { icon: <BriefcaseIcon />, title: 'Interviews for 2 Kano sales officers', titleM: 'Kano interviews on 09/12', sub: 'Panel on 09/12 · 5 shortlisted', subM: '5 shortlisted for 2 places', to: '/hod/scorecard' },
@@ -55,16 +55,16 @@ export function HodHome() {
       {loading ? <Skeleton lines={4} kpis={mobile ? 2 : 4} /> : (
         <>
           <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>
-            <Kpi label="Waiting on you" value={<span className="num">{h.waiting.length}</span>} meta={mobile ? undefined : h.waiting.length ? `Oldest: ${oldest}` : 'Nothing waiting'} icon={<StampIcon />} />
-            <Kpi label="Off today" value={<span className="num">{d.off[0]}</span>} meta={mobile ? undefined : d.off[1]} icon={<CalendarBlankIcon />} />
-            {!mobile && <Kpi label="Late today" value={<span className="num">{d.late[0]}</span>} meta={d.late[1]} icon={<ClockIcon />} />}
+            <Kpi label="Awaiting your action" value={<span className="num">{h.waiting.length}</span>} meta={mobile ? undefined : h.waiting.length ? `Oldest: ${oldest}` : 'No pending items'} icon={<StampIcon />} />
+            <Kpi label="On leave today" value={<span className="num">{d.off[0]}</span>} meta={mobile ? undefined : d.off[1]} icon={<CalendarBlankIcon />} />
+            {!mobile && <Kpi label="Late arrivals today" value={<span className="num">{d.late[0]}</span>} meta={d.late[1]} icon={<ClockIcon />} />}
             {!mobile && <Kpi label="Open roles" value={<span className="num">{d.roles[0]}</span>} meta={d.roles[1]} icon={<BriefcaseIcon />} />}
           </div>
           {mobile ? (
             <>
               <section className="stack gsm">
-                <h2 className="label c2">Waiting on you</h2>
-                {h.waiting.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+                <h2 className="label c2">Awaiting your action</h2>
+                {h.waiting.length === 0 ? <div className="card"><p className="body c2">No items are awaiting your action.</p></div> : (
                   <div className="list">
                     {h.waiting.slice(0, 4).map((it) => {
                       const l = homeLine(it)
@@ -72,7 +72,7 @@ export function HodHome() {
                     })}
                   </div>
                 )}
-                {h.waiting.length > 4 && <Btn block v="secondary" to="/hod/approvals">See all {h.waiting.length} in Approvals</Btn>}
+                {h.waiting.length > 4 && <Btn block v="secondary" to="/hod/approvals">View all {h.waiting.length} in Approvals</Btn>}
               </section>
               <section className="stack gsm">
                 <h2 className="label c2">Coming up</h2>
@@ -84,8 +84,8 @@ export function HodHome() {
           ) : (
             <div className="hod-home-grid">
               <div className="card stack gmd">
-                <div className="row gsm"><h2 className="h3 grow">Waiting on you</h2><Btn v="tertiary" size="sm" to="/hod/approvals">Open Approvals</Btn></div>
-                {h.waiting.length === 0 ? <p className="body c2">Nothing is waiting on you. New requests show here and in Approvals.</p> : (
+                <div className="row gsm"><h2 className="h3 grow">Awaiting your action</h2><Btn v="tertiary" size="sm" to="/hod/approvals">Open Approvals</Btn></div>
+                {h.waiting.length === 0 ? <p className="body c2">No items are awaiting your action. New requests show here and in Approvals.</p> : (
                   <div className="table-card">
                     <table className="table">
                       <colgroup><col style={{ width: '36%' }} /><col style={{ width: '40%' }} /><col /></colgroup>
@@ -152,9 +152,9 @@ export function MySpaceHome() {
       {loading ? <Skeleton lines={3} kpis={3} /> : (
         <>
           <div className="kpi-grid">
-            <Kpi label="Leave balance" value={<span className="num">{m.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
+            <Kpi label="Leave balance" value={<span className="num">{m.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
             <Kpi label="Last net pay" value={<span className="num">{m.pay}</span>} meta={m.paid} icon={<MoneyIcon />} />
-            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing open'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+            <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing open'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">
             <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Adebayo Okafor (Managing Director)" onClick={() => nav('/leave/new')} />
@@ -193,7 +193,7 @@ export function HodMe() {
         <h2 className="label c2">App</h2>
         <div className="list">
           {h.plan === 'full' && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub="Before you go on leave" to="/hod/delegate" />}
-          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="See only your own things" onClick={() => go('me')} />
+          <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="View only your own records" onClick={() => go('me')} />
           <Row lead={<BellIcon />} title="Notifications" to="/me/notifications" />
           <Row lead={<GearIcon />} title="Your Settings" sub="Password and devices" to="/me/settings" />
           <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />

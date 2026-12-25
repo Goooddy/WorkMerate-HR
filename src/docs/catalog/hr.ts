@@ -39,20 +39,20 @@ const staffRecord: Make = (a, id): PdfDoc => {
       h('Job'), facts([['Name', c.name], ['Staff ID', c.staffId], ['Job', c.title], ['Department', c.dept], ['Branch', c.branch], ['Grade', c.grade], ['Joined', c.start], ['Contract', `${c.type} · ${noticeText(c.notice)}`]], 2),
       ...(hal ? [h('Personal'), facts([['Home address', '14 Zoo Road, Nassarawa LGA, Kano State'], ['Next of kin', 'Abdullahi Bello (spouse)'], ['Beneficiaries', 'Abdullahi Bello 60%, Hauwa Bello 40%'], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
       h('Pay and IDs'), facts([['Monthly gross', 'Hidden'], ['Bank account', 'Hidden'], ['Bank Verification Number (BVN)', 'Hidden'], ['National Identification Number (NIN)', 'Hidden'], ['Tax ID', 'Hidden'], ['Retirement Savings Account (RSA) PIN', 'Hidden']], 2),
-      h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'What happened', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
-      ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'What', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),
+      h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'Description of the incident', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
+      ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'Description', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),
       { k: 'note', title: 'Hidden values', t: 'Pay, bank and ID numbers stay hidden in downloads. HR can show them in the app, with a reason that goes in the audit log.' },
     ],
   }
 }
-const history: Make = (a): TextDoc => csv('Change_history_Halima_Bello.csv', 'Change history · Halima Bello', ['When', 'What', 'Change', 'Done by', 'How', 'Approved by'], HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.by, r.how, r.kind === 'bank' && (a.s.flags['hr:dec:bank-halima'] as { status?: string } | undefined)?.status === 'approved' ? 'Funke Adeyemi, then MD' : r.approved]))
+const history: Make = (a): TextDoc => csv('Change_history_Halima_Bello.csv', 'Change history · Halima Bello', ['When', 'Description', 'Change', 'Done by', 'Method', 'Approved by'], HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.by, r.how, r.kind === 'bank' && (a.s.flags['hr:dec:bank-halima'] as { status?: string } | undefined)?.status === 'approved' ? 'Funke Adeyemi, then MD' : r.approved]))
 
 const IMPORT_COLS = ['First name*', 'Last name*', 'Phone*', 'Personal email', 'Date of birth*', 'Home address*', 'State*', 'Job*', 'Department*', 'Branch*', 'Manager*', 'Grade and step*', 'Start date*', 'Contract type*', 'Contract ends', 'Bank*', 'Account number*', 'BVN*', 'NIN*', 'Pension company', 'RSA PIN', 'Tax ID', 'Opening leave (days)']
 const importTemplate: Make = (): SheetDoc => ({ kind: 'sheet', file: 'WorkMerate_staff_import_template.xlsx', title: 'Staff import template', sheets: [
   { name: 'Staff', cols: IMPORT_COLS.map((t) => ({ t, w: Math.max(14, t.length + 2) })), rows: [['Example', 'Person', '+234 800 000 0000', 'example@example.com', '01/01/1990', '1 Example Street', 'Lagos', 'Contract driver', 'Operations', 'Lagos HQ', 'Tayo Ogunleye', 'Grade 3 · Step 1', '04/01/2027', 'Fixed term', '31/12/2027', 'GTBank', '0000000000', '00000000000', '00000000000', '', '', '', 0]] },
-  { name: 'How to fill it in', cols: [{ t: 'Column', w: 26 }, { t: 'What to enter', w: 90 }], rows: [['Columns with *', 'Must be filled in. Delete the example row before you upload.'], ['Dates', 'DD/MM/YYYY'], ['Phone', 'Start with +234'], ['Account number', '10 digits. We check the name with the bank.'], ['BVN and NIN', '11 digits each'], ['Contract type', 'Permanent, Probation or Fixed term. Fixed term needs an end date.'], ['Tax ID', 'Leave it empty if you don’t have it yet. Payroll is told to follow up.'], ['Most rows', '500 in one file'], ['Staff ID', 'Don’t add one. WorkMerate HR gives the next free number.']] },
+  { name: 'How to fill it in', cols: [{ t: 'Column', w: 26 }, { t: 'What to enter', w: 90 }], rows: [['Columns with *', 'Must be filled in. Delete the example row before you upload.'], ['Dates', 'DD/MM/YYYY'], ['Phone', 'Start with +234'], ['Account number', '10 digits. We check the name with the bank.'], ['BVN and NIN', '11 digits each'], ['Contract type', 'Permanent, Probation or Fixed term. Fixed term needs an end date.'], ['Tax ID', 'Leave it empty if you do not have it yet. Payroll is notified to follow up.'], ['Most rows', '500 in one file'], ['Staff ID', 'Do not add one. WorkMerate HR gives the next free number.']] },
 ] })
-const importFix: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Contract drivers December 2026 - rows to fix.xlsx', title: 'Rows to fix', sheets: [{ name: 'Rows to fix', heading: 'Contract drivers December 2026.xlsx · 2 of 12 rows need a look', cols: [{ t: 'Row', f: 'int', w: 7 }, { t: 'Name' }, { t: 'Column' }, { t: 'What’s in the file' }, { t: 'What’s wrong', w: 52 }, { t: 'What to do', w: 52 }, { t: 'Imported?' }], rows: [[7, 'Musa Garba', 'Tax ID', 'Empty', 'No tax ID', 'He can be added now. Add the tax ID to his record later.', 'Yes'], [11, 'Sani Abdullahi', 'Account number', '••••3318', 'This bank account is already used by another staff member', 'Check the account with him, correct the row and upload it again.', 'No']] }] })
+const importFix: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Contract drivers December 2026 - rows to correct.xlsx', title: 'Rows to correct', sheets: [{ name: 'Rows to correct', heading: 'Contract drivers December 2026.xlsx · 2 of 12 rows require review', cols: [{ t: 'Row', f: 'int', w: 7 }, { t: 'Name' }, { t: 'Column' }, { t: 'File contents' }, { t: 'Issue', w: 52 }, { t: 'Next steps', w: 52 }, { t: 'Imported?' }], rows: [[7, 'Musa Garba', 'Tax ID', 'Empty', 'No tax ID', 'He can be added now. Add the tax ID to his record later.', 'Yes'], [11, 'Sani Abdullahi', 'Account number', '••••3318', 'This bank account is already used by another staff member', 'Check the account with him, correct the row and upload it again.', 'No']] }] })
 
 /* ---------------- Performance and learning ---------------- */
 const outcomes: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Appraisal_outcomes_2026.xlsx', title: 'Appraisal outcomes 2026', sheets: [
@@ -67,9 +67,9 @@ function outcomeRows() {
   pool.forEach((l, i) => { const k = (i * 71) % pool.length; out.set(l.name, k < 6 ? [5, 'Promotion'] : k < 46 ? [4, 'Step increase'] : k < 51 ? [2, 'Improvement plan · 3 months'] : [3, 'No change']) })
   return ls.map((l) => { const [r, o] = out.get(l.name)!; return [l.staffId, l.name, l.dept, r, RATING_WORDS[r], o] })
 }
-const skills: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Skills_matrix_Operations_Kano.xlsx', title: 'Skills matrix · Operations, Kano', sheets: [{ name: 'Skills', heading: 'Skills · Operations, Kano', lines: ['0 none · 1 learning · 2 can do it · 3 can teach it'], cols: [{ t: 'Name' }, { t: 'Job' }, ...SKILLS_COLS.map((t) => ({ t, w: 24 })), { t: 'Gaps', f: 'int' as const }], rows: SKILLS.map(([n, r, v]) => [n, r, ...v, v.filter((x) => x.includes('needs')).length]) }] })
-const survey: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Survey_How_is_work_going_December_2026.xlsx', title: 'How is work going? · December 2026', sheets: [
-  { name: 'Results', heading: 'How is work going? · December 2026', lines: ['138 of 205 answered (67%) · average out of 5 · groups with fewer than 5 answers are hidden'], cols: [{ t: 'Department' }, { t: 'Answered' }, { t: 'Workload is manageable', w: 24 }, { t: 'I have the tools I need', w: 24 }, { t: 'I’d recommend working here', w: 26 }], rows: SURVEY.map((r) => [...r]) },
+const skills: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Skills_matrix_Operations_Kano.xlsx', title: 'Skills matrix · Operations, Kano', sheets: [{ name: 'Skills', heading: 'Skills · Operations, Kano', lines: ['0 Not yet developed · 1 Developing · 2 Proficient · 3 Expert'], cols: [{ t: 'Name' }, { t: 'Job' }, ...SKILLS_COLS.map((t) => ({ t, w: 24 })), { t: 'Gaps', f: 'int' as const }], rows: SKILLS.map(([n, r, v]) => [n, r, ...v, v.filter((x) => x.includes('needs')).length]) }] })
+const survey: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Survey_How_is_work_going_December_2026.xlsx', title: 'Staff engagement survey · December 2026', sheets: [
+  { name: 'Results', heading: 'Staff engagement survey · December 2026', lines: ['138 of 205 answered (67%) · average out of 5 · groups with fewer than 5 answers are hidden'], cols: [{ t: 'Department' }, { t: 'Answered' }, { t: 'Workload is manageable', w: 24 }, { t: 'I have the tools I need', w: 24 }, { t: 'I would recommend working here', w: 26 }], rows: SURVEY.map((r) => [...r]) },
   { name: 'Comments', heading: 'Comments, without names', cols: [{ t: 'Comment', w: 100 }], rows: [['The Kano desk needs one more person in December.'], ['My laptop is slow when the CRM is open.'], ['I like that leave is approved in the app now.'], ['Please share the training plan earlier in the year.'], ['Overtime is paid on time, thank you.']] },
 ] })
 
@@ -81,13 +81,13 @@ const leaveCsv: Make = (_a, tab): TextDoc => tab === 'balances'
 const clockins: Make = (): TextDoc => {
   const look = new Map(ATT_LOOK.map((r) => [r[1], r])), ls = roster('nov')
   let late = 0, out = 0, leave = 0, off = 0
-  return csv('Clock-ins_2026-12-07.csv', 'Clock-ins · Monday 07/12/2026', ['Staff ID', 'Name', 'Department', 'Shift', 'Clocked in', 'How', 'What happened'], ls.map((l, i) => {
+  return csv('Clock-ins_2026-12-07.csv', 'Clock-ins · Monday 07/12/2026', ['Staff ID', 'Name', 'Department', 'Shift', 'Clocked in', 'Method', 'Description of the incident'], ls.map((l, i) => {
     const own = look.get(l.name), base = [l.staffId, l.name, l.dept]
     if (own) return [...base, own[4], own[5].split(' · ')[0], own[5].split(' · ')[1] ?? '', own[6]]
     if (l.name === 'Halima Bello') return [...base, '08:00 – 17:00', '07:52', 'app', 'On time']
     if (i % 19 === 4 && leave < 9) { leave++; return [...base, '08:00 – 17:00', '—', '', 'On leave'] }
     if (i % 37 === 6 && out < 5) { out++; return [...base, '08:00 – 17:00', '—', '', 'Not in, no leave'] }
-    if (i % 14 === 9 && off < 14) { off++; return [...base, '13:00 – 21:00', '—', '', 'Shift hasn’t started'] }
+    if (i % 14 === 9 && off < 14) { off++; return [...base, '13:00 – 21:00', '—', '', 'Shift has not started'] }
     if (i % 13 === 2 && late < 13) { late++; return [...base, '08:00 – 17:00', `08:${16 + (i % 24)}`, 'app', `Late ${16 + (i % 24)} min`] }
     return [...base, '08:00 – 17:00', `07:${String(38 + (i % 21)).padStart(2, '0')}`, l.dept.includes('Kano') && i % 2 ? 'fingerprint' : 'app', 'On time']
   }))
@@ -110,7 +110,7 @@ const caseFile: Make = (a): PdfDoc => {
     kind: 'pdf', look: 'report', file: 'Case_file_Kunle_Adebisi_2026.pdf', title: 'Case file', sub: 'Kunle Adebisi · absent without permission', ref: 'MCG/HR/2026/0151', mark: 'Confidential · HR and panel only',
     blocks: [
       facts([['Name', 'Kunle Adebisi'], ['Staff ID', 'MCG-0149'], ['Job', 'Sales officer · Lagos HQ'], ['Manager', 'Ngozi Eze, Head of Sales'], ['Opened', '02/12/2026'], ['Closed', '10/12/2026, 09:05'], ['Outcome', 'Written warning'], ['Appeal', appeal?.md ? 'Decided by the MD on 14/12/2026' : 'Sent to the MD on 11/12/2026']], 2),
-      h('What’s in this file'), { k: 'list', num: true, items: ['The query · 02/12/2026', 'His reply and his manager’s minute', 'Attendance record', 'Hearing minutes · 09/12/2026', 'Outcome letter MCG/HR/2026/0151', 'The appeal · 11/12/2026'] },
+      h('File contents'), { k: 'list', num: true, items: ['The query · 02/12/2026', 'His reply and his manager’s minute', 'Attendance record', 'Hearing minutes · 09/12/2026', 'Outcome letter MCG/HR/2026/0151', 'The appeal · 11/12/2026'] },
       { k: 'break' }, h('1. The query'), facts([['Reference', 'MCG/HRM/2026/402'], ['From', 'Funke Adeyemi, HR manager'], ['Subject', QUERY.subject]]), p(QUERY.body),
       h('2. His reply'), p(`“${KUNLE_REPLY}”`), { k: 'note', title: 'Minute by Ngozi Eze, Head of Sales', t: NGOZI_MINUTE },
       h('3. Attendance record'), ...(attendanceRecord(a, '') as PdfDoc).blocks.filter((b) => b.k === 'table'),
@@ -125,20 +125,20 @@ const caseFile: Make = (a): PdfDoc => {
 const memo087: Make = (a): PdfDoc => {
   const log = memoLog(a.s.flags), step = stepOf(log), last = log.map((e) => e.k).lastIndexOf('resent')
   const signed = log.slice(last + 1).filter((e) => e.k === 'approved')
-  const WORD = { created: 'Created', minute: 'Minute', forwarded: 'Forwarded', approved: 'Approved and signed', returned: 'Returned', rejected: 'Rejected', resent: 'Sent again' }
+  const WORD = { created: 'Created', minute: 'Minute', forwarded: 'Forwarded', approved: 'Approved and signed', returned: 'Returned', rejected: 'Rejected', resent: 'Resubmitted' }
   return {
     kind: 'pdf', look: 'report', file: 'MCG-OPS-2026-087.pdf', title: 'Internal Memo', sub: MEMO_087.title, ref: MEMO_087.ref, mark: 'Internal', watermark: step === 'signed' ? undefined : step === 'rejected' ? 'NOT APPROVED' : 'NOT YET APPROVED',
     blocks: [
       facts([...MEMO_087.rows, ['Subject', MEMO_087.title]]), ...MEMO_087.body.map(p),
       facts([['Attachments', MEMO_087.files.map((f) => f.name).join('; ')]]),
       { k: 'sign', who: [{ name: 'Zainab Ibrahim', role: 'Customer service supervisor', when: '03/12/2026, 11:20' }, ...signed.map((e) => ({ name: e.who, role: e.role, when: e.at }))] },
-      h('Minute trail'), { k: 'table', small: true, cols: [{ t: 'When', w: 1.1 }, { t: 'Who', w: 1.5 }, { t: 'What', w: 1.1 }, { t: 'Minute', w: 3 }], rows: fullLog(log).map((e) => [e.at, `${e.who}, ${e.role}`, WORD[e.k] + (e.to ? ` to ${e.to}` : ''), e.text ?? '—']) },
+      h('Minute trail'), { k: 'table', small: true, cols: [{ t: 'When', w: 1.1 }, { t: 'Name', w: 1.5 }, { t: 'Description', w: 1.1 }, { t: 'Minute', w: 3 }], rows: fullLog(log).map((e) => [e.at, `${e.who}, ${e.role}`, WORD[e.k] + (e.to ? ` to ${e.to}` : ''), e.text ?? '—']) },
     ],
   }
 }
 const quote: Make = (): PdfDoc => ({
   kind: 'pdf', look: 'outside', file: 'Agency quote – Crestline Staffing.pdf', title: 'Quotation', issuer: { name: 'Crestline Staffing', line: 'Temporary and contract staff · Kano' }, ref: 'CS/Q/2026/318', date: '02/12/2026', to: ['Zainab Ibrahim', 'McGeorge Consulting Ltd, Bompai Road, Kano'],
-  blocks: [{ k: 'table', cols: [{ t: 'What', w: 3 }, { t: 'Quantity', r: true, w: 0.8 }, { t: 'Amount', r: true, w: 1.2 }], rows: [['Temporary customer service officer, 14/12/2026 – 15/01/2027', '1', n2(170000)], ['Agency fee, with reference checks', '1', n2(25000)]], total: ['Total for the period', '', n2(195000)] }, h('Terms'), { k: 'list', items: ['The price is fixed for the period and includes the officer’s pay and insurance.', 'A replacement is sent within 2 working days if the officer can’t work.', 'Payment is due 14 days after the invoice.', 'This quotation is valid until 12/12/2026.'] }, { k: 'sign', who: [{ name: 'Crestline Staffing', role: 'Client services', when: '02/12/2026' }] }],
+  blocks: [{ k: 'table', cols: [{ t: 'Description', w: 3 }, { t: 'Quantity', r: true, w: 0.8 }, { t: 'Amount', r: true, w: 1.2 }], rows: [['Temporary customer service officer, 14/12/2026 – 15/01/2027', '1', n2(170000)], ['Agency fee, with reference checks', '1', n2(25000)]], total: ['Total for the period', '', n2(195000)] }, h('Terms'), { k: 'list', items: ['The price is fixed for the period and includes the officer’s pay and insurance.', 'A replacement is sent within 2 working days if the officer cannot work.', 'Payment is due 14 days after the invoice.', 'This quotation is valid until 12/12/2026.'] }, { k: 'sign', who: [{ name: 'Crestline Staffing', role: 'Client services', when: '02/12/2026' }] }],
 })
 const callVolumes: Make = (): SheetDoc => {
   const days = Array.from({ length: 31 }, (_, i) => i + 1).filter((d) => { const w = new Date(2025, 11, d).getDay(); return w !== 0 && w !== 6 && ![25, 26].includes(d) })
@@ -175,7 +175,7 @@ const cv: Make = (_a, arg): PdfDoc => {
   return {
     kind: 'pdf', look: 'outside', file: file || prof?.cv[0] || `${name} CV.pdf`, title: name, issuer: { name: 'Curriculum vitae', plain: true, line: rows['Lives in'] ?? own?.lives ?? 'Kano' }, sub: `${what} · ${place}`,
     blocks: [
-      h('Profile'), p(`Sales professional who knows the Kano markets well. Used to route selling, cash collection and looking after shop owners in Hausa and English.`),
+      h('Profile'), p(`Sales professional who knows the Kano markets well. Used to route selling, cash collection and managing retail customers in Hausa and English.`),
       h('Work'), facts([['Now', `${what}, ${place}${rest.length ? ` · ${rest[rest.length - 1]}` : ''}`], ['Before that', 'Sales assistant, Kano · 2 years']]),
       h('Education'), facts(id === 'khadija' ? [['2019', 'B.Sc. Business Administration, Bayero University, Kano'], ['NYSC', 'Discharged 2020 · Kaduna']] : id === 'aisha' ? [['2021', 'B.Sc. Marketing, Bayero University, Kano'], ['NYSC', 'Discharged 2022']] : [[AI_CV[0][0], 'Diploma in Marketing, Kano State Polytechnic'], ['NYSC', 'Discharged']]),
       h('Skills'), { k: 'list', items: ['Route selling and new accounts', 'Cash collection and daily reports', 'Hausa and English', ...(id === 'khadija' ? ['Riding a motorbike, with a valid licence'] : [])] },
@@ -206,9 +206,9 @@ const injury: Make = (): PdfDoc => ({
   kind: 'pdf', look: 'report', file: 'Case_file_MCG-CMP-2026-011.pdf', title: 'Work injury case file', sub: 'Emeka Obi · wrist injury on 02/12/2026', ref: 'MCG/CMP/2026/011', mark: 'Confidential · health details',
   blocks: [
     facts([['Name', 'Emeka Obi'], ['Where', 'Kano store room'], ['Injured', '02/12/2026'], ['Days off', '7 (03/12 – 09/12/2026)'], ['Doctor', 'Aminu Kano Teaching Hospital'], ['Handled by', 'Amaka Obi, Compliance officer']], 2),
-    { k: 'table', cols: [{ t: 'Step', w: 1.6 }, { t: 'When', w: 1.4 }, { t: 'Where it is', w: 1.6 }], rows: [['Reported in WorkMerate HR', '03/12/2026', 'Done'], ['NSITF told (within 7 days)', '04/12/2026', 'Done · receipt attached'], ['Claim sent (within 21 days)', 'Due 23/12/2026', 'Waiting'], ['NSITF decides', 'Usually within 30 days', 'Not started']] },
-    h('Papers for the claim (ECS.CCF02)'), { k: 'table', cols: [{ t: 'Paper', w: 1.4 }, { t: 'Details', w: 2.4 }, { t: 'Status', w: 0.8 }], rows: [['Accident notice (ECS.CCF01)', 'Submitted 04/12/2026', 'In the file'], ['Doctor’s note', 'Aminu Kano Teaching Hospital', 'In the file'], ['Medical report', 'Asked the hospital 07/12/2026', 'Waiting'], ['Emeka’s statement', 'Form sent to him in the app', 'Waiting']] },
-    { k: 'break' }, h('Accident notice'), facts([['Employer', 'McGeorge Consulting Ltd · RC 1184207'], ['What happened', 'A stack of boxes slipped while he was moving stock and he hurt his wrist.'], ['First aid', 'Given at the branch, then sent to hospital the same day'], ['Notice sent to', 'Nigeria Social Insurance Trust Fund (NSITF), Kano']]), { k: 'sign', who: [{ name: 'Amaka Obi', role: 'Compliance officer', when: '04/12/2026' }] },
+    { k: 'table', cols: [{ t: 'Step', w: 1.6 }, { t: 'When', w: 1.4 }, { t: 'Where it is', w: 1.6 }], rows: [['Reported in WorkMerate HR', '03/12/2026', 'Done'], ['NSITF notified (within 7 days)', '04/12/2026', 'Done · receipt attached'], ['Claim sent (within 21 days)', 'Due 23/12/2026', 'Waiting'], ['NSITF decides', 'Usually within 30 days', 'Not started']] },
+    h('Papers for the claim (ECS.CCF02)'), { k: 'table', cols: [{ t: 'Paper', w: 1.4 }, { t: 'Details', w: 2.4 }, { t: 'Status', w: 0.8 }], rows: [['Accident notice (ECS.CCF01)', 'Submitted 04/12/2026', 'In the file'], ['Doctor’s note', 'Aminu Kano Teaching Hospital', 'In the file'], ['Medical report', 'Requested from the hospital 07/12/2026', 'Waiting'], ['Emeka’s statement', 'Form sent to him in the app', 'Waiting']] },
+    { k: 'break' }, h('Accident notice'), facts([['Employer', 'McGeorge Consulting Ltd · RC 1184207'], ['Description of the incident', 'A stack of boxes slipped while he was moving stock and he hurt his wrist.'], ['First aid', 'Given at the branch, then sent to hospital the same day'], ['Notice sent to', 'Nigeria Social Insurance Trust Fund (NSITF), Kano']]), { k: 'sign', who: [{ name: 'Amaka Obi', role: 'Compliance officer', when: '04/12/2026' }] },
   ],
 })
 

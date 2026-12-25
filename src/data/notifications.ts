@@ -35,7 +35,7 @@ export const NOTES: Note[] = [
   { id: 'h-med', icon: 'Warning', title: 'Your medical certificate expires soon', sub: 'Expires 31/03/2027 · upload a new one', time: '30/11/2026', to: '/me/documents?expiring=1', personas: ['halima'] },
   { id: 'h-train', icon: 'GraduationCap', title: 'Training request: CRM admin', sub: 'Open to check whether your place is confirmed', time: '03/12/2026', to: '/requests/TR-0077', personas: ['halima'] },
   { id: 'h-result', icon: 'Star', title: 'Your 2026 appraisal result is ready', sub: '4 · Exceeds expectations · step increase', time: '12/01/2027', to: '/appraisals/result', personas: ['halima'] },
-  { id: 'h-transfer', icon: 'MapPin', title: 'You’re being transferred to Lagos HQ', sub: 'From 01/02/2027 · read the transfer letter', time: '15/01/2027', to: '/transfer', personas: ['halima'] },
+  { id: 'h-transfer', icon: 'MapPin', title: 'You are being transferred to Lagos HQ', sub: 'From 01/02/2027 · read the transfer letter', time: '15/01/2027', to: '/transfer', personas: ['halima'] },
   { id: 'p-prob', icon: 'CheckCircle', title: 'Your probation is confirmed', sub: 'Permanent from 18/12/2026 · your letter is in Me › Letters', time: '07/12/2026', unread: true, to: '/probation', personas: ['peace'] },
   { id: 'a-prob', icon: 'CheckCircle', title: 'Your probation is confirmed', sub: 'Permanent from 04/11/2026 · your letter is in Me › Letters', time: '04/11/2026', to: '/probation', personas: ['aisha'] },
   { id: 'n5', icon: 'Warning', title: 'Add your National Identification Number (NIN)', sub: 'Payroll needs it by 20/12/2026', time: '24/11/2026', to: '/me/tax-id' },
@@ -47,7 +47,7 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
     .map<Note & { unread: boolean }>((r) => ({
       id: 'req-' + r.id + '-' + r.status,
       icon: r.status === 'approved' ? 'CheckCircle' : r.status === 'rejected' ? 'XCircle' : 'ArrowUUpLeft',
-      title: `${r.title}: ${r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'not approved' : 'sent back to you'}`,
+      title: `${r.title}: ${r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'not approved' : 'returned to you'}`,
       sub: r.status === 'approved' ? 'Open to see the next steps' : (r.status === 'rejected' ? r.rejectReason : r.returnReason) ?? '',
       time: r.decidedAt ?? 'Just now',
       to: r.to ?? '/requests/' + r.id,
@@ -68,7 +68,7 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
   if (c?.pending) push({ id: `ct-${c.id}-${c.pending.t}`, icon: 'FileText', title: 'Your contract is ready to sign', sub: `From Funke Adeyemi (HR) · ${c.pending.type}, from ${c.pending.start}`, time: 'Today', to: '/me/contract' })
   for (const x of paidSlips(s.flags, s.persona)) {
     const back = slipState(s.flags, x) === 'Reversed'
-    push({ id: `slip-${x.id}${back ? '-back' : ''}`, icon: 'Receipt', title: back ? `Your ${MONTHS[x.month].label} payslip was reversed` : `Your ${MONTHS[x.month].label} payslip is ready`, sub: back ? 'Payroll will tell you what happens next' : `Net pay ${naira(x.calc.net)} · pay day ${x.payOn}`, time: 'Today', to: `/payslips/slip-${x.id}` })
+    push({ id: `slip-${x.id}${back ? '-back' : ''}`, icon: 'Receipt', title: back ? `Your ${MONTHS[x.month].label} payslip was reversed` : `Your ${MONTHS[x.month].label} payslip is ready`, sub: back ? 'Payroll will inform you of the next steps' : `Net pay ${naira(x.calc.net)} · pay day ${x.payOn}`, time: 'Today', to: `/payslips/slip-${x.id}` })
   }
   return [...live, ...decided, ...base]
 }

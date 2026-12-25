@@ -53,7 +53,7 @@ export class PageFailed extends Component<{ children: ReactNode }, { failed: boo
     if (!this.state.failed) return this.props.children
     return (
       <div className="page-loading" role="alert">
-        <p className="body">This page didn’t load. Check your connection and try again.</p>
+        <p className="body">This page could not be loaded. Check your connection and try again.</p>
         <Btn onClick={() => window.location.reload()}>Try again</Btn>
       </div>
     )

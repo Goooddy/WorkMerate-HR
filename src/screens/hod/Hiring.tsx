@@ -27,10 +27,10 @@ function useMyRequisition() {
   const d = h.sent('requisition')?.data as ReqData | undefined
   if (st === 'none' || !d) return undefined
   const p = pos(d.position)!
-  const stage = st === 'waiting' ? ['With HR', 'info'] : st === 'approved' ? ['Approved', 'success'] : st === 'rejected' ? ['Not approved', 'error'] : ['Sent back to you', 'warning']
+  const stage = st === 'waiting' ? ['With HR', 'info'] : st === 'approved' ? ['Approved', 'success'] : st === 'rejected' ? ['Not approved', 'error'] : ['Returned to you', 'warning']
   return {
     role: p.label.split(' · ')[0], where: `${place(p)} · ${p.grade}`, places: '1',
-    req: st === 'waiting' ? 'With Funke Adeyemi (HR) since 04/12/2026' : st === 'approved' ? 'Approved 08/12/2026' : st === 'rejected' ? 'Not approved 08/12/2026' : 'Sent back 07/12/2026',
+    req: st === 'waiting' ? 'With Funke Adeyemi (HR) since 04/12/2026' : st === 'approved' ? 'Approved 08/12/2026' : st === 'rejected' ? 'Not approved 08/12/2026' : 'Returned 07/12/2026',
     job: st === 'approved' ? 'Being posted by HR' : 'Not posted yet', stage: stage[0], tone: stage[1],
     titleM: `${p.label.split(' · ')[0]} · 1 place`, mobileSub: `${place(p)} · ${p.grade} · ${REF}`, to: st === 'waiting' ? undefined : '/hod/hiring/outcome',
   }
@@ -44,9 +44,9 @@ export function HiringPage() {
   // D1 · 08 (Figma 17/12): requisition 029 (sent 04/12, with HR) is in the list until this login sends its own.
   const rows = [REQUISITIONS[0], ...(mine ? [mine] : [REQ_029]), ...REQUISITIONS.slice(1)] as (typeof REQUISITIONS[number] & { to?: string })[]
   const raise = <Btn icon={<PlusIcon />} onClick={() => nav('/hod/hiring/new')}>Raise a requisition</Btn>
-  const info = <Alert tone="info">Sales has 2 vacant approved places for 2026, both in Kano. Asking for more goes to the MD through the 2027 headcount plan.</Alert>
+  const info = <Alert tone="info">Sales has 2 vacant approved places for 2026, both in Kano. Requesting more goes to the MD through the 2027 headcount plan.</Alert>
   return (
-    <Page title="Hiring" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="Requisitions you’ve raised and where each job is. HR runs the pipeline; you join the interview panel." actions={mobile ? undefined : raise}>
+    <Page title="Hiring" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="Requisitions you have raised and where each job is. HR runs the pipeline; you join the interview panel." actions={mobile ? undefined : raise}>
       {mobile && raise}
       {loading ? <Skeleton lines={3} kind={mobile ? 'list' : 'table'} /> : mobile ? (
         <div className="list">
@@ -102,7 +102,7 @@ export function Requisition() {
     if (!mobile) { h.toast({ text: `Requisition sent to Funke Adeyemi (HR) as ${REF}.`, tone: 'success' }); nav('/hod/hiring', { replace: true }) }
     else nav('/hod/hiring/outcome', { replace: true })
   }
-  const draft = () => { h.put('reqDraft', { position, reason: why, from, notes }); h.toast('Draft saved. Carry on from Hiring any time.'); nav('/hod/hiring') }
+  const draft = () => { h.put('reqDraft', { position, reason: why, from, notes }); h.toast('Draft saved. You can continue from Hiring at any time.'); nav('/hod/hiring') }
   const side = p && (
     <div className="stack glg">
       <div className="card pad-xl stack gmd">
@@ -119,20 +119,20 @@ export function Requisition() {
   )
   const form = (
     <>
-      {st === 'returned' && <Alert tone="warning" title="Funke Adeyemi (HR) sent this back">{hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'}</Alert>}
+      {st === 'returned' && <Alert tone="warning" title="Funke Adeyemi (HR) returned this">{hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'}</Alert>}
       <div className="form-grid">
         <Select label="Position" required value={position} onChange={setPosition} options={POSITIONS.map((x) => ({ value: x.value, label: x.label, sub: x.sub }))} placeholder="Select a position" help="From your department’s approved roles" error={tried && !position ? 'Select a position.' : undefined} title="Position" />
         <Select label="Reason" required value={why} onChange={setWhy} options={REASONS} placeholder="Select a reason" error={tried && !why ? 'Select a reason.' : undefined} title="Reason" />
         <DateField label="Needed from" required value={from} onChange={setFrom} min={new Date(2026, 11, 7)} error={tried && !from ? 'Enter a date.' : undefined} title="Needed from" />
         <Field label="Pay range" value={p ? p.pay : ''} onChange={() => {}} readOnly placeholder="Set by the grade" help={p ? `Set by ${p.grade}. HR can adjust within the band.` : 'Select a position first.'} />
-        <Field className="full" label="Anything HR should know?" multiline optional value={notes} onChange={setNotes} maxLength={500} count placeholder={st === 'returned' ? 'Add the main duties' : undefined} />
+        <Field className="full" label="Additional information for HR" multiline optional value={notes} onChange={setNotes} maxLength={500} count placeholder={st === 'returned' ? 'Add the main duties' : undefined} />
       </div>
-      {p?.over && <Alert tone="warning"><span className="num">No vacant place, and {p.over} a year over budget. You can still send it. The MD decides whether to add the place and the money.</span></Alert>}
+      {p?.over && <Alert tone="warning"><span className="num">No vacant place, and {p.over} a year over budget. You can still send it. The MD decides whether to add the place and the budget.</span></Alert>}
     </>
   )
   if (mobile) {
     return (
-      <Page title="Request a new hire" back="/hod/hiring" backLabel="Hiring" sub="This goes to HR and the MD as a memo. The job can’t be posted until it’s approved."
+      <Page title="Request a new hire" back="/hod/hiring" backLabel="Hiring" sub="This goes to HR and the MD as a memo. The job cannot be posted until it is approved."
         bar={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>Send for approval</Btn><Btn block v="secondary" onClick={draft}>Save draft</Btn></div>}>
         {form}
         {side}
@@ -140,7 +140,7 @@ export function Requisition() {
     )
   }
   return (
-    <Page title="Request a new hire" back="/hod/hiring" backLabel="Hiring" bare sub="This goes to HR and the MD as a memo. The job can’t be posted until it’s approved.">
+    <Page title="Request a new hire" back="/hod/hiring" backLabel="Hiring" bare sub="This goes to HR and the MD as a memo. The job cannot be posted until it is approved.">
       <div className="cols-main-side">
         <div className="card pad-xl stack glg">
           {form}
@@ -163,7 +163,7 @@ export function RequisitionOutcome() {
   if (st === 'waiting') {
     return (
       <Page title="Requisition sent" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Requisition sent">We’ll tell you when it’s approved and when the job goes live.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Requisition sent">You will be notified when it is approved and when the job goes live.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Memo', <span className="num">{REF}</span>], ['Approval route', 'You → Funke Adeyemi (HR) → Adebayo Okafor (MD)'], ['Sent', <span className="num">04/12/2026, 11:20</span>]]} />
         <div className="stack gsm">
           <Btn block to="/hod/memos">View memo</Btn>
@@ -176,7 +176,7 @@ export function RequisitionOutcome() {
     return (
       <Page title="Requisition approved" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Job requisition approved">Adebayo Okafor (MD) approved your {role}. HR can now post the job.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Approved by', <span className="num">Funke Adeyemi (HR) on 07/12/2026 and Adebayo Okafor (MD) on 08/12/2026</span>], ['Memo number', <span className="num">{REF}</span>], ['What happens next', 'Funke posts the job. You’ll be asked to join the interview panel.']]} />
+        <Details variant="stacked-boxed" rows={[['Approved by', <span className="num">Funke Adeyemi (HR) on 07/12/2026 and Adebayo Okafor (MD) on 08/12/2026</span>], ['Memo number', <span className="num">{REF}</span>], ['Next steps', 'Funke posts the job. You will be asked to join the interview panel.']]} />
         <Btn block to="/hod">Back to Home</Btn>
       </Page>
     )
@@ -184,21 +184,21 @@ export function RequisitionOutcome() {
   if (st === 'rejected') {
     return (
       <Page title="Requisition not approved" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Requisition not approved">Adebayo Okafor (MD) didn’t approve the {role}. Nothing has been posted.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', 'Hold Kano hiring until the January sales review. Share Tunde’s accounts between Aisha and Yusuf for now.'], ['What stays the same', 'The vacant place stays in your 2026 plan.'], ['When to ask again', <span className="num">After the sales review on 15/01/2027</span>]]} />
+        <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title="Requisition not approved">Adebayo Okafor (MD) did not approve the {role}. Nothing has been posted.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Adebayo’s reason', 'Hold Kano hiring until the January sales review. Share Tunde’s accounts between Aisha and Yusuf for now.'], ['What stays the same', 'The vacant place stays in your 2026 plan.'], ['When to reapply', <span className="num">After the sales review on 15/01/2027</span>]]} />
         <div className="stack gsm">
-          <Btn block onClick={() => { h.put('sent:requisition', undefined); h.put('reqDraft', d); nav('/hod/hiring/new') }}>Raise it again</Btn>
+          <Btn block onClick={() => { h.put('sent:requisition', undefined); h.put('reqDraft', d); nav('/hod/hiring/new') }}>Resubmit the requisition</Btn>
           <Btn block v="secondary" to="/hod">Back to Home</Btn>
         </div>
       </Page>
     )
   }
   return (
-    <Page title="Sent back for a change" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
-      <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Sent back for a change">Funke Adeyemi (HR) needs one thing changed before it goes to the MD.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['What to fix', hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'], ['Requisition', <span className="num">{p.label} · {place(p)} · from {d.from}</span>]]} />
+    <Page title="Returned for amendment" back="/hod/hiring" backLabel="Hiring" width="narrow" noHeading>
+      <ResultHead tone="warning" icon={<ArrowUUpLeftIcon />} title="Returned for amendment">Funke Adeyemi (HR) requires one amendment before it goes to the MD.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Corrections required', hrOn(h.s, 'req-029')?.text ?? 'Add the main duties so I can write the job advert.'], ['Requisition', <span className="num">{p.label} · {place(p)} · from {d.from}</span>]]} />
       <div className="stack gsm">
-        <Btn block onClick={() => nav('/hod/hiring/new')}>Edit and send again</Btn>
+        <Btn block onClick={() => nav('/hod/hiring/new')}>Edit and resubmit</Btn>
         <Btn block v="secondary" to="/hod">Back to Home</Btn>
       </div>
     </Page>
@@ -206,7 +206,7 @@ export function RequisitionOutcome() {
 }
 
 /* ---------------- Interview scorecard (R2 · 01 – 03) ---------------- */
-const RECS = [{ value: 'hire', label: 'Hire' }, { value: 'maybe', label: 'Maybe' }, { value: 'no', label: 'Don’t hire' }]
+const RECS = [{ value: 'hire', label: 'Hire' }, { value: 'maybe', label: 'Maybe' }, { value: 'no', label: 'Do not hire' }]
 export function Scorecard() {
   const h = useHod()
   const nav = useNavigate()
@@ -247,7 +247,7 @@ export function Scorecard() {
     return (
       <Page title="Interview scorecard" back="/hod" backLabel="Home" bar={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={submit}>Submit scorecard</Btn><Btn block v="secondary" onClick={later}>Save and finish later</Btn></div>}>
         <div className="row gmd person-head"><Avatar initials="AL" /><div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">Aisha Lawal</span><span className="small c2 num">Sales officer · interviewed 16/04/2026, 10:00</span></div></div>
-        <Alert tone="info">Other panel members can’t see your scores until you submit.</Alert>
+        <Alert tone="info">Other panel members cannot see your scores until you submit.</Alert>
         {scales}
         {recBox}
         {notesF}
@@ -290,7 +290,7 @@ export function ScorecardSent() {
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Scorecard sent">You can now see the other panel members’ scores for Aisha Lawal.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Your overall', <span className="num">{avg} · {recWord}</span>], ['Panel so far', <span className="num">2 of 3 sent</span>]]} />
       <div className="stack gsm">
-        <Btn block onClick={() => setAll(true)}>See all scores</Btn>
+        <Btn block onClick={() => setAll(true)}>View all scores</Btn>
         <Btn block v="secondary" to="/hod/hiring">Back to pipeline</Btn>
       </div>
       {all && (

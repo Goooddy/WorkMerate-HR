@@ -125,7 +125,7 @@ export function MePage() {
                 {kv('Line manager', person.manager)}
                 {kv('Grade', j.grade)}
                 {kv('Joined', <span className="num">{j.started}</span>, '/me/job')}
-              </>, undefined, 'Only HR can change your job details. Ask them if something is wrong.')}
+              </>, undefined, 'Only HR can change your job details. Ask them if anything is incorrect.')}
               {sec('Documents', <>
                 {kv('Certificates', 'B.Sc. Business Administration · NYSC discharge', '/me/documents')}
                 {kv('Guarantors', 'Musa Bello, Aisha Lawal · checked by HR', '/me/documents')}
@@ -135,10 +135,10 @@ export function MePage() {
                 {kv('Refer someone', 'For an open job · ₦50,000 if they pass probation', '/me/refer')}
                 {kv('My assets', 'Laptop, ID card, headset, uniform', '/me/assets')}
                 {kv('My insurance', 'Leadway group life · Hygeia HMO', '/me/insurance')}
-                {kv('Privacy and consent', 'What you’ve agreed to', '/me/privacy')}
+                {kv('Privacy and consent', 'What you have agreed to', '/me/privacy')}
                 {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Submit your resignation', '/me/resign')}
                 {kv('Tax reliefs', 'Rent, life insurance and home loan interest lower your tax', '/me/tax-reliefs')}
-                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time', '/me/nhf')}
+                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again at any time', '/me/nhf')}
                 {kv('Ask a question', 'Leave, pay and policies', '/me/ask')}
               </>)}
             </div>
@@ -160,7 +160,7 @@ export function MePage() {
           <span className="small c2 num">{person.staffId}</span>
         </div>
       </div>
-      {bankReq && <Alert tone="warning" icon={<HourglassMediumIcon />} title="Bank change waiting for approval" action={<button className="link" onClick={() => nav(`/requests/${bankReq.id}`)}>See progress</button>}>Your pay keeps going to {bank} until it’s approved.</Alert>}
+      {bankReq && <Alert tone="warning" icon={<HourglassMediumIcon />} title="Bank change waiting for approval" action={<button className="link" onClick={() => nav(`/requests/${bankReq.id}`)}>View progress</button>}>Your salary will continue to be paid to {bank} until it is approved.</Alert>}
       {loading ? <Skeleton lines={8} /> : (
         <div className="me-grid">
           {g('My details', <>
@@ -182,7 +182,7 @@ export function MePage() {
             <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
             <Row lead={<ListChecksIcon />} title="Contribution Passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
             <Row lead={<PercentIcon />} title="Tax Reliefs" sub="Rent, life insurance, home loan interest" to="/me/tax-reliefs" />
-            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again any time'} to="/me/nhf" />
+            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again at any time'} to="/me/nhf" />
             <Row lead={<ShieldCheckIcon />} title="My Insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
             <Row lead={<UserPlusIcon />} title="Refer Someone for a Job" sub="₦50,000 if they pass probation" to="/me/refer" />
             {s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
@@ -246,12 +246,12 @@ function useBens() {
 export function Beneficiaries() {
   const { s } = useApp()
   const { list, req } = useBens()
-  const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your yearly pay'
+  const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your annual pay'
   return (
     <Page title="Beneficiaries" back="/me" backLabel="Me" width="narrow">
       <div className="stack gsm">
         <h2 className="h4">Group life cover</h2>
-        <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your yearly pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
+        <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your annual pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Who receives it</h2>
@@ -261,11 +261,11 @@ export function Beneficiaries() {
       </div>
       {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
       {req?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
-      {req?.status === 'rejected' && <Alert tone="error">HR didn’t approve the change: “{req.rejectReason}” Your list hasn’t changed.</Alert>}
+      {req?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{req.rejectReason}” Your list has not changed.</Alert>}
       {!req || req.status !== 'waiting' ? (
         <>
           {!req && <Alert tone="info">If you die in service, the insurer pays these people. Keep the list up to date.</Alert>}
-          <Btn block v={req?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Change and send again' : 'Request a change'}</Btn>
+          <Btn block v={req?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Amend and resubmit' : 'Request a change'}</Btn>
         </>
       ) : null}
     </Page>
@@ -290,7 +290,7 @@ export function ChangeBeneficiaries() {
       rejectReason: rows.some((b) => CHILD.includes(b.rel)) ? `${rows.find((b) => CHILD.includes(b.rel))!.name.split(' ')[0]} is under 18. Name an adult trustee to receive their share.` : 'Please add a phone number for each adult beneficiary.',
       data,
     })
-    toast('Sent to HR. We’ll tell you when it’s approved.')
+    toast('Sent to HR. You will be notified when it is approved.')
     nav('/me/beneficiaries', { replace: true })
   }
   return (
@@ -308,7 +308,7 @@ export function ChangeBeneficiaries() {
       ))}
       {rows.length < 5 && <div className="row center"><button type="button" className="link" onClick={() => setRows([...rows, { name: '', rel: '', phone: '', share: '' }])}><PlusIcon />Add another person</button></div>}
       <Details variant="stacked-boxed" rows={[['Total', <span className={total === 100 ? 'num' : 'num ce'}>{total}% {total === 100 ? '✓' : '· must be 100%'}</span>]]} />
-      <Alert tone="info">Shares must add up to 100%. HR checks the change, then tells the insurer.</Alert>
+      <Alert tone="info">Shares must add up to 100%. HR checks the change, then notifies the insurer.</Alert>
     </Page>
   )
 }
@@ -326,7 +326,7 @@ export function ChangeBank() {
   const full = `${person.first} ${person.last}`.toUpperCase()
   const ok10 = /^\d{10}$/.test(acct)
   const pending = s.requests.find((r) => r.persona === s.persona && r.type === 'bank' && r.status === 'waiting')
-  if (pending) return <Page title="Bank account" back="/me" backLabel="Me"><Alert tone="info">A bank change is already in progress.</Alert><Btn to={`/requests/${pending.id}`}>See progress</Btn></Page>
+  if (pending) return <Page title="Bank account" back="/me" backLabel="Me"><Alert tone="info">A bank change is already in progress.</Alert><Btn to={`/requests/${pending.id}`}>View progress</Btn></Page>
   if (step === 'code') {
     const send = () => {
       if (code.length < 6) { setTried(true); return }
@@ -339,7 +339,7 @@ export function ChangeBank() {
     }
     return (
       <Page title="Bank account" back="/me/bank" backLabel="Bank account" width="narrow" bar={<Btn block onClick={send}>Send request</Btn>}>
-        <h1 className="h2">Confirm it’s you</h1>
+        <h1 className="h2">Verify your identity</h1>
         <p className="body c2 num">We sent a 6-digit code to {person.phoneMasked}, the phone on your record.</p>
         <CodeInput value={code} onChange={setCode} error={tried && code.length < 6} />
         {tried && code.length < 6 && <span className="small ce">Enter all 6 digits.</span>}
@@ -358,7 +358,7 @@ export function ChangeBank() {
           error={tried && !ok10 ? 'Enter the 10-digit account number.' : undefined} />
       </div>
       {bank && ok10 && <Alert tone="success" title={full}>The bank’s name for this account matches your record</Alert>}
-      <Alert tone="info">HR checks it and a second approver signs it off. Until then your pay goes to {now.split(' ••••')[0]}. We’ll text {person.phoneMasked} at each step — if you didn’t ask for this, tell HR straight away.</Alert>
+      <Alert tone="info">HR checks it and a second approver signs it off. Until then your salary is paid to {now.split(' ••••')[0]}. We will text {person.phoneMasked} at each step — if you did not request this change, inform HR immediately.</Alert>
     </Page>
   )
 }
@@ -383,10 +383,10 @@ export function PensionPage() {
           <span className="small c2 num">₦41,850.00 sent to {P.pfa} on 02/12/2026 (you ₦18,600 + McGeorge ₦23,250).</span>
         </div>
       </div>
-      <Alert tone="info">To change your PFA, ask HR. PenCom allows a transfer once a year, and your new PFA starts the move.</Alert>
+      <Alert tone="info">To change your PFA, contact HR. PenCom allows a transfer once a year, and your new PFA starts the move.</Alert>
       <div className="stack gsm">
         <Btn block v="secondary" onClick={() => download('pension-statement')}>Download pension statement</Btn>
-        <Btn block to="/me/pension/extra">{extra ? 'Change extra contribution' : 'Add extra to your pension'}</Btn>
+        <Btn block to="/me/pension/extra">{extra ? 'Change additional contribution' : 'Make additional pension contributions'}</Btn>
       </div>
     </Page>
   )
@@ -403,22 +403,22 @@ export function ExtraPension() {
   const tax = a * 0.18
   if (done) {
     return (
-      <Page title="Add extra to your pension" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Extra pension from January 2027">{naira(a, 0)} a month goes to {P.pfa} on top of your 8%.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 19:20</span>], ['Change or stop', 'Any time in Me › Pension']]} />
+      <Page title="Make additional pension contributions" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Additional pension from January 2027">{naira(a, 0)} a month goes to {P.pfa} on top of your 8%.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 19:20</span>], ['Change or stop', 'At any time in Me › Pension']]} />
         <Btn block to="/me/pension">Back to Pension</Btn>
       </Page>
     )
   }
   const start = () => {
-    if (!a) { setErr('Enter how much extra each month.'); return }
+    if (!a) { setErr('Enter the additional monthly amount.'); return }
     if (a > 100000) { setErr('Up to ₦100,000 a month.'); return }
     setPflag('pensionExtra', a); setDone(true)
   }
   return (
-    <Page title="Add extra to your pension" back="/me/pension" backLabel="Pension" width="narrow" bar={<Btn block onClick={start}>Start extra contribution</Btn>}>
-      <h1 className="h2 only-mobile">Add extra to your pension</h1>
-      <Field label="Extra each month" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="10,000" help="On top of your 8%. It comes off before tax." error={err} />
+    <Page title="Make additional pension contributions" back="/me/pension" backLabel="Pension" width="narrow" bar={<Btn block onClick={start}>Start additional contribution</Btn>}>
+      <h1 className="h2 only-mobile">Make additional pension contributions</h1>
+      <Field label="Additional monthly amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="10,000" help="On top of your 8%. It is deducted before tax." error={err} />
       {a > 0 && (
         <Details variant="stacked-boxed" rows={[
           ['To your Retirement Savings Account (RSA) each month', <span className="num">{naira(41850 + a, 0)} · you {naira(18600 + a, 0)} + McGeorge ₦23,250</span>],
@@ -427,8 +427,8 @@ export function ExtraPension() {
           ['Starts', 'Your January 2027 pay'],
         ]} />
       )}
-      <Alert tone="info">You can stop any time. If you take the extra money out within 5 years, the tax you saved is charged then.</Alert>
-      {pflag<number>('pensionExtra') ? <Btn block v="tertiary" onClick={() => { setPflag('pensionExtra', undefined); nav('/me/pension') }}>Stop extra contribution</Btn> : null}
+      <Alert tone="info">You can stop at any time. If you withdraw the additional contributions within 5 years, the tax you saved is charged then.</Alert>
+      {pflag<number>('pensionExtra') ? <Btn block v="tertiary" onClick={() => { setPflag('pensionExtra', undefined); nav('/me/pension') }}>Stop additional contribution</Btn> : null}
     </Page>
   )
 }
@@ -447,7 +447,7 @@ export function NhfPage() {
     return (
       <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="NHF stops from January 2027">Your choice is saved in your file. Your December pay still includes NHF.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 18:55</span>], ['Take-home from January', <span className="num">About ₦3,177.50 more a month</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 18:55</span>], ['Take-home from January', <span className="num">About ₦3,177.50 more per month</span>]]} />
         <Btn block to="/me">Back to Me</Btn>
       </Page>
     )
@@ -458,8 +458,8 @@ export function NhfPage() {
         <h2 className="h4">If you stop</h2>
         <Details variant="stacked-boxed" rows={[
           ['From', 'Your January 2027 pay'],
-          ['Take-home pay', <span className="num">About ₦3,177.50 more a month: ₦3,875 less NHF, but ₦697.50 more tax</span>],
-          ['What you’ve paid', 'Stays in your NHF account. Ask the Federal Mortgage Bank about getting it back.'],
+          ['Take-home pay', <span className="num">About ₦3,177.50 more per month: ₦3,875 less NHF, but ₦697.50 more tax</span>],
+          ['What you have paid', 'Stays in your NHF account. Contact the Federal Mortgage Bank about getting it back.'],
         ]} />
         <div className="card subtle stack gsm">
           <h2 className="h4">Your choice</h2>
@@ -477,18 +477,18 @@ export function NhfPage() {
     const join = () => {
       setTried(true)
       if (!agree || sign.trim().toLowerCase() !== full.toLowerCase()) return
-      setPflag('nhf', 'in'); toast({ text: 'You’re back in NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
+      setPflag('nhf', 'in'); toast({ text: 'You are back in NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
     }
     return (
       <Page title="Join National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={join} disabled={!agree}>Join NHF</Btn>}>
-        <Details variant="stacked-boxed" rows={[['You’re not in NHF', 'Since your January 2027 pay']]} />
+        <Details variant="stacked-boxed" rows={[['You are not in NHF', 'Since your January 2027 pay']]} />
         <div className="card subtle stack gsm">
           <h2 className="h4">Join NHF</h2>
           <p className="body">I agree that McGeorge Consulting Ltd can deduct 2.5% of my basic pay (₦3,875 a month) and pay it into my NHF account at the Federal Mortgage Bank of Nigeria.</p>
           <Check checked={agree} onChange={setAgree}>I agree to this deduction and to McGeorge paying it to my NHF account</Check>
         </div>
-        <Field label="Type your full name to sign" required value={sign} onChange={setSign} placeholder={full}
-          error={tried && sign.trim().toLowerCase() !== full.toLowerCase() ? `Type your name as it is on your record: ${full}.` : undefined} />
+        <Field label="Enter your full name to sign" required value={sign} onChange={setSign} placeholder={full}
+          error={tried && sign.trim().toLowerCase() !== full.toLowerCase() ? `Enter your name as it is on your record: ${full}.` : undefined} />
         <p className="small c2">Starts with your next pay. A copy goes to your staff file.</p>
       </Page>
     )
@@ -499,7 +499,7 @@ export function NhfPage() {
         ['Contributing', <span className="num">Since 06/03/2023 · you signed your consent</span>],
         ['Each month', <span className="num">₦3,875.00 · 2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'], ['NHF number', <span className="num">••••2207</span>],
       ]} />
-      <Alert tone="info">NHF is your choice. It’s a savings fund that can help you get a home loan later, and it lowers your tax a little.</Alert>
+      <Alert tone="info">NHF is your choice. It is a savings fund that can help you receive a home loan later, and it lowers your tax a little.</Alert>
       <Btn block v="secondary" onClick={() => { setAgree(false); setStep('stop') }}>Stop paying into NHF</Btn>
     </Page>
   )

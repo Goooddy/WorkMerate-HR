@@ -23,25 +23,25 @@ function InstallPrompts() {
       <Sheet title={mobile ? 'Add WorkMerate HR to your home screen' : 'Install WorkMerate HR on this computer'} onClose={() => close('notify')}>
         {ios && mobile ? (
           <Details variant="stacked" rows={[
-            ['1', 'Tap Share (the square with an arrow) at the bottom of Safari'],
-            ['2', 'Scroll down and tap Add to Home Screen'],
-            ['3', 'Tap Add, then open WorkMerate HR from your home screen'],
+            ['1', 'Select Share (the square with an arrow) at the bottom of Safari'],
+            ['2', 'Scroll down and select Add to Home Screen'],
+            ['3', 'Select Add, then open WorkMerate HR from your home screen'],
           ]} />
         ) : (
           <Details variant="stacked" rows={[
-            ['Opens like an app', mobile ? 'Full screen, straight from your home screen' : 'Its own window, straight from your desktop or dock'],
-            ['Notifications', 'Payslips, leave and anything that needs you'],
-            ['Works on a weak network', 'See your latest payslips and clock in without internet'],
+            ['Opens as an app', mobile ? 'Full screen, straight from your home screen' : 'Its own window, straight from your desktop or dock'],
+            ['Notifications', 'Payslips, leave and items that require your attention'],
+            ['Works on a weak network', 'View your latest payslips and clock in without internet'],
           ]} />
         )}
-        <p className="small c2">{ios && mobile ? 'You only do this once. On iPhone, notifications work only after this.' : 'It uses almost no space on your phone. Nothing to download from a store.'}</p>
+        <p className="small c2">{ios && mobile ? 'This is required only once. On iPhone, notifications work only after this.' : 'It uses almost no space on your phone. Nothing to download from a store.'}</p>
         <div className="stack gsm">
           <Btn block onClick={async () => {
             const ev = (window as unknown as { __installPrompt?: { prompt: () => Promise<void> } }).__installPrompt
             if (ev && !ios) { try { await ev.prompt() } catch { /* ignore */ } } else if (!ios) toast('Use your browser’s menu › Install app or Add to Home screen.')
             close('notify')
           }}>{ios && mobile ? 'Done' : mobile ? 'Add to home screen' : 'Install'}</Btn>
-          <Btn block v="secondary" onClick={() => close('notify')}>Not now</Btn>
+          <Btn block v="secondary" onClick={() => close('notify')}>Not at this time</Btn>
         </div>
       </Sheet>
     )
@@ -50,13 +50,13 @@ function InstallPrompts() {
     <Sheet title="Turn on notifications?" onClose={() => close('done')}>
       <Details variant="stacked" rows={[
         ['Pay', 'When your payslip is ready'],
-        ['Requests', 'When leave, a loan or a letter is approved or sent back'],
-        ['To do', 'When a memo or circular needs you'],
+        ['Requests', 'When leave, a loan or a letter is approved or returned'],
+        ['To do', 'When a memo or circular requires your attention'],
       ]} />
-      <p className="small c2">Your phone asks you next. You can change this any time in Me › Notifications.</p>
+      <p className="small c2">Your device will request permission next. You can change this at any time in Me › Notifications.</p>
       <div className="stack gsm">
         <Btn block onClick={async () => { try { if ('Notification' in window) await Notification.requestPermission() } catch { /* ignore */ } close('done') }}>Turn on</Btn>
-        <Btn block v="secondary" onClick={() => close('done')}>Not now</Btn>
+        <Btn block v="secondary" onClick={() => close('done')}>Not at this time</Btn>
       </div>
     </Sheet>
   )
@@ -114,7 +114,7 @@ export function Home() {
                 <span className="label num">{clockLine}</span>
                 <span className="small c2">{clockedIn ? 'Day shift ends 17:00' : 'Day shift starts 08:00'} · {person.location}</span>
               </div>
-              {clockedOut ? <Btn v="secondary" onClick={() => nav('/clock')}>See times</Btn> : <Btn v={clockedIn ? 'secondary' : 'primary'} onClick={() => nav(clockedIn ? '/clock/out' : '/clock')}>{clockedIn ? 'Clock out' : 'Clock in'}</Btn>}
+              {clockedOut ? <Btn v="secondary" onClick={() => nav('/clock')}>View times</Btn> : <Btn v={clockedIn ? 'secondary' : 'primary'} onClick={() => nav(clockedIn ? '/clock/out' : '/clock')}>{clockedIn ? 'Clock out' : 'Clock in'}</Btn>}
             </div>
             {h.todo.length > 0 && (
               <div className="stack gsm">
@@ -132,9 +132,9 @@ export function Home() {
           </div>
 
           <div className="kpi-grid">
-            <Kpi label="Leave left" value={h.leaveLeft} meta={h.leaveMeta} icon={<CalendarBlankIcon />} link="See leave" to="/leave" />
-            <Kpi label="Last pay" value={h.lastPay} meta={h.lastPayMeta} icon={<MoneyIcon />} link="See payslip" to={h.lastPayTo} />
-            {full && h.coop && <div className="only-desktop" style={{ display: 'contents' }}><Kpi label="Cooperative savings" value={h.coop} meta={h.coopMeta} icon={<PiggyBankIcon />} link="See statement" to="/cooperative" /></div>}
+            <Kpi label="Leave left" value={h.leaveLeft} meta={h.leaveMeta} icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
+            <Kpi label="Last pay" value={h.lastPay} meta={h.lastPayMeta} icon={<MoneyIcon />} link="View payslip" to={h.lastPayTo} />
+            {full && h.coop && <div className="only-desktop" style={{ display: 'contents' }}><Kpi label="Cooperative savings" value={h.coop} meta={h.coopMeta} icon={<PiggyBankIcon />} link="View statement" to="/cooperative" /></div>}
           </div>
 
           {/* Phone: quick links grid */}
@@ -154,7 +154,7 @@ export function Home() {
           <div className="only-desktop row gxl" style={{ alignItems: 'flex-start' }}>
             <div className="card grow stack gxs">
               <h2 className="h3">To do</h2>
-              {h.todo.length === 0 && <p className="body c2">Nothing needs you right now.</p>}
+              {h.todo.length === 0 && <p className="body c2">No action is required at this time.</p>}
               {h.todo.map((t, i) => (
                 <div key={t.title} className="row gmd" style={{ padding: '8px 0', borderBottom: i < h.todo.length - 1 ? '1px solid var(--color-border-subtle)' : 0 }}>
                   <div className="stack g2xs grow"><span className="label">{t.titleDesktop ?? t.title}</span><span className="small c2">{t.subDesktop ?? t.sub}</span></div>

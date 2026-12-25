@@ -51,7 +51,7 @@ export function Notifications() {
               {unread.length > 0 && <button className="link" onClick={() => markRead(unread.map((n) => n.id))}>Mark all as read</button>}
               <button className="icon-btn" aria-label="Notification settings" onClick={() => nav('/notifications/settings')}><I.GearIcon /></button>
             </div>
-            {notes.length === 0 ? <Empty icon={<I.BellIcon />} title="No notifications">You’re all caught up.</Empty> : (
+            {notes.length === 0 ? <Empty icon={<I.BellIcon />} title="No notifications">No outstanding items.</Empty> : (
               <div className="list bare notif-list">{notes.map((n) => <NoteRow key={n.id} n={n} onOpen={() => open(n)} />)}</div>
             )}
           </div>
@@ -78,7 +78,7 @@ export function Notifications() {
         <Btn v="secondary" size="sm" icon={<I.GearIcon />} to="/notifications/settings">Settings</Btn>
       </div>
       {loading ? <Skeleton lines={5} /> : groups.length === 0 ? (
-        <div className="card"><Empty icon={<I.BellIcon />} title={tab === 'unread' ? 'Nothing unread' : 'No notifications'}>You’re all caught up.</Empty></div>
+        <div className="card"><Empty icon={<I.BellIcon />} title={tab === 'unread' ? 'Nothing unread' : 'No notifications'}>No outstanding items.</Empty></div>
       ) : groups.map(([g, list]) => (
         <section key={g} className="stack gsm">
           <h2 className="overline c2">{g}</h2>
@@ -91,14 +91,14 @@ export function Notifications() {
 
 const BASE_GROUPS = [
   { key: 'memos', label: 'Memos and replies', sub: 'Circulars, queries, outcomes and HR’s replies', def: [true, true, true] },
-  { key: 'leave', label: 'Leave and requests', sub: 'Updates on things you asked for', def: [true, true, false] },
+  { key: 'leave', label: 'Leave and requests', sub: 'Updates on your requests', def: [true, true, false] },
   { key: 'pay', label: 'Payslips', sub: 'When a new payslip is ready', def: [true, true, true] },
   { key: 'deadlines', label: 'Deadlines and reminders', sub: 'Self-reviews, surveys, document expiry', def: [true, false, false] },
 ]
 const CHANNELS = ['In-app', 'Email', 'SMS']
 
 const HR_GROUPS = [
-  { key: 'approvals', label: 'Approvals waiting on you', sub: '', def: [true, true, true] },
+  { key: 'approvals', label: 'Approvals awaiting your action', sub: '', def: [true, true, true] },
   { key: 'leave', label: 'Leave and requests', sub: '', def: [true, true, false] },
   { key: 'pay', label: 'Payslips', sub: '', def: [true, true, true] },
 ]
@@ -113,7 +113,7 @@ const REC_GROUPS = [
   { key: 'interviews', label: 'Interviews and scorecards', sub: '', def: [true, true, true] },
   { key: 'offers', label: 'Offers and approvals', sub: '', def: [true, true, true] },
 ]
-const HOD_GROUP = { key: 'approvals', label: 'Approvals waiting on you', sub: 'Leave, overtime, loans, memos and resignations from your team', def: [true, true, false] }
+const HOD_GROUP = { key: 'approvals', label: 'Approvals awaiting your action', sub: 'Leave, overtime, loans, memos and resignations from your team', def: [true, true, false] }
 
 export function NotificationSettings({ back = '/notifications', backLabel = 'Notifications' }: { back?: string; backLabel?: string }) {
   const { flag, setFlag, toast, person } = useApp()

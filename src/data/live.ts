@@ -88,7 +88,7 @@ export function decideStep(r: Req, status: 'approved' | 'rejected' | 'returned',
   const trail: TrailEntry[] = [...((r.data?.trail as TrailEntry[]) ?? []), { step, by: fullName(by), text: text || undefined }]
   const data: Record<string, unknown> = { ...r.data, decideOnView: false, autoDecide: undefined, decideAt: undefined, trail, decidedBy: step, ...(step === 'manager' ? { managerApproved: status === 'approved', minute: text || undefined } : {}), ...more }
   if (status !== 'approved') {
-    return { status, decidedAt: 'Just now', sub: tail(r.sub, status === 'returned' ? 'sent back to you' : 'not approved'), ...(status === 'returned' ? { returnReason: text || r.returnReason } : { rejectReason: text || r.rejectReason }), data: { ...data, stage: step } }
+    return { status, decidedAt: 'Just now', sub: tail(r.sub, status === 'returned' ? 'returned to you' : 'not approved'), ...(status === 'returned' ? { returnReason: text || r.returnReason } : { rejectReason: text || r.rejectReason }), data: { ...data, stage: step } }
   }
   if (next) return { waitingOn: LABEL[next](r), sub: tail(r.sub, `with ${LABEL[next](r).replace('With HR', 'Funke Adeyemi (HR)')}`), data: { ...data, stage: next, autoDecide: 'approved', decideAt: Date.now() + DECIDE_AFTER } }
   const done: ReqStatus = r.type === 'letter' || r.type === 'question' || r.type === 'concern' ? 'done' : 'approved'
@@ -130,32 +130,32 @@ function said(r: Req): Said {
     case 'leave': {
       const kind = LEAVE[String(d.kind)] ?? 'Leave'
       const n = d.weeks ? `${d.weeks} weeks` : days(d.days)
-      return { what: `${kind} leave`, line: `${kind} · ${short(d.from)} – ${short(d.to)} · ${d.weeks ? n : `${d.days} day${Number(d.days) === 1 ? '' : 's'}`}`, head: [`${kind} leave`, `${d.from} – ${d.to}`, n], rows: row(['Covering', d.cover], ['Phone while away', d.phone], ['Asked', sent]) }
+      return { what: `${kind} leave`, line: `${kind} · ${short(d.from)} – ${short(d.to)} · ${d.weeks ? n : `${d.days} day${Number(d.days) === 1 ? '' : 's'}`}`, head: [`${kind} leave`, `${d.from} – ${d.to}`, n], rows: row(['Covering', d.cover], ['Phone while away', d.phone], ['Requested', sent]) }
     }
     case 'loan': case 'advance':
-      return { what: loanName(r), line: `${loanName(r)} · ${naira(d.amount).replace(/\.00$/, '')} · ${d.months} months`, money: true, head: [`${loanName(r)}${d.purpose && r.type === 'loan' ? ` · ${String(d.purpose).toLowerCase()}` : ''}`, naira(d.amount), `${naira(d.monthly)} a month for ${d.months} months, from January 2027.${d.interest ? ` ${naira(d.interest)} interest in total.` : ' No interest.'}`], rows: row(d.topUp && ['Asks for', `${naira(d.more)} more`], d.guarantors && ['Guarantor', `${(d.guarantors as string[]).join(' and ')} · accepted`], ['Asked', sent]) }
+      return { what: loanName(r), line: `${loanName(r)} · ${naira(d.amount).replace(/\.00$/, '')} · ${d.months} months`, money: true, head: [`${loanName(r)}${d.purpose && r.type === 'loan' ? ` · ${String(d.purpose).toLowerCase()}` : ''}`, naira(d.amount), `${naira(d.monthly)} a month for ${d.months} months, from January 2027.${d.interest ? ` ${naira(d.interest)} interest in total.` : ' No interest.'}`], rows: row(d.topUp && ['Requests', `${naira(d.more)} more`], d.guarantors && ['Guarantor', `${(d.guarantors as string[]).join(' and ')} · accepted`], ['Requested', sent]) }
     case 'expense':
-      return { what: 'Expense claim', line: `${d.type} · ${naira(d.amount)}`, money: true, head: [`Expense · ${String(d.type).toLowerCase()}`, naira(d.amount), String(d.purpose ?? '')], rows: row(['Date', d.date], ['Receipt', `${d.receipt ?? 'SS-0041287'} · photo attached`], ['Asked', sent]) }
+      return { what: 'Expense claim', line: `${d.type} · ${naira(d.amount)}`, money: true, head: [`Expense · ${String(d.type).toLowerCase()}`, naira(d.amount), String(d.purpose ?? '')], rows: row(['Date', d.date], ['Receipt', `${d.receipt ?? 'SS-0041287'} · photo attached`], ['Requested', sent]) }
     case 'training':
-      return { what: 'Training request', line: `${r.title.replace('Training: ', '')} · ${d.when}`, head: ['Training', r.title.replace('Training: ', ''), String(d.when ?? '')], rows: row(['Why', d.why], ['Asked', sent]) }
+      return { what: 'Training request', line: `${r.title.replace('Training: ', '')} · ${d.when}`, head: ['Training', r.title.replace('Training: ', ''), String(d.when ?? '')], rows: row(['Reason', d.why], ['Requested', sent]) }
     case 'overtime':
-      return { what: 'Overtime', line: 'Overtime · 2 h 10 min on Thu 03/12', head: ['Overtime', '2 h 10 min', 'Thu 03/12/2026 · shift 08:00 – 17:00 · out 19:10'], rows: row(['Why', d.why]) }
+      return { what: 'Overtime', line: 'Overtime · 2 h 10 min on Thu 03/12', head: ['Overtime', '2 h 10 min', 'Thu 03/12/2026 · shift 08:00 – 17:00 · out 19:10'], rows: row(['Reason', d.why]) }
     case 'correction':
       return { what: 'Time correction', line: r.title.replace('Time correction · ', 'Time correction · '), head: ['Time correction', r.title.replace('Time correction · ', ''), r.sub.split(' · ')[0]], rows: row([`${His(p)} note`, d.why], ['Photo of the register', d.photo ? 'Attached' : undefined]) }
     case 'bank':
       return { what: 'Bank account change', line: 'Bank account change', head: ['New bank account', String(d.to), `Now ${d.from}`], rows: row(['Name on the account', d.name], ['Confirmed with', 'A code sent to the phone on record'], ['Sent', sent]) }
     case 'letter':
-      return { what: r.title, line: r.title, head: ['Letter', r.title, r.sub.replace(/ · with HR$/i, '')], rows: row(['For', d.purpose === 'Something else' ? d.other : d.purpose], ['Addressed to', d.addressedTo], ['Shows salary', d.salary === true ? 'Yes' : undefined], ['Asked', sent]) }
+      return { what: r.title, line: r.title, head: ['Letter', r.title, r.sub.replace(/ · with HR$/i, '')], rows: row(['For', d.purpose === 'Something else' ? d.other : d.purpose], ['Addressed to', d.addressedTo], ['Shows salary', d.salary === true ? 'Yes' : undefined], ['Requested', sent]) }
     case 'details':
-      if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...((d.changes as [string, string][] | undefined) ?? []), ['Asked', sent]) }
+      if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...((d.changes as [string, string][] | undefined) ?? []), ['Requested', sent]) }
       return { what: d.kind === 'hmo' ? 'HMO family request' : r.title, line: `${r.title} · ${r.sub.split(' · ')[0]}`, head: [r.title, d.kind === 'hmo' ? String(d.name) : r.sub.split(' · ')[0], d.kind === 'hmo' ? `${d.who} · Hygeia HMO Silver` : 'Staff record'],
-        rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Asked', sent]) }
+        rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
     case 'question':
       return { what: 'Question for HR', line: 'Question for HR', head: ['Question', `From ${fullName(p)}`, roleOf(p)], rows: row([`${His(p)} question`, d.q]) }
     case 'concern':
-      return { what: d.wrong ? 'Report of wrongdoing' : 'Grievance', line: `${d.wrong ? 'Report' : 'Grievance'} · in confidence`, head: [d.wrong ? 'Report of wrongdoing' : 'Grievance', String(d.about), 'In confidence'], rows: row(['What happened', d.what]) }
+      return { what: d.wrong ? 'Report of wrongdoing' : 'Grievance', line: `${d.wrong ? 'Report' : 'Grievance'} · in confidence`, head: [d.wrong ? 'Report of wrongdoing' : 'Grievance', String(d.about), 'In confidence'], rows: row(['Description of the incident', d.what]) }
     default:
-      if (d.kind === 'resign') return { what: 'Resignation', line: `Resignation · last day ${d.last}`, head: ['Last working day', `${d.lastDay} ${d.last}`, `Told McGeorge on ${d.date}`], rows: row(['Unused annual leave', d.leave !== undefined ? `${d.leave} days · paid in the final settlement` : undefined], [`Why ${HE.includes(p) ? 'he’s' : 'she’s'} leaving`, 'Only HR sees this']) }
+      if (d.kind === 'resign') return { what: 'Resignation', line: `Resignation · last day ${d.last}`, head: ['Last working day', `${d.lastDay} ${d.last}`, `Told McGeorge on ${d.date}`], rows: row(['Unused annual leave', d.leave !== undefined ? `${d.leave} days · paid in the final settlement` : undefined], [`Why ${HE.includes(p) ? 'he is' : 'she is'} leaving`, 'Only HR sees this']) }
       if (d.kind === 'appeal') return { what: r.title, line: r.title, head: ['Appeal', r.title.replace(/^Appeal: /, '').replace(/^./, (c) => c.toUpperCase()), `Sent ${sent}`], rows: row([`Why ${HE.includes(p) ? 'he' : 'she'} appeals`, d.why]) }
       if (r.id === 'PIP-CHECKIN') return { what: 'Improvement plan', line: 'Improvement plan · check-in', head: ['Improvement plan', 'Check-in', 'Decide whether the plan is finished'], rows: row([`${His(p)} comment`, d.text]) }
       return { what: r.title, line: r.title, head: [r.title, r.sub, ''], rows: [] }
@@ -171,7 +171,7 @@ function words(r: Req, step: Step) {
   const what = `${first}’s ${s.what.replace(/^HMO/, 'HMO').replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}`
   const ask = r.type === 'question' || r.type === 'concern'
   const yes = r.type === 'question' ? 'Send reply' : r.type === 'concern' ? 'Reply and close' : r.type === 'letter' ? 'Issue letter' : r.data?.kind === 'resign' ? 'Accept' : r.id === 'PIP-CHECKIN' ? 'Finish the plan' : r.data?.kind === 'appeal' ? (step === 'hr' ? 'Send to the MD' : 'Uphold the appeal') : 'Approve'
-  const no = r.type === 'letter' ? 'Send back' : r.id === 'PIP-CHECKIN' ? 'Extend the plan' : r.data?.kind === 'appeal' ? 'Keep the decision' : 'Don’t approve'
+  const no = r.type === 'letter' ? 'Return' : r.id === 'PIP-CHECKIN' ? 'Extend the plan' : r.data?.kind === 'appeal' ? 'Keep the decision' : 'Reject'
   return { p, first, what, s, after, ask, yes, no, noReject: ask || r.data?.kind === 'resign' || (r.data?.kind === 'appeal' && step === 'hr') }
 }
 const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)
@@ -212,16 +212,16 @@ export function hodItem(r: Req): ApItem {
   const blocks: Block[] = [
     s.money ? { t: 'moneyHead', label: s.head[0], amount: s.head[1], sub: s.head[2] } : r.type === 'leave' ? { t: 'leaveHead', kind: s.head[0], dates: s.head[1], sub: s.head[2] } : { t: 'rows', rows: [[s.head[0], [s.head[1], s.head[2]].filter(Boolean).join(' · ')]] },
     ...(s.rows.length ? [{ t: 'rows', rows: s.rows } as Block] : []),
-    ...(r.data?.kind === 'resign' ? [{ t: 'alert', tone: 'info', text: `You can’t refuse a resignation, but you can agree a different last day with ${HE.includes(p) ? 'him' : 'her'} and HR. Once you accept, ${HE.includes(p) ? 'he' : 'she'} can only withdraw it with your agreement.` } as Block] : []),
+    ...(r.data?.kind === 'resign' ? [{ t: 'alert', tone: 'info', text: `You cannot refuse a resignation, but you can agree a different last day with ${HE.includes(p) ? 'him' : 'her'} and HR. Once you accept, ${HE.includes(p) ? 'he' : 'she'} can only withdraw it with your agreement.` } as Block] : []),
     ...(after ? [{ t: 'alert', tone: 'info', text: `After you, it goes to ${after}${after.includes('HR') && chainOf(r).includes('md') ? ' and then Adebayo Okafor (MD)' : ''}.` } as Block] : []),
   ]
-  const nextLine = after ? `It goes to ${after} next.` : r.type === 'leave' ? 'HR records it, and the days go on the team calendar.' : r.type === 'training' ? 'HR books the place next.' : r.type === 'expense' ? 'It’s paid with December pay.' : r.data?.kind === 'resign' ? 'HR starts the clearance.' : `${first} has been told.`
+  const nextLine = after ? `It goes to ${after} next.` : r.type === 'leave' ? 'HR records it, and the days go on the team calendar.' : r.type === 'training' ? 'HR books the place next.' : r.type === 'expense' ? 'It is paid with December pay.' : r.data?.kind === 'resign' ? 'HR starts the clearance.' : `${first} has been notified.`
   return {
     ...base, group, role, line: s.line, topTitle: s.what, blocks, approveLabel: yes === 'Approve' ? undefined : yes,
     home: { req: `${s.what}`, reqSub: s.line, mobileTitle: `${s.what} · ${fullName(p)}`, mobileSub: s.line, waiting: 'Today', waitingShort: 'New' },
-    approve: { title: `${yes} ${yes === 'Finish the plan' ? `for ${first}` : what}`.replace(/^Finish the plan for/, 'Finish the plan for'), text: `${first} is told. ${nextLine.replace(`${first} has been told.`, '')}`.trim(), label: 'Minute', value: '', button: yes },
+    approve: { title: `${yes} ${yes === 'Finish the plan' ? `for ${first}` : what}`.replace(/^Finish the plan for/, 'Finish the plan for'), text: `${first} is notified. ${nextLine.replace(`${first} has been notified.`, '')}`.trim(), label: 'Minute', value: '', button: yes },
     reject: noReject ? undefined : { title: `${no} ${no === 'Extend the plan' ? `for ${first}` : what}`, text: `${first} will see your reason.`, label: 'Reason', value: r.rejectReason ?? '', required: true, button: no },
-    approvedToast: r.id === 'PIP-CHECKIN' ? `Plan finished. ${first} has been told.` : `${s.what} ${yes === 'Accept' ? 'accepted' : 'approved'}. ${nextLine}`,
+    approvedToast: r.id === 'PIP-CHECKIN' ? `Plan finished. ${first} has been notified.` : `${s.what} ${yes === 'Accept' ? 'accepted' : 'approved'}. ${nextLine}`,
     rejectedToast: r.id === 'PIP-CHECKIN' ? `Plan extended. ${first} can see your reason.` : `${s.what} not approved. ${fullName(p)} can see your reason.`,
   }
 }
@@ -252,14 +252,14 @@ export function hrItem(r: Req): HrItem {
   const doneWord = rec ? (r.type === 'leave' ? 'recorded' : r.type === 'training' ? 'booked' : 'clearance started') : r.type === 'letter' ? 'issued' : ask ? 'answered' : r.data?.kind === 'appeal' ? 'sent to the MD' : 'approved'
   const label = ask ? 'Your reply' : 'Minute'
   return {
-    ...base, group, line: rec ? `${s.line} · ${r.type === 'leave' ? 'record it' : r.type === 'training' ? 'book it' : 'start clearance'}` : s.line, topTitle: rec && r.type === 'leave' ? 'Leave to record' : s.what, status: rec ? (r.type === 'leave' ? 'To record' : 'To do') : 'Waiting for you', blocks,
+    ...base, group, line: rec ? `${s.line} · ${r.type === 'leave' ? 'record it' : r.type === 'training' ? 'book it' : 'start clearance'}` : s.line, topTitle: rec && r.type === 'leave' ? 'Leave to record' : s.what, status: rec ? (r.type === 'leave' ? 'To record' : 'To do') : 'Awaiting your action', blocks,
     approveLabel: act, rejectLabel: noReject || rec ? undefined : no, rejectWord: r.type === 'letter' ? 'returned' : 'rejected',
-    approve: { title: rec || ask ? `${act} · ${fullName(p)}` : `${act} · ${what}`, text: after ? `It goes to ${after}${r.data?.kind === 'appeal' ? '' : ' for the second approval'}. ${first} sees each step.` : `${first} is told.`, label, value: '', required: ask, button: after && act === 'Approve' ? 'Approve and send to MD' : act },
+    approve: { title: rec || ask ? `${act} · ${fullName(p)}` : `${act} · ${what}`, text: after ? `It goes to ${after}${r.data?.kind === 'appeal' ? '' : ' for the second approval'}. ${first} sees each step.` : `${first} is notified.`, label, value: '', required: ask, button: after && act === 'Approve' ? 'Approve and send to MD' : act },
     reject: noReject || rec ? undefined : { title: `${no} · ${what}`, text: `${first} sees your reason.`, label: 'Reason', required: true, value: r.type === 'letter' ? r.returnReason ?? '' : r.rejectReason ?? '', button: no },
-    approved: { title: after ? 'Sent to the MD' : `${s.what}: ${doneWord}`, text: after ? `Adebayo Okafor (MD) decides next. ${first} has been told.` : `${first} has been told.`, rows: [[s.head[0], [s.head[1], s.head[2]].filter(Boolean).join(' · ')]] },
-    rejected: noReject || rec ? undefined : { title: r.type === 'letter' ? 'Sent back' : `${s.what} not approved`, text: `${first} has been told and sees your reason.`, rows: [['Your reason', '']] },
-    approvedToast: after ? `Sent to ${after}. ${first} has been told.` : `${s.what} ${doneWord}. ${first} has been told.`, rejectedToast: `${first} can see your reason.`,
-    toMd: after?.includes('MD'), done: { approved: `${s.line} · ${doneWord}${after && r.data?.kind !== 'appeal' ? ' · with the MD' : ''}`, rejected: `${s.line} · ${r.type === 'letter' ? 'sent back' : 'not approved'}`, md: { approved: `${s.line} · approved · MD approved`, rejected: `${s.line} · the MD didn’t approve` } },
+    approved: { title: after ? 'Sent to the MD' : `${s.what}: ${doneWord}`, text: after ? `Adebayo Okafor (MD) decides next. ${first} has been notified.` : `${first} has been notified.`, rows: [[s.head[0], [s.head[1], s.head[2]].filter(Boolean).join(' · ')]] },
+    rejected: noReject || rec ? undefined : { title: r.type === 'letter' ? 'Returned' : `${s.what} not approved`, text: `${first} has been notified and sees your reason.`, rows: [['Your reason', '']] },
+    approvedToast: after ? `Sent to ${after}. ${first} has been notified.` : `${s.what} ${doneWord}. ${first} has been notified.`, rejectedToast: `${first} can see your reason.`,
+    toMd: after?.includes('MD'), done: { approved: `${s.line} · ${doneWord}${after && r.data?.kind !== 'appeal' ? ' · with the MD' : ''}`, rejected: `${s.line} · ${r.type === 'letter' ? 'returned' : 'not approved'}`, md: { approved: `${s.line} · approved · MD approved`, rejected: `${s.line} · the MD did not approve` } },
   }
 }
 const dec = (s: State, id: string) => s.flags['hr:dec:' + id]
@@ -291,13 +291,13 @@ export function mdItem(r: Req, at?: Step): MdItem {
   const appeal = r.data?.kind === 'appeal'
   const doneHead = ask ? 'Reply sent' : appeal ? 'Appeal upheld' : `${s.what} approved`
   return {
-    key: 'lv-' + r.id, group: s.money || r.type === 'bank' ? 'Money' : 'People', section: 'Approvals', title: `${s.what} · ${fullName(p)}`, line: s.line, since: 'New',
+    key: 'lv-' + r.id, group: s.money || r.type === 'bank' ? 'Finance' : 'People', section: 'Approvals', title: `${s.what} · ${fullName(p)}`, line: s.line, since: 'New',
     sub: step === 'manager' ? `${first} reports to you, so this comes to you first` : trailRows(r).length ? `Second approval · ${trailRows(r).map(([a]) => a.replace('Approved by ', '')).join(', then ')} approved it first` : 'This comes straight to you',
-    head: { label: s.head[0], rows: [['Who', `${fullName(p)} · ${roleOf(p)}`], [s.money ? 'Amount' : 'Request', s.head[1]], ...(s.head[2] ? [['Details', s.head[2]] as [string, string]] : [])] },
+    head: { label: s.head[0], rows: [['Name', `${fullName(p)} · ${roleOf(p)}`], [s.money ? 'Amount' : 'Request', s.head[1]], ...(s.head[2] ? [['Details', s.head[2]] as [string, string]] : [])] },
     rows: [...s.rows, ...trailRows(r)].length ? [...s.rows, ...trailRows(r)] : undefined,
     note: after ? `After you approve, it goes to ${after}.` : s.money ? 'After you approve, Ibrahim Musa (payroll) pays it.' : undefined,
-    approve: { button: yes, title: ask ? `${yes} · ${fullName(p)}` : `${yes} · ${what}`, text: `${first} is told.`, label: ask ? 'Your reply (needed)' : 'Your minute (optional)', required: ask, value: ask ? '' : 'Approved.', head: doneHead, result: `${fullName(p)} has been told.${after ? ` It goes to ${after} next.` : ''}`, rows: [[s.head[0], s.head[1]], [ask ? 'Your reply' : 'Your minute', '{text}'], ['Decided', '{at}']] },
-    reject: { button: noReject ? 'Close without action' : no, title: `${noReject ? 'Close without action' : no} · ${what}`, text: `${first} sees your reason.`, label: 'Reason (needed)', required: true, value: ask ? '' : r.rejectReason && !/second approval/.test(r.rejectReason) ? r.rejectReason : '', head: appeal ? 'Decision kept' : noReject ? 'Closed' : `${s.what} not approved`, result: `${fullName(p)} has been told.`, rows: [['Your reason', '{text}'], ['Decided', '{at}']], tone: 'error' },
+    approve: { button: yes, title: ask ? `${yes} · ${fullName(p)}` : `${yes} · ${what}`, text: `${first} is notified.`, label: ask ? 'Your reply (needed)' : 'Your minute (optional)', required: ask, value: ask ? '' : 'Approved.', head: doneHead, result: `${fullName(p)} has been notified.${after ? ` It goes to ${after} next.` : ''}`, rows: [[s.head[0], s.head[1]], [ask ? 'Your reply' : 'Your minute', '{text}'], ['Decided', '{at}']] },
+    reject: { button: noReject ? 'Close without action' : no, title: `${noReject ? 'Close without action' : no} · ${what}`, text: `${first} sees your reason.`, label: 'Reason (needed)', required: true, value: ask ? '' : r.rejectReason && !/second approval/.test(r.rejectReason) ? r.rejectReason : '', head: appeal ? 'Decision kept' : noReject ? 'Closed' : `${s.what} not approved`, result: `${fullName(p)} has been notified.`, rows: [['Your reason', '{text}'], ['Decided', '{at}']], tone: 'error' },
     at: '22/12/2026, 10:40', done: s.line,
   }
 }
@@ -309,16 +309,16 @@ export const financeItem = (r: Req) => ({ ...mdItem(r, 'finance'), said: said(r)
 
 /* ---------------- Bell notifications ---------------- */
 export interface LiveNote { id: string; icon: string; title: string; sub: string; time: string; to: string }
-const note = (r: Req, at: string, to: string): LiveNote => { const s = said(r); return { id: `live-${r.id}-${at}-${((r.data?.trail as unknown[]) ?? []).length}`, icon: 'Stamp', title: `${s.what} from ${fullName(r.persona)}`, sub: `${s.line} · waiting for you`, time: 'Just now', to } }
+const note = (r: Req, at: string, to: string): LiveNote => { const s = said(r); return { id: `live-${r.id}-${at}-${((r.data?.trail as unknown[]) ?? []).length}`, icon: 'Stamp', title: `${s.what} from ${fullName(r.persona)}`, sub: `${s.line} · awaiting your action`, time: 'Just now', to } }
 export const hodLiveNotes = (s: State, me: PersonaId) => hodLive(s, me).map((r) => note(r, 'hod', `/hod/approvals/${r.id}`))
 export function hrLiveNotes(s: State): LiveNote[] {
   const out = hrLive(s).map((r) => (r.status === 'waiting' ? note(r, 'hr', `/hr/approvals/${r.id}`) : { ...note(r, 'rec', `/hr/approvals/${r.id}`), title: `${said(r).what}: ${PEOPLE[r.persona].manager} approved ${fullName(r.persona)}’s`, sub: `${said(r).line} · ${lower(hrItem(r).approveLabel)}` }))
   // The story's own requests reach HR when the head of department approves them here.
   for (const it of HR_APPROVALS) {
     const r = it.reqId && s.requests.find((x) => x.id === it.reqId)
-    if (r && r.data?.trail && !dec(s, it.id) && (r.status === 'waiting' || r.type === 'training') && r.data.managerApproved) out.push({ id: `live-${r.id}-hr`, icon: 'Stamp', title: `${said(r).what} from ${fullName(r.persona)}`, sub: `${PEOPLE[r.persona].manager} approved it · waiting for you`, time: 'Just now', to: `/hr/approvals/${it.id}` })
+    if (r && r.data?.trail && !dec(s, it.id) && (r.status === 'waiting' || r.type === 'training') && r.data.managerApproved) out.push({ id: `live-${r.id}-hr`, icon: 'Stamp', title: `${said(r).what} from ${fullName(r.persona)}`, sub: `${PEOPLE[r.persona].manager} approved it · awaiting your action`, time: 'Just now', to: `/hr/approvals/${it.id}` })
   }
-  if ((s.flags['rec:offer:khadija'] as { stage?: string } | undefined)?.stage === 'funke') out.push({ id: 'live-offer-khadija', icon: 'Stamp', title: 'Offer memo for Khadija Umar', sub: 'Ngozi Eze approved it · waiting for you', time: 'Just now', to: '/hr/approvals/offer-khadija' })
+  if ((s.flags['rec:offer:khadija'] as { stage?: string } | undefined)?.stage === 'funke') out.push({ id: 'live-offer-khadija', icon: 'Stamp', title: 'Offer memo for Khadija Umar', sub: 'Ngozi Eze approved it · awaiting your action', time: 'Just now', to: '/hr/approvals/offer-khadija' })
   for (const r of s.requests) if (r.status === 'waiting' && drawnLetter(s, r)) out.push(note(r, 'hr', '/hr/letters/halima'))
   for (const r of s.requests) if (r.status === 'waiting' && ownPage(r)) out.push(note(r, 'hr', r.id.startsWith('CQ-') ? '/hr/relations/circular/question' : '/hr/relations/kunle/appeal'))
   return out
@@ -341,7 +341,7 @@ export function toldNotes(s: State, me: PersonaId): LiveNote[] {
       if (v('pensionExtra')) push(`pen-${p}-${v('pensionExtra')}`, 'Bank', `${n} adds ${naira(v('pensionExtra'))} a month to ${his(p)} pension`, 'From the January 2027 pay run', '/payroll/runs')
     }
     if (me === 'funke') {
-      if (v('queryReplied')) push(`query-${p}`, 'ChatText', `${n} replied to the query`, String(v('queryReplyText') ?? 'Read the reply and decide what happens next'), '/hr/relations/kunle')
+      if (v('queryReplied')) push(`query-${p}`, 'ChatText', `${n} replied to the query`, String(v('queryReplyText') ?? 'Read the reply and decide the next steps'), '/hr/relations/kunle')
       if (v('medicalUploaded')) push(`med-${p}`, 'FileText', `${n} uploaded a new medical certificate`, 'Check it and file it in the staff record', '/hr/staff')
       for (const [item, what] of Object.entries(v<Record<string, string>>('assets') ?? {})) push(`asset-${p}-${item}`, 'Warning', `${n} reported a problem with ${his(p)} ${item.toLowerCase()}`, String(what), '/hr/staff')
     }
@@ -374,7 +374,7 @@ export function sentNotes(s: State): LiveNote[] {
     const t = key && SENT_TO_HR[key]
     if (!t || !x) continue
     const id = key === 'transfer' ? transferItem(x.data?.staff) : t.hr
-    if (id && !dec(s, id)) out.push({ id: `sent-${key}-${x.at}`, icon: 'Stamp', title: t.title, sub: 'Waiting for you', time: 'Just now', to: `/hr/approvals/${id}` })
+    if (id && !dec(s, id)) out.push({ id: `sent-${key}-${x.at}`, icon: 'Stamp', title: t.title, sub: 'Awaiting your action', time: 'Just now', to: `/hr/approvals/${id}` })
   }
   return out
 }

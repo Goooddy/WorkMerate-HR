@@ -68,7 +68,7 @@ export function AishaOnboarding() {
   const onPayroll = !!o.payroll
   const addToPayroll = () => {
     set({ payroll: true })
-    h.toast({ text: 'Aisha Lawal is on payroll from May 2026. She’ll show under new staff in the May pre-run checks.', action: { label: 'View', onClick: () => h.toast('Payroll is Ibrahim Musa’s workspace. He sees Aisha under new staff in the May pre-run checks.') } })
+    h.toast({ text: 'Aisha Lawal is on payroll from May 2026. She will show under new staff in the May pre-run checks.', action: { label: 'View', onClick: () => h.toast('Payroll is Ibrahim Musa’s workspace. He sees Aisha under new staff in the May pre-run checks.') } })
   }
   const buttons = (
     <>
@@ -91,7 +91,7 @@ export function AishaOnboarding() {
         </div>
         {!mobile && <div className="row gsm">{buttons}</div>}
       </div>
-      {!onPayroll && <p className="small c2" style={{ textAlign: mobile ? 'left' : 'right' }}>Add to payroll unlocks when all 5 payroll checks pass, or you record an exception for the one that doesn’t.</p>}
+      {!onPayroll && <p className="small c2" style={{ textAlign: mobile ? 'left' : 'right' }}>Add to payroll unlocks when all 5 payroll checks pass, or you record an exception for the one that does not.</p>}
       <div className="hr-profile-grid">
         <div className="stack glg">
           <section className="card pad-xl stack gmd">
@@ -138,10 +138,10 @@ function ExceptionSheet({ onClose, onDone, initial }: { onClose: () => void; onD
   const ok = reason && details.trim() && by
   return (
     <SheetShell title="Record a tax ID exception" onClose={onClose}>
-      <p className="body c2">Aisha can go on payroll without a tax ID. PAYE (income tax) is still deducted; her tax ID is added when she gets it. This is logged under your name.</p>
+      <p className="body c2">Aisha can go on payroll without a tax ID. PAYE (income tax) is still deducted; her tax ID is added when she receives it. This is logged under your name.</p>
       <Select label="Reason" required value={reason} onChange={setReason} options={[AISHA_TAX_EX.reason, 'Tax ID is with another state’s IRS', 'Other'].map((x) => ({ value: x, label: x }))} />
       <Field label="Details" required multiline value={details} onChange={setDetails} maxLength={500} count error={tried && !details.trim() ? 'Enter the details.' : undefined} />
-      <DateField label="Follow up by" required value={by} onChange={setBy} help="We’ll remind you and Aisha on this date." />
+      <DateField label="Follow up by" required value={by} onChange={setBy} help="We will remind you and Aisha on this date." />
       <div className="stack gsm">
         <Btn block onClick={() => { setTried(true); if (ok) onDone({ reason, details: details.trim(), by }) }}>Record exception</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
@@ -187,7 +187,7 @@ export function RecordAsset() {
         <DateField label="Issued on" required value={on} onChange={setOn} />
         <Select label="Condition" value={cond} onChange={setCond} options={['New', 'Good', 'Fair'].map((x) => ({ value: x, label: x }))} />
       </div>
-      <Alert tone="info">It shows in her My assets, and it’s on her clearance list if she ever leaves.</Alert>
+      <Alert tone="info">It shows in her My assets, and it is on her clearance list if she ever leaves.</Alert>
       <Btn onClick={save}>Record asset</Btn>
     </Page>
   )
@@ -267,12 +267,12 @@ export function RecruitmentPage() {
     )
   } else {
     body = mobile ? (
-      <div className="list">{TALENT.map((t) => <div key={t[1]} className="lrow"><Avatar initials={t[0]} size="sm" /><span className="t"><span className="n">{t[1]}</span><span className="s num">{t[3]} · got to {t[4].toLowerCase()} · kept until {t[5]}</span></span><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></div>)}</div>
+      <div className="list">{TALENT.map((t) => <div key={t[1]} className="lrow"><Avatar initials={t[0]} size="sm" /><span className="t"><span className="n">{t[1]}</span><span className="s num">{t[3]} · reached {t[4].toLowerCase()} · kept until {t[5]}</span></span><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></div>)}</div>
     ) : (
       <div className="table-card">
         <table className="table">
           <colgroup><col style={{ width: '26%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
-          <thead><tr><th>Candidate</th><th>Applied for</th><th>Got to</th><th>Kept until</th><th>Consent</th></tr></thead>
+          <thead><tr><th>Candidate</th><th>Applied for</th><th>Stage reached</th><th>Kept until</th><th>Consent</th></tr></thead>
           <tbody>{TALENT.map((t) => (
             <tr key={t[1]}><td><Who initials={t[0]} name={t[1]} sub={<span className="num">{t[2]}</span>} /></td><td>{t[3]}</td><td>{t[4]}</td><td className="num">{t[5]}</td><td><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></td></tr>
           ))}</tbody>
@@ -339,7 +339,7 @@ export function PostJob() {
       </section>
       <section className="card pad-xl stack gmd">
         <h2 className="h3">What applicants send</h2>
-        <Check checked onChange={() => h.toast('A CV is always asked for.')}>CV · always asked</Check>
+        <Check checked onChange={() => h.toast('A CV is always requested.')}>CV · always requested</Check>
         <Check checked={send.certs} onChange={(v) => setSend({ ...send, certs: v })}>Certificates</Check>
         <Check checked={send.licence} onChange={(v) => setSend({ ...send, licence: v })}>Professional licence</Check>
         <Check checked={send.cover} onChange={(v) => setSend({ ...send, cover: v })}>Cover letter</Check>
@@ -363,7 +363,7 @@ export function PostJob() {
           <div className="lrow"><Who initials="NE" name="Ngozi Eze" sub="Hiring manager · sees all candidates" /></div>
           <div className="lrow"><Who initials="FA" name="Funke Adeyemi" sub="HR · you" /></div>
         </div>
-        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => h.toast('Pick someone from Staff to add them to the hiring team.')}>Add someone</Btn>
+        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => h.toast('Select a member of staff to add them to the hiring team.')}>Add a team member</Btn>
       </section>
       {!mobile && <div className="row gsm">{buttons}</div>}
     </Page>
@@ -382,12 +382,12 @@ export function MakeOffer() {
   const [prob, setProb] = useState('6 months')
   const [reply, setReply] = useState('24/04/2026')
   const [tpl, setTpl] = useState('Offer letter · Sales staff')
-  const send = () => { h.put('offer:aisha', true); h.toast('Offer sent to Adebayo Okafor as MCG/HR/2026/0174. You’ll be told when he signs.') }
+  const send = () => { h.put('offer:aisha', true); h.toast('Offer sent to Adebayo Okafor as MCG/HR/2026/0174. You will be notified when he signs.') }
   const buttons = <><Btn v="secondary" disabled={sent} onClick={() => h.toast('Draft saved.')}>Save draft</Btn><Btn disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent for approval' : 'Send for approval'}</Btn></>
   return (
-    <Page title="Offer for Aisha Lawal" back="/hr/recruitment" backLabel="Aisha Lawal" sub="Sales officer · Kano. This goes to the MD as a memo. Once approved, she gets the letter with a QR code by email and SMS."
+    <Page title="Offer for Aisha Lawal" back="/hr/recruitment" backLabel="Aisha Lawal" sub="Sales officer · Kano. This goes to the MD as a memo. Once approved, she receives the letter with a QR code by email and SMS."
       bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
-      {sent && <Alert tone="info" title="With the MD">Sent to Adebayo Okafor as MCG/HR/2026/0174. You’ll be told when he signs.</Alert>}
+      {sent && <Alert tone="info" title="With the MD">Sent to Adebayo Okafor as MCG/HR/2026/0174. You will be notified when he signs.</Alert>}
       <div className="hr-offer-grid">
         <div className="stack glg">
           <section className="card pad-xl stack gmd">
@@ -401,9 +401,9 @@ export function MakeOffer() {
             </div>
           </section>
           <section className="card pad-xl stack gmd">
-            <div className="stack g2xs"><h2 className="h3">Monthly pay</h2><p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They can’t be edited here.</p></div>
+            <div className="stack g2xs"><h2 className="h3">Monthly pay</h2><p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They cannot be edited here.</p></div>
             <Details rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">₦{pay.gross.toLocaleString('en-NG')}.00</span>, 'total']]} />
-            <Alert tone="success">Inside the Grade 4 band (₦200,000 – ₦280,000).{pay.gross === 220000 ? ' Matches what she asked for.' : ''}</Alert>
+            <Alert tone="success">Inside the Grade 4 band (₦200,000 – ₦280,000).{pay.gross === 220000 ? ' Matches what she requested.' : ''}</Alert>
             <div className="form-grid">
               <DateField label="Reply by" required value={reply} onChange={setReply} help="The link stops working after this date" />
               <Select label="Letter template" required value={tpl} onChange={setTpl} options={['Offer letter · Sales staff', 'Offer letter · General'].map((x) => ({ value: x, label: x }))} />
@@ -444,7 +444,7 @@ const AISHA_SENT_CHECKS: [string, string, boolean][] = [
   ['Passport photo', 'Passport photo.jpg · face not clear', false],
   ['Signed', 'Contract, non-disclosure agreement (NDA) and staff handbook · 26/04/2026', true],
 ]
-const PHOTO_NOTE = 'Your face isn’t clear in this photo. Please upload a new one with a plain background.'
+const PHOTO_NOTE = 'Your face is not clear in this photo. Please upload a new one with a plain background.'
 interface DetailsBack { status: 'returned' | 'accepted'; note?: string }
 
 export function AishaDetailsCheck() {
@@ -470,7 +470,7 @@ export function AishaDetailsCheck() {
       <ul className="check-list card pad-xl" role="list">
         {AISHA_SENT_CHECKS.map(([t, s, ok]) => (
           <li key={t} className={cx('check-result', ok ? 'ok' : 'warn')}>
-            {ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningCircleIcon weight="fill" aria-label="Needs a look" />}
+            {ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningCircleIcon weight="fill" aria-label="Requires review" />}
             <span className="stack g2xs grow"><span className="label">{t}</span><span className="small c2 num">{s}</span></span>
             <button className="link small" onClick={() => h.toast(`${t}: ${s}.`)}>Review</button>
           </li>
@@ -478,16 +478,16 @@ export function AishaDetailsCheck() {
       </ul>
       <Alert tone="info">Still to add by Fri 01/05/2026: guarantor forms and medical fitness certificate.</Alert>
       <div className="row gsm wrap-row">
-        <Btn onClick={() => setBack(true)}>Send one thing back</Btn>
-        <Btn v="secondary" onClick={() => { h.put('onb:aishaDetails', { status: 'accepted' } satisfies DetailsBack); h.toast('All of Aisha’s details accepted. She gets an email and a text.'); nav('/hr/onboarding/aisha') }}>Accept all</Btn>
+        <Btn onClick={() => setBack(true)}>Return one item</Btn>
+        <Btn v="secondary" onClick={() => { h.put('onb:aishaDetails', { status: 'accepted' } satisfies DetailsBack); h.toast('All of Aisha’s details accepted. She receives an email and a text.'); nav('/hr/onboarding/aisha') }}>Accept all</Btn>
       </div>
       {back && (
-        <Sheet title="Send one thing back" onClose={() => setBack(false)}
-          footer={<div className="row gsm"><Btn onClick={send}>Send back</Btn><Btn v="secondary" onClick={() => setBack(false)}>Cancel</Btn></div>}>
+        <Sheet title="Return one item" onClose={() => setBack(false)}
+          footer={<div className="row gsm"><Btn onClick={send}>Return</Btn><Btn v="secondary" onClick={() => setBack(false)}>Cancel</Btn></div>}>
           <div className="stack gmd">
-            <Details variant="stacked" rows={[['What to fix', 'Passport photo']]} />
-            <Field label="Your note (Aisha sees this)" required multiline maxLength={200} count value={note} onChange={setNote} error={tried && !note.trim() ? 'Tell Aisha what to fix.' : undefined} />
-            <p className="small c2">Everything else is accepted. Aisha gets an email and a text.</p>
+            <Details variant="stacked" rows={[['Corrections required', 'Passport photo']]} />
+            <Field label="Your note (Aisha sees this)" required multiline maxLength={200} count value={note} onChange={setNote} error={tried && !note.trim() ? 'Enter the corrections Aisha needs to make.' : undefined} />
+            <p className="small c2">Everything else is accepted. Aisha receives an email and a text.</p>
           </div>
         </Sheet>
       )}
@@ -497,9 +497,9 @@ export function AishaDetailsCheck() {
 
 function AishaDetailsSent({ note }: { note: string }) {
   return (
-    <Page title="Sent back" back="/hr/onboarding/aisha" backLabel="Onboarding" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sent back to Aisha">Everything else is accepted. Her checklist waits for the new photo.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['What to fix', 'Passport photo'], ['Your note', note], ['Sent', <span className="num">27/04/2026, 10:15</span>]]} />
+    <Page title="Returned" back="/hr/onboarding/aisha" backLabel="Onboarding" width="narrow" noHeading>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Returned to Aisha">Everything else is accepted. Her checklist waits for the new photo.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Corrections required', 'Passport photo'], ['Your note', note], ['Sent', <span className="num">27/04/2026, 10:15</span>]]} />
       <Btn block to="/hr/onboarding/aisha">Back to Aisha’s onboarding</Btn>
     </Page>
   )

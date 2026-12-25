@@ -18,7 +18,7 @@ import { leaveFor } from '../../data/leave'
 const runBtn: Record<string, [string, string]> = {
   none: ['Start a pay run', '/payroll/runs/start'], notstarted: ['Start December pay run', '/payroll/runs/start'], checking: ['Continue December pay run', '/payroll/runs/dec'],
   failed: ['Continue December pay run', '/payroll/runs/dec'], checks: ['Continue December pay run', '/payroll/runs/dec'], review: ['Open December pay run', '/payroll/runs/dec'],
-  sentback: ['Fix December pay run', '/payroll/runs/dec'], second: ['Open December pay run', '/payroll/runs/dec'], rejected: ['Fix December pay run', '/payroll/runs/dec'],
+  sentback: ['Correct December pay run', '/payroll/runs/dec'], second: ['Open December pay run', '/payroll/runs/dec'], rejected: ['Correct December pay run', '/payroll/runs/dec'],
   payout: ['Send the bank file', '/payroll/runs/dec'], complete: ['Open December pay run', '/payroll/runs/dec'],
 }
 
@@ -57,7 +57,7 @@ function IbrahimHome() {
         <>
           <div className="kpi-grid four pay-kpis">
             <Kpi label="Net pay · December (draft)" value={<span className="num">₦59,062,476.89</span>} meta={p.stage === 'complete' ? '207 staff · paid 24/12/2026' : p.left ? '207 staff · checks not finished' : '207 staff · checks passed'} icon={<MoneyIcon />} />
-            <Kpi label="Issues to fix" value={<span className="num">{p.left}</span>} meta={p.left ? 'Must be fixed before you submit' : 'Nothing left to fix'} icon={<WarningIcon />} />
+            <Kpi label="Issues to correct" value={<span className="num">{p.left}</span>} meta={p.left ? 'Must be corrected before you submit' : 'No corrections outstanding'} icon={<WarningIcon />} />
             <Kpi label="Next remittance" value={<span className="num">₦640,500.00</span>} meta="National Housing Fund (NHF) · due 25/12/2026" icon={<BankIcon />} />
             <Kpi label="Loans to pay out" value={<span className="num">{p.loanCount}</span>} meta={p.loanCount ? '₦150,000.00 · Emeka Obi' : 'Nothing to pay out'} icon={<HandCoinsIcon />} />
           </div>
@@ -70,13 +70,13 @@ function IbrahimHome() {
           <div className="pay-home-grid">
             <div className="stack glg">
               <section className="stack gsm">
-                <h2 className="label c2">Waiting on you</h2>
-                {waiting.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+                <h2 className="label c2">Awaiting your action</h2>
+                {waiting.length === 0 ? <div className="card"><p className="body c2">No items are awaiting your action.</p></div> : (
                   <div className="list card flush">
                     {waiting.slice(0, 4).map((w) => <Row key={w.key} title={w.what} sub={<span className="num">{w.homeSub ?? w.sub}</span>} end={<Badge tone="warning">{w.status}</Badge>} to={w.to} />)}
                   </div>
                 )}
-                <div><Btn v="secondary" block={mobile} to="/payroll/approvals">See all {waiting.length} in Approvals</Btn></div>
+                <div><Btn v="secondary" block={mobile} to="/payroll/approvals">View all {waiting.length} in Approvals</Btn></div>
               </section>
               {mobile && (
                 <section className="stack gsm">
@@ -92,11 +92,11 @@ function IbrahimHome() {
                   {p.state('nhf') !== 'approved' && <Row lead={<BankIcon />} leadPlain title={<span className="num">NHF for November · ₦640,500.00</span>} sub={<span className="num">Due 25/12/2026 · ready to pay</span>} end={<Badge tone="info">4 days</Badge>} to="/payroll/statutory/nhf" />}
                   <Row lead={<MoneyIcon />} leadPlain title="December pay day" sub={<span className="num">Thursday 24/12/2026 · bank file by 23/12, 15:00</span>} end={<Badge tone="info">3 days</Badge>} to="/payroll/runs/dec" />
                   <Row lead={<BankIcon />} leadPlain title={<span className="num">Pension for December · about ₦9,289,084.09</span>} sub={<span className="num">Due 06/01/2027 · after pay day</span>} end={<Badge tone="info">January</Badge>} to="/payroll/statutory" />
-                  <Row lead={<PercentIcon />} leadPlain title="Form H1 returns for 2026" sub={<span className="num">Due 31/01/2027 · Kano has 3 to fix</span>} end={<Badge>January</Badge>} to="/payroll/statutory/returns" />
+                  <Row lead={<PercentIcon />} leadPlain title="Form H1 returns for 2026" sub={<span className="num">Due 31/01/2027 · Kano has 3 to correct</span>} end={<Badge>January</Badge>} to="/payroll/statutory/returns" />
                 </div>
               </section>
               <section className="stack gsm">
-                <h2 className="label c2">For you to note</h2>
+                <h2 className="label c2">For your information</h2>
                 <div className="list card flush">
                   <Row lead={<BankIcon />} leadPlain title="Bank change approved · Halima Bello" sub={<span className="num">GTBank ••••4412 to Access Bank ••••7781 · used from December pay</span>} to="/payroll/runs/dec/register" />
                   <Row lead={<UserPlusIcon />} leadPlain title="2 new staff in December pay" sub={<span className="num">Hauwa Sani and Bello Sule joined 01/12/2026 · HR’s checks passed</span>} to="/payroll/runs/dec/register" />
@@ -122,20 +122,20 @@ function ChidiHome() {
       {loading ? <Skeleton lines={4} kpis={4} /> : (
         <>
           <div className="kpi-grid four pay-kpis">
-            <Kpi label="Waiting on you" value={<span className="num">{w.length}</span>} meta={w.length ? `Oldest from ${w.map((x) => x.since).sort()[0]?.slice(0, 5)}` : 'Nothing waiting'} icon={<TrayIcon />} />
+            <Kpi label="Awaiting your action" value={<span className="num">{w.length}</span>} meta={w.length ? `Oldest from ${w.map((x) => x.since).sort()[0]?.slice(0, 5)}` : 'No pending items'} icon={<TrayIcon />} />
             <Kpi label="December net pay" value={<span className="num">₦59,062,476.89</span>} meta={p.sent('run') ? `Submitted ${p.sent('run')!.at}` : 'Not submitted yet'} icon={<MoneyIcon />} />
             <Kpi label="Last closed period" value="October 2026" meta={<span className="num">Closed 13/11/2026 · audit pack ready</span>} icon={<LockIcon />} />
             <Kpi label="Statutory due this month" value={<span className="num">₦640,500.00</span>} meta="National Housing Fund (NHF) for November" icon={<BankIcon />} />
           </div>
           <div className="pay-home-grid">
             <section className="stack gsm">
-              <h2 className="label c2">Waiting on you</h2>
-              {w.length === 0 ? <div className="card"><p className="body c2">Nothing is waiting on you.</p></div> : (
+              <h2 className="label c2">Awaiting your action</h2>
+              {w.length === 0 ? <div className="card"><p className="body c2">No items are awaiting your action.</p></div> : (
                 <div className="list card flush">
                   {w.map((x) => <Row key={x.key} title={x.home ?? x.what} sub={<span className="num">{x.homeSub ?? x.sub}</span>} end={<Badge tone="warning">{x.status}</Badge>} to={x.to} />)}
                 </div>
               )}
-              <div><Btn v="secondary" block={mobile} to="/payroll/approvals">See all {w.length} in Approvals</Btn></div>
+              <div><Btn v="secondary" block={mobile} to="/payroll/approvals">View all {w.length} in Approvals</Btn></div>
             </section>
             <section className="stack gsm">
               <h2 className="label c2">Coming up</h2>
@@ -201,7 +201,7 @@ export function PayMySpaceHome() {
         <h1 className="h2 only-mobile">{greeting()}, {p.person.first}</h1>
         <h1 className="h1 only-desktop">{greeting()}, {p.person.first}</h1>
       </div>
-      <Alert tone="info" title="You’re in My Space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
+      <Alert tone="info" title="You are in My Space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
       {loading ? <Skeleton lines={3} kpis={2} /> : (
         <>
           <div className="kpi-grid">

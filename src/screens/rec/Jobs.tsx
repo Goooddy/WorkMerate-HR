@@ -32,8 +32,8 @@ export function RecLocked({ title }: { title: string }) {
   return (
     <Page title={title} tab top width="narrow">
       <div className="card">
-        <Empty icon={<LockIcon />} title="Recruitment is on the Growth plan" action={<Btn onClick={() => setOpen(true)}>See what Growth includes</Btn>}>
-          McGeorge is on Essentials, which doesn’t include jobs, the careers page or the pipeline. Funke Adeyemi or your admin can upgrade. Nothing is lost if you do.
+        <Empty icon={<LockIcon />} title="Recruitment is on the Growth plan" action={<Btn onClick={() => setOpen(true)}>View what Growth includes</Btn>}>
+          McGeorge is on Essentials, which does not include jobs, the careers page or the pipeline. Funke Adeyemi or your admin can upgrade. No data is lost when you upgrade.
         </Empty>
       </div>
       <Alert>Requisitions still work on Essentials: heads of department can ask to hire and the MD approves.</Alert>
@@ -43,7 +43,7 @@ export function RecLocked({ title }: { title: string }) {
           <div className="list">
             {['Jobs and your careers page', 'The pipeline for every job', 'Interviews, scorecards and offers', 'The talent pool and referrals'].map((x) => <Row key={x} title={x} chevron={false} />)}
           </div>
-          <p className="small c2">Ask Funke Adeyemi or your admin to upgrade.</p>
+          <p className="small c2">Contact Funke Adeyemi or your admin to upgrade.</p>
           <Btn block v="secondary" onClick={() => setOpen(false)}>Close</Btn>
         </Sheet>
       )}
@@ -156,14 +156,14 @@ export function PostJob() {
         <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help="Grade 4 band" error={req(low)} />
         <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
         <Field label="Places" required value={places} onChange={(v) => setPlaces(v.replace(/\D/g, ''))} inputMode="numeric" error={req(places)} />
-        <DateField label="Applications close" required value={closes} onChange={setCloses} min={new Date(2026, 11, 23)} help="At least 14 days from posting" error={tried && tooSoon ? 'Pick a date at least 14 days from today.' : undefined} />
+        <DateField label="Applications close" required value={closes} onChange={setCloses} min={new Date(2026, 11, 23)} help="At least 14 days from posting" error={tried && tooSoon ? 'Select a date at least 14 days from today.' : undefined} />
         <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
         <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
         <div className="full"><Field label="What you need" required multiline value={need} onChange={setNeed} maxLength={1000} count error={req(need)} /></div>
       </div>
       <section className="stack gsm">
         <h2 className="label c2">What applicants send</h2>
-        <Check checked onChange={() => r.toast('A CV is always asked for.')} sub="Always asked">CV</Check>
+        <Check checked onChange={() => r.toast('A CV is always requested.')} sub="Always requested">CV</Check>
         <Check checked={send.certs} onChange={(v) => setSend({ ...send, certs: v })}>Certificates</Check>
         <Check checked={send.nysc} onChange={(v) => setSend({ ...send, nysc: v })} sub="Discharge or exemption certificate">National Youth Service Corps (NYSC)</Check>
         <Check checked={send.cover} onChange={(v) => setSend({ ...send, cover: v })}>Cover letter</Check>
@@ -181,7 +181,7 @@ export function PostJob() {
           <div className="lrow"><Who initials="TA" name="Tolulope Ade" sub="HR · you" /></div>
         </div>
       </section>
-      <Alert><span className="num">Once it’s posted, the link works and Ngozi is told. Applications close on their own on {closes}.</span></Alert>
+      <Alert><span className="num">Once it is posted, the link works and Ngozi is notified. Applications close automatically on {closes}.</span></Alert>
       {!mobile && <div className="stack gsm">{buttons}</div>}
     </Page>
   )
@@ -211,7 +211,7 @@ export function JobPosted() {
   const btns = <><Btn block={mobile} onClick={() => setShare(true)}>Share the link</Btn><Btn block={mobile} v="secondary" onClick={() => nav('/rec/jobs')}>Back to Jobs</Btn></>
   return (
     <Page title="Job posted" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sales officer · Kano is live"><span className="num">Applications close on {closes}. Ngozi Eze has been told.</span></ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Sales officer · Kano is live"><span className="num">Applications close on {closes}. Ngozi Eze has been notified.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Job link', <span className="ellipsis">{JOB_LINK_029}</span>],
         ['Requisition', <span className="num">MCG/SAL/2026/029</span>],
@@ -251,8 +251,8 @@ export function JobsPage() {
   let body: ReactNode
   if (failed) {
     body = (
-      <div className="card"><Empty icon={<WarningCircleIcon />} title="We couldn’t load your jobs" action={<Btn onClick={() => { if (r.s.online) setFailed(false); else r.toast('You’re still offline. Try again when you’re back online.') }}>Try again</Btn>}>
-        Something went wrong on our side. Nothing you did was lost. Try again in a moment.
+      <div className="card"><Empty icon={<WarningCircleIcon />} title="Your jobs could not be loaded" action={<Btn onClick={() => { if (r.s.online) setFailed(false); else r.toast('You are still offline. Try again when you are back online.') }}>Try again</Btn>}>
+        A system error occurred. None of your work was lost. Please try again shortly.
       </Empty></div>
     )
   } else if (loading) {
@@ -260,7 +260,7 @@ export function JobsPage() {
   } else {
     body = (
       <>
-        {!r.s.online && <Alert tone="warning"><span className="num">You’re offline. You’re seeing jobs as they were at {jobsSeenAt ?? '08:52'}. Changes will wait until you’re back online.</span></Alert>}
+        {!r.s.online && <Alert tone="warning"><span className="num">You are offline. You are seeing jobs as they were at {jobsSeenAt ?? '08:52'}. Changes will wait until you are back online.</span></Alert>}
         <div className="kpi-grid two">
           <Kpi label="Open jobs" value={<span className="num">{2 + (r.posted029 ? 1 : 0)}</span>} icon={<BriefcaseIcon />} />
           <Kpi label="Applicants since 01/11" value={<span className="num">{47 + apps029}</span>} icon={<UserListIcon />} />
@@ -332,11 +332,11 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
   }
   return (
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="form" sub={<span className="num">{j.line} · {j.places} · {j.ref}</span>} bar={mobile ? btns : undefined}>
-      {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been told.</span></Alert>}
+      {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been notified.</span></Alert>}
       <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
       {!mobile && <div className="row gsm">{btns}</div>}
       {closing && <CloseSheet onClose={() => setClosing(false)} onDone={(why) => { r.put('closed093', { at: '09/12/2026, 11:40', why }); nav('/rec/jobs/093/closed', { replace: true }) }} />}
-      {dating && <DateSheet onClose={() => setDating(false)} onDone={(d) => { r.put('date029', d); setDating(false); setChanged(true); r.toast(`Closes on ${d} now. Ngozi has been told.`) }} />}
+      {dating && <DateSheet onClose={() => setDating(false)} onDone={(d) => { r.put('date029', d); setDating(false); setChanged(true); r.toast(`Closes on ${d} now. Ngozi has been notified.`) }} />}
     </Page>
   )
 }
@@ -346,9 +346,9 @@ function CloseSheet({ onClose, onDone }: { onClose: () => void; onDone: (why: st
   const [note, setNote] = useState('We have 3 good people screened. Closing so we can interview before the holidays.')
   return (
     <Sheet title="Close applications now?" onClose={onClose}>
-      <p className="body c2">The link stops working and the job comes off the careers page. The 9 people who applied stay in the pipeline.</p>
-      <Select label="Why" required value={why} onChange={setWhy} options={CLOSE_WHY} />
-      <Field label="Note for Bala Usman" multiline value={note} onChange={setNote} maxLength={300} count error={why === 'Something else' && !note.trim() ? 'Write the reason in the note.' : undefined} />
+      <p className="body c2">The link stops working and the job is removed from the careers page. The 9 people who applied stay in the pipeline.</p>
+      <Select label="Reason" required value={why} onChange={setWhy} options={CLOSE_WHY} />
+      <Field label="Note for Bala Usman" multiline value={note} onChange={setNote} maxLength={300} count error={why === 'Something else' && !note.trim() ? 'State the reason in the note.' : undefined} />
       <div className="stack gsm">
         <Btn block onClick={() => { if (why !== 'Something else' || note.trim()) onDone(why) }}>Close applications</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
@@ -366,7 +366,7 @@ function DateSheet({ onClose, onDone }: { onClose: () => void; onDone: (d: strin
   return (
     <Sheet title="Change the closing date" onClose={onClose}>
       <DateField label="Applications close" required value={d} onChange={setD} min={new Date(2026, 11, 10)} help={<span className="num">Was {was}</span>} />
-      <Field label="Why (Ngozi sees this)" multiline value={why} onChange={setWhy} maxLength={300} count error={tried && !why.trim() ? 'Tell Ngozi why.' : undefined} />
+      <Field label="Reason (visible to Ngozi)" multiline value={why} onChange={setWhy} maxLength={300} count error={tried && !why.trim() ? 'Notify Ngozi why.' : undefined} />
       <div className="stack gsm">
         <Btn block onClick={() => { setTried(true); if (why.trim()) onDone(d) }}>Save date</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
@@ -383,12 +383,12 @@ export function JobClosed() {
   const btns = <><Btn block={mobile} onClick={() => nav('/rec/jobs/093')}>Open the pipeline</Btn><Btn block={mobile} v="secondary" onClick={() => nav('/rec/jobs')}>Back to Jobs</Btn></>
   return (
     <Page title="Applications closed" back="/rec/jobs" backLabel="Jobs" width="narrow" noHeading bar={mobile ? btns : undefined}>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Applications closed">The store keeper job is off the careers page. Bala Usman has been told.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Applications closed">The store keeper job has been removed from the careers page. Bala Usman has been notified.</ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Job', <span className="num">Store keeper · Kano · MCG/OPS/2026/093</span>],
         ['Closed', <span className="num">{c?.at ?? '09/12/2026, 11:40'} by Tolulope Ade · was due 31/12/2026</span>],
-        ['Why', c?.why ?? 'Enough strong applicants'],
-        ['In the pipeline', '9 people · nobody was removed'],
+        ['Reason', c?.why ?? 'Enough strong applicants'],
+        ['In the pipeline', '9 people · no one was removed'],
       ]} />
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>

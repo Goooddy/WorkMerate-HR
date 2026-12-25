@@ -27,7 +27,7 @@ export function MeRentRelief() {
       <h2 className="h4">2027</h2>
       <Details variant="stacked-boxed" rows={[
         ['Status', <span className="num">Applied · checked by payroll on 08/12/2026</span>],
-        ['Yearly rent', <span className="num">{naira(Number(d.rent), 0)}</span>],
+        ['Annual rent', <span className="num">{naira(Number(d.rent), 0)}</span>],
         ['Relief', <span className="num">{naira(Number(d.relief), 0)} a year · about ₦2,700 less tax a month</span>],
         ['Proof', String(d.proof)],
       ]} />
@@ -73,8 +73,8 @@ export function TaxIds() {
         ['Tax office', i.office], ['Tax ID (TIN)', <Secret v={i.tin} label="tax ID" />], ['NIN', <Secret v={i.nin} label="NIN" />],
         ['Bank Verification Number (BVN)', <Secret v={i.bvn} label="BVN" />],
       ]} />
-      <Alert tone="info">To fix any of these, ask HR. They check them against NIMC and your bank. Every “Show” is recorded.</Alert>
-      <Btn block v="secondary" to="/me/ask">Ask HR</Btn>
+      <Alert tone="info">To correct any of these details, contact HR. They check them against NIMC and your bank. Every “Show” is recorded.</Alert>
+      <Btn block v="secondary" to="/me/ask">Contact HR</Btn>
     </Page>
   )
 }
@@ -112,8 +112,8 @@ export function JobPage() {
         ['Grade', j.grade], ['Started', <span className="num">{j.started}</span>], ['Staff ID', <span className="num">{person.staffId}</span>], ['Contract', c ? termsText(c) : j.contract],
       ]} />
       {c && <div className="list card flush"><ContractRow c={c} /></div>}
-      <Alert tone="info">Only HR can change your job details. If something is wrong, ask HR.</Alert>
-      <Btn block v="secondary" to="/me/ask">Ask HR</Btn>
+      <Alert tone="info">Only HR can change your job details. If anything is incorrect, contact HR.</Alert>
+      <Btn block v="secondary" to="/me/ask">Contact HR</Btn>
     </Page>
   )
 }
@@ -157,7 +157,7 @@ function useMemos(): MemoItem[] {
   if (s.persona === 'zainab') {
     // Her own memo to the MD: where it is, and the signed copy once it's done.
     const mine = m087.step === 'zainab'
-    items.push({ title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · you sent this', mobileSub: `${mine ? 'Sent back to you' : STEP_WORD[m087.step][0]} · your memo`, from: 'You', role: 'To Adebayo Okafor (MD)', initials: 'ZI', date: '03/12/2026', status: mine ? 'Sent back to you' : STEP_WORD[m087.step][0], tone: STEP_WORD[m087.step][1], to: '/memos/087', act: mine, icon: <FileTextIcon />, box: 'inbox' })
+    items.push({ title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · you sent this', mobileSub: `${mine ? 'Returned to you' : STEP_WORD[m087.step][0]} · your memo`, from: 'You', role: 'To Adebayo Okafor (MD)', initials: 'ZI', date: '03/12/2026', status: mine ? 'Returned to you' : STEP_WORD[m087.step][0], tone: STEP_WORD[m087.step][1], to: '/memos/087', act: mine, icon: <FileTextIcon />, box: 'inbox' })
   }
   // Employees only read and respond to memos; her replies sit inside each memo and her questions in Requests.
   return items.filter(Boolean) as MemoItem[]
@@ -188,8 +188,8 @@ export function MemosPage() {
     ]} />
   )
   const empty = tab === 'act' && !q.trim() && from === 'any' && date === 'any'
-    ? <Empty icon={<CheckCircleIcon />} title="You’re all caught up">Nothing to confirm or reply to. Everything you’ve received is under All.</Empty>
-    : <Empty icon={<FileTextIcon />} title="No memos match">Try another word or clear the filters.</Empty>
+    ? <Empty icon={<CheckCircleIcon />} title="No outstanding items">Nothing to confirm or reply to. All memos you have received are under All.</Empty>
+    : <Empty icon={<FileTextIcon />} title="No memos match">Try another search term or clear the filters.</Empty>
   const filters = (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search memos" aria-label="Search memos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -285,12 +285,12 @@ export function UploadMedical() {
   const up = () => {
     if (!file) { setErr(true); return }
     setPflag('medicalUploaded', '05/12')
-    toast('Uploaded. HR will check it and tell you.')
+    toast('Uploaded. HR will check it and notify you.')
     nav('/me/documents', { replace: true })
   }
   return (
     <Page title="New medical certificate" back="/me/documents" backLabel="Documents" width="narrow" bar={<Btn block onClick={up} disabled={!file}>Upload</Btn>}>
-      <Details variant="stacked-boxed" rows={[['What we need', 'A medical fitness report from a registered hospital, dated in the last 3 months'], ['Why', 'Your current one expires on 31/03/2027']]} />
+      <Details variant="stacked-boxed" rows={[['What we need', 'A medical fitness report from a registered hospital, dated in the last 3 months'], ['Reason', 'Your current one expires on 31/03/2027']]} />
       <Upload label="Medical certificate" required file={file} onFile={(f) => { setFile(f); setErr(false) }} hint="PDF, JPG or PNG · up to 5 MB" />
       {err && <span className="small ce">Choose a file to upload.</span>}
       <Alert tone="info">Take a clear photo or upload a PDF, up to 10 MB. Only the HR staff McGeorge names can see medical documents.</Alert>

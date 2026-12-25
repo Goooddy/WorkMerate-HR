@@ -22,15 +22,15 @@ export function PrivacyNotice() {
       <h1 className="body c2" style={{ fontWeight: 400 }}>How McGeorge uses your information</h1>
       <Details variant="stacked" className="card" rows={[
         ['What we keep', 'Your HR record, pay, bank details and IDs, leave and clock-in times'],
-        ['Why', 'To pay you, meet tax and pension law, and run HR'],
+        ['Reason', 'To pay you, meet tax and pension law, and run HR'],
         ['Who can see it', 'You, HR and payroll; your manager sees your team work. Never sold.'],
         ['How long', '6 years after you leave, as the law requires'],
         ['Your rights', 'See, correct or ask about your data under the Nigeria Data Protection Act 2023'],
       ]} />
-      <Alert tone="info">You can see what you’ve agreed to, and change it, any time in Me › Privacy and consent.</Alert>
+      <Alert tone="info">You can see what you have agreed to, and change it, at any time in Me › Privacy and consent.</Alert>
       <div className="stack gxs">
         <Check checked={ok} onChange={(v) => { setOk(v); setErr(false) }}>I understand how McGeorge Consulting Ltd uses my personal information, and I agree to it being used to run my employment, as set out above.</Check>
-        {err && <span className="small ce">Tick the box to agree before you carry on.</span>}
+        {err && <span className="small ce">Select the box to agree before you continue.</span>}
       </div>
       <Btn block disabled={!ok} onClick={() => {
           if (!ok) { setErr(true); return }
@@ -45,10 +45,10 @@ export function PrivacyNotice() {
 }
 
 const NO_ACCESS: Record<PortalRole, string> = {
-  coop: 'The cooperative officer sees what payroll takes for the society, not anyone’s pay. Ask Ibrahim Musa (payroll) if you need something.',
-  compliance: 'You see what was remitted and the receipts, not anyone’s pay. Ask Ibrahim Musa (payroll) if you need a figure.',
-  auditor: 'Your access is read only: payroll, accounting, compliance and staff records for January – December 2026. Ask Chidi Nwosu if PKF needs more.',
-  platform: 'Client data is closed to you unless the client lets you in. Ask for support access on the ticket.',
+  coop: 'The cooperative officer sees what payroll takes for the society, not anyone’s pay. Contact Ibrahim Musa (payroll) if you need something.',
+  compliance: 'You see what was remitted and the receipts, not anyone’s pay. Contact Ibrahim Musa (payroll) if you need a figure.',
+  auditor: 'Your access is read only: payroll, accounting, compliance and staff records for January – December 2026. Contact Chidi Nwosu if PKF needs more.',
+  platform: 'Client data is closed to you unless the client grants you access. Request support access on the ticket.',
 }
 
 /** S8 · 09 No permission */
@@ -64,8 +64,8 @@ export function NoAccess() {
     <Page title="No access" back={home} backLabel="Home" width="narrow" noHeading>
       <div className="hero" style={{ paddingTop: 24 }}>
         <span className="ring error"><XCircleIcon /></span>
-        <h1 className="h2">You can’t open this page</h1>
-        <p className="body c2">{portal ? NO_ACCESS[portal.id] : md ? 'Medical details are for HR only, even for super admins. If you need something from it, ask Funke Adeyemi (HR manager).' : pay ? 'This page is for HR. If you need something from it, ask Funke Adeyemi (HR manager).' : hr ? 'This page is for payroll and finance. If you need something from it, ask Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, ask HR.'}</p>
+        <h1 className="h2">You cannot open this page</h1>
+        <p className="body c2">{portal ? NO_ACCESS[portal.id] : md ? 'Medical details are for HR only, even for super admins. If you need something from it, contact Funke Adeyemi (HR manager).' : pay ? 'This page is for HR. If you need something from it, contact Funke Adeyemi (HR manager).' : hr ? 'This page is for payroll and finance. If you need something from it, contact Ibrahim Musa (payroll officer).' : 'This page is for HR and payroll. If you need something from it, contact HR.'}</p>
       </div>
       <div className="stack gsm">
         <Btn block to={home}>Back to Home</Btn>
@@ -102,8 +102,8 @@ export function InactivityGuard() {
   }, [s.signedIn, signOut, nav])
   if (!warn || !s.signedIn) return null
   return (
-    <Sheet title="Are you still there?" onClose={() => setWarn(false)}>
-      <p className="body c2">For your security, we’ll sign you out in <span className="num">0:{String(left).padStart(2, '0')}</span> because there’s been no activity for 14 minutes.</p>
+    <Sheet title="Your session is about to end" onClose={() => setWarn(false)}>
+      <p className="body c2">For your security, we will sign you out in <span className="num">0:{String(left).padStart(2, '0')}</span> because there has been no activity for 14 minutes.</p>
       <div className="stack gsm">
         <Btn block onClick={() => setWarn(false)}>Stay signed in</Btn>
         <Btn block v="secondary" onClick={() => { setWarn(false); signOut(); nav('/sign-in') }}>Sign out now</Btn>
@@ -115,7 +115,7 @@ export function InactivityGuard() {
 export function ComingSoon({ title }: { title: string }) {
   return (
     <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">This part of the employee portal hasn’t been built in the prototype.</Alert>
+      <Alert tone="info" title="Not available in this prototype yet">This part of the employee portal has not been built in the prototype.</Alert>
       <Btn to="/">Back to Home</Btn>
     </Page>
   )

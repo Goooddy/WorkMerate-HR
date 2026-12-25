@@ -57,7 +57,7 @@ function ActingCard() {
   if (h.s.plan !== 'full') return null // H8 · 15: no acting officer on the Growth plan
   return (
     <div className="stack gsm">
-      <Alert tone="info" title="Going on leave?">Hand your approvals to an acting officer so nothing waits for you.</Alert>
+      <Alert tone="info" title="Delegate approvals during leave">Hand your approvals to an acting officer so nothing waits for you.</Alert>
       <Btn block v="secondary" icon={<UserSwitchIcon />} onClick={() => nav('/hr/delegate')}>Choose an acting officer</Btn>
     </div>
   )
@@ -81,7 +81,7 @@ function ApList({ list, selected, bulk, picked, onPick, onBulk }: {
               {canBulk && !bulk && s.online && <button className="link" onClick={onBulk}>Record several</button>}
               {canBulk && bulk && <button className="link" onClick={() => onBulk()}>Cancel</button>}
             </div>
-            {bulk && g === 'Leave' && <p className="small c2">Tick the leave your heads of department have already approved to record it together. Payroll is told about Aisha’s maternity leave.</p>}
+            {bulk && g === 'Leave' && <p className="small c2">Select the leave your heads of department have already approved to record it together. Payroll is notified about Aisha’s maternity leave.</p>}
             <div className="list card flush ap-list">
               {items.map((it) => {
                 if (bulk && g === 'Leave') {
@@ -118,8 +118,8 @@ export function useDoneRows() {
     const d = h.decided[x.id]
     const m = h.mdOf(x.id)
     const line = m === 'approved' || m === 'rejected' ? x.done.md?.[m] ?? x.done.approved : d.status === 'approved' ? x.done.approved : x.done.rejected ?? x.done.approved
-    const status = m === 'rejected' || d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Sent back' : m === 'waiting' ? 'With the MD' : x.group === 'Leave' ? 'Recorded' : x.group === 'Training' ? 'Booked' : 'Approved'
-    const tone = status === 'Not approved' ? 'error' : status === 'Sent back' ? 'warning' : status === 'With the MD' ? '' : 'success'
+    const status = m === 'rejected' || d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Returned' : m === 'waiting' ? 'With the MD' : x.group === 'Leave' ? 'Recorded' : x.group === 'Training' ? 'Booked' : 'Approved'
+    const tone = status === 'Not approved' ? 'error' : status === 'Returned' ? 'warning' : status === 'With the MD' ? '' : 'success'
     return { id: x.id, group: x.group as string, who: x.who, initials: x.initials, line, date: d.at.slice(0, 5), status, tone }
   })
   return [...HR_DONE_BASE.map((x) => ({ ...x, id: '' })), ...mine]
@@ -128,7 +128,7 @@ export function useDoneRows() {
 function DoneList() {
   const nav = useNavigate()
   const all = useDoneRows()
-  const order = ['For you to note', ...HR_GROUPS]
+  const order = ['For your information', ...HR_GROUPS]
   const groups = order.map((g) => [g, all.filter((x) => x.group === g)] as const).filter(([, l]) => l.length)
   return (
     <div className="stack glg">
@@ -209,7 +209,7 @@ function useDecide(it: HrItem | undefined) {
 function withOffer(b: HrBlock, t?: OfferTerms): HrBlock {
   if (!t) return b
   if (b.t === 'section') return { ...b, rows: liveOfferRows(b.rows, t) }
-  if (b.t === 'checks') return { ...b, items: b.items.map((x) => (x.sub === 'Matches what she asked for' ? { ...x, sub: askedFor(t.grade) } : x)) }
+  if (b.t === 'checks') return { ...b, items: b.items.map((x) => (x.sub === 'Matches what she requested' ? { ...x, sub: askedFor(t.grade) } : x)) }
   return b
 }
 function DetailBody({ it }: { it: HrItem }) {
@@ -254,7 +254,7 @@ export function HrApprovalPage() {
   return (
     <Page title={it.topTitle} back={back} backLabel={fromHome ? 'Dashboard' : 'Approvals'} width="form" noHeading={mobile}
       bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
-      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can approve and reject again when you’re back online.</Alert>}
+      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You are offline. You can approve and reject again when you are back online.</Alert>}
       {q.get('from') === 'email' && <Alert tone="info">Opened from your email. Add a minute if you like, then approve.</Alert>}
       <DetailBody it={it} />
       {extra}
@@ -275,8 +275,8 @@ export function HrApprovalDone() {
   const m = h.mdOf(it.id)
   let rows = r.rows
   if (it.id === 'trn-halima' && d.data?.start) rows = rows.map(([k, v]) => (k === 'Starts' ? [k, v.replace('01/02/2027', String(d.data!.start))] : [k, v]))
-  if (it.rejected && d.status !== 'approved' && d.text) rows = rows.map(([k, v]) => (/reason|fix/i.test(k) ? [k, d.text!] : [k, v]))
-  if (it.rejected && d.status !== 'approved' && !rows.some(([k]) => /reason|fix/i.test(k)) && d.text) rows = [['What to fix', d.text], ...rows]
+  if (it.rejected && d.status !== 'approved' && d.text) rows = rows.map(([k, v]) => (/reason|correct/i.test(k) ? [k, d.text!] : [k, v]))
+  if (it.rejected && d.status !== 'approved' && !rows.some(([k]) => /reason|correct/i.test(k)) && d.text) rows = [['Corrections required', d.text], ...rows]
   // The memo can come round again, so its result shows when it was signed this time.
   if (it.id === 'memo-087') rows = rows.map(([k, v]) => (k === 'Signed' ? [k, d.at] : [k, v]))
   const tone = d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning'
@@ -286,7 +286,7 @@ export function HrApprovalDone() {
       <ResultHead tone={tone} icon={icon} title={r.title}><span className="num">{r.text}</span></ResultHead>
       {rows.length > 0 && <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />}
       {m === 'approved' && <Alert tone="success" title="The MD approved it">Adebayo Okafor gave the second approval.</Alert>}
-      {m === 'rejected' && <Alert tone="error" title="The MD didn’t approve it">Adebayo Okafor turned down the second approval. {it.who.split(' ')[0]} has been told.</Alert>}
+      {m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. {it.who.split(' ')[0]} has been notified.</Alert>}
       <div className="stack gsm">
         {it.id === 'tf-fatima' && m === 'approved' && <Btn block to="/hr/letters/transfer-fatima">Issue the transfer letter</Btn>}
         <Btn block v={it.id === 'tf-fatima' && m === 'approved' ? 'secondary' : 'primary'} to="/hr/approvals">Back to approvals</Btn>
@@ -315,7 +315,7 @@ export function HrApprovalsPage({ selected, fromEmail }: { selected?: string; fr
   const pickedItems = list.filter((x) => picked.includes(x.id))
   const tabs = (
     <Tabs value={tab} onChange={(v) => { setTab(v); setBulk(false) }} tabs={[
-      { value: 'wait', label: <span className="row gsm">Waiting on you{list.length > 0 && <span className="count-pill num">{list.length}</span>}</span> },
+      { value: 'wait', label: <span className="row gsm">Awaiting your action{list.length > 0 && <span className="count-pill num">{list.length}</span>}</span> },
       { value: 'done', label: 'Done' },
     ]} />
   )
@@ -327,24 +327,24 @@ export function HrApprovalsPage({ selected, fromEmail }: { selected?: string; fr
     </>
   )
   const bulkDialog = confirm && (
-    <DecideDialog d={{ title: `Record ${n} leave request${n === 1 ? '' : 's'}`, text: `${pickedItems.map((x) => x.bulk).join(' and ')}. ${n > 1 ? 'They, their heads of department and payroll are told.' : 'They, their head of department and payroll are told.'}`, label: n > 1 ? 'Minute for both' : 'Minute', value: 'Recorded together.', button: `Record ${n}` }}
+    <DecideDialog d={{ title: `Record ${n} leave request${n === 1 ? '' : 's'}`, text: `${pickedItems.map((x) => x.bulk).join(' and ')}. ${n > 1 ? 'They, their heads of department and payroll are notified.' : 'They, their head of department and payroll are notified.'}`, label: n > 1 ? 'Minute for both' : 'Minute', value: 'Recorded together.', button: `Record ${n}` }}
       onClose={() => setConfirm(false)}
       onDone={(t) => {
         pickedItems.forEach((x) => h.decide(x, 'approved', t))
         setConfirm(false); setBulk(false); setPicked([])
-        h.toast(`${n} leave request${n === 1 ? '' : 's'} recorded. Payroll has been told.`)
+        h.toast(`${n} leave request${n === 1 ? '' : 's'} recorded. Payroll has been notified.`)
       }} />
   )
 
   let body: ReactNode
   if (loading) body = <Skeleton lines={6} />
-  else if (failed) body = <div className="card"><Empty icon={<WarningCircleIcon />} title="Approvals didn’t load" action={<Btn v="secondary" onClick={() => nav('/hr/approvals', { replace: true })}>Try again</Btn>}>Check your connection and try again. Nothing you approved earlier is lost.</Empty></div>
+  else if (failed) body = <div className="card"><Empty icon={<WarningCircleIcon />} title="Approvals could not be loaded" action={<Btn v="secondary" onClick={() => nav('/hr/approvals', { replace: true })}>Try again</Btn>}>Check your connection and try again. Your earlier approvals are saved.</Empty></div>
   else if (tab === 'done') body = <DoneList />
-  else if (list.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="Nothing waiting for you">Requests that heads of department have approved show here, grouped by type. We’ll send you a message when something arrives.</Empty></div>
+  else if (list.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="No items awaiting your action">Requests that heads of department have approved show here, grouped by type. We will send you a message when something arrives.</Empty></div>
   else body = <ApList list={list} selected={sel?.id} bulk={bulk} picked={picked} onPick={(id, on) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id))} onBulk={() => { setBulk(!bulk); if (bulk) setPicked([]) }} />
 
   const offline = !h.s.online && (
-    <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. This is what was waiting at 08:40. You can approve and reject again when you’re back online.</span></div>
+    <div className="banner" role="status"><WifiSlashIcon /><span>You are offline. This is what was waiting at 08:40. You can approve and reject again when you are back online.</span></div>
   )
 
   if (mobile) {
@@ -359,7 +359,7 @@ export function HrApprovalsPage({ selected, fromEmail }: { selected?: string; fr
     )
   }
   return (
-    <Page title="Approvals" sub={tab === 'done' ? 'What you’ve dealt with in the last 30 days, and things recorded for you to note.' : 'Everything waiting for you, grouped by type, oldest first. Open one to see it here.'}>
+    <Page title="Approvals" sub={tab === 'done' ? 'Items completed in the last 30 days, and items recorded for your information.' : 'All items awaiting your action, grouped by type, oldest first. Open one to see it here.'}>
       {offline}
       <div className="ap-grid">
         <div className="stack glg">
@@ -371,7 +371,7 @@ export function HrApprovalsPage({ selected, fromEmail }: { selected?: string; fr
           {bulk ? (
             <div className="card pad-xl stack gmd">
               <span className="label num">{n ? `${n} selected: ${pickedItems.map((x) => x.bulk).join(' and ')}` : 'None selected'}</span>
-              <p className="small c2">They, their heads of department and payroll are told.</p>
+              <p className="small c2">They, their heads of department and payroll are notified.</p>
               <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{bulkBtns}</div>
             </div>
           ) : sel ? (
@@ -380,7 +380,7 @@ export function HrApprovalsPage({ selected, fromEmail }: { selected?: string; fr
               <DetailPane it={sel} />
             </>
           ) : !loading ? (
-            <div className="card ap-empty"><p className="body c2">{tab === 'done' ? 'Pick anything you’ve dealt with to see what you decided and what happened next.' : 'Pick a request on the left to see it here.'}</p></div>
+            <div className="card ap-empty"><p className="body c2">{tab === 'done' ? 'Select any completed item to see what you decided and what happened next.' : 'Select a request on the left to see it here.'}</p></div>
           ) : null}
         </div>
       </div>
@@ -398,14 +398,14 @@ export function HrApprovalEmail() {
         <div className="card stack glg">
           <div className="stack g2xs small c2">
             <span>From: WorkMerate HR &lt;no-reply@workmerate.com&gt;</span>
-            <span>Subject: Waiting for you: Halima Bello’s staff loan (₦600,000.00)</span>
+            <span>Subject: Awaiting your action: Halima Bello’s staff loan (₦600,000.00)</span>
           </div>
           <hr className="divider" />
           <p className="body">Dear Funke,</p>
-          <p className="body num">Halima Bello asked for a ₦600,000.00 staff loan for rent, over 12 months (₦50,000 a month from January 2027). Bala Usman approved it on 04/12/2026. It passes the 30% and one-third checks.</p>
-          <p className="body">Open it to approve or reject. You’ll be asked to sign in first if you’re not already.</p>
+          <p className="body num">Halima Bello requested a ₦600,000.00 staff loan for rent, over 12 months (₦50,000 a month from January 2027). Bala Usman approved it on 04/12/2026. It passes the 30% and one-third checks.</p>
+          <p className="body">Open it to approve or reject. You will be asked to sign in first if you are not already.</p>
           <Btn block to="/hr/approvals/ln-halima?from=email">Open the request</Btn>
-          <p className="small c2">The button opens the request in WorkMerate HR, where you confirm. You’ll be asked to sign in if you aren’t already. To reject it or add a minute, use the same page.</p>
+          <p className="small c2">The button opens the request in WorkMerate HR, where you confirm. You will be asked to sign in if you are not already. To reject it or add a minute, use the same page.</p>
         </div>
         <TextLink to="/hr/approvals">← Back to Approvals (prototype)</TextLink>
       </div>
@@ -444,14 +444,14 @@ function HrMemoPage({ fromHome }: { fromHome: boolean }) {
   return (
     <Page title="Internal Memo" dTitle={HR_MEMO_087.title} noHeading back={fromHome ? '/hr' : '/hr/approvals'} backLabel={fromHome ? 'Dashboard' : 'Approvals'} bare
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
-      {offline && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can act on this memo again when you’re back online.</Alert>}
+      {offline && <Alert tone="info" icon={<WifiSlashIcon />}>You are offline. You can act on this memo again when you are back online.</Alert>}
       <div className="memo-grid">
-        <MemoDoc log={m.log} badge={<Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>} />
+        <MemoDoc log={m.log} badge={<Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Awaiting your action</Badge>} />
         <MemoSide log={m.log} />
       </div>
       {!mobile && (
         <div className="memo-bar">
-          <div className="stack g2xs grow"><span className="label">Your decision is needed</span><span className="small c2">Approve and sign, or return it to Zainab to fix. It goes to the MD after you.</span></div>
+          <div className="stack g2xs grow"><span className="label">Your decision is needed</span><span className="small c2">Approve and sign, or return it to Zainab to correct. It goes to the MD after you.</span></div>
           {btns}
         </div>
       )}

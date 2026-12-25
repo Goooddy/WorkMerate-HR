@@ -34,7 +34,7 @@ export function PayStructures() {
   return (
     <Page title="Salary structures" tab section="Payroll" sub="Pay for each grade and step. Changes start on a date you choose and need the Managing Director’s (MD’s) second approval." actions={!mobile ? actions : undefined}>
       {mobile && actions}
-      {st === 'rejected' && d && <Alert tone="error" title="Adebayo Okafor (Managing Director) didn’t approve the Grade 5 change"><span className="num">“{d.text}” · {d.at}</span><br />The draft is kept. Send it again after the budget is signed.</Alert>}
+      {st === 'rejected' && d && <Alert tone="error" title="Adebayo Okafor (Managing Director) did not approve the Grade 5 change"><span className="num">“{d.text}” · {d.at}</span><br />The draft is kept. Resubmit it after the budget is signed.</Alert>}
       {st === 'approved' && <Alert tone="success" title="Grade 5 change approved">Grade 5 pays 8% more from 01/04/2027 (registry number MCG/FIN/2026/482). Staff see their new pay on their April 2027 payslip.</Alert>}
       <Alert tone="info">PAYE uses the Nigeria Tax Act 2025 rules from 01/01/2026. Earlier months keep the old rules, so correcting a 2025 payslip still uses the Personal Income Tax Act (PITA).</Alert>
       {loading ? <Skeleton kind="table" lines={6} /> : (
@@ -65,7 +65,7 @@ export function Grade5() {
   if (st === 'md') return <Navigate to="/payroll/structures/grade5/sent" replace />
   if (st === 'approved') return <Navigate to="/payroll/structures" replace />
   const send = () => { p.send('grade', '28/12/2026, 11:30', { from }); nav('/payroll/structures/grade5/sent', { replace: true }) }
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => { p.put('grade5:draft', true); p.toast('Draft saved. Nothing changes until it’s approved.') }}>Save draft</Btn><Btn block={mobile} onClick={send}>{st === 'rejected' ? 'Send again' : 'Send for second approval'}</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => { p.put('grade5:draft', true); p.toast('Draft saved. Nothing changes until it is approved.') }}>Save draft</Btn><Btn block={mobile} onClick={send}>{st === 'rejected' ? 'Resend' : 'Send for second approval'}</Btn></>
   return (
     <Page title="Grade 5 · Senior officers" back="/payroll/structures" backLabel="Salary structures" sub="Draft · new version from 01/04/2027 · the current version stays until then" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <TwoCol main={
@@ -74,13 +74,13 @@ export function Grade5() {
             rows={G5.map((r) => ({ key: r[0], title: r[0], sub: `Basic ${r[1]} · gross ${r[2]} (was ${r[3]})`, cells: [r[0], r[1], <span>{r[2]} <span className="small c2">(was {r[3]})</span></span>] }))} />
           <div className="form-grid">
             <DateField label="Effective from" required value={from} onChange={setFrom} help="A past date would pay arrears in the next run" />
-            <Select label="Pension is worked out on" required value={base} onChange={setBase} options={[{ value: 'bht', label: 'Basic + housing + transport' }, { value: 'b', label: 'Basic only' }]} />
+            <Select label="Pension is calculated on" required value={base} onChange={setBase} options={[{ value: 'bht', label: 'Basic + housing + transport' }, { value: 'b', label: 'Basic only' }]} />
           </div>
         </>
       } aside={
         <>
           <Section title="What it costs"><Details variant="stacked-boxed" rows={G5_COST.map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
-          <p className="small c2">No 13th month at McGeorge: leave allowance is paid with each person’s annual leave. Staff are told their new pay with their April 2027 payslip.</p>
+          <p className="small c2">No 13th month at McGeorge: leave allowance is paid with each person’s annual leave. Staff are notified of their new pay with their April 2027 payslip.</p>
           {!mobile && <div className="stack gsm">{btns}</div>}
         </>
       } />
@@ -113,7 +113,7 @@ export function MdGrade() {
 export function MdGradeReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Don’t approve the grade change" back="/md/approvals/md-grade" backLabel="Grade change · Grade 5" label="Why don’t you approve it?" required
+  return <DecisionPage title="Reject the grade change" back="/md/approvals/md-grade" backLabel="Grade change · Grade 5" label="Reason for rejection" required
     text="Ibrahim Musa sees your reason. Grade 5 pay stays the same." value={DECIDE_TEXT.grade.md![1]} button="Reject" danger
     onDone={(t) => { p.decide('grade', 'md', 'rejected', t); nav('/md/approvals/md-grade/done', { replace: true }) }} />
 }
@@ -121,7 +121,7 @@ export function MdGradeDone() {
   const p = usePay()
   const d = p.dec('grade', 'md')
   if (!d) return <Navigate to="/md/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Approved" head="Grade change approved" text="Grade 5 pays 8% more from 01/04/2027. Ibrahim Musa and HR have been told."
+  if (d.status === 'approved') return <ResultPage title="Approved" head="Grade change approved" text="Grade 5 pays 8% more from 01/04/2027. Ibrahim Musa and HR have been notified."
     rows={[['Registry number', 'MCG/FIN/2026/482'], ['Signed', d.at]]} back="/md/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not approved" tone="error" head="Grade change not approved" text="Grade 5 pay stays the same. Ibrahim Musa has your reason."
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
@@ -147,7 +147,7 @@ export function AddGrade() {
   const btns = <><Btn v="secondary" block={mobile} to="/payroll/structures">Cancel</Btn><Btn block={mobile} onClick={go}>Send for second approval</Btn></>
   const req = (v: number) => (tried && !v ? 'Enter an amount.' : undefined)
   return (
-    <Page title="Add a grade" back="/payroll/structures" backLabel="Salary structures" sub="Set the pay for each step. Nobody can be put on it until the Managing Director approves." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title="Add a grade" back="/payroll/structures" backLabel="Salary structures" sub="Set the pay for each step. No one can be put on it until the Managing Director approves." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <TwoCol main={
         <div className="card stack gmd">
           <div className="form-grid">
@@ -161,7 +161,7 @@ export function AddGrade() {
         </div>
       } aside={
         <>
-          <Section title="Step 1 works out as"><Details variant="stacked-boxed" rows={[['Monthly gross', ngn(b + h + t + o)], ['Pension base', ngn(b + h + t)], ['NHF base', ngn(b)], ['Leave allowance', `${ngn(b * 1.2)} with annual leave`]].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
+          <Section title="Step 1 total"><Details variant="stacked-boxed" rows={[['Monthly gross', ngn(b + h + t + o)], ['Pension base', ngn(b + h + t)], ['NHF base', ngn(b)], ['Leave allowance', `${ngn(b * 1.2)} with annual leave`]].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
           {!mobile && <div className="stack gsm">{btns}</div>}
         </>
       } />
@@ -194,8 +194,8 @@ export function PayReports() {
     ['Payroll register', 'Every employee’s pay, month by month'],
     ['Payroll cost by department and pay item', 'Gross, employer costs, by cost centre'],
     ['Variance month on month', 'What changed and why'],
-    ['Statutory liabilities and their age', 'What’s owed to each authority and for how long'],
-    ['Loan and advance ageing', 'Balances by how long they’ve run'],
+    ['Statutory liabilities and their age', 'Amounts owed to each authority, by age'],
+    ['Loan and advance ageing', 'Balances by age of loan'],
     ['Cooperative trial balance', 'Deductions against what was paid to the society'],
   ]
   return (
@@ -237,7 +237,7 @@ export function PayMemos() {
     <Page title="Internal Memos" tab section="Home" sub="Memos and circulars sent to payroll. Pay effects from HR arrive here and in the next pre-run checks.">
       <div className="list card flush">
         <Row leadPlain lead={<FileTextIcon />} title="Pay effect · Kunle Adebisi’s suspension" sub={<span className="num">MCG/HR/2026/0152 · from Funke Adeyemi · 11/12/2026 · 5 days unpaid, 14/12 – 18/12</span>} end={<Badge tone={applied ? 'success' : 'warning'}>{applied ? 'Applied' : 'To apply'}</Badge>} to="/payroll/memos/kunle" />
-        <Row leadPlain lead={<MegaphoneIcon />} title="Circular · Office closed 25/12 – 01/01" sub="From Funke Adeyemi · confirm you’ve read it by 18/12" end={<Badge tone="success">Confirmed</Badge>} chevron={false} />
+        <Row leadPlain lead={<MegaphoneIcon />} title="Circular · Office closed 25/12 – 01/01" sub="From Funke Adeyemi · confirm you have read it by 18/12" end={<Badge tone="success">Confirmed</Badge>} chevron={false} />
         <Row leadPlain lead={<ArrowsLeftRightIcon />} title="Transfer · Fatima Bako to Lagos HQ from 01/02/2027" sub={<span className="num">MCG/HR/2026/0176 · relocation allowance ₦150,000.00 with January pay</span>} chevron={false} />
       </div>
     </Page>
@@ -256,7 +256,7 @@ export function MemoKunle() {
         ['Copied', 'Ngozi Eze (head of department)'],
         ['Outcome', <span className="num">Suspension without pay, 14/12 – 18/12/2026 (5 of 22 working days) · letter MCG/HR/2026/0152</span>],
         ['Pay effect', <span className="num">−₦63,636.36 in December pay; pension on the 17 days paid</span>],
-        ['Appeal', <span className="num">The Managing Director decides Kunle’s appeal on 14/12/2026; if upheld, HR tells payroll before the run</span>],
+        ['Appeal', <span className="num">The Managing Director decides Kunle’s appeal on 14/12/2026; if upheld, HR notifies payroll before the run</span>],
       ]} />
       <Alert tone="info">Already in the December pre-run checks under “Pay effect from a disciplinary outcome”.</Alert>
       {!mobile && <div>{btn}</div>}
@@ -276,7 +276,7 @@ export function PaySettings() {
         ['Second approval', <span className="num">Adebayo Okafor (Managing Director) · one-off payments over ₦250,000.00 too</span>],
         ['Reminders for statutory payments', '5 days and 2 days before, and on the day; overdue goes to Chidi and the MD'],
       ]} />
-      <Alert tone="info">Only the Managing Director (MD) or a super admin can change these. Ask Adebayo Okafor.</Alert>
+      <Alert tone="info">Only the Managing Director (MD) or a super admin can change these. Contact Adebayo Okafor.</Alert>
     </Page>
   )
 }
@@ -289,12 +289,12 @@ export function LeaveReview() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const r = s.requests.find((x) => x.id === id && x.persona === 'ibrahim')
-  const [minute, setMinute] = useState('Enjoy the break. Ifeoma covers the bank confirmations.')
+  const [minute, setMinute] = useState('Have a pleasant leave. Ifeoma covers the bank confirmations.')
   if (!p.chidi || !r) return <Navigate to="/payroll/approvals" replace />
   if (r.status !== 'waiting') return <Navigate to={`/payroll/approvals/leave/${id}/done`} replace />
   const d = r.data ?? {}
   const approve = () => { updateRequest(r.id, { status: 'approved', data: { ...d, autoDecide: undefined, decideAt: undefined, minute: minute.trim() || undefined, decidedAt: '21/12/2026, 17:45' } }); nav(`/payroll/approvals/leave/${id}/done`, { replace: true }) }
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav(`/payroll/approvals/leave/${id}/no`)}>Don’t approve</Btn><Btn block={mobile} onClick={approve}>Approve</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav(`/payroll/approvals/leave/${id}/no`)}>Reject</Btn><Btn block={mobile} onClick={approve}>Approve</Btn></>
   return (
     <Page title="Leave · Ibrahim Musa" back="/payroll/approvals" backLabel="Approvals" width="form" sub="He reports to you" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[
@@ -302,7 +302,7 @@ export function LeaveReview() {
         ['Leave', <span className="num">Annual · {String(d.from)} – {String(d.to)} · {String(d.days)} working days</span>],
         ['Balance', <span className="num">9 → {9 - Number(d.days)} days</span>],
         ['Covering', `${String(d.cover)} (accountant)`],
-        ['Also off then', 'Nobody else in Finance'],
+        ['Others on leave', 'No one else in Finance'],
       ]} />
       <Field label="Minute" optional multiline value={minute} onChange={setMinute} maxLength={500} />
       {!mobile && <div className="row gsm">{btns}</div>}
@@ -315,8 +315,8 @@ export function LeaveNo() {
   const nav = useNavigate()
   const r = s.requests.find((x) => x.id === id && x.persona === 'ibrahim')
   if (!r) return <Navigate to="/payroll/approvals" replace />
-  return <DecisionPage title="Don’t approve the leave" back={`/payroll/approvals/leave/${id}`} backLabel="Leave · Ibrahim Musa" label="Why don’t you approve it?" required
-    text="Ibrahim Musa sees your reason. His balance doesn’t change." value={r.rejectReason ?? ''} button="Don’t approve" danger
+  return <DecisionPage title="Reject the leave" back={`/payroll/approvals/leave/${id}`} backLabel="Leave · Ibrahim Musa" label="Reason for rejection" required
+    text="Ibrahim Musa sees your reason. His balance does not change." value={r.rejectReason ?? ''} button="Reject" danger
     onDone={(t) => { updateRequest(r.id, { status: 'rejected', rejectReason: t, data: { ...r.data, autoDecide: undefined, decideAt: undefined, decidedAt: '21/12/2026, 17:45' } }); nav(`/payroll/approvals/leave/${id}/done`, { replace: true }) }} />
 }
 export function LeaveDone() {
@@ -325,7 +325,7 @@ export function LeaveDone() {
   const r = s.requests.find((x) => x.id === id && x.persona === 'ibrahim')
   if (!r || r.status === 'waiting') return <Navigate to="/payroll/approvals" replace />
   const d = r.data ?? {}
-  if (r.status === 'approved') return <ResultPage title="Leave approved" head="Leave approved" text="Ibrahim Musa has been told. HR records it."
+  if (r.status === 'approved') return <ResultPage title="Leave approved" head="Leave approved" text="Ibrahim Musa has been notified. HR records it."
     rows={[['Leave', `${String(d.from).slice(0, 5)} – ${String(d.to)} · ${String(d.days)} working days`], ['Your minute', String(d.minute ?? 'No minute')], ['Approved', String(d.decidedAt ?? '21/12/2026, 17:45')]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />
   return <ResultPage title="Not approved" tone="error" head="Leave not approved" text="Ibrahim Musa has your reason."
     rows={[['Your reason', r.rejectReason ?? ''], ['Decided', String(d.decidedAt ?? '21/12/2026, 17:45')]]} back="/payroll/approvals" backLabel="Approvals" button="Back to approvals" />

@@ -68,7 +68,7 @@ export function MdMemos() {
           <Row lead={<MegaphoneIcon />} leadPlain title={MD_CIRCULAR.title} sub={<span className="num">Circular {MD_CIRCULAR.ref} · 01/12/2026 · Kano staff{reminded ? ' · 2 reminded' : ''}</span>} end={<Badge tone="warning">57 of 59</Badge>} to="/md/memos/circular" />
         </div>
       ) : (
-        <div className="card ap-empty"><Empty icon={<FileTextIcon />} title="No drafts">Memos you start and don’t send are kept here.</Empty></div>
+        <div className="card ap-empty"><Empty icon={<FileTextIcon />} title="No drafts">Memos you start and do not send are kept here.</Empty></div>
       )}
     </Page>
   )
@@ -118,12 +118,12 @@ export function MdMe() {
   const company: [typeof UsersThreeIcon, string, string, string][] = [
     [UsersThreeIcon, 'People', 'Everyone at McGeorge, reports of wrongdoing', '/md/people'],
     [MoneyIcon, 'Payroll', 'Pay runs and payslips, view only', '/md/payroll'],
-    [FilesIcon, 'Tender Packs', tenderWaits ? '1 waiting' : 'Nothing waiting', '/md/tender-packs'],
+    [FilesIcon, 'Tender Packs', tenderWaits ? '1 waiting' : 'No pending items', '/md/tender-packs'],
     [ChartBarIcon, 'Reports', 'Headcount, payroll cost, turnover', '/md/reports'],
     [FlagIcon, 'Company Rules', 'Second approvers and limits', '/md/rules'],
     [UserGearIcon, 'Admin Users', `${MD_ADMINS.length} people`, '/md/admin-users'],
     [CreditCardIcon, 'Plan and Billing', 'Compliance plan', '/md/plan'],
-    [LifebuoyIcon, 'Support Access', md.get('open:support') && !md.get('support') ? '1 waiting' : 'WorkMerate asks before it looks', '/md/support'],
+    [LifebuoyIcon, 'Support Access', md.get('open:support') && !md.get('support') ? '1 waiting' : 'WorkMerate requires your approval before viewing data', '/md/support'],
     [ClockCounterClockwiseIcon, 'Audit Log', 'Everything super admins signed', '/md/audit'],
   ]
   return (
@@ -143,7 +143,7 @@ export function MdMe() {
         <h2 className="label c2">You</h2>
         <div className="list card flush">
           <Row lead={<ArrowsLeftRightIcon />} title="Switch to My Space" sub="Your own payslips, leave and requests" onClick={() => go('me')} />
-          {!md.olumide && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub={<span className="num">{d.stopped || !d.who ? 'Nobody is acting for you' : `${d.who} acts for you until ${d.to}`}</span>} to="/md/delegate" />}
+          {!md.olumide && <Row lead={<UserSwitchIcon />} title="Delegate Approvals" sub={<span className="num">{d.stopped || !d.who ? 'No one is acting for you' : `${d.who} acts for you until ${d.to}`}</span>} to="/md/delegate" />}
           <Row lead={<GearIcon />} title="Settings" sub="Notifications, password and devices" to="/md/settings" />
           <Row className="danger" lead={<SignOutIcon />} title="Sign Out" sub="On this device" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
@@ -230,20 +230,20 @@ export function MdDelegate() {
   }
   const btns = <><Btn block={mobile} onClick={start}>Start delegation</Btn><Btn block={mobile} v="secondary" onClick={() => nav('/md/me')}>Cancel</Btn></>
   return (
-    <Page title="Delegate approvals" back="/md/me" backLabel="Me" width="form" sub="Choose someone to act for you while you’re away. Memos they sign show “signed on behalf of Adebayo Okafor”." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title="Delegate approvals" back="/md/me" backLabel="Me" width="form" sub="Choose someone to act for you while you are away. Memos they sign show “signed on behalf of Adebayo Okafor”." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <Select label="Acting officer" required value={who} onChange={setWho} options={ACTING} help="They must already have access to the areas below." />
       <div className="form-grid">
         <DateField label="From" required value={from} onChange={setFrom} error={err.from} />
         <DateField label="To" required value={to} onChange={setTo} error={err.to} />
       </div>
       <section className="stack gsm">
-        <h2 className="label">What they can do for you</h2>
+        <h2 className="label">Permissions while you are away</h2>
         <Check checked={what.memos} onChange={(v) => setWhat({ ...what, memos: v })}>Approve and sign memos</Check>
         <Check checked={what.leave} onChange={(v) => setWhat({ ...what, leave: v })}>Approve leave requests</Check>
         <Check checked={what.letters} onChange={(v) => setWhat({ ...what, letters: v })}>Sign letters</Check>
         {tried && none && <p className="small err">Choose at least one.</p>}
       </section>
-      <Alert tone="info" icon={<InfoIcon />}>Second approvals (pay runs, payouts, bank changes, pay changes) can’t be handed over. Olumide Bankole, the other super admin, can give them.</Alert>
+      <Alert tone="info" icon={<InfoIcon />}>Second approvals (pay runs, payouts, bank changes, pay changes) cannot be handed over. Olumide Bankole, the other super admin, can give them.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -253,7 +253,7 @@ export function MdDelegateDone() {
   const d = md.deleg as Deleg
   if (d.stopped || !d.who) return <Navigate to="/md/delegate" replace />
   const what = (d.what ?? ['memos', 'leave', 'letters']).map((x, i) => (i === 0 ? x[0].toUpperCase() + x.slice(1) : x)).join(', ')
-  return <ResultPage title="Delegation set up" head="Delegation set up" text={`${d.who} acts for you from ${d.from} to ${d.to}. ${pronoun(d.who)}’s been told by email and text.`}
+  return <ResultPage title="Delegation set up" head="Delegation set up" text={`${d.who} acts for you from ${d.from} to ${d.to}. ${pronoun(d.who)} has been notified by email and text.`}
     rows={[['Acting officer', `${d.who}, ${ROLE_OF[d.who] ?? ''}`], ['Can act on', what], ['Not included', 'Pay runs and payouts'], ['Set up', d.at ?? '']]}
     back="/md/me" backLabel="Me" button="Back to Me" second="Stop delegation" secondTo="/md/delegate" />
 }
@@ -261,7 +261,7 @@ export function MdDelegateStopped() {
   const md = useMd()
   const d = md.deleg as Deleg
   if (!d.stopped) return <Navigate to="/md/delegate" replace />
-  return <ResultPage title="Delegation stopped" head="Delegation stopped" text={`Memos, leave and letters come to you again. ${d.who} has been told.`}
+  return <ResultPage title="Delegation stopped" head="Delegation stopped" text={`Memos, leave and letters come to you again. ${d.who} has been notified.`}
     rows={[['Stopped', d.stoppedAt ?? '28/12/2026, 09:00'], ['Signed while delegated', d.who === 'Funke Adeyemi' && d.from === '15/12/2026' ? '1 memo · MCG/SAL/2026/031' : 'Nothing']]} back="/md/me" backLabel="Me" button="Back to Me" />
 }
 
@@ -284,8 +284,8 @@ export function MdMySpaceHome() {
         <>
           <div className="kpi-grid">
             <Kpi label="Leave balance" value={<span className="num">{24 - used27} days</span>} meta="Annual · resets 01/01/2027" icon={<CalendarBlankIcon />} link="Request leave" to="/leave/new" />
-            <Kpi label="Last pay" value={<span className="num">₦•••••••</span>} meta={<span className="num">Paid 24/12/2026 · tap to show</span>} icon={<ReceiptIcon />} to="/payslips" />
-            <Kpi label="Requests" value={<span className="num">{open.length ? `${open.length} open` : 'None'}</span>} meta={open.length ? `Waiting for ${boss}` : 'No open requests'} icon={<ClipboardTextIcon />} link="See requests" to="/requests" />
+            <Kpi label="Last pay" value={<span className="num">₦•••••••</span>} meta={<span className="num">Paid 24/12/2026 · select to show</span>} icon={<ReceiptIcon />} to="/payslips" />
+            <Kpi label="Requests" value={<span className="num">{open.length ? `${open.length} open` : 'None'}</span>} meta={open.length ? `Waiting for ${boss}` : 'No open requests'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list card flush">
             <Row lead={<CalendarBlankIcon />} title="Request leave" sub={`Goes to ${boss}`} onClick={() => nav('/leave/new')} />

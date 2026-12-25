@@ -37,7 +37,7 @@ export function hrWord(d: HrDecision): [string, string] {
   if (d.status === 'returned') return ['Returned by HR', 'warning']
   const m = mdState(d)
   if (m === 'waiting') return ['With the MD', 'info']
-  if (m === 'rejected') return ['MD didn’t approve', 'error']
+  if (m === 'rejected') return ['MD did not approve', 'error']
   return ['Approved', 'success']
 }
 
@@ -113,10 +113,10 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
   const push = (id: string, n: Omit<Note, 'id'>) => out.push({ ...n, id, unread: !s.readNotes.includes(id) })
   if (done('probation')) push('hod-prob-' + outcome, outcome === 'approved'
     ? { icon: 'CheckCircle', title: 'Peace Uche is confirmed', sub: 'Funke Adeyemi (HR) agreed with your review', time: 'Just now', to: '/hod/probation/outcome' }
-    : { icon: 'ArrowUUpLeft', title: 'Probation review sent back to you', sub: 'Funke Adeyemi (HR) needs one change', time: 'Just now', to: '/hod/probation/outcome' })
+    : { icon: 'ArrowUUpLeft', title: 'Probation review returned to you', sub: 'Funke Adeyemi (HR) needs one change', time: 'Just now', to: '/hod/probation/outcome' })
   if (done('requisition')) push('hod-req-' + outcome, {
     icon: outcome === 'approved' ? 'CheckCircle' : outcome === 'rejected' ? 'XCircle' : 'ArrowUUpLeft',
-    title: outcome === 'approved' ? 'Job requisition approved' : outcome === 'rejected' ? 'Requisition not approved' : 'Requisition sent back to you',
+    title: outcome === 'approved' ? 'Job requisition approved' : outcome === 'rejected' ? 'Requisition not approved' : 'Requisition returned to you',
     sub: outcome === 'approved' ? 'HR can now post the job' : outcome === 'rejected' ? 'Adebayo Okafor (MD) gave a reason' : 'Funke Adeyemi (HR) needs one change',
     time: 'Just now', to: '/hod/hiring/outcome' })
   if (done('appraisal')) push('hod-appr-' + outcome, outcome === 'rejected'

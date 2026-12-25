@@ -52,16 +52,16 @@ export function AskTraining() {
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Ask for training" back={st.from === 'skills' ? '/training/skills' : '/requests'} backLabel={st.from === 'skills' ? 'My skills' : 'Requests'} width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
+    <Page title="Request training" back={st.from === 'skills' ? '/training/skills' : '/requests'} backLabel={st.from === 'skills' ? 'My skills' : 'Requests'} width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
       <div className="form-grid">
         <Select className="full" label="Course" required value={c} onChange={setC} options={options} title="Course"
           help={forNeed(cc) ? `For: ${cc.skill} · in the 2027 training plan` : cc.plan ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
-        {c === 'other' && <Field className="full" label="Which course?" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Name the course.' : undefined} />}
+        {c === 'other' && <Field className="full" label="Course" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Enter the course name.' : undefined} />}
         <Select className="full" label="When" value={when} onChange={setWhen} title="When"
           options={MONTHS.map((x) => ({ value: x, label: x, sub: x === 'February 2027' && c === 'crm' ? '4 weeks, 2 hours a week' : undefined }))}
           help={c === 'crm' && when === 'February 2027' ? '4 weeks, 2 hours a week' : undefined} />
-        <Field className="full" label="How it helps your work" required multiline maxLength={500} count value={why} onChange={setWhy}
-          placeholder="So I can train the Lagos customer desk on the CRM after their move." error={tried && !why.trim() ? 'Say how it helps your work.' : undefined} />
+        <Field className="full" label="How the course supports your work" required multiline maxLength={500} count value={why} onChange={setWhy}
+          placeholder="So I can train the Lagos customer desk on the CRM after their move." error={tried && !why.trim() ? 'State how the course supports your work.' : undefined} />
       </div>
       <Alert tone="info">{m.name} approves it, then HR books your place. It shows on your record and counts towards your next appraisal.</Alert>
     </Page>
@@ -91,10 +91,10 @@ export function TrainingStatus({ r }: { r: Req }) {
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Training not approved yet">{m.name} would like you to do it later.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Training not approved yet">{m.name} has asked you to take the course at a later date.</ResultHead>
         <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Course', `${name}${cc.short ? ' · ' + cc.short : ''}`]]} />
         <div className="stack gsm">
-          <Btn block onClick={() => nav('/requests/new/training', { state: { course: d.course, when: 'March 2027' } })}>Ask for March instead</Btn>
+          <Btn block onClick={() => nav('/requests/new/training', { state: { course: d.course, when: 'March 2027' } })}>Request March instead</Btn>
           <Btn block v="secondary" to="/">Back to Home</Btn>
         </div>
       </Page>
@@ -121,7 +121,7 @@ const EXP_FOR = [
   { value: 'Client visit · FCT Water Board pitch', label: 'Client visit · FCT Water Board pitch', sub: 'Abuja · 02/12 – 03/12' },
   { value: 'Client visit · Lagos State Waterways', label: 'Client visit · Lagos State Waterways', sub: 'Lagos · 26/11' },
   { value: 'Training · Lagos HQ', label: 'Training · Lagos HQ', sub: '25/11 – 26/11' },
-  { value: 'Something else', label: 'Something else', sub: 'Say what in one line' },
+  { value: 'Something else', label: 'Something else', sub: 'Briefly state the purpose' },
 ]
 
 function ReceiptPhoto() {
@@ -187,7 +187,7 @@ export function ClaimExpense() {
     const id = 'EX-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'expense', title: `${type} · ${naira(amt)}`, sub, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
-      rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', data,
+      rejectReason: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.', data,
     })
     nav(`/requests/${id}`, { replace: true })
   }
@@ -196,20 +196,20 @@ export function ClaimExpense() {
     const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', savedAt: at, big }
     const title = `${type}${data.purpose ? ' · ' + data.purpose.split(' · ')[0] : ''}`
     if (editing) updateRequest(editing.id, { status: 'draft', title, sub: `Not sent · saved ${at}`, data })
-    else addRequest({ id: 'EX-' + Date.now().toString().slice(-4), persona: s.persona, type: 'expense', title, sub: `Not sent · saved ${at}`, status: 'draft', to: undefined, rejectReason: 'FCT Water Board paid for this hotel, so McGeorge can’t refund it as well.', data })
-    toast({ text: `Draft saved on this phone at ${at}. If your network drops, nothing is lost.`, tone: 'success' })
+    else addRequest({ id: 'EX-' + Date.now().toString().slice(-4), persona: s.persona, type: 'expense', title, sub: `Not sent · saved ${at}`, status: 'draft', to: undefined, rejectReason: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.', data })
+    toast({ text: `Draft saved on this phone at ${at}. If your network drops, no information is lost.`, tone: 'success' })
     nav('/expenses', { replace: true })
   }
   return (
     <Page title="New expense" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send} disabled={over}>Send claim</Btn>}>
-      {editing?.status === 'draft' && <Alert tone="info">Draft saved on this phone at {String(d.savedAt)}. If your network drops, nothing is lost.</Alert>}
+      {editing?.status === 'draft' && <Alert tone="info">Draft saved on this phone at {String(d.savedAt)}. If your network drops, no information is lost.</Alert>}
       <div className="form-grid">
         <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" />
-        <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it’s wrong"
+        <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it is incorrect"
           error={tried && !amt ? 'Enter the amount.' : undefined} />
         <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Select the date.' : undefined} />
-        <Select label="What was it for?" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="What was it for?" error={tried && !purpose ? 'Choose what it was for.' : undefined} />
-        {purpose === 'Something else' && <Field className="full" label="Say what in one line" required value={other} onChange={setOther} maxLength={80} />}
+        <Select label="Reason for the overtime" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="Reason for the overtime" error={tried && !purpose ? 'Select the purpose of the expense.' : undefined} />
+        {purpose === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} />}
       </div>
       <div className="list flush checks">
         {t.limit > 0 && (
@@ -217,7 +217,7 @@ export function ClaimExpense() {
             title={over ? `Over the ${type.toLowerCase()} limit` : `Within the ${type.toLowerCase()} limit`}
             sub={<span className="num">{naira(t.limit, 0)} {t.per} · you spent {naira(Math.round(per), 0)}{type === 'Hotel' ? ' a night' : ''}</span>} />
         )}
-        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} title="This receipt hasn’t been claimed before" />
+        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} title="This receipt has not been claimed before" />
       </div>
       <Alert tone="info">{big ? `Over ₦100,000, so after ${m.name} it also goes to Chidi Nwosu (Finance). ` : `Goes to ${m.name} to approve. `}Paid with your next salary, or sooner if Finance pays it by transfer.</Alert>
       <Btn block v="tertiary" onClick={saveDraft}>Save and finish later</Btn>
@@ -238,8 +238,8 @@ export function ExpenseStatus({ r }: { r: Req }) {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         {/* E13 · 08 (Figma 15/12): Kunle's claim is over ₦100,000, so Finance checks it and payroll pays it by transfer. */}
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{d.paid ? `${m.name} approved your claim. ${amt} was paid on ${String(d.paid)}.` : fin ? `${m.name} and Chidi Nwosu (Finance) approved your ${amt} ${String(d.type).toLowerCase()} claim. Payroll pays it by transfer before pay day.` : d.big ? `${m.name} approved your ${amt} ${String(d.type).toLowerCase()} claim. As it’s over ₦100,000, Chidi Nwosu (Finance) checks it next. Then payroll pays it by transfer before pay day.` : `${m.name} approved your claim. ${amt} is paid with your December pay on 24/12.`}</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? (d.trail ? 'No minute' : 'Approved. Thanks for the receipts.'))]]} />
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title={d.paid ? 'Expense paid' : 'Expense approved'}>{d.paid ? `${m.name} approved your claim. ${amt} was paid on ${String(d.paid)}.` : fin ? `${m.name} and Chidi Nwosu (Finance) approved your ${amt} ${String(d.type).toLowerCase()} claim. Payroll pays it by transfer before pay day.` : d.big ? `${m.name} approved your ${amt} ${String(d.type).toLowerCase()} claim. As it is over ₦100,000, Chidi Nwosu (Finance) checks it next. Then payroll pays it by transfer before pay day.` : `${m.name} approved your claim. ${amt} is paid with your December pay on 24/12.`}</ResultHead>
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, String(d.minute ?? (d.trail ? 'No minute' : 'Approved. Receipts verified.'))]]} />
         <Btn block to="/requests">Back to Requests</Btn>
       </Page>
     )
@@ -247,7 +247,7 @@ export function ExpenseStatus({ r }: { r: Req }) {
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{fin ? 'Chidi Nwosu (Finance)' : m.name} didn’t approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Claim not approved">{fin ? 'Chidi Nwosu (Finance)' : m.name} did not approve your {amt} {String(d.type).toLowerCase()} claim.</ResultHead>
         <Details variant="stacked-boxed" rows={[[`${fin ? 'Chidi' : m.first}’s reason`, r.rejectReason], ['Receipt', `${String(d.type)}${d.type === 'Hotel' ? ' · 2 nights · 30/11 – 02/12/2026' : ' · ' + String(d.date)}`]]} />
         <div className="stack gsm">
           <Btn block onClick={() => nav('/requests/new/expense', { state: { edit: r.id } })}>Edit claim</Btn>
@@ -314,22 +314,22 @@ export function RaiseConcern() {
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" bar={<><Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn><Btn v="tertiary" block className="only-desktop" to="/requests/check-report">Check a report you already made</Btn></>}>
       <div className="stack gsm">
-        <h2 className="label">What is it?</h2>
+        <h2 className="label">Rule type</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={[
           { value: 'grievance', label: 'A grievance', sub: 'A grievance about pay, treatment or workload' },
-          { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it doesn’t affect you' },
+          { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it does not affect you' },
         ]} />
-        {wrong && <Toggle checked={anon} onChange={setAnon} label="Report anonymously" sub="Nobody sees your name. You’ll get a code to check for replies." />}
+        {wrong && <Toggle checked={anon} onChange={setAnon} label="Report anonymously" sub="No one sees your name. You will receive a code to check for replies." />}
       </div>
       <div className="form-grid">
-        <Select className="full" label="What is it about?" required value={about} onChange={setAbout} options={ABOUT} title="What is it about?" error={tried && !about ? 'Choose what it’s about.' : undefined} />
-        <Field className="full" label="What happened?" required multiline maxLength={3000} count value={what} onChange={setWhat}
-          placeholder="Cash from the front desk float is being moved to a personal account at the end of some days. I can share dates." error={tried && !what.trim() ? 'Say what happened.' : undefined} />
+        <Select className="full" label="Subject of the report" required value={about} onChange={setAbout} options={ABOUT} title="Subject of the report" error={tried && !about ? 'Select the subject.' : undefined} />
+        <Field className="full" label="Description of what happened" required multiline maxLength={3000} count value={what} onChange={setWhat}
+          placeholder="Cash from the front desk float is being moved to a personal account at the end of some days. I can share dates." error={tried && !what.trim() ? 'Describe what happened.' : undefined} />
         <div className="full"><Upload label="Evidence (optional)" hint="PDF, JPG or PNG · up to 5 MB" file={file} onFile={setFile} /></div>
       </div>
       <Alert tone="info">{wrong
-        ? 'Goes to the people named in McGeorge’s whistleblowing policy (the MD), not to your manager. Photos are cleaned of hidden details like location before they’re sent.'
-        : 'Goes to Funke Adeyemi (HR) in confidence. Your manager isn’t told unless you agree.'}</Alert>
+        ? 'Goes to the people named in McGeorge’s whistleblowing policy (the MD), not to your manager. Photos are cleaned of hidden details like location before they are sent.'
+        : 'Goes to Funke Adeyemi (HR) in confidence. Your manager is not notified unless you agree.'}</Alert>
       <Btn v="tertiary" block className="only-mobile" to="/requests/check-report">Check a report you already made</Btn>
     </Page>
   )
@@ -341,12 +341,12 @@ export function ReportSent() {
   const copy = async () => { try { await navigator.clipboard.writeText(REPORT_CODE) } catch { /* ignore */ } toast('Code copied.') }
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Report sent anonymously">Save this code. It’s the only way to see replies — we don’t know who sent it.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Report sent anonymously">Save this code. It is the only way to see replies — we do not know who sent it.</ResultHead>
       <div className="card stack gxs" style={{ alignItems: 'flex-start' }}>
         <span className="label c2">Your report code</span>
         <span className="kv-big">{REPORT_CODE}</span>
       </div>
-      <p className="small c2">It isn’t saved on this phone or in your account. Check replies any time under Requests › Check a report.</p>
+      <p className="small c2">It is not saved on this phone or in your account. Check replies at any time under Requests › Check a report.</p>
       <div className="stack gsm">
         <Btn block icon={<CopyIcon />} onClick={copy}>Copy code</Btn>
         <Btn block v="secondary" to="/">Back to Home</Btn>
@@ -361,13 +361,13 @@ export function CheckReport() {
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
   const check = () => {
-    if (code.trim().toUpperCase() !== REPORT_CODE) { setErr('We couldn’t find a report with that code. Check it and try again.'); return }
+    if (code.trim().toUpperCase() !== REPORT_CODE) { setErr('No report matches that code. Please check it and try again.'); return }
     nav(`/requests/report/${REPORT_CODE}`)
   }
   return (
     <Page title="Check a report" back="/requests" backLabel="Requests" width="narrow" bar={<Btn block onClick={check}>Check</Btn>}>
       <Field label="Your code" value={code} onChange={(v) => { setCode(v.toUpperCase()); setErr('') }} placeholder={REPORT_CODE} error={err} />
-      <p className="small c2">Use the code you got when you sent the report. We don’t keep it on your phone, so nobody can see you made a report.</p>
+      <p className="small c2">Use the code you received when you sent the report. We do not keep it on your phone, so no one can see you made a report.</p>
     </Page>
   )
 }
@@ -380,7 +380,7 @@ export function ReportReplies() {
   const thread = flag<WbLine[]>('wbThread') ?? []
   const wb = flag<{ closed?: string }>('md:wb')
   const [reply, setReply] = useState('')
-  if (code !== REPORT_CODE) return <Page title="Your report" back="/requests/check-report" backLabel="Check a report"><Alert tone="error">We couldn’t find this report.</Alert></Page>
+  if (code !== REPORT_CODE) return <Page title="Your report" back="/requests/check-report" backLabel="Check a report"><Alert tone="error">We could not find this report.</Alert></Page>
   const send = () => {
     if (!reply.trim()) return
     setFlag('wbThread', [...thread, { by: 'sender', text: reply.trim() }] satisfies WbLine[])
@@ -391,11 +391,11 @@ export function ReportReplies() {
     <Page title="Your report" back="/requests/check-report" backLabel="Check a report" width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['About', <span className="num">{report?.about ?? 'Fraud or theft'} · sent {report?.sent ?? '03/12/2026'}</span>],
-        ['Status', wb?.closed ? 'Closed' : 'Being looked into by Adebayo Okafor (MD)'],
+        ['Status', wb?.closed ? 'Closed' : 'Under investigation by Adebayo Okafor (MD)'],
       ]} />
       <div className="card stack gxs">
         <span className="label c2 num">Reply · 05/12/2026</span>
-        <p className="body">We’ve started looking into this. Please share the dates if you can.</p>
+        <p className="body">An investigation has started. Please share the dates if you can.</p>
       </div>
       {thread.map((x, i) => (
         <div key={i} className={x.by === 'md' ? 'card stack gxs' : 'card subtle stack gxs'}><span className="label c2">{x.by === 'md' ? 'Reply · just now' : 'You · just now'}</span><p className="body">{x.text}</p></div>
@@ -420,7 +420,7 @@ export function ConcernStatus({ r }: { r: Req }) {
   )
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? 'Adebayo Okafor (MD) looks into it under the whistleblowing policy.' : 'Funke Adeyemi (HR) will contact you within 3 working days.'}</ResultHead>
+      <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? 'Adebayo Okafor (MD) will investigate under the whistleblowing policy.' : 'Funke Adeyemi (HR) will contact you within 3 working days.'}</ResultHead>
       <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Status', d.wrong ? 'With the MD' : 'With HR']]} />
       <Btn block v="secondary" to="/requests">Back to Requests</Btn>
     </Page>

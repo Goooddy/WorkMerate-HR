@@ -198,7 +198,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     if (label === 'Cancel') { if (ov) setOv(null); else api.nav(parent.to); return }
     if (main) {
       const e: Record<string, string> = {}
-      for (const b of leaves) if (b.req && !(vals[b.l] ?? b.v).trim()) e[b.l] = b.k === 'select' ? 'Choose one.' : b.k === 'area' && /why|reason/i.test(b.l) ? 'Enter a reason.' : 'Enter this before you carry on.'
+      for (const b of leaves) if (b.req && !(vals[b.l] ?? b.v).trim()) e[b.l] = b.k === 'select' ? 'Choose one.' : b.k === 'area' && /why|reason/i.test(b.l) ? 'Enter a reason.' : 'Enter this before you continue.'
       for (const b of leaves) { const v = (vals[b.l] ?? b.v).trim(); if (isEmail(b.l) && v && !/^\S+@\S+\.\S+$/.test(v)) e[b.l] = 'Enter an email address like name@example.com.' }
       setErrs(e)
       if (Object.keys(e).length) return

@@ -61,7 +61,7 @@ function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table
     const corr = s.requests.find((x) => x.persona === s.persona && x.type === 'correction' && x.data?.day === r.key)
     const fixed = corr?.status === 'approved'
     const late = r.late && !fixed
-    const [status, tone] = corr?.status === 'waiting' ? ['Correction asked', 'warning'] : late ? ['Late', 'error'] : ['On time', 'success']
+    const [status, tone] = corr?.status === 'waiting' ? ['Correction requested', 'warning'] : late ? ['Late', 'error'] : ['On time', 'success']
     return { key: r.key, day: r.day, in: fixed ? '08:00' : r.in, out: r.out, worked: fixed ? '8 h 30 min' : r.worked, status, tone, to: `/clock/times/${r.key}` }
   })
   if (table && !mobile) {
@@ -98,7 +98,7 @@ function TodayRow(): Today {
   const { s } = useApp()
   const ot = s.requests.find((r) => r.id === c.ot)
   if (c.out) {
-    const st = ot ? (ot.status === 'approved' ? 'Overtime approved' : ot.status === 'rejected' ? 'Overtime not approved' : 'Overtime asked') : 'Clocked out'
+    const st = ot ? (ot.status === 'approved' ? 'Overtime approved' : ot.status === 'rejected' ? 'Overtime not approved' : 'Overtime requested') : 'Clocked out'
     const tone = ot ? (ot.status === 'approved' ? 'success' : ot.status === 'rejected' ? 'error' : 'warning') : ''
     return { label: 'Thu 03/12', sub: `${c.in} – ${c.out} · 10 h 18 min`, status: st, tone, badge: <Badge tone={tone}>{st}</Badge>, in: c.in ?? '—', out: c.out, worked: '10 h 18 min' }
   }
@@ -134,8 +134,8 @@ function ClockLayout({ left, sub }: { left: React.ReactNode; sub?: boolean }) {
     <div className="stack gsm">
       <h2 className={mobile ? 'label c2' : 'h3'}>This week</h2>
       <WeekRows rows={THIS_WEEK} today={today} table />
-      {!mobile && <p className="small c2">On a computer we use your browser’s location, once, when you click. If your browser blocks location, clock in on the app instead.</p>}
-      <div className={mobile ? 'center' : ''}><TextLink to="/clock/times">See all my times</TextLink></div>
+      {!mobile && <p className="small c2">On a computer we use your browser’s location, once, when you clock in. If your browser blocks location, clock in on the app instead.</p>}
+      <div className={mobile ? 'center' : ''}><TextLink to="/clock/times">View all my times</TextLink></div>
     </div>
   )
   if (!mobile) {
@@ -183,12 +183,12 @@ export function ClockPage() {
   if (tooFar) {
     left = (
       <>
-        <ClockFace look="off" icon={<MapPinIcon />} time="07:55" label="Can’t clock in here"
+        <ClockFace look="off" icon={<MapPinIcon />} time="07:55" label="Clock-in is not available at this location"
           badge={<Badge tone="error" dot={false} icon={<MapPinIcon />}>2.4 km from {person.location}</Badge>}
           note={<>You need to be within 150 m of {site}. Working somewhere else today? Ask {m.name} to record your time.</>} />
         {box(siteRows)}
         <div className="stack gsm">
-          <Btn v="secondary" block onClick={() => toast(`Asked ${m.name} to record your time for 03/12.`)}>Ask {m.first} to record it</Btn>
+          <Btn v="secondary" block onClick={() => toast(`Request sent to ${m.name} to record your time for 03/12.`)}>Ask {m.first} to record it</Btn>
           <Btn v="tertiary" block icon={<ArrowClockwiseIcon />} onClick={clockIn}>Try again</Btn>
         </div>
       </>
@@ -198,9 +198,9 @@ export function ClockPage() {
       <>
         <ClockFace look="out" icon={<SignOutIcon />} time={c.out} label="Clocked out"
           badge={ot ? <Badge tone={ot.status === 'approved' ? 'success' : ot.status === 'rejected' ? 'error' : 'warning'}>{ot.status === 'approved' ? 'Overtime approved' : ot.status === 'rejected' ? 'Overtime not approved' : `Overtime sent to ${m.first}`}</Badge> : undefined}
-          note={ot ? undefined : 'Have a good evening.'} />
+          note={ot ? undefined : 'Have a pleasant evening.'} />
         {box([['In', <span className="num">{c.in}</span>], ['Out', <span className="num">{c.out}</span>], ['Worked', <span className="num">10 h 18 min</span>]])}
-        {ot && ot.status !== 'waiting' && <Btn v="secondary" block to={`/clock/overtime/${ot.id}`}>See {m.first}’s decision</Btn>}
+        {ot && ot.status !== 'waiting' && <Btn v="secondary" block to={`/clock/overtime/${ot.id}`}>View {m.first}’s decision</Btn>}
         <Btn block v={ot && ot.status !== 'waiting' ? 'tertiary' : 'secondary'} to="/">Back to Home</Btn>
       </>
     )
@@ -212,23 +212,23 @@ export function ClockPage() {
         <ClockFace look="done" icon={c.queued ? <CloudSlashIcon /> : <CheckIcon />} time={c.in} label="Clocked in"
           badge={c.queued ? <Badge tone="warning">Waiting to send</Badge> : <Badge tone="success">Sent</Badge>}
           note={c.queued
-            ? 'Saved on this phone with your location. It sends when you’re back online. On Android that happens by itself; on iPhone, open the app again once you have internet.'
-            : 'You’re 8 minutes early. Clock out when you leave — your manager sees your hours at the end of the week.'} />
+            ? 'Saved on this phone with your location. It sends when you are back online. On Android that happens automatically; on iPhone, open the app again once you have internet.'
+            : 'You are 8 minutes early. Clock out when you leave — your manager sees your hours at the end of the week.'} />
         {mobile && box([...siteRows, ['This week', <span className="num">4 days on time · 0 late</span>]])}
         <Btn v="secondary" block icon={<FingerprintIcon />} onClick={() => (mobile ? nav('/clock/out') : setOutForm(true))}>Clock out</Btn>
       </>
     )
   } else if (!s.online && !mobile) {
     left = (
-      <ClockFace look="off" icon={<CloudSlashIcon />} time="07:55" label="You’re offline"
-        note="On a computer, clocking in needs internet. On your phone, the WorkMerate HR app on your home screen saves your clock-in and sends it when you’re back online. On iPhone, open the app again once you have internet." />
+      <ClockFace look="off" icon={<CloudSlashIcon />} time="07:55" label="You are offline"
+        note="On a computer, clocking in needs internet. On your phone, the WorkMerate HR app on your home screen saves your clock-in and sends it when you are back online. On iPhone, open the app again once you have internet." />
     )
   } else {
     left = (
       <>
         <ClockFace look="go" icon={<FingerprintIcon />} time={s.persona === 'tunde' ? '07:55' : IN_AT} label="Clock in for today" onTap={clockIn}
           badge={s.online ? <Badge tone="success" dot={false} icon={<MapPinIcon />}>At {person.location}</Badge> : <Badge tone="warning">Offline · it sends later</Badge>}
-          note="Your location is checked once, when you tap. It isn’t followed during the day." />
+          note="Your location is checked once, when you clock in. You are not tracked during the day." />
         {box(siteRows)}
       </>
     )
@@ -250,14 +250,14 @@ export function ClockLocation() {
     <Page title="Clock in" back="/clock" backLabel="Clock in" width="narrow" noHeading>
       <ResultHead tone="info" icon={<MapPinIcon />} title="Allow location when you clock in?" />
       <Details variant="stacked-boxed" rows={[
-        ['When', 'Only at the moment you tap Clock in or Clock out'],
-        ['What we check', 'That you’re within 150 m of your branch'],
-        ['What we don’t do', 'Follow you during the day or keep a map of where you go'],
+        ['When', 'Only at the moment you select Clock in or Clock out'],
+        ['What we check', 'That you are within 150 m of your branch'],
+        ['What we do not do', 'Track you during the day or keep a history of your movements'],
       ]} />
-      <Alert tone="info">If you say no, you can still clock in: ask {m.first} to record your time.</Alert>
+      <Alert tone="info">If you do not allow it, {m.first} can record your time for you.</Alert>
       <div className="stack gsm">
         <Btn block onClick={allow}>Allow when I clock in</Btn>
-        <Btn block v="secondary" onClick={() => { toast(`Location is off. Ask ${m.first} to record your time today.`); nav('/clock') }}>Not now</Btn>
+        <Btn block v="secondary" onClick={() => { toast(`Location is turned off. Please ask ${m.first} to record your time today.`); nav('/clock') }}>Not at this time</Btn>
       </div>
     </Page>
   )
@@ -274,7 +274,7 @@ function ClockOutForm({ onDone }: { onDone?: () => void }) {
   const [why, setWhy] = useState('')
   const [err, setErr] = useState('')
   const send = () => {
-    if (ask && !why.trim()) { setErr('Say what the extra time was for.'); return }
+    if (ask && !why.trim()) { setErr('State the reason for the overtime.'); return }
     let ot: string | undefined
     if (ask) {
       const id = 'OT-' + Date.now().toString().slice(-4)
@@ -297,7 +297,7 @@ function ClockOutForm({ onDone }: { onDone?: () => void }) {
         note="Your shift ended at 17:00. Extra time only counts as overtime if your manager approves it." />
       <Details variant="stacked" className="card pad-md" rows={[['In', <span className="num">{c.in}</span>], ['Out', <span className="num">{OUT_AT}</span>], ['Worked', <span className="num">10 h 18 min</span>]]} />
       <Toggle checked={ask} onChange={setAsk} label={`Ask ${m.first} to approve 2 h 10 min as overtime`} sub="Paid at 1.5× in your next pay if approved" />
-      {ask && <Field label="What was it for?" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr('') }} placeholder="Month-end customer calls backlog." error={err} />}
+      {ask && <Field label="Reason for the overtime" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr('') }} placeholder="Month-end customer calls backlog." error={err} />}
       <Btn block onClick={send}>{ask ? 'Send' : 'Done'}</Btn>
     </>
   )
@@ -321,19 +321,19 @@ export function OvertimeOutcome() {
   const m = useManager()
   const mobile = useIsMobile()
   const r = s.requests.find((x) => x.id === id)
-  if (!r) return <Page title="Request" back="/clock" backLabel="Clock in"><Alert tone="error">We couldn’t find this request.</Alert><Btn to="/clock">Back to Clock In</Btn></Page>
+  if (!r) return <Page title="Request" back="/clock" backLabel="Clock in"><Alert tone="error">We could not find this request.</Alert><Btn to="/clock">Back to Clock In</Btn></Page>
   const body = (
     <>
       {r.status === 'waiting' ? (
-        <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`Waiting for ${m.name}`}>You asked for 2 h 10 min of overtime on 03/12. We’ll tell you when {m.first} decides.</ResultHead>
+        <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`Waiting for ${m.name}`}>You requested 2 h 10 min of overtime for 03/12. You will be notified when {m.first} decides.</ResultHead>
       ) : r.status === 'approved' ? (
         <>
-          <ResultHead tone="success" icon={<CheckCircleIcon />} title="Overtime approved">{m.name} approved 2 h 10 min of overtime for 03/12. It’s paid at 1.5× with your December pay.</ResultHead>
-          <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Thanks for clearing the month-end backlog.']]} />
+          <ResultHead tone="success" icon={<CheckCircleIcon />} title="Overtime approved">{m.name} approved 2 h 10 min of overtime for 03/12. It is paid at 1.5× with your December pay.</ResultHead>
+          <Details variant="stacked-boxed" rows={[[`${m.first}’s minute`, 'Thank you for clearing the month-end backlog.']]} />
         </>
       ) : (
         <>
-          <ResultHead tone="error" icon={<XCircleIcon />} title="Overtime not approved">{m.name} didn’t approve 2 extra hours on 03/12. They’re still on your timesheet but aren’t paid.</ResultHead>
+          <ResultHead tone="error" icon={<XCircleIcon />} title="Overtime not approved">{m.name} did not approve 2 extra hours on 03/12. They are still on your timesheet but are not paid.</ResultHead>
           <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason]]} />
         </>
       )}
@@ -359,7 +359,7 @@ export function MyTimes() {
         <div className={mobile ? 'stack gxl' : 'card pad-xl stack gxl'}>
           <Details variant="stacked" className="card pad-md" rows={[
             ['November', <span className="num">{lateDays} late day{lateDays === 1 ? '' : 's'} · 0 absent</span>],
-            ['Rules', `15 minutes’ grace · 3 late days in a month alerts ${m.first} · lateness doesn’t come off your pay`],
+            ['Rules', `15 minutes’ grace · 3 late days in a month alerts ${m.first} · lateness is not deducted from your pay`],
           ]} />
           <div className="stack gsm">
             <h2 className="label c2 num">This week · 30/11 – 04/12</h2>
@@ -369,7 +369,7 @@ export function MyTimes() {
             <h2 className="label c2 num">Last week · 23/11 – 27/11</h2>
             <WeekRows rows={LAST_WEEK} />
           </div>
-          <Btn v="secondary" block onClick={() => toast('Earlier weeks aren’t in this prototype.')}>Earlier weeks</Btn>
+          <Btn v="secondary" block onClick={() => toast('Earlier weeks are not in this prototype.')}>Earlier weeks</Btn>
         </div>
       )}
     </Page>
@@ -396,19 +396,19 @@ export function DayTimes() {
       ]} />
       {!corr && (
         <>
-          <Alert tone="info">Something wrong with this time? Ask {m.first} to correct it. {m.first} sees your note next to the app’s record.</Alert>
+          <Alert tone="info">If this time is incorrect, request a correction from {m.first}. {m.first} sees your note next to the app’s record.</Alert>
           <Btn block v="secondary" to={`/clock/times/${day}/correct`}>Ask {m.first} to correct it</Btn>
         </>
       )}
       {corr?.status === 'waiting' && (
         <Alert tone="info" icon={<HourglassMediumIcon />}>
-          You asked {m.first} to change your clock-in from {d.in} to {String(corr.data?.to)}: “{String(corr.data?.why)}”{corr.data?.photo ? ' Photo of the register attached.' : ''} Waiting for {m.first}.
+          You requested that {m.first} change your clock-in from {d.in} to {String(corr.data?.to)}: “{String(corr.data?.why)}”{corr.data?.photo ? ' Photo of the register attached.' : ''} Waiting for {m.first}.
         </Alert>
       )}
       {corr?.status === 'approved' && <Alert tone="success">{m.first} approved your correction: “Reader was down that morning, register confirms 07:58.” This day now counts as on time.</Alert>}
       {corr?.status === 'rejected' && (
         <>
-          <Alert tone="error">{m.first} kept {d.in}: “The reader was working that morning and the register shows 08:19.” The day stays late. It doesn’t come off your pay.</Alert>
+          <Alert tone="error">{m.first} kept {d.in}: “The reader was working that morning and the register shows 08:19.” The day stays late. It is not deducted from your pay.</Alert>
           <Btn block v="secondary" to="/clock/times">Back to My times</Btn>
         </>
       )}
@@ -431,7 +431,7 @@ export function CorrectTime() {
   const send = () => {
     const e: typeof err = {}
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) e.time = 'Enter a time like 08:00.'
-    if (!why.trim()) e.why = 'Say what happened.'
+    if (!why.trim()) e.why = 'Describe what happened.'
     setErr(e)
     if (Object.keys(e).length) return
     addRequest({
@@ -440,7 +440,7 @@ export function CorrectTime() {
       data: { day, to: time, why, photo, what, autoDecide: outcomeFor(s.persona) },
       rejectReason: 'The reader was working that morning and the register shows 08:19.',
     })
-    toast(`Sent to ${m.name}. We’ll tell you when ${m.first} decides.`)
+    toast(`Sent to ${m.name}. You will be notified when ${m.first} decides.`)
     nav(`/clock/times/${day}`, { replace: true })
   }
   return (
@@ -450,20 +450,20 @@ export function CorrectTime() {
         <Details variant="stacked-boxed" rows={[['Clocked in', <span className="num">{d.in}{d.late ? ' · late' : ''}</span>], ['Clocked out', <span className="num">{d.out}</span>]]} />
       </div>
       <div className="stack gsm">
-        <h2 className="h4">What’s wrong?</h2>
+        <h2 className="h4">Details of the error</h2>
         <RadioCards name="what" value={what} onChange={setWhat} options={[
-          { value: 'in', label: 'My clock-in time', sub: `I got in earlier than ${d.in}` },
+          { value: 'in', label: 'My clock-in time', sub: `I arrived earlier than ${d.in}` },
           { value: 'out', label: 'My clock-out time', sub: 'I left at a different time' },
         ]} />
       </div>
       <div className="form-grid">
         <Field label={what === 'in' ? 'Correct clock-in time' : 'Correct clock-out time'} required inputMode="numeric" placeholder={what === 'in' ? '08:00' : '17:00'} value={time} onChange={(v) => { setTime(v); setErr({ ...err, time: undefined }) }} error={err.time} maxLength={5} />
-        <Field className="full" label="What happened?" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr({ ...err, why: undefined }) }} error={err.why}
+        <Field className="full" label="Description of what happened" required multiline maxLength={200} count value={why} onChange={(v) => { setWhy(v); setErr({ ...err, why: undefined }) }} error={err.why}
           placeholder="The gate reader was down. I signed the paper register at 07:58 — Zainab was at the desk." />
         <div className="full"><Upload label="Add a photo of the register (optional)" file={photo} onFile={setPhoto} /></div>
       </div>
       <Alert tone="info" icon={<InfoIcon />}>
-        {m.first} sees your note and photo next to the app’s record: {what === 'in' ? `in ${d.in}` : `out ${d.out}`}, asked for {time || '…'}. If {m.first} approves, the day counts as on time. If not, it stays as it is — lateness doesn’t come off your pay.
+        {m.first} sees your note and photo next to the app’s record: {what === 'in' ? `in ${d.in}` : `out ${d.out}`}, requested {time || '…'}. If {m.first} approves, the day counts as on time. If not, it stays as it is — lateness is not deducted from your pay.
       </Alert>
     </Page>
   )

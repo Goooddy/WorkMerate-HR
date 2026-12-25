@@ -613,7 +613,7 @@ export function Calendar({ value, onPick, range, min, max, booked = [], counting
               )
             })}
           </div>
-          {counting && <div className="cal-legend"><span>Struck-out days are weekends or public holidays and aren’t counted.</span></div>}
+          {counting && <div className="cal-legend"><span>Struck-out days are weekends or public holidays and are not counted.</span></div>}
         </>
       )}
       {view !== 'days' && <span className="cal-legend">{view === 'years' ? 'Select a year, then a month.' : 'Select a month.'}</span>}
@@ -660,7 +660,7 @@ export function DateField({ label, value, onChange, required, help, error, min, 
         <input id={fid} className="num" inputMode="numeric" placeholder="DD/MM/YYYY" value={text} onChange={(e) => onType(e.target.value)} aria-invalid={!!error || typedBad || undefined} />
         <button type="button" className="trail" aria-label="Open calendar" onClick={() => setOpen(!open)}><CalendarBlankIcon /></button>
       </div>
-      {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date doesn’t exist. Check the day, month and year.' : error || help}</span>}
+      {(error || help || typedBad) && <span className="field-help">{typedBad ? 'That date does not exist. Check the day, month and year.' : error || help}</span>}
       {open && !mobile && <div ref={pop} className="popover" style={{ ...placeStyle, width: 320, maxWidth: 'calc(100vw - 32px)', maxHeight: 'none', padding: 12 }}>{cal}</div>}
       {open && mobile && <Sheet title={title ?? (typeof label === 'string' ? label : 'Select a date')} onClose={() => setOpen(false)}>{cal}</Sheet>}
     </div>
@@ -680,7 +680,7 @@ export function useCountdown(from: number) {
   }, [left])
   return [left, () => setLeft(from)] as const
 }
-export function ResendCode({ seconds = 45, sentTo, label = 'Resend code', lead = 'Didn’t get it?' }: { seconds?: number; sentTo: string; label?: string; lead?: string }) {
+export function ResendCode({ seconds = 45, sentTo, label = 'Resend code', lead = 'Code not received?' }: { seconds?: number; sentTo: string; label?: string; lead?: string }) {
   const { toast } = useApp()
   const [left, restart] = useCountdown(seconds)
   return left > 0
@@ -694,7 +694,7 @@ export function CodeTimers({ expires = 292, again = 58, sentTo }: { expires?: nu
   const [left, restart] = useCountdown(again)
   return (
     <span className="num" aria-live="polite">
-      {exp > 0 ? `Code expires in ${mmss(exp)}` : 'Code expired'} · {left > 0 ? `Send it again in ${mmss(left)}` : <TextLink onClick={() => { toast({ text: `New code sent to ${sentTo}.`, tone: 'success' }); restart(); restartExp() }}>Send it again</TextLink>}
+      {exp > 0 ? `Code expires in ${mmss(exp)}` : 'Code expired'} · {left > 0 ? `Resend in ${mmss(left)}` : <TextLink onClick={() => { toast({ text: `New code sent to ${sentTo}.`, tone: 'success' }); restart(); restartExp() }}>Resend</TextLink>}
     </span>
   )
 }

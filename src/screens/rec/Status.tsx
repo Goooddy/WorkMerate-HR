@@ -38,11 +38,11 @@ function InterviewActions({ who }: { who: Mover }) {
   return (
     <>
       {st === 'moved' && <Alert tone="success">Your interview is moved to {at}. See you at Bompai Road.</Alert>}
-      {st === 'asked' && <Alert tone="info" icon={<HourglassMediumIcon />}>You asked for another time: {time}. HR will reply by text and email. Your {booked} time stays until they do.</Alert>}
-      {st === 'kept' && <Alert tone="warning" title={time.endsWith('the same day') ? 'HR couldn’t move your interview' : 'HR replied'}>{msg ?? `Your interview stays at ${booked}.`}</Alert>}
+      {st === 'asked' && <Alert tone="info" icon={<HourglassMediumIcon />}>You requested another time: {time}. HR will reply by text and email. Your {booked} time stays until they do.</Alert>}
+      {st === 'kept' && <Alert tone="warning" title={time.endsWith('the same day') ? 'HR could not move your interview' : 'HR replied'}>{msg ?? `Your interview stays at ${booked}.`}</Alert>}
       <p className="small c2">Bring your original certificates.</p>
       <Btn v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
-      {!st && <TextLink to={`/careers/status/${who}/move`}>Can’t make it? Ask for another time</TextLink>}
+      {!st && <TextLink to={`/careers/status/${who}/move`}>Unable to attend? Request another time</TextLink>}
     </>
   )
 }
@@ -64,9 +64,9 @@ export function StatusPage({ who, end }: { who: Person; end?: ReactNode }) {
         { t: 'Applied', s: d.applied, st: 'done' },
         { t: 'Screened', s: d.screened, st: 'done' },
         { t: 'Interview', s: `Wednesday 09/12/2026, ${time} · ${WHERE}`, st: offer ? 'done' : 'now',
-          children: offer ? undefined : who === 'aminu' || waiting ? <p className="small c2">Thank you for coming. HR will text and email you as soon as there’s news.</p> : <InterviewActions who={who} /> },
-        { t: 'Offer', s: offer ? `Sent · reply by ${o!.terms.reply}` : undefined, st: !offer ? 'todo' : over ? 'done' : 'now', children: offer && !over ? see('See your offer') : undefined },
-        { t: 'Decision', s: over, st: over ? 'done' : 'todo', children: over ? see(o?.stage === 'accepted' ? 'See what happens next' : 'See the details') : undefined },
+          children: offer ? undefined : who === 'aminu' || waiting ? <p className="small c2">Thank you for coming. HR will text and email you as soon as there is news.</p> : <InterviewActions who={who} /> },
+        { t: 'Offer', s: offer ? `Sent · reply by ${o!.terms.reply}` : undefined, st: !offer ? 'todo' : over ? 'done' : 'now', children: offer && !over ? see('View your offer') : undefined },
+        { t: 'Decision', s: over, st: over ? 'done' : 'todo', children: over ? see(o?.stage === 'accepted' ? 'View next steps' : 'View the details') : undefined },
       ]} />
       {end}
       {who !== 'aminu' && !offer && !waiting && r.move(who).st && <Again onClick={() => r.clearMove(who)} />}
@@ -92,14 +92,14 @@ export function MovePage({ who }: { who: Mover }) {
   }
   return (
     <CareersShell page bar={<><Btn block onClick={send}>Send request</Btn><Btn block v="secondary" to={back}>Back to your application</Btn></>}>
-      <Head title="Ask for another time" sub={`Booked: Wednesday 09/12/2026, ${m.booked}`} />
+      <Head title="Request another time" sub={`Booked: Wednesday 09/12/2026, ${m.booked}`} />
       <section className="careers-sec">
         <Select label="Time you can make" required value={time} onChange={setTime} title="Time you can make" options={[
           ...(same ? [{ value: same, label: same, sub: 'The panel is free' }] : []),
           { value: 'Another day', label: 'Another day', sub: 'HR will suggest a day' },
-          { value: 'I can’t come at all', label: 'I can’t come at all', sub: 'You can withdraw your application' },
+          { value: 'I am unable to attend', label: 'I am unable to attend', sub: 'You can withdraw your application' },
         ]} />
-        <Field label="Why (optional)" multiline value={why} onChange={setWhy} maxLength={300} count />
+        <Field label="Reason (optional)" multiline value={why} onChange={setWhy} maxLength={300} count />
         <p className="small c2">HR will reply by text and email. Your {m.booked} time stays until they do.</p>
       </section>
     </CareersShell>
@@ -110,7 +110,7 @@ export function MovePage({ who }: { who: Mover }) {
 export function DeleteDetails({ onClose, onDelete }: { onClose: () => void; onDelete: () => void }) {
   return (
     <Sheet title="Delete your details?" onClose={onClose}>
-      <p className="body">Your CV, certificates and answers are deleted now. We can’t get them back.</p>
+      <p className="body">Your CV, certificates and answers are deleted now. They cannot be recovered.</p>
       <Btn block v="danger" onClick={onDelete}>Delete my details</Btn>
       <Btn block v="secondary" onClick={onClose}>Cancel</Btn>
     </Sheet>

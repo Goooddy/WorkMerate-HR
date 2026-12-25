@@ -56,7 +56,7 @@ export function LettersPage() {
   const waiting = LETTER_REQS.filter((r) => !states[r.id])
   const issuedNow = LETTER_REQS.filter((r) => states[r.id]?.status === 'issued' || states[r.id]?.status === 'withdrawn')
   const withdrawnNow = halima?.status === 'withdrawn'
-  const tabs = <RouteTabs value={tab} base="/hr/letters" tabs={[{ value: 'waiting', label: 'Waiting for you', count: waiting.length }, { value: 'issued', label: 'Issued', count: (1284 + issuedNow.length - (withdrawnNow ? 1 : 0)).toLocaleString('en-GB') }, { value: 'withdrawn', label: 'Withdrawn', count: 12 + (withdrawnNow ? 1 : 0) }]} />
+  const tabs = <RouteTabs value={tab} base="/hr/letters" tabs={[{ value: 'waiting', label: 'Awaiting your action', count: waiting.length }, { value: 'issued', label: 'Issued', count: (1284 + issuedNow.length - (withdrawnNow ? 1 : 0)).toLocaleString('en-GB') }, { value: 'withdrawn', label: 'Withdrawn', count: 12 + (withdrawnNow ? 1 : 0) }]} />
   const actions = (
     <div className="row gsm">
       <Btn v="secondary" icon={<FileTextIcon />} onClick={() => h.toast('Letter templates are set up by your client admin. You can edit wording on each letter before you issue it.')}>Templates</Btn>
@@ -66,7 +66,7 @@ export function LettersPage() {
   let body: ReactNode
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'waiting') {
-    body = waiting.length === 0 ? <div className="card"><p className="body c2" style={{ padding: 'var(--inset-xl)' }}>No letter requests are waiting for you.</p></div> : mobile ? (
+    body = waiting.length === 0 ? <div className="card"><p className="body c2" style={{ padding: 'var(--inset-xl)' }}>No letter requests are awaiting your action.</p></div> : mobile ? (
       <div className="list">{waiting.map((r) => <button key={r.id} className="lrow" onClick={() => nav(`/hr/letters/${r.id}`)}><span className="t"><span className="n">{r.who} · {r.letter}</span><span className="s num">{r.sub} · {r.at} · waiting {r.wait}</span></span><Badge tone="warning">Review</Badge></button>)}</div>
     ) : (
       <div className="table-card">
@@ -113,7 +113,7 @@ export function LettersPage() {
       <div className="table-card">
         <table className="table">
           <colgroup><col style={{ width: '24%' }} /><col style={{ width: '18%' }} /><col style={{ width: '12%' }} /><col style={{ width: '26%' }} /><col /></colgroup>
-          <thead><tr><th>Staff</th><th>Letter</th><th>Withdrawn</th><th>Why</th><th>Replaced by</th></tr></thead>
+          <thead><tr><th>Staff</th><th>Letter</th><th>Withdrawn</th><th>Reason</th><th>Replaced by</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r[1]}><td><Who initials={r[0]} name={r[1]} sub={r[2]} /></td><td>{r[3]}</td><td className="num">{r[4]}</td><td>{r[5]}</td><td className="num">{r[6]}</td></tr>)}</tbody>
         </table>
       </div>
@@ -184,8 +184,8 @@ export function LetterPage() {
       <Btn icon={<SignatureIcon />} disabled={offline} onClick={issue}>Approve and issue</Btn>
     </>
   )
-  const status = withdrawn ? <Badge tone="error">Withdrawn</Badge> : issued ? <Badge tone="success">Issued</Badge> : <Badge tone="warning">Waiting for you</Badge>
-  const sub = issued ? (id === 'halima' ? 'Issued 20/11/2026, 09:31 · 17 minutes after she asked' : 'Issued 20/11/2026') : `Requested ${r.at} ${l.reason}`
+  const status = withdrawn ? <Badge tone="error">Withdrawn</Badge> : issued ? <Badge tone="success">Issued</Badge> : <Badge tone="warning">Awaiting your action</Badge>
+  const sub = issued ? (id === 'halima' ? 'Issued 20/11/2026, 09:31 · 17 minutes after she requested' : 'Issued 20/11/2026') : `Requested ${r.at} ${l.reason}`
   return (
     <Page title={mobile ? r.letter : 'Letters'} back="/hr/letters" backLabel="Letters" noHeading noH1>
       <div className="row gmd profile-head">
@@ -218,12 +218,12 @@ export function LetterPage() {
         </div>
       </div>
       {dlg === 'return' && (
-        <ReasonSheet title={`Return ${first}’s letter request`} text={`${first} sees your reason and can ask again.`} button="Return request" value={id === 'halima' ? HALIMA_LETTER.returnReason : ''}
+        <ReasonSheet title={`Return ${first}’s letter request`} text={`${first} sees your reason and may submit a new request.`} button="Return request" value={id === 'halima' ? HALIMA_LETTER.returnReason : ''}
           onClose={() => setDlg(null)} onDone={(t) => { h.put(`ltr:${id}`, { status: 'returned', text: t }); if (halimaReq) h.updateRequest(halimaReq.id, { status: 'returned', returnReason: t, data: { ...halimaReq.data, autoDecide: undefined, decideAt: undefined } }); nav(`/hr/letters/${id}/returned`, { replace: true }) }} />
       )}
       {dlg === 'withdraw' && <WithdrawSheet first={first} onClose={() => setDlg(null)} onDone={(why, text) => {
         h.put(`ltr:${id}`, { status: 'withdrawn', why, text }); setDlg(null)
-        h.toast('Letter withdrawn. Anyone who scans it now sees it’s withdrawn.'); nav('/hr/letters?tab=withdrawn')
+        h.toast('Letter withdrawn. Anyone who scans it now sees it is withdrawn.'); nav('/hr/letters?tab=withdrawn')
       }} />}
       {dlg === 'edit' && (
         <ReasonSheet title="Edit wording" text="Changes apply to this letter only. The template stays the same." label="Letter text" value={l.body} button="Save wording"
@@ -239,9 +239,9 @@ function WithdrawSheet({ first, onClose, onDone }: { first: string; onClose: () 
   const [tried, setTried] = useState(false)
   return (
     <ReasonSheetShell title="Withdraw MCG/HR/2026/0145?" onClose={onClose}>
-      <p className="body c2">From now on, anyone who scans this letter will see that it was withdrawn. {first} will be told. You can’t undo this, but you can issue a new letter.</p>
+      <p className="body c2">From now on, anyone who scans this letter will see that it was withdrawn. {first} will be notified. You cannot undo this, but you can issue a new letter.</p>
       <Select label="Reason" required value={why} onChange={setWhy} options={['Sent to the wrong addressee', 'Details have changed', 'Issued by mistake'].map((x) => ({ value: x, label: x }))} />
-      <Field label={`Tell ${first} what happens next`} required multiline value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Tell her what happens next.' : undefined} />
+      <Field label={`Explain the next steps to ${first}`} required multiline value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Explain the next steps to her.' : undefined} />
       <div className="stack gsm">
         <Btn block v="danger" onClick={() => { setTried(true); if (text.trim()) onDone(why, text.trim()) }}>Withdraw letter</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>

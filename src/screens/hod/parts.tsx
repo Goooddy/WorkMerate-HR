@@ -10,7 +10,7 @@ export function Checks({ items }: { items: { ok: boolean; title: ReactNode; sub?
     <ul className="check-list" role="list">
       {items.map((c, i) => (
         <li key={i} className={cx('check-result', c.ok ? 'ok' : 'warn')}>
-          {c.ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningIcon aria-label="Needs a look" />}
+          {c.ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningIcon aria-label="Requires review" />}
           <span className="stack g2xs"><span className="label">{c.title}</span>{c.sub && <span className="small c2 num">{c.sub}</span>}</span>
         </li>
       ))}
@@ -54,7 +54,7 @@ export function DecideDialog({ d, onClose, onDone, danger, children, extraValid 
     <Sheet title={d.title} onClose={onClose}>
       <p className="body c2">{d.text}</p>
       <Field label={d.label} multiline required={d.required} optional={!d.required} value={text} onChange={setText} maxLength={500} count
-        placeholder={d.placeholder} error={tried && missing ? `Enter a ${d.label.toLowerCase().startsWith('reason') ? 'reason' : d.label.toLowerCase()}.` : undefined} />
+        placeholder={d.placeholder} error={tried && missing ? (/^(reason|minute)/i.test(d.label) ? `Enter a ${d.label.split(' ')[0].toLowerCase()}.` : 'Complete this field to continue.') : undefined} />
       {children}
       <div className="stack gsm">
         <Btn block v={danger ? 'danger' : 'primary'} disabled={!extraValid} onClick={() => { setTried(true); if (missing) return; onDone(text.trim()) }}>{d.button}</Btn>

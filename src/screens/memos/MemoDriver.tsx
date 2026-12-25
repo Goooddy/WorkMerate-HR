@@ -54,16 +54,16 @@ export function MemoDriver() {
 
       const step = stepOf(log)
       if (step === 'zainab' && !here('zainab') && now >= last.t + (last.by === 'md' && !here('adebayo', 'olumide') ? WAIT_MD : WAIT)) {
-        const next = [...log, event(log, 'zainab', 'resent', { text: 'Updated as you asked. The new details are attached.' })]
-        return save(next, clearedDecisions(f), 'Zainab Ibrahim fixed the memo and sent it again. It’s with Bala Usman.')
+        const next = [...log, event(log, 'zainab', 'resent', { text: 'Updated as requested. The new details are attached.' })]
+        return save(next, clearedDecisions(f), 'Zainab Ibrahim corrected the memo and resubmitted it. It is with Bala Usman.')
       }
       if (roundOf(log) < 2 || now < last.t + WAIT) return
-      if (step === 'bala' && !here('bala')) return save([...log, event(log, 'bala', 'approved', { text: 'Checked again and approved.' })], {}, 'Bala Usman approved the memo again. It’s with Funke Adeyemi (HR).')
+      if (step === 'bala' && !here('bala')) return save([...log, event(log, 'bala', 'approved', { text: 'Checked again and approved.' })], {}, 'Bala Usman approved the memo again. It is with Funke Adeyemi (HR).')
       if (step === 'funke' && !here('funke') && me !== 'bala') {
         const base = upTo(log, 'funke')
         const e = event(base, 'funke', 'approved', { text: 'Supported.' })
         const dec: HrDecision = { status: 'approved', text: e.text, at: e.at, mdWait: true, mdDue: now + WAIT, mdOut: 'approved' }
-        return save([...base, e], { 'hr:dec:memo-087': dec }, 'Funke Adeyemi (HR) approved the memo again. It’s with the MD.')
+        return save([...base, e], { 'hr:dec:memo-087': dec }, 'Funke Adeyemi (HR) approved the memo again. It is with the MD.')
       }
     }
     const t = setInterval(tick, 1000)

@@ -61,20 +61,20 @@ export function RunningLoan({ id }: { id: LoanId }) {
       sub={<span className="num">{mobile && `${r.name} · `}{naira(r.amount)} · {r.months} months · {naira(r.monthly)} a month · no interest</span>} bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       <div className="row gsm wrap-row"><Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge></div>
       {l.status === 'Overdue' && r.missed && (
-        <Alert tone="error" title={`${l.overdue[0].month}: ${naira(l.overdue[0].amount)} wasn’t taken`}
+        <Alert tone="error" title={`${l.overdue[0].month}: ${naira(l.overdue[0].amount)} was not taken`}
           action={canSettle ? <TextLink onClick={() => { p.put(`loan:${id}`, { ...flag, carry: true } satisfies LoanFlag); p.toast('Added to the December pay run. The one-third limit is checked again there.') }}>Take it in December’s pay</TextLink> : undefined}>{r.missed.why}</Alert>
       )}
       {r.refund && (l.status === 'Completed'
-        ? <Alert tone="success" title="Refund received">{r.first} paid the rest of the loan on {flag.refunded?.on}. Nothing is owed.</Alert>
+        ? <Alert tone="success" title="Refund received">{r.first} paid the rest of the loan on {flag.refunded?.on}. There is no outstanding balance.</Alert>
         : <Alert tone="warning" title={`${r.first} owes McGeorge ${naira(l.left)}`}>Final pay on {r.refund.paidOn} covered {naira(r.refund.finalPay)} of the loan. The rest is due by {r.refund.by}, by bank transfer.</Alert>)}
       {r.leaver && l.status !== 'Completed' && <Alert tone="info" title={`${r.first} leaves on ${r.leaver.last}`} action={<TextLink to={r.leaver.to}>Open the final settlement</TextLink>}>{naira(l.left)} is taken from the final settlement, so there are no more monthly deductions.</Alert>}
       {wait && (
-        <Alert tone="warning" title={`${r.first} says ${naira(wait.amount)} was paid by bank transfer`} action={canSettle ? <TextLink onClick={confirm}>It has arrived: record it</TextLink> : undefined}>
+        <Alert tone="warning" title={`${r.first} says ${naira(wait.amount)} was paid by bank transfer`} action={canSettle ? <TextLink onClick={confirm}>Confirm receipt and record it</TextLink> : undefined}>
           <span className="num">Reference {wait.ref}. Check the salaries account first. The balance changes when you record it.</span>
         </Alert>
       )}
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
-        ['Left to pay', <span className="num label">{naira(l.left)}</span>],
+        ['Outstanding balance', <span className="num label">{naira(l.left)}</span>],
         ['Repaid', <span className="num">{naira(r.amount - l.left)} of {naira(r.amount)}</span>],
         l.next ? ['Next deduction', <span className="num">{naira(nextAmount)} · {nextMonth} pay</span>] : false,
         l.ends && !r.refund && !r.leaver ? ['Ends', <span className="num">{l.ends.slice(3)}</span>] : false,
@@ -106,7 +106,7 @@ export function SettleLoan() {
   const r = LOAN_BOOK[who]
   const back = `/payroll/loans/${who}`
   if (done) {
-    return <ResultPage title="Repayment recorded" head={done.left ? 'Repayment recorded' : 'Loan completed'} text={done.left ? `${r.name} still owes ${naira(done.left)}. The statement in WorkMerate HR shows the new balance.` : `${r.name} owes nothing more. No more deductions are taken, and the loan moves to Closed.`}
+    return <ResultPage title="Repayment recorded" head={done.left ? 'Repayment recorded' : 'Loan completed'} text={done.left ? `${r.name} still owes ${naira(done.left)}. The statement in WorkMerate HR shows the new balance.` : `${r.name} has no outstanding balance. No more deductions are taken, and the loan moves to Closed.`}
       rows={[['Amount', naira(done.amount)], ['Received', on], ['Bank reference', ref], ['Journal', `${done.jv} · salaries bank account against staff loans receivable`]]} back="/payroll/loans" backLabel="Loans and advances" button="Back to the loan" buttonTo={back} />
   }
   if (l.status === 'Completed' || !!r.refund !== (what === 'refund')) return <Navigate to={back} replace />
@@ -125,20 +125,20 @@ export function SettleLoan() {
   }
   const btns = <><Btn block={mobile} disabled={!p.s.online} onClick={save}>Record {naira(amount)}</Btn><Btn v="secondary" block={mobile} onClick={() => nav(back)}>Cancel</Btn></>
   return (
-    <Page title={r.refund ? 'Record the refund' : 'Settle early'} back={back} backLabel={`${r.kind} · ${r.name}`} width="form" sub={<span className="num">{r.name} · {naira(l.left)} left to pay</span>} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title={r.refund ? 'Record the refund' : 'Settle early'} back={back} backLabel={`${r.kind} · ${r.name}`} width="form" sub={<span className="num">{r.name} · {naira(l.left)} outstanding</span>} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <div className="form-grid">
-        {!r.refund && <Select className="full" label="What was paid?" required value={one ? what : 'all'} onChange={setWhat} options={[
+        {!r.refund && <Select className="full" label="Amount paid" required value={one ? what : 'all'} onChange={setWhat} options={[
           { value: 'all', label: `The whole balance · ${naira(l.left)}`, sub: 'The loan is completed' },
           ...open.map((x) => ({ value: String(x.i), label: `${x.month} · ${naira(x.amount)}`, sub: ROW_WORD[x.state][0] })),
         ]} />}
-        <DateField label="Date the money arrived" required value={on} onChange={setOn} max={new Date(2026, 11, 21)} error={tried && !on ? 'Choose the date.' : undefined} />
+        <DateField label="Date payment was received" required value={on} onChange={setOn} max={new Date(2026, 11, 21)} error={tried && !on ? 'Choose the date.' : undefined} />
         <Field label="Bank reference" required value={ref} onChange={setRef} maxLength={40} placeholder="NIP 0000…" error={tried && !ref.trim() ? 'Enter the bank reference.' : undefined} />
       </div>
       <div className="stack gxs">
         <Upload label="Bank receipt" required hint="PDF or a photo" file={file} onFile={(n) => setFile(n)} />
         {tried && !file && <span className="small ce">Add the bank receipt.</span>}
       </div>
-      <Alert tone="info">This records money that has already come in, so it doesn’t need a second approval. {r.first} is told, and the journal posts to the accounts.</Alert>
+      <Alert tone="info">This records a payment already received, so it does not need a second approval. {r.first} is notified, and the journal posts to the accounts.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )

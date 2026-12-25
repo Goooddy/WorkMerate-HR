@@ -88,13 +88,13 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
     ids.forEach((id) => { next[id] = to })
     r.put('moved', next)
     setSel([]); setSelecting(false); setSelCol(undefined); setMoveOpen(false)
-    r.toast({ text: mobile ? `${ids.length} moved to ${STAGE_WORD[to]}.` : `${ids.length} moved to ${STAGE_WORD[to]}. They aren’t told until you invite or reject them.`, action: { label: 'Undo', onClick: () => r.put('moved', prev) } })
+    r.toast({ text: mobile ? `${ids.length} moved to ${STAGE_WORD[to]}.` : `${ids.length} moved to ${STAGE_WORD[to]}. They are not notified until you invite or reject them.`, action: { label: 'Undo', onClick: () => r.put('moved', prev) } })
   }
   const rejectAll = (reason: string, pool: boolean) => {
     sel.forEach((id) => r.put('rej:' + id, { reason, date: '09/12/2026', by: 'Tolulope Ade', pool } satisfies Rej))
     const n = sel.length
     setSel([]); setSelecting(false); setSelCol(undefined); setRejOpen(false)
-    r.toast(`${n} rejected. They’ve been told by email and text.`)
+    r.toast(`${n} rejected. They have been notified by email and text.`)
   }
   const toggle = (id: string, col: Live) => {
     if (selCol && selCol !== col) { setSel([id]); setSelCol(col); return }
@@ -140,7 +140,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
               <div className="row gsm"><span className="label c2 grow num">{inTab.length} in {STAGE_WORD[tab]}</span>{inTab.length > 0 && tab !== 'hired' && <Btn v="tertiary" size="sm" onClick={() => setSelecting(true)}>Select</Btn>}</div>
             )}
             {inTab.length === 0 ? (
-              <div className="card"><p className="body c2">{tab === 'offer' ? 'No offers yet. After the interviews, Ngozi agrees who gets an offer.' : tab === 'hired' ? 'No one hired yet. Candidates who accept an offer land here and move to onboarding.' : `No one in ${STAGE_WORD[tab]}.`}</p></div>
+              <div className="card"><p className="body c2">{tab === 'offer' ? 'No offers yet. After the interviews, Ngozi agrees who receives an offer.' : tab === 'hired' ? 'No one hired yet. Candidates who accept an offer land here and move to onboarding.' : `No one in ${STAGE_WORD[tab]}.`}</p></div>
             ) : (
               <div className="list">
                 {shown.map((c) => selecting ? (
@@ -200,7 +200,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
             return (
               <section key={st.value} className="rec-col" aria-label={st.label}>
                 <div className="rec-col-head"><span>{st.label}</span>{countPill(count(st.value))}</div>
-                {col.length === 0 && <p className="small c2">{st.value === 'offer' ? 'No offers yet. After the interviews, Ngozi agrees who gets an offer.' : st.value === 'hired' ? 'No one hired yet. Candidates who accept an offer land here and move to onboarding.' : 'No one here.'}</p>}
+                {col.length === 0 && <p className="small c2">{st.value === 'offer' ? 'No offers yet. After the interviews, Ngozi agrees who receives an offer.' : st.value === 'hired' ? 'No one hired yet. Candidates who accept an offer land here and move to onboarding.' : 'No one here.'}</p>}
                 {shown.map((c) => (
                   <div key={c.id} className="rec-card">
                     {st.value !== 'hired' && <input type="checkbox" className="rec-cb" aria-label={`Select ${c.name}`} checked={sel.includes(c.id)} onChange={() => toggle(c.id, st.value)} />}
@@ -245,10 +245,10 @@ export function MoveSheet({ n, from, counts, job, onClose, onPick }: { n: number
 }
 
 export function RejectSheet({ who, many, onClose, onDone }: { who: string; many?: boolean; onClose: () => void; onDone: (reason: string, pool: boolean) => void }) {
-  const [reason, setReason] = useState('Doesn’t meet a must-have')
+  const [reason, setReason] = useState('Does not meet a must-have')
   const [note, setNote] = useState('')
   const [pool, setPool] = useState(true)
-  const he = many ? 'They get' : 'He gets'
+  const he = many ? 'Candidate message' : 'Net payment'
   return (
     <Sheet title={`Reject ${who}?`} onClose={onClose}>
       <Select label="Reason" required value={reason} onChange={setReason} options={REJECT_REASONS} help="Only HR and Ngozi see the reason" />
@@ -282,7 +282,7 @@ export function CandidatePage() {
   const rejFlag = r.get<Rej>('rej:' + c.id)
   const rows: [ReactNode, ReactNode][] = p ? p.rows.map(([k, v]) => [k, <span className="num">{v}</span>]) : [
     ['Now', c.now.replace(' · ', ', ')],
-    ['Where they came from', c.source.charAt(0).toUpperCase() + c.source.slice(1)],
+    ['Source', c.source.charAt(0).toUpperCase() + c.source.slice(1)],
     ['Can you start within 4 weeks?', 'Yes'],
   ]
   const cv = p?.cv ?? [`${c.name} CV.pdf`, 'PDF · 200 KB']
@@ -296,11 +296,11 @@ export function CandidatePage() {
   const declined = off?.stage === 'declined'
   if (off && declined && !r.kept(off.who)) return (
     <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · Declined the offer</span>}>
-      <Alert tone="info" title={`${c.name.split(' ')[0]}’s details are deleted`}>{off.who === 'khadija' ? 'She' : 'He'} declined the offer and didn’t ask us to keep them. Only the record of the offer stays.</Alert>
+      <Alert tone="info" title={`${c.name.split(' ')[0]}’s details are deleted`}>{off.who === 'khadija' ? 'She' : 'He'} declined the offer and did not ask us to keep them. Only the record of the offer stays.</Alert>
       <div className="list"><Row lead={<CertificateIcon />} title="Offer" sub={<span className="num">Declined {off.t.declined}</span>} to={`/rec/offers/${off.who}`} /></div>
     </Page>
   )
-  const btns = declined ? <Btn block={mobile} v="secondary" to={`/rec/offers/${c.id}`}>See the offer</Btn> : c.live === 'rejected' ? (
+  const btns = declined ? <Btn block={mobile} v="secondary" to={`/rec/offers/${c.id}`}>View the offer</Btn> : c.live === 'rejected' ? (
     <Btn block={mobile} v="secondary" onClick={() => {
       if (rejFlag) r.put('rej:' + c.id, undefined)
       else r.put('moved', { ...(r.get<Record<string, Stage>>('moved') ?? {}), [c.id]: 'applied' })
@@ -333,7 +333,7 @@ export function CandidatePage() {
         r.put('rej:' + c.id, { reason, date: '09/12/2026', by: 'Tolulope Ade', pool } satisfies Rej)
         setRej(false)
         nav(`/rec/jobs/${c.job}/rejected`, { replace: true })
-        r.toast(`${c.name} rejected. ${c.name.split(' ')[0] === 'Usman' ? 'He’s' : 'They’ve'} been told by email and text.`)
+        r.toast(`${c.name} rejected. ${c.name.split(' ')[0] === 'Usman' ? 'He is' : 'They have'} been notified by email and text.`)
       }} />}
     </Page>
   )
@@ -352,7 +352,7 @@ function CheckList({ id, checks }: { id: string; checks: { key: string; title: s
         {checks.map((x) => <Row key={x.key} lead={icon[x.ok]} leadPlain title={x.title} sub={<span className="num">{x.sub}</span>} chevron={false}
           end={x.ok === 'pending' ? <Btn v="secondary" size="sm" onClick={() => nav(`/rec/candidates/${id}/check?c=${x.key}`)}>Record result</Btn> : undefined} />)}
       </div>
-      {no > 0 && <Alert tone="warning">Ask {id === 'grace' ? 'Grace' : 'them'} about the {id === 'grace' ? 'diploma' : 'check'} at {id === 'grace' ? 'her' : 'the'} interview. You decide what happens next; nothing changes on its own.</Alert>}
+      {no > 0 && <Alert tone="warning">Ask {id === 'grace' ? 'Grace' : 'them'} about the {id === 'grace' ? 'diploma' : 'check'} at {id === 'grace' ? 'her' : 'the'} interview. You decide the next steps; nothing changes automatically.</Alert>}
     </section>
   )
 }
@@ -377,7 +377,7 @@ export function RejectedPage() {
           {list.map(({ c, sub, today }) => <Row key={c.id} title={c.name} sub={<span className="num">{sub}</span>} end={today ? <Badge>Today</Badge> : undefined} onClick={() => nav(`/rec/candidates/${c.id}`)} />)}
         </div>
       )}
-      <p className="small c2">Each person got a message the day they were rejected. Rejected people can be moved back if you change your mind.</p>
+      <p className="small c2">Each person received a message the day they were rejected. Rejected people can be moved back if the decision changes.</p>
     </Page>
   )
 }
@@ -409,17 +409,17 @@ export function AddCandidate() {
   return (
     <Page title="Add a candidate" back="/rec/candidates" backLabel="Candidates" width="form" sub="For someone who walked in or sent a CV by email. They get a link to finish applying and agree to how we keep their details."
       bar={mobile ? btns : undefined}>
-      {!jobs.length && <Alert tone="warning">No job is open to applications right now. Post a job first.</Alert>}
+      {!jobs.length && <Alert tone="warning">No job is open to applications at present. Post a job first.</Alert>}
       <div className="form-grid">
         <Field label="Full name" required value={name} onChange={setName} error={tried && !name.trim() ? 'Enter their name.' : undefined} />
         <Field label="Phone" required type="tel" inputMode="tel" value={phone} onChange={setPhone} error={tried && !phoneOk ? 'Enter a phone number starting with +234.' : undefined} />
         <Field label="Email" type="email" value={email} onChange={setEmail} />
-        <Select label="Where they came from" required value={src} onChange={setSrc} options={SOURCES} />
+        <Select label="Source" required value={src} onChange={setSrc} options={SOURCES} />
         {src === 'Referred by a member of staff' && <Select label="Who referred them" required value={by} onChange={setBy} options={STAFF_REF} error={tried && !by ? 'Choose who referred them.' : undefined} />}
         <Select label="Job" required value={job} onChange={setJob} options={jobs} help="Only jobs open to applications" />
         <Field label="Stage" value="Applied" onChange={() => {}} readOnly />
       </div>
-      <Alert>We’ll text and email him a link to upload his CV and agree to how we keep his details. He’s added once he agrees.</Alert>
+      <Alert>We will text and email him a link to upload his CV and agree to how we keep his details. He is added once he agrees.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -437,11 +437,11 @@ export function CandidateSent() {
   return (
     <Page title="Link sent" back="/rec/candidates" backLabel="Candidates" width="narrow" noHeading bar={mobile ? btns : undefined}>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Link sent to ${w.name}`}>
-        He’s added to {job} as soon as he uploads his CV and agrees to how we keep his details.
+        He is added to {job} as soon as he uploads his CV and agrees to how we keep his details.
       </ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Sent to', <span className="num">{masked}{w.email ? ` and ${w.email}` : ''}</span>],
-        ['Where he came from', w.source],
+        ['Source', w.source],
         ['Link works until', <span className="num">16/12/2026</span>],
       ]} />
       {!mobile && <div className="row gsm">{btns}</div>}

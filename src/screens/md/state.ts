@@ -59,33 +59,33 @@ export function leaveItem(r: Req): MdItem {
   return {
     key: 'lv-' + r.id, group: 'People', section: 'Approvals', title: `Leave · ${w.name}`, line: `${KIND[String(d.kind)] ?? 'Leave'} · ${dates} · ${days}`, since: `Since ${String(d.sentAt ?? '22/12/2026').slice(0, 5)}`,
     sub: `${r.persona === 'adebayo' ? 'The MD sends his own leave to you' : hr ? 'The HR manager sends her own leave to you' : 'Heads of department send their own leave to you'} · sent ${String(d.sentAt ?? '')}`,
-    rows: [['Who', `${w.name} · ${w.role}`], ['Leave', `${KIND[String(d.kind)] ?? 'Leave'} · ${dates} · ${days}`], ['Covering', String(d.cover ?? '')], ['Phone while away', String(d.phone ?? '')]],
+    rows: [['Name', `${w.name} · ${w.role}`], ['Leave', `${KIND[String(d.kind)] ?? 'Leave'} · ${dates} · ${days}`], ['Covering', String(d.cover ?? '')], ['Phone while away', String(d.phone ?? '')]],
     note: `After you approve, ${records} records it.`,
-    approve: { button: 'Approve', title: `Approve ${first}’s leave`, text: `${first} and ${records.split(' (')[0]} are told.`, label: 'Your minute (optional)', value: 'Approved.',
-      head: 'Leave approved', result: `${w.name} has been told. ${records} records it next.`, rows: [['Leave', `${dates} · ${days}`], ['Approved', '{at}']] },
-    reject: { button: 'Don’t approve', title: `Don’t approve ${first}’s leave`, text: `${first} sees your reason. ${r.persona === 'funke' ? 'Her' : r.persona === 'ngozi' ? 'Her' : 'His'} balance doesn’t change.`, label: 'Reason (needed)', required: true, value: r.rejectReason ?? '',
-      head: 'Leave not approved', result: `${w.name} has been told.`, rows: [['Your reason', '{text}'], ['Decided', '{at}']], tone: 'error' },
+    approve: { button: 'Approve', title: `Approve ${first}’s leave`, text: `${first} and ${records.split(' (')[0]} are notified.`, label: 'Your minute (optional)', value: 'Approved.',
+      head: 'Leave approved', result: `${w.name} has been notified. ${records} records it next.`, rows: [['Leave', `${dates} · ${days}`], ['Approved', '{at}']] },
+    reject: { button: 'Reject', title: `Reject ${first}’s leave`, text: `${first} sees your reason. ${r.persona === 'funke' ? 'Her' : r.persona === 'ngozi' ? 'Her' : 'His'} balance does not change.`, label: 'Reason (needed)', required: true, value: r.rejectReason ?? '',
+      head: 'Leave not approved', result: `${w.name} has been notified.`, rows: [['Your reason', '{text}'], ['Decided', '{at}']], tone: 'error' },
     at: '22/12/2026, 10:40', done: `${KIND[String(d.kind)] ?? 'Leave'} · ${dates}`,
   }
 }
 
 /* ---------------- What waits on the MD ---------------- */
-export interface Wait { key: string; group: 'Money' | 'People'; title: string; line: string; badge: string; tone: string; to: string; icon: string }
+export interface Wait { key: string; group: 'Finance' | 'People'; title: string; line: string; badge: string; tone: string; to: string; icon: string }
 const PAY_WAIT: Record<string, Omit<Wait, 'key'>> = {
-  run: { group: 'Money', title: 'Pay run · December 2026', line: 'Second approval · ₦59,062,476.89 net pay · reviewed by Chidi Nwosu 21/12', badge: 'Pay day 24/12', tone: 'warning', to: '/md/approvals/md-run', icon: 'run' },
-  settle: { group: 'Money', title: 'Final settlement · Tunde Bakare', line: '₦212,290.91 · from Ibrahim Musa (payroll) · 21/12', badge: 'Since 21/12', tone: '', to: '/md/approvals/md-settle', icon: 'settle' },
-  grade: { group: 'Money', title: 'Grade change · Grade 5', line: '+₦942,400.00 a month from 01/04/2027 · from Ibrahim Musa (payroll) · 28/12', badge: 'Since 28/12', tone: '', to: '/md/approvals/md-grade', icon: 'grade' },
+  run: { group: 'Finance', title: 'Pay run · December 2026', line: 'Second approval · ₦59,062,476.89 net pay · reviewed by Chidi Nwosu 21/12', badge: 'Pay day 24/12', tone: 'warning', to: '/md/approvals/md-run', icon: 'run' },
+  settle: { group: 'Finance', title: 'Final settlement · Tunde Bakare', line: '₦212,290.91 · from Ibrahim Musa (payroll) · 21/12', badge: 'Since 21/12', tone: '', to: '/md/approvals/md-settle', icon: 'settle' },
+  grade: { group: 'Finance', title: 'Grade change · Grade 5', line: '+₦942,400.00 a month from 01/04/2027 · from Ibrahim Musa (payroll) · 28/12', badge: 'Since 28/12', tone: '', to: '/md/approvals/md-grade', icon: 'grade' },
 }
 export function waitingList(s: AppState): Wait[] {
   const f = s.flags
   const out: Wait[] = []
   for (const k of Object.keys(PAY_WAIT)) if (flowState(f, k) === 'md') out.push({ key: k, ...PAY_WAIT[k] })
-  for (const k of liveKeys(f)) if (flowState(f, k) === 'md') { const i = liveInfo(f, k)!; out.push({ key: k, group: 'Money', title: i.what, line: `${i.amount} · ${i.sub} · from Ibrahim Musa (payroll)`, badge: `Since ${sentOf(f, k)!.at.slice(0, 5)}`, tone: '', to: liveApproval(k, 'md'), icon: k.startsWith('rule-') ? 'grade' : 'run' }) }
+  for (const k of liveKeys(f)) if (flowState(f, k) === 'md') { const i = liveInfo(f, k)!; out.push({ key: k, group: 'Finance', title: i.what, line: `${i.amount} · ${i.sub} · from Ibrahim Musa (payroll)`, badge: `Since ${sentOf(f, k)!.at.slice(0, 5)}`, tone: '', to: liveApproval(k, 'md'), icon: k.startsWith('rule-') ? 'grade' : 'run' }) }
   for (const it of MD_ITEMS) {
     if (it.section === 'Admin users' || !isWaiting(s, it)) continue
     out.push({ key: it.key, group: it.group, title: it.section === 'Memos' ? `Memo · ${it.title}` : it.title, line: it.line, badge: it.section === 'Memos' ? 'Sign' : it.since, tone: it.sinceTone ?? '', to: pathOf(it), icon: it.key })
   }
-  for (const r of mdLive(s, s.persona)) { const it = reqItem(r); out.push({ key: it.key, group: it.group, title: it.title, line: it.line, badge: it.since, tone: '', to: `/md/approvals/${it.key}`, icon: r.type === 'leave' ? 'leave' : r.type === 'bank' ? 'bank' : it.group === 'Money' ? 'loan' : r.data?.kind === 'appeal' ? 'appeal' : 'item' }) }
+  for (const r of mdLive(s, s.persona)) { const it = reqItem(r); out.push({ key: it.key, group: it.group, title: it.title, line: it.line, badge: it.since, tone: '', to: `/md/approvals/${it.key}`, icon: r.type === 'leave' ? 'leave' : r.type === 'bank' ? 'bank' : it.group === 'Finance' ? 'loan' : r.data?.kind === 'appeal' ? 'appeal' : 'item' }) }
   return out
 }
 /** Admin accounts waiting for a super admin (M3 · 02). */
@@ -102,7 +102,7 @@ export function memo087Signed(s: AppState): boolean {
 
 /* ---------------- Done (M1 · 09) ---------------- */
 export interface DoneRow { key: string; title: string; line: string; badge: string; tone: string; to?: string }
-const WORD: Record<MdChoice, string> = { approved: 'Approved', rejected: 'Not approved', returned: 'Sent back' }
+const WORD: Record<MdChoice, string> = { approved: 'Approved', rejected: 'Not approved', returned: 'Returned' }
 export function doneList(s: AppState): DoneRow[] {
   const f = s.flags
   const live: DoneRow[] = []
@@ -144,7 +144,7 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
   for (const w of waitingList(s)) {
     if (MD_NOTES_BASE.some((n) => n.key === w.key) || f['md:open:' + w.key]) continue
     const id = `md-n-live-${w.key}`
-    out.push({ id, icon: 'Stamp', title: `${w.title} is waiting for you`, sub: w.line, time: 'Today', to: w.to, unread: !s.readNotes.includes(id), group: 'Today' })
+    out.push({ id, icon: 'Stamp', title: `${w.title} is awaiting your action`, sub: w.line, time: 'Today', to: w.to, unread: !s.readNotes.includes(id), group: 'Today' })
   }
   // Requests that wait on their own pages, not in Approvals. Sample ones aren't news, so only those sent in the demo.
   const ask = (key: string, sentAt: number | undefined, n: Pick<Note, 'icon' | 'title' | 'sub' | 'to'>) => {
@@ -153,11 +153,11 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
     out.push({ ...n, id, time: 'Today', unread: !s.readNotes.includes(id), group: 'Today' })
   }
   const pack = f['compliance:tender'] as { t: number; fixed?: boolean } | undefined
-  if (!f['md:tender'] && !pack?.fixed) ask('tender', pack?.t, { icon: 'Stamp', title: 'Tender pack · FCT Water Board is waiting for you', sub: 'From Amaka Obi · tender closes 15/12/2026', to: '/md/tender-packs/fct' })
-  if (!f['md:support']) ask('support', (f['platform:support'] as { t: number } | undefined)?.t, { icon: 'Stamp', title: 'WorkMerate support is asking for access', sub: 'Tolu Adewale · ticket WM-SUP-20418', to: '/md/support' })
-  for (const it of accountsWaiting(s)) ask(it.key, f['admin:sent:' + it.key] as number | undefined, { icon: 'Stamp', title: `${it.title} is waiting for you`, sub: it.line, to: pathOf(it) })
+  if (!f['md:tender'] && !pack?.fixed) ask('tender', pack?.t, { icon: 'Stamp', title: 'Tender pack · FCT Water Board is awaiting your action', sub: 'From Amaka Obi · tender closes 15/12/2026', to: '/md/tender-packs/fct' })
+  if (!f['md:support']) ask('support', (f['platform:support'] as { t: number } | undefined)?.t, { icon: 'Stamp', title: 'WorkMerate support is requesting access', sub: 'Tolu Adewale · ticket WM-SUP-20418', to: '/md/support' })
+  for (const it of accountsWaiting(s)) ask(it.key, f['admin:sent:' + it.key] as number | undefined, { icon: 'Stamp', title: `${it.title} is awaiting your action`, sub: it.line, to: pathOf(it) })
   const wd = f['md:tender'] as { withdrawn?: boolean; by?: string } | undefined
-  if (wd?.withdrawn && wd.by === 'amaka') ask('tender', (pack?.t ?? 0) + 1, { icon: 'XCircle', title: 'Amaka Obi withdrew the FCT Water Board link', sub: 'Nobody can open the pack now', to: '/md/tender-packs/fct/activity' })
+  if (wd?.withdrawn && wd.by === 'amaka') ask('tender', (pack?.t ?? 0) + 1, { icon: 'XCircle', title: 'Amaka Obi withdrew the FCT Water Board link', sub: 'No one can open the pack now', to: '/md/tender-packs/fct/activity' })
   for (const n of toldNotes(s, s.persona)) out.push({ ...(n as Note), unread: !s.readNotes.includes(n.id), group: 'Today' })
   for (const n of MD_NOTES_BASE) {
     if (n.key && !waiting.has(n.key)) continue

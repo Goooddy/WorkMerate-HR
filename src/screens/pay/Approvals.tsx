@@ -13,7 +13,7 @@ import { DecideSheet } from '../md/parts'
 import { DECIDE_TEXT, doneItems, sentWaiting, usePay, type Who } from './state'
 import { DecisionPage, PayTable, ResultPage, Two, TwoCol } from './parts'
 
-const COLS = [{ label: 'What', w: '34%' }, { label: 'From', w: '22%' }, { label: 'Amount', w: '16%' }, { label: 'Waiting since', w: '14%' }, { label: 'Status' }]
+const COLS = [{ label: 'Description', w: '34%' }, { label: 'From', w: '22%' }, { label: 'Amount', w: '16%' }, { label: 'Waiting since', w: '14%' }, { label: 'Status' }]
 
 export function PayApprovals() {
   const p = usePay()
@@ -24,10 +24,10 @@ export function PayApprovals() {
   const sent = ibrahim ? sentWaiting(p.s) : []
   const done = doneItems(p.s, p.md ? 'md' : p.chidi ? 'chidi' : 'ibrahim')
   const list = tab === 'sent' ? sent.map((x) => ({ ...x, tone: '' })) : tab === 'done' ? done : p.waiting.map((x) => ({ ...x, tone: 'warning' }))
-  const sub = ibrahim ? 'Things waiting on you, oldest first. Anything you send goes to Chidi Nwosu or the Managing Director (MD) for second approval.'
-    : p.md ? 'Things waiting for your second approval, oldest first.' : 'Things waiting on you, oldest first. You can’t approve anything you started yourself.'
+  const sub = ibrahim ? 'Items awaiting your action, oldest first. Anything you send goes to Chidi Nwosu or the Managing Director (MD) for second approval.'
+    : p.md ? 'Items awaiting your second approval, oldest first.' : 'Items awaiting your action, oldest first. You cannot approve anything you started yourself.'
   const tabs = [
-    { value: 'waiting', label: <span className="row gsm">Waiting on you<span className="count-pill num">{p.waiting.length}</span></span> },
+    { value: 'waiting', label: <span className="row gsm">Awaiting your action<span className="count-pill num">{p.waiting.length}</span></span> },
     ...(ibrahim ? [{ value: 'sent', label: <span className="row gsm">Sent for approval<span className="count-pill num">{sent.length}</span></span> }] : []),
     { value: 'done', label: 'Done' },
   ]
@@ -35,7 +35,7 @@ export function PayApprovals() {
     <Page title="Approvals" tab sub={sub}>
       <Tabs value={tab} onChange={(v) => setParams(v === 'waiting' ? {} : { tab: v }, { replace: true })} tabs={tabs} />
       {loading ? <Skeleton kind="table" lines={5} /> : (
-        <PayTable cols={COLS} empty={<Empty icon={<CheckIcon />} title={tab === 'done' ? 'Nothing decided yet' : tab === 'sent' ? 'Nothing waiting on anyone else' : 'Nothing is waiting on you'}>{tab === 'waiting' ? 'New items show here as soon as they arrive.' : undefined}</Empty>}
+        <PayTable cols={COLS} empty={<Empty icon={<CheckIcon />} title={tab === 'done' ? 'No decisions yet' : tab === 'sent' ? 'No items awaiting others' : 'No items are awaiting your action'}>{tab === 'waiting' ? 'New items show here as soon as they arrive.' : undefined}</Empty>}
           rows={list.map((x) => ({
             key: x.key, to: x.to || undefined,
             title: x.what, sub: [x.amount !== '—' ? x.amount : x.sub, tab === 'done' ? x.since : `since ${x.since}`].join(' · '),
@@ -89,19 +89,19 @@ export function ReviewRun() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (redirect) return redirect
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/run/back')}>Send back</Btn><Btn block={mobile} onClick={() => nav('/payroll/approvals/run/approve')}>Approve and send to the MD</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/run/back')}>Return</Btn><Btn block={mobile} onClick={() => nav('/payroll/approvals/run/approve')}>{mobile ? 'Approve and send' : 'Approve and send to the MD'}</Btn></>
   return (
     <Page title="Finance review · December 2026" back="/payroll/approvals" backLabel="Approvals" sub={<span className="num">From Ibrahim Musa · submitted {p.sent('run')?.at ?? '21/12/2026, 16:10'} · step 4 of 8. You check it before the second approval by the Managing Director (MD).</span>} bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <div className="pay-minis">
         <SmallKpi label="Net pay · 207 staff" value="₦59,062,476.89" sub="+8.5% on November" />
         <SmallKpi label="Gross pay" value="₦74,060,224.07" sub="Leave allowance and overtime" />
-        <SmallKpi label="Checks" value="All passed" sub="6 looked at by Ibrahim" />
+        <SmallKpi label="Checks" value="All passed" sub="6 reviewed by Ibrahim" />
       </div>
       <TwoCol
         main={<Journal title="Journal preview · what posts to Workmerate ERP when the run is approved" />}
         aside={<>
           <div className="card stack gsm">
-            <h2 className="label">What’s in this run</h2>
+            <h2 className="label">Included in this pay run</h2>
             <Details rows={[['Leave allowance · 31 staff on annual leave', <span className="num">₦4,836,000.00</span>], ['Overtime · 23 staff', <span className="num">₦412,860.43</span>], ['2 new staff (full month)', <span className="num">₦425,000.00</span>], ['Unpaid suspension · 1 staff', <span className="num">−₦63,636.36</span>]]} />
           </div>
           <div className="card stack gsm">
@@ -121,24 +121,24 @@ export function ReviewRunApprove() {
   const p = usePay()
   const nav = useNavigate()
   return <DecisionPage title="Approve the finance review" back="/payroll/approvals/run" backLabel="Finance review · December 2026" label="Minute"
-    text="You’re confirming the run agrees with the accounts, the timesheet and HR’s lists. Adebayo Okafor (Managing Director) gives the second approval next."
+    text="You are confirming the run agrees with the accounts, the timesheet and HR’s lists. Adebayo Okafor (Managing Director) gives the second approval next."
     value={DECIDE_TEXT.run.chidi![0]} button="Approve and send" onDone={(t) => { p.decide('run', 'chidi', 'approved', t); nav('/payroll/approvals/run/done', { replace: true }) }} />
 }
 export function ReviewRunBack() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Send the pay run back" back="/payroll/approvals/run" backLabel="Finance review · December 2026" label="Why are you sending it back?" required
-    text="Ibrahim Musa sees your reason and can fix the run and submit it again. Nothing is paid until it’s approved."
-    value={DECIDE_TEXT.run.chidi![1]} button="Send back" danger onDone={(t) => { p.decide('run', 'chidi', 'returned', t); nav('/payroll/approvals/run/done', { replace: true }) }} />
+  return <DecisionPage title="Return the pay run" back="/payroll/approvals/run" backLabel="Finance review · December 2026" label="Reason for returning the pay run" required
+    text="Ibrahim Musa sees your reason and can correct the run and resubmit it. Nothing is paid until it is approved."
+    value={DECIDE_TEXT.run.chidi![1]} button="Return" danger onDone={(t) => { p.decide('run', 'chidi', 'returned', t); nav('/payroll/approvals/run/done', { replace: true }) }} />
 }
 export function ReviewRunDone() {
   const p = usePay()
   const d = p.dec('run', 'chidi')
   if (!d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Finance review done" head="Sent to the Managing Director" text="Adebayo Okafor gives the second approval next. Ibrahim Musa has been told." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
+  if (d.status === 'approved') return <ResultPage title="Finance review done" head="Sent to the Managing Director" text="Adebayo Okafor gives the second approval next. Ibrahim Musa has been notified." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
     rows={[['Pay run', 'December 2026 · 207 staff'], ['Net pay', '₦59,062,476.89'], ['Your minute', d.text || 'No minute'], ['Reviewed', d.at]]} />
-  return <ResultPage title="Sent back" tone="warning" head="Sent back to Ibrahim Musa" text="He has your reason and can submit again. The Managing Director (MD) hasn’t been asked yet." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
-    rows={[['Pay run', 'December 2026 · 207 staff'], ['Your reason', d.text ?? ''], ['Sent back', d.at.replace('17:20', '17:05')]]} />
+  return <ResultPage title="Returned" tone="warning" head="Returned to Ibrahim Musa" text="He has your reason and can submit again. The Managing Director (MD) has not been asked yet." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
+    rows={[['Pay run', 'December 2026 · 207 staff'], ['Your reason', d.text ?? ''], ['Returned', d.at.replace('17:20', '17:05')]]} />
 }
 
 /* ---------------- Correction (F1 · 54) ---------------- */
@@ -148,7 +148,7 @@ export function CorrectionApproval() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (redirect) return redirect
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/corr/no')}>Don’t approve</Btn><Btn block={mobile} onClick={() => { p.decide('corr', 'chidi', 'approved'); nav('/payroll/approvals/corr/done', { replace: true }) }}>Approve</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/corr/no')}>Reject</Btn><Btn block={mobile} onClick={() => { p.decide('corr', 'chidi', 'approved'); nav('/payroll/approvals/corr/done', { replace: true }) }}>Approve</Btn></>
   return (
     <Page title="Correction · Bello Sule" back="/payroll/approvals" backLabel="Approvals" width="form" sub="Reversal and correction run · second approval" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[['From', <span className="num">Ibrahim Musa · {p.sent('corr')?.at ?? '28/12/2026, 10:15'}</span>], ['Staff', 'Bello Sule · MCG-0265 · Driver'], ['Reason', 'Paid at Grade 3 · Step 2. His offer letter MCG/HR/2026/0172 says Step 3.']]} />
@@ -163,15 +163,15 @@ export function CorrectionApproval() {
 export function CorrectionNo() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Don’t approve the correction" back="/payroll/approvals/corr" backLabel="Correction · Bello Sule" label="Why don’t you approve it?" required
-    text="Ibrahim Musa sees your reason. Nothing is reversed or paid." value={DECIDE_TEXT.corr.chidi![1]} button="Don’t approve" danger
+  return <DecisionPage title="Reject the correction" back="/payroll/approvals/corr" backLabel="Correction · Bello Sule" label="Reason for rejection" required
+    text="Ibrahim Musa sees your reason. Nothing is reversed or paid." value={DECIDE_TEXT.corr.chidi![1]} button="Reject" danger
     onDone={(t) => { p.decide('corr', 'chidi', 'rejected', t); nav('/payroll/approvals/corr/done', { replace: true }) }} />
 }
 export function CorrectionDone() {
   const p = usePay()
   const d = p.dec('corr', 'chidi')
   if (!d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Correction approved" head="Reversed and corrected" text="Bello Sule gets ₦7,990.00 on 30/12/2026 and sees both payslips. Ibrahim Musa has been told." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
+  if (d.status === 'approved') return <ResultPage title="Correction approved" head="Reversed and corrected" text="Bello Sule receives ₦7,990.00 on 30/12/2026 and sees both payslips. Ibrahim Musa has been notified." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
     rows={[['Reversal journal', 'JV-2026-0361'], ['Correction run', 'CR-2026-12-01 · journal JV-2026-0362'], ['Approved', `Chidi Nwosu · ${d.at}`]]} />
   return <ResultPage title="Correction not approved" tone="error" head="Correction not approved" text="Nothing was reversed or paid. Ibrahim Musa has your reason." back="/payroll/approvals" backLabel="Approvals" button="Back to Approvals"
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} />
@@ -183,18 +183,18 @@ export function OneOffApproval() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (redirect) return redirect
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/oneoff/no')}>Don’t approve</Btn><Btn block={mobile} onClick={() => { p.decide('oneoff', 'chidi', 'approved'); nav('/payroll/approvals/oneoff/done', { replace: true }) }}>Approve</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/payroll/approvals/oneoff/no')}>Reject</Btn><Btn block={mobile} onClick={() => { p.decide('oneoff', 'chidi', 'approved'); nav('/payroll/approvals/oneoff/done', { replace: true }) }}>Approve</Btn></>
   return (
     <Page title="One-off payment · Musa Danjuma" back="/payroll/approvals" backLabel="Approvals" width="form" sub="Second approval · under ₦250,000.00" bar={mobile ? <div className="row gsm">{btns}</div> : undefined}>
       <Details variant="stacked-boxed" rows={[
         ['From', <span className="num">Ibrahim Musa · {p.sent('oneoff')?.at ?? '08/12/2026, 15:40'}</span>],
         ['Staff', 'Musa Danjuma · MCG-0207 · Operations, Kano'],
-        ['What', 'Arrears · acting allowance, ₦40,000.00 × October and November'],
+        ['Description', 'Arrears · acting allowance, ₦40,000.00 × October and November'],
         ['Reason', 'Acting supervisor while Grace Adamu was on leave, approved by Bala Usman (memo MCG/HRM/2026/398).'],
       ]} />
       <section className="stack gsm">
         <h2 className="label c2">Into Zenith Bank ••••3318</h2>
-        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">₦80,000.00</span>], ['PAYE (income tax)', <span className="num">−₦14,400.00</span>], [<b>He gets on 09/12/2026</b>, <b className="num">₦65,600.00</b>]]} />
+        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">₦80,000.00</span>], ['PAYE (income tax)', <span className="num">−₦14,400.00</span>], [<b>He receives on 09/12/2026</b>, <b className="num">₦65,600.00</b>]]} />
       </section>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
@@ -203,15 +203,15 @@ export function OneOffApproval() {
 export function OneOffNo() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Don’t approve" back="/payroll/approvals/oneoff" backLabel="One-off payment · Musa Danjuma" label="Why don’t you approve it?" required
-    text="Ibrahim Musa sees your reason. Nothing is paid." value={DECIDE_TEXT.oneoff.chidi![1]} button="Don’t approve" danger
+  return <DecisionPage title="Reject" back="/payroll/approvals/oneoff" backLabel="One-off payment · Musa Danjuma" label="Reason for rejection" required
+    text="Ibrahim Musa sees your reason. Nothing is paid." value={DECIDE_TEXT.oneoff.chidi![1]} button="Reject" danger
     onDone={(t) => { p.decide('oneoff', 'chidi', 'rejected', t); nav('/payroll/approvals/oneoff/done', { replace: true }) }} />
 }
 export function OneOffDone() {
   const p = usePay()
   const d = p.dec('oneoff', 'chidi')
   if (!d) return <Navigate to="/payroll/approvals" replace />
-  if (d.status === 'approved') return <ResultPage title="Approved" head="One-off payment approved" text="Musa Danjuma gets ₦65,600.00 on 09/12/2026 with its own payslip. Ibrahim Musa has been told." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
+  if (d.status === 'approved') return <ResultPage title="Approved" head="One-off payment approved" text="Musa Danjuma receives ₦65,600.00 on 09/12/2026 with its own payslip. Ibrahim Musa has been notified." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Registry number', 'MCG/FIN/2026/429'], ['Journal', 'JV-2026-0331'], ['Approved', d.at]]} />
   return <ResultPage title="Not approved" tone="error" head="One-off payment not approved" text="Nothing was paid. Ibrahim Musa has your reason." back="/payroll/approvals" backLabel="Approvals" button="Back to approvals"
     rows={[['Your reason', d.text ?? ''], ['Decided', d.at]]} />
@@ -244,7 +244,7 @@ export function MdRun() {
           </div>
           <div className="card stack gsm">
             <Details variant="stacked" rows={[
-              ['All checks passed', '207 staff · 6 warnings looked at by Ibrahim Musa. Bello Sule’s and Hauwa Sani’s details were fixed.'],
+              ['All checks passed', '207 staff · 6 warnings reviewed by Ibrahim Musa. Bello Sule’s and Hauwa Sani’s details were corrected.'],
               ['Finance review', <span className="num">Chidi Nwosu · {c?.at ?? '21/12/2026, 17:20'}{c?.text ? ` · “${c.text}”` : ''}</span>],
               ...(p.get('run:nobank') ? [] : [['Bank change in this run', 'Hauwa Sani · new account Zenith Bank ••••8830 · your approval covers it'] as [ReactNode, ReactNode]]),
               ['Note from Ibrahim', `“${String(p.sent('run')?.data?.note ?? RUN_NOTE)}”`],
@@ -264,10 +264,10 @@ export function MdRunSign() {
   const btns = <><Btn v="secondary" block={mobile} onClick={() => nav('/md/approvals/md-run')}>Cancel</Btn><Btn block={mobile} disabled={!ok} onClick={() => { p.decide('run', 'md', 'approved', t.trim() || undefined); nav('/md/approvals/md-run/done', { replace: true }) }}>Approve and sign</Btn></>
   return (
     <Page title="Approve and sign" back="/md/approvals/md-run" backLabel="Pay run approval · December 2026" width="form" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      <p className="body num">You’re approving ₦59,062,476.89 for 207 staff, paid on Thursday 24/12/2026. The journal posts first, then the bank file and payslips are made.</p>
+      <p className="body num">You are approving ₦59,062,476.89 for 207 staff, paid on Thursday 24/12/2026. The journal posts first, then the bank file and payslips are made.</p>
       <Details variant="stacked-boxed" rows={[['Your signature on file', <span className="pay-sig">Adebayo Okafor</span>], ['Registry number', 'Given when you sign']]} />
       <Field label="Minute" optional multiline value={t} onChange={setT} maxLength={500} />
-      <Check checked={ok} onChange={setOk}>I’ve checked what changed and the journal, and I approve paying ₦59,062,476.89 to 207 staff</Check>
+      <Check checked={ok} onChange={setOk}>I have checked what changed and the journal, and I approve paying ₦59,062,476.89 to 207 staff</Check>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -275,7 +275,7 @@ export function MdRunSign() {
 export function MdRunReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Reject the pay run" back="/md/approvals/md-run" backLabel="Pay run approval · December 2026" label="Why are you rejecting it?" required
+  return <DecisionPage title="Reject the pay run" back="/md/approvals/md-run" backLabel="Pay run approval · December 2026" label="Reason for rejection" required
     text="Ibrahim Musa and Chidi Nwosu see your reason. Nothing is paid. The run goes back to Ibrahim to change and submit again."
     value={DECIDE_TEXT.run.md![1]} button="Reject the run" danger onDone={(t) => { p.decide('run', 'md', 'rejected', t); nav('/md/approvals/md-run/done', { replace: true }) }} />
 }
@@ -319,7 +319,7 @@ export function SettleRows() {
 export function MdSettleReject() {
   const p = usePay()
   const nav = useNavigate()
-  return <DecisionPage title="Reject the final settlement" back="/md/approvals/md-settle" backLabel="Final settlement · Tunde Bakare" label="Why are you rejecting it?" required
+  return <DecisionPage title="Reject the final settlement" back="/md/approvals/md-settle" backLabel="Final settlement · Tunde Bakare" label="Reason for rejection" required
     text="Ibrahim Musa and Funke Adeyemi (HR) see your reason. Nothing is paid yet." value={DECIDE_TEXT.settle.md![1]} button="Reject" danger
     onDone={(t) => { p.decide('settle', 'md', 'rejected', t); nav('/md/approvals/md-settle/done', { replace: true }) }} />
 }

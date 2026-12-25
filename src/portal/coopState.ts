@@ -70,7 +70,7 @@ export function coopQueue(s: AppState): { waiting: CoopRow[]; treasurer: CoopRow
     const p = PEOPLE[r.persona]
     const row: CoopRow = { key: r.id, what: WHAT[k], who: `${p.first} ${p.last}`, role: `${p.dept} · ${p.location.replace(/^Head office, | branch$| HQ$/g, '')}`, detail: detailOf(r, k), received: '07/12/2026', badge: 'Waiting', tone: 'warning', to: B + LIVE_PATH[k], icon: ICON[k] }
     if (r.status === 'waiting') waiting.unshift(row)
-    else done.unshift({ ...row, badge: r.status === 'approved' || r.status === 'done' ? 'Approved' : r.status === 'returned' ? 'Sent back' : 'Not approved', tone: r.status === 'approved' || r.status === 'done' ? 'success' : 'error' })
+    else done.unshift({ ...row, badge: r.status === 'approved' || r.status === 'done' ? 'Approved' : r.status === 'returned' ? 'Returned' : 'Not approved', tone: r.status === 'approved' || r.status === 'done' ? 'success' : 'error' })
   }
   return { waiting, treasurer, done }
 }
@@ -86,7 +86,7 @@ export function liveSub(r: Req, k: CoopKind): Record<string, string> {
   set('Customer service officer · Kano', `${p.title} · ${place}`); set('MCG-0187', p.staffId)
   if (['kunle', 'tunde', 'ibrahim', 'chidi', 'bala', 'adebayo'].includes(r.persona)) Object.assign(o, { 'She ': 'He ', ' she ': ' he ', ' her ': ' his ', 'pay her': 'pay him' })
   if (k === 'join') { set('₦15,000', n0(a)) }
-  if (k === 'saving') { set('₦30,000', n0(a)); set('₦20,000', n0(d.from)); if (a !== 30000) set('₦80,000 of ₦103,333 with her staff loan', 'Within the limit when they asked') }
+  if (k === 'saving') { set('₦30,000', n0(a)); set('₦20,000', n0(d.from)); if (a !== 30000) set('₦80,000 of ₦103,333 with her staff loan', 'Within the limit when they requested') }
   if (k === 'withdraw') { const b = Number(d.balance); set('₦260,000.00', f(b)); set('₦100,000.00', f(a)); set('₦100,000', n0(a)); set('₦160,000.00', f(b - a)) }
   if (k === 'leave') { set('₦260,000.00', f(a)); set('₦260,000', n0(a)) }
   if (k === 'loan') {
@@ -96,7 +96,7 @@ export function liveSub(r: Req, k: CoopKind): Record<string, string> {
     set('10 months', `${m} months`); set('January – October 2027', `January – ${end}`); set('October 2027', end)
     if (d.g1) set('Zainab Ibrahim', String(d.g1))
     if (d.g2) { set('Fatima Bako', String(d.g2)) }
-    if (a !== 200000) set('₦101,000 of ₦103,333 with her staff loan and ₦30,000 saving', 'Within the limit when they asked')
+    if (a !== 200000) set('₦101,000 of ₦103,333 with her staff loan and ₦30,000 saving', 'Within the limit when they requested')
   }
   return o
 }

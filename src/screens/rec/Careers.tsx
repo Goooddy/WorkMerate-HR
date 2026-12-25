@@ -68,16 +68,16 @@ export function CareersHub() {
           <div className="stack g2xs"><h1 className="h3">Candidate and verifier pages</h1><p className="small c2">For the prototype: what candidates and a bank see, with no sign-in. They share the demo room with Tolulope, Ngozi and Amaka.</p></div>
           <div className="list">
             <Hub to="/careers/jobs/021" title="Sales officer · Kano (job page)" sub="Khadija applies from Yusuf Garba’s WhatsApp link" />
-            <Hub to="/careers/track" title="Track your application" sub="Khadija asks for a sign-in link by email" />
+            <Hub to="/careers/track" title="Track your application" sub="Khadija requests a sign-in link by email" />
             <Hub to="/careers/status/khadija" title="Khadija Umar’s application" sub="Where it is now, and what she can do at that step" />
             <Hub to="/careers/status/ibrahim" title="Ibrahim Yakubu: not hired" sub="He says yes or no to the talent pool" />
-            <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
+            <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she requests another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={hint('khadija', 'Accept the offer')} />
             <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={hint('aminu', 'Decline the offer')} />
             <Hub to="/careers/offer/expired" title="Aminu Bello’s offer, after the reply date" sub="He never accepted or declined it, so it has closed" />
             <Hub to="/careers/jobs/029/apply" title="Apply when AI recruitment is on" sub="Hadiza Bello agrees, or not, to a computer suggesting a score" />
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
-            <Hub to="/verify" title="Check a letter" sub="Halima’s employment letter: code K7Q4PX. Withdrawn: H2W9LD. Any other code isn’t genuine" />
+            <Hub to="/verify" title="Check a letter" sub="Halima’s employment letter: code K7Q4PX. Withdrawn: H2W9LD. Any other code is not genuine" />
             <Hub to="/shared/fct" title="Open the FCT Water Board tender pack" sub="procurement@fctwaterboard.gov.ng opens it; any other email is stopped" />
             <Hub to="/shared/fct-late" title="Open the pack after 18/12/2026" sub="The link has expired" />
           </div>
@@ -109,10 +109,10 @@ export function CareersJob({ job = '021' }: { job?: JobId }) {
           <Badge dot={false} tone="warning" icon={<CalendarBlankIcon />}><span className="num">Closes {JOBS[job].closes}</span></Badge>
         </div>
       </div>
-      <section className="stack gxs"><h2 className="h4">About the role</h2><p className="body c2">You’ll grow our sales to shops and distributors across Kano, working with a team of 12.</p></section>
-      <section className="stack gxs"><h2 className="h4">What you’ll do</h2><ul className="careers-list body c2">{DO.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      <section className="stack gxs"><h2 className="h4">About the role</h2><p className="body c2">You will grow our sales to shops and distributors across Kano, working with a team of 12.</p></section>
+      <section className="stack gxs"><h2 className="h4">Process</h2><ul className="careers-list body c2">{DO.map((x) => <li key={x}>{x}</li>)}</ul></section>
       <section className="stack gxs"><h2 className="h4">What you need</h2><ul className="careers-list body c2">{NEED.map((x) => <li key={x}>{x}</li>)}</ul></section>
-      {mobile && <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>}
+      {mobile && <p className="small c2">Takes about 5 minutes. You will need your CV and certificates as PDF or photos.</p>}
     </div>
   )
   const track = <TextLink to="/careers/track" className="center">Already applied? Track your application</TextLink>
@@ -124,7 +124,7 @@ export function CareersJob({ job = '021' }: { job?: JobId }) {
         <aside className="card stack gmd">
           <Details variant="stacked" rows={jobFacts(job)} />
           {apply}
-          <p className="small c2">Takes about 5 minutes. You’ll need your CV and certificates as PDF or photos.</p>
+          <p className="small c2">Takes about 5 minutes. You will need your CV and certificates as PDF or photos.</p>
           {track}
         </aside>
       </div>
@@ -158,7 +158,7 @@ function OfferView({ w, o, preview }: { w: Who; o: Offer; preview?: boolean }) {
   return (
     <CareersShell page careers={false} bar={btns} brandTo={preview ? `/rec/offers/${w}` : undefined}>
       {preview && <PreviewNote w={w} />}
-      <Head title="You’ve got an offer" sub={`Sales officer at McGeorge Consulting Ltd, Kano. Please reply by ${o.terms.reply}.`} />
+      <Head title="You have received an offer" sub={`Sales officer at McGeorge Consulting Ltd, Kano. Please reply by ${o.terms.reply}.`} />
       <Details variant="stacked-boxed" rows={[
         ['Start date', <span className="num">Mon {o.terms.start}</span>], ['Pay', <span className="num">₦{payFor(o.terms.grade).gross.toLocaleString('en-NG')} a month (gross)</span>],
         ['Reports to', o.terms.reportsTo.replace(' · ', ', ')], ['Probation', o.terms.probation], ['Where', 'Kano sales team, Bompai Road'],
@@ -168,8 +168,8 @@ function OfferView({ w, o, preview }: { w: Who; o: Offer; preview?: boolean }) {
         <span className="t"><span className="n ellipsis">Offer letter.pdf</span><span className="small c2">PDF · 2 pages</span></span>
         <CaretRightIcon className="c2" />
       </Link>
-      <div className="careers-qr"><QrCodeIcon size={mobile ? 48 : 40} aria-hidden /><p className="small c2">The QR on the letter proves it’s genuine. Anyone can scan it to check.</p></div>
-      <p className="small c2 center num">Questions? Call Tolulope Ade (HR) on +234 700 626 4367.</p>
+      <div className="careers-qr"><QrCodeIcon size={mobile ? 48 : 40} aria-hidden /><p className="small c2">The QR on the letter proves it is genuine. Anyone can scan it to check.</p></div>
+      <p className="small c2 center num">For enquiries, call Tolulope Ade (HR) on +234 700 626 4367.</p>
     </CareersShell>
   )
 }
@@ -191,10 +191,10 @@ function OfferExpired({ w, o, again }: { w: Who; o: Offer; again?: () => void })
   return (
     <CareersShell page>
       <Head title={`${first}, your job offer has closed`} sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      <p className="body num">We offered you this job and asked you to accept or decline by {o.terms.reply}. We didn’t hear from you, so the offer has closed and you can’t accept it here any more.</p>
+      <p className="body num">We offered you this job and asked you to accept or decline by {o.terms.reply}. We did not hear from you, so the offer has closed and you cannot accept it here any more.</p>
       <Details variant="stacked-boxed" rows={[['Offer for', `${NAME[w]} · Sales officer, Kano`], ['Offer sent', <span className="num">{(o.t.sent ?? '10/12/2026').split(', ')[0]}</span>], ['Reply needed by', <span className="num">{o.terms.reply}</span>], ['Your reply', 'None received']]} />
       <section className="card stack gsm">
-        <h2 className="h4">Still want the job?</h2>
+        <h2 className="h4">Still interested in the position?</h2>
         <p className="body c2 num">Call HR on {COMPANY.hrPhone}. If the place is still open, they can give you more time to reply.</p>
         <a className="btn primary block" href={`tel:${COMPANY.hrPhone.replace(/\s/g, '')}`}>Call HR</a>
       </section>
@@ -219,10 +219,10 @@ export function AcceptOffer() {
   }
   return (
     <CareersShell page careers={false} bar={<><Btn block disabled={!ok} onClick={sign}>Sign and accept</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
-      <Head title="Accept the offer" sub="Type your full name to sign. This has the same effect as signing the paper letter." />
+      <Head title="Accept the offer" sub="Enter your full name to sign. This has the same effect as signing the paper letter." />
       <section className="careers-sec">
         <Field label="Your full name" required value={typed} onChange={setTyped} help="Must match the name on your offer letter" autoComplete="name"
-          error={tried && !match ? `Type your name as it is on the letter: ${name}.` : undefined} />
+          error={tried && !match ? `Enter your name as it is on the letter: ${name}.` : undefined} />
         <DateField label="Date you can start" required value={start} onChange={setStart} help="Change it only if you agreed a new date with HR" title="Date you can start" />
         <Check checked={ok} onChange={setOk}>I accept the terms in the offer letter</Check>
       </section>
@@ -235,9 +235,9 @@ function OfferAccepted({ o, first, w, again }: { o: Offer; first: string; w: Who
     <CareersShell page bar={<Btn block to={`/careers/offer/${w}/account`}>Set up my account</Btn>}>
       <Head title={`Welcome to McGeorge, ${first}`} sub={`Sales officer · Kano · starts Monday ${o.terms.start}`} />
       <Alert tone="success" icon={<CheckCircleIcon />}><span className="num">You accepted on {d} at {t}. A signed copy is in your email.</span></Alert>
-      <h2 className="body c2">What happens next</h2>
+      <h2 className="body c2">Next steps</h2>
       <div className="list card flush">
-        {([['Set up your WorkMerate HR account', 'We’ve texted you a link · it works for 7 days'], ['Do your new starter steps in the app', 'Bank, tax ID, pension, guarantors, medical report · before 28/12/2026'], ['Your first day', `Monday ${o.terms.start}, 08:00 · Bompai Road · ask for Ngozi Eze`]] as const).map(([a, b]) => (
+        {([['Set up your WorkMerate HR account', 'We have sent a text message to you a link · it works for 7 days'], ['Do your new starter steps in the app', 'Bank, tax ID, pension, guarantors, medical report · before 28/12/2026'], ['Your first day', `Monday ${o.terms.start}, 08:00 · Bompai Road · report to Ngozi Eze`]] as const).map(([a, b]) => (
           <div className="lrow" key={a}><span className="t"><span className="n">{a}</span><span className="s num">{b}</span></span></div>
         ))}
       </div>
@@ -246,16 +246,16 @@ function OfferAccepted({ o, first, w, again }: { o: Offer; first: string; w: Who
   )
 }
 const WHY_NO = [
-  { value: 'I’ve accepted another offer', label: 'I’ve accepted another offer' },
-  { value: 'The pay isn’t right for me', label: 'The pay isn’t right for me' },
-  { value: 'The location doesn’t work', label: 'The location doesn’t work' },
+  { value: 'I have accepted another offer', label: 'I have accepted another offer' },
+  { value: 'The pay does not meet my expectations', label: 'The pay does not meet my expectations' },
+  { value: 'The location is not suitable', label: 'The location is not suitable' },
   { value: 'Something else', label: 'Something else' },
 ]
 export function DeclineOffer() {
   const { r, w, o, name } = useCandOffer()
   const nav = useNavigate()
-  const [why, setWhy] = useState(w === 'aminu' ? 'I’ve accepted another offer' : '')
-  const [add, setAdd] = useState(w === 'aminu' ? 'I’ve accepted a counter-offer from Nestlé.' : '')
+  const [why, setWhy] = useState(w === 'aminu' ? 'I have accepted another offer' : '')
+  const [add, setAdd] = useState(w === 'aminu' ? 'I have accepted a counter-offer from Nestlé.' : '')
   const [keep, setKeep] = useState(false)
   if (o.stage !== 'sent') return <Navigate to={`/careers/offer/${w}`} replace />
   const decline = () => {
@@ -270,9 +270,9 @@ export function DeclineOffer() {
       <Head title="Decline the offer" sub={`${name} · McGeorge Consulting Ltd, Kano`} />
       <p className="small c2 num">Sales officer · Kano · ₦{payFor(o.terms.grade).gross.toLocaleString('en-NG')} a month · reply by {o.terms.reply}</p>
       <section className="careers-sec">
-        <Select label="Why are you saying no? (optional)" value={why} onChange={setWhy} title="Why are you saying no?" options={WHY_NO} />
+        <Select label="Reason for declining (optional)" value={why} onChange={setWhy} title="Reason for declining" options={WHY_NO} />
         <Field label="Anything to add (optional)" multiline value={add} onChange={setAdd} maxLength={300} count />
-        <Check checked={keep} onChange={setKeep} sub={`Until ${KEEP_UNTIL}, so we can tell you about other jobs. If you leave this empty, we delete them when you decline.`}>Keep my details for future jobs</Check>
+        <Check checked={keep} onChange={setKeep} sub={`Until ${KEEP_UNTIL}, so we can notify you about other jobs. If you leave this unticked, we delete them when you decline.`}>Keep my details for future jobs</Check>
       </section>
     </CareersShell>
   )
@@ -283,11 +283,11 @@ function OfferDeclined({ o, w, first, again }: { o: Offer; w: Who; first: string
   const [sure, setSure] = useState(false)
   return (
     <CareersShell page>
-      <Head title="You’ve declined the offer" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      <p className="body">Thank you for telling us, {first}. We’ve let HR know, and we wish you all the best.</p>
+      <Head title="You have declined the offer" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
+      <p className="body">Thank you for telling us, {first}. We have let HR know, and we wish you all the best.</p>
       {kept
-        ? <Alert tone="success" title="We’ll stay in touch"><span className="num">Your details stay in our talent pool until {KEEP_UNTIL}, only so our recruiters can tell you about other jobs. You can delete them any time from this page.</span></Alert>
-        : <Alert tone="info" icon={<InfoIcon />} title="Your details are deleted">Your CV, certificates and answers are gone, and we won’t use them for anything. We only keep a record that the offer was made and declined.</Alert>}
+        ? <Alert tone="success" title="We will stay in touch"><span className="num">Your details stay in our talent pool until {KEEP_UNTIL}, only so our recruiters can notify you about other jobs. You can delete them at any time from this page.</span></Alert>
+        : <Alert tone="info" icon={<InfoIcon />} title="Your details are deleted">Your CV, certificates and answers are gone, and we will not use them for anything. We only keep a record that the offer was made and declined.</Alert>}
       <Details variant="stacked-boxed" rows={[['Declined', <span className="num">{o.t.declined ?? '12/12/2026, 13:10'}</span>], ['Letter', <span className="num">{OFFER_REF[w].letter} · now withdrawn</span>]]} />
       {kept && <Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn>}
       <Again onClick={again} />
@@ -328,7 +328,7 @@ export function VerifyDoc() {
         ]} />
         <p className="small c2 center num">Checked 11/12/2026, 11:02 WAT · verify.workmerate.com</p>
       </div>
-      <Alert tone="info">This page confirms the letter is real. It doesn’t show what it says. Compare the reference and date with the paper, and call the issuer to confirm figures such as salary.</Alert>
+      <Alert tone="info">This page confirms the letter is real. It does not show what it says. Compare the reference and date with the paper, and call the issuer to confirm figures such as salary.</Alert>
       {again}
     </VerifyShell>
   )

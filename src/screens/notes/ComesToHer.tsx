@@ -33,9 +33,9 @@ export function QueryPage() {
   if (pflag('queryReplied')) return <Navigate to="/memos/query/sent" replace />
   // HR's case file (H6 · 03) shows his words and the date.
   const send = () => { setTried(true); if (!reply.trim()) return; setPflag('queryReplied', '04/12/2026, 15:20'); setPflag('queryReplyText', reply.trim()); nav('/memos/query/sent', { replace: true }) }
-  const banner = <Alert tone="warning" title="Reply by Fri 04/12/2026, 17:00">1 day left. If you don’t reply, HR can decide without hearing from you.</Alert>
-  const replyField = <Field label={mobile ? 'Your reply' : 'Explain what happened'} required multiline maxLength={2000} count value={reply} onChange={setReply}
-    placeholder="I travelled to Ibadan for a family emergency on 23/11 and had no network to call. I’m sorry I didn’t ask for leave before going." error={tried && !reply.trim() ? 'Write your reply.' : undefined} />
+  const banner = <Alert tone="warning" title="Reply by Fri 04/12/2026, 17:00">1 day left. If you do not reply, HR can decide without hearing from you.</Alert>
+  const replyField = <Field label={mobile ? 'Your reply' : 'Your explanation'} required multiline maxLength={2000} count value={reply} onChange={setReply}
+    placeholder="I travelled to Ibadan for a family emergency on 23/11 and had no network to call. I am sorry I did not request leave before going." error={tried && !reply.trim() ? 'Enter your reply.' : undefined} />
   if (!mobile) {
     return (
       <Page title="Query" section="Memos" width="full" bare noHeading top>
@@ -50,8 +50,8 @@ export function QueryPage() {
           <section className="card stack gmd">
             <h2 className="h3">Your reply</h2>
             {replyField}
-            <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
-            <p className="small c2">Goes to HR and Ngozi Eze. You can’t change it after sending. Saved as a draft as you type.</p>
+            <Upload label="Supporting documents (optional)" hint="PDF or photo" file={file} onFile={setFile} />
+            <p className="small c2">Goes to HR and Ngozi Eze. You cannot change it after sending. Saved as a draft as you type.</p>
             <Btn block onClick={send}>Send reply</Btn>
           </section>
         </div>
@@ -65,8 +65,8 @@ export function QueryPage() {
       <div className="doc"><p className="body">Our records show you did not clock in on Tuesday 24/11 or Wednesday 25/11/2026, and no leave was requested or approved. Please explain in writing why you were absent.</p></div>
       <FileRow name="Attendance 24–25 Nov 2026.pdf" sub="Evidence · PDF" onClick={() => review('attendance')} />
       {replyField}
-      <Upload label="Anything to support your reply? (optional)" hint="PDF or photo" file={file} onFile={setFile} />
-      <Alert tone="info">Your reply goes to HR and Ngozi Eze and is filed with the query. You can’t change it after sending.</Alert>
+      <Upload label="Supporting documents (optional)" hint="PDF or photo" file={file} onFile={setFile} />
+      <Alert tone="info">Your reply goes to HR and Ngozi Eze and is filed with the query. You cannot change it after sending.</Alert>
     </Page>
   )
 }
@@ -76,7 +76,7 @@ export function QuerySent() {
   if (!at) return <Navigate to="/memos/query" replace />
   return (
     <Page title="Done" back="/memos" backLabel="Memos" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Reply sent">Funke Adeyemi (HR) has your reply. It’s filed with the query and you can’t change it now.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Reply sent">Funke Adeyemi (HR) has your reply. It is filed with the query and you cannot change it now.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Query', 'Absent without permission, 24/11 and 25/11'], ['Sent', <span className="num">{at} · before the 17:00 deadline</span>]]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
@@ -93,7 +93,7 @@ export const OUTCOMES = {
   suspension: {
     title: 'Suspension without pay', ref: 'MCG/HR/2026/0152', file: 'Suspension letter.pdf',
     text: 'After the hearing on 09/12/2026, the panel suspended you for 5 working days without pay, for being absent without permission on 24 and 25/11/2026.',
-    rows: [['Suspension days', 'Mon 14/12 – Fri 18/12/2026 · don’t come to work or clock in'], ['Pay effect', '₦63,636.36 less in your December pay (5 of 22 working days)']], by: 'Fri 11/12/2026, before the suspension starts', stays: 'The suspension goes ahead from 14/12/2026.', removed: 'The suspension is cancelled and your December pay is paid in full.',
+    rows: [['Suspension days', 'Mon 14/12 – Fri 18/12/2026 · do not come to work or clock in'], ['Pay effect', '₦63,636.36 less in your December pay (5 of 22 working days)']], by: 'Fri 11/12/2026, before the suspension starts', stays: 'The suspension goes ahead from 14/12/2026.', removed: 'The suspension is cancelled and your December pay is paid in full.',
   },
   demotion: {
     title: 'Demotion', ref: 'MCG/HR/2026/0153', file: 'Demotion letter.pdf',
@@ -125,7 +125,7 @@ export function OutcomePage() {
       {confirmed && !appeal && <Alert tone="success">Confirmed. You can still appeal to the MD until {o.by.split(',')[0]}.</Alert>}
       {appeal && <Alert tone={appeal.status === 'approved' ? 'success' : appeal.status === 'rejected' ? 'error' : 'info'} icon={appeal.status === 'waiting' ? <HourglassMediumIcon /> : undefined}
 >
-        {appeal.status === 'waiting' ? 'Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.' : appeal.status === 'approved' ? 'Your appeal was upheld.' : 'Your appeal was not upheld.'}
+        {appeal.status === 'waiting' ? 'Appeal sent to Adebayo Okafor. You will receive a decision by 24/12/2026.' : appeal.status === 'approved' ? 'Your appeal was upheld.' : 'Your appeal was not upheld.'}
       </Alert>}
       <div className="stack gxs">
         <div><Badge tone="warning">{o.title}</Badge></div>
@@ -134,14 +134,14 @@ export function OutcomePage() {
       </div>
       <FileRow name={o.file} sub={`Signed by Funke Adeyemi · ${o.ref}`} onClick={() => review('outcome', kind)} />
       <Details variant="stacked-boxed" rows={[...o.rows.map((r) => [r[0], <span className="num">{r[1]}</span>] as [string, React.ReactNode]), ['You can appeal', <span className="num">By {o.by}</span>], ['Appeal goes to', 'Adebayo Okafor (MD)']]} />
-      {kind === 'suspension' && <Btn block v="secondary" to="/payslips/kunle-2026-12">See how it shows on your December payslip</Btn>}
+      {kind === 'suspension' && <Btn block v="secondary" to="/payslips/kunle-2026-12">View how it shows on your December payslip</Btn>}
       {!confirmed && (
-        <Check checked={read} onChange={setRead} sub="Confirming you’ve received it doesn’t stop you appealing.">I confirm I have received and read this letter.</Check>
+        <Check checked={read} onChange={setRead} sub="Confirming you have received it does not stop you appealing.">I confirm I have received and read this letter.</Check>
       )}
       <div className="stack gsm">
         {!confirmed ? <Btn block disabled={!read} onClick={() => { setPflag('outcome-' + kind, true); toast({ text: 'Confirmed.', tone: 'success' }) }}>Confirm</Btn> : <Btn block to="/memos">Back to memos</Btn>}
         {!appeal && <Btn block v="secondary" to={`/memos/outcome/${kind}/appeal`}>Appeal</Btn>}
-        {appeal && appeal.status !== 'waiting' && <Btn block v="secondary" to={`/memos/outcome/${kind}/appeal`}>See the MD’s decision</Btn>}
+        {appeal && appeal.status !== 'waiting' && <Btn block v="secondary" to={`/memos/outcome/${kind}/appeal`}>View the MD’s decision</Btn>}
       </div>
     </Page>
   )
@@ -160,14 +160,14 @@ export function AppealPage() {
   if (appeal?.status === 'approved') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title={kind === 'warning' ? 'Warning removed' : `${o.title} cancelled`}>Adebayo Okafor agreed with your appeal. {o.removed}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.mdMinute || 'The hospital note confirms the emergency and Ngozi was told that morning.')]]} />
+      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.mdMinute || 'The hospital note confirms the emergency and Ngozi was notified that morning.')]]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
   if (appeal?.status === 'rejected') return (
     <Page title="Appeal" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="error" icon={<XCircleIcon />} title={kind === 'warning' ? 'Warning stays' : `${o.title} stays`}>Adebayo Okafor kept the panel’s decision. {o.stays}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.decidedBy === 'md' && appeal.rejectReason ? appeal.rejectReason : 'The note covers 24/11 but not 25/11, when you didn’t call in.')], ['What happens next', 'This decision is final inside McGeorge.']]} />
+      <Details variant="stacked-boxed" rows={[['His minute', String(appeal.data?.decidedBy === 'md' && appeal.rejectReason ? appeal.rejectReason : 'The note covers 24/11 but not 25/11, when you did not call in.')], ['Next steps', 'This decision is final inside McGeorge.']]} />
       <Btn block to="/memos">Back to memos</Btn>
     </Page>
   )
@@ -180,19 +180,19 @@ export function AppealPage() {
       // On his own, the MD's answer comes ~20 s later; when Funke (HR) sends the case file, the MD's decision there wins.
       data: { kind: 'appeal', outcome: kind, why, sentAt: '11/12/2026, 14:10', autoDecide: outcomeFor(s.persona) },
     })
-    toast({ text: 'Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.', tone: 'success' })
+    toast({ text: 'Appeal sent to Adebayo Okafor. You will receive a decision by 24/12/2026.', tone: 'success' })
     nav(`/memos/outcome/${kind}`, { replace: true })
   }
   return (
     <Page title="Appeal" back={`/memos/outcome/${kind}`} backLabel="Outcome" width="form" bar={appeal ? undefined : <Btn block onClick={send}>Send appeal</Btn>}>
       <div className="stack gsm">
-        <h2 className="h4">What you’re appealing</h2>
+        <h2 className="h4">What you are appealing</h2>
         <Details variant="stacked-boxed" rows={[['Outcome', <span className="num">{o.title} · {o.ref}</span>], ['Appeal by', <span className="num">{o.by}</span>], ['Decided by', 'Adebayo Okafor (MD)']]} />
       </div>
-      {appeal ? <Alert tone="info" icon={<HourglassMediumIcon />}>Appeal sent to Adebayo Okafor. You’ll hear by 24/12/2026.</Alert> : (
+      {appeal ? <Alert tone="info" icon={<HourglassMediumIcon />}>Appeal sent to Adebayo Okafor. You will receive a decision by 24/12/2026.</Alert> : (
         <>
-          <Field label="Why should it change?" required multiline maxLength={200} count value={why} onChange={setWhy}
-            placeholder="I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note." error={tried && !why.trim() ? 'Say why it should change.' : undefined} />
+          <Field label="Grounds for appeal" required multiline maxLength={200} count value={why} onChange={setWhy}
+            placeholder="I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note." error={tried && !why.trim() ? 'State the grounds for your appeal.' : undefined} />
           <Upload label="Attach the hospital note" hint="PDF or photo · optional" file={file} onFile={setFile} />
           <Alert tone="info">The MD reads your appeal, the panel’s minutes and your evidence. The {o.title.toLowerCase()} stays in place until the MD decides.</Alert>
         </>
@@ -241,10 +241,10 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
           : r.persona === 'kunle' ? { ...p, data: { ...p.data, autoDecide: 'rejected' } } : p)
       }
     } else setPflag(`guarantee-${type}`, 'accepted')
-    toast({ text: `You’ve accepted. ${first} and ${decideTo} have been told.`, tone: 'success' })
+    toast({ text: `You have accepted. ${first} and ${decideTo} have been notified.`, tone: 'success' })
   }
   const decline = () => {
-    const text = note.trim() || 'I’m already a guarantor for another staff loan this year.'
+    const text = note.trim() || 'I am already a guarantor for another staff loan this year.'
     if (r && r.status === 'waiting') {
       const data = { ...d, zainab: 'declined', autoDecide: undefined, decideAt: undefined, stage: 'guarantor' }
       if (car) updateRequest(r.id, { status: 'rejected', rejectReason: text, decidedAt: 'Just now', data })
@@ -252,18 +252,18 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
       else updateRequest(r.id, { status: 'returned', returnReason: text, decidedAt: 'Just now', data: { ...data, ...(d.g1 === 'Zainab Ibrahim' ? { g1: d.g2, g2: d.g1 } : {}) } })
     } else setPflag(`guarantee-${type}`, 'declined')
     setSheet(false)
-    toast({ text: `You’ve declined. ${first} has been told.` })
+    toast({ text: `You have declined. ${first} has been notified.` })
   }
   return (
     <Page title="Guarantee a loan" back="/notifications" backLabel="Notifications" width="narrow" heading={`${who} asked you to guarantee ${her} ${loan}`} dTitle="Guarantee a loan">
       <p className="body c2 only-desktop">{who} asked you to guarantee {her} {loan}</p>
-      {answer && <Alert tone={answer === 'accepted' ? 'success' : 'info'}>{answer === 'accepted' ? `You’ve accepted. ${first} and ${decideTo} have been told.` : `You’ve declined. ${first} has been told.`}</Alert>}
+      {answer && <Alert tone={answer === 'accepted' ? 'success' : 'info'}>{answer === 'accepted' ? `You have accepted. ${first} and ${decideTo} have been notified.` : `You have declined. ${first} has been notified.`}</Alert>}
       <Details variant="stacked-boxed" rows={[
         ['Loan', <span className="num">{naira(amount, 0)} over {months} months{car ? ' · staff loan from McGeorge' : ''}</span>],
         ['Repayment', <span className="num">{naira(monthly, 2).replace('.00', '')} a month from {her} pay</span>],
-        [`If ${she} can’t pay`, car ? `If ${she} leaves McGeorge still owing, the rest can come from your pay, within your one-third limit` : `The society can take up to ${naira(amount / 2, 0)} (your half) from your savings`],
+        [`If ${she} cannot pay`, car ? `If ${she} leaves McGeorge still owing, the rest can come from your pay, within your one-third limit` : `The society can take up to ${naira(amount / 2, 0)} (your half) from your savings`],
       ]} />
-      <Alert tone="info">Only accept if you know {first} and are happy to stand for {hers}. Your answer goes to {hers} and {car ? 'to ' : ''}{decideTo}.</Alert>
+      <Alert tone="info">Accept only if you know {first} and are willing to act as guarantor for {hers}. Your answer goes to {hers} and {car ? 'to ' : ''}{decideTo}.</Alert>
       {!answer && (
         <div className="stack gsm">
           <Btn block onClick={accept}>Accept</Btn>
@@ -273,8 +273,8 @@ export function GuaranteePage({ type }: { type: 'car' | 'coop' }) {
       {answer && <Btn block v="secondary" to="/notifications">Back to notifications</Btn>}
       {sheet && (
         <Sheet title="Decline to guarantee" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block v="danger" onClick={decline}>Decline</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
-          <Field label={`A note for ${first} (optional)`} multiline maxLength={200} count value={note} onChange={setNote} placeholder="I’m already a guarantor for another staff loan this year." />
-          <p className="small c2">{first} can choose someone else. {car ? `${m} is not notified.` : 'The cooperative secretary is not notified.'}</p>
+          <Field label={`A note for ${first} (optional)`} multiline maxLength={200} count value={note} onChange={setNote} placeholder="I am already a guarantor for another staff loan this year." />
+          <p className="small c2">{first} can select another person. {car ? `${m} is not notified.` : 'The cooperative secretary is not notified.'}</p>
         </Sheet>
       )}
     </Page>
@@ -287,7 +287,7 @@ export function AppraisalResult() {
   const read = pflag<boolean>('appraisalRead')
   return (
     <Page title="2026 appraisal" back="/appraisals" backLabel="Appraisals" section="Appraisals" width="narrow">
-      {read && <Alert tone="success">Thanks. Ask for a review within 10 working days if you disagree.</Alert>}
+      {read && <Alert tone="success">Thank you. Request a review within 10 working days if you disagree.</Alert>}
       <div className="card brand stack gxs">
         <span className="label c2">Overall</span>
         <span className="kv-big">4 · Exceeds expectations</span>
@@ -301,19 +301,19 @@ export function AppraisalResult() {
       <div className="stack g2xs"><span className="small c2">Bala Usman said</span><p className="body">Reliable and calm with difficult customers. Ready for more responsibility.</p></div>
       <FileRow name="Step increase letter · MCG/HR/2027/0007.pdf" sub="PDF · 245 KB" onClick={() => review('step-letter')} />
       <div className="stack gsm">
-        {!read ? <Btn block onClick={() => setPflag('appraisalRead', true)}>I’ve read my appraisal</Btn> : <Btn block to="/appraisals">Back to Appraisals</Btn>}
-        <Btn block v="tertiary" to="/me/ask/sent" state={{ q: 'I disagree with my 2026 appraisal and would like a review.', a: '' }}>I disagree · ask HR for a review</Btn>
+        {!read ? <Btn block onClick={() => setPflag('appraisalRead', true)}>I have read my appraisal</Btn> : <Btn block to="/appraisals">Back to Appraisals</Btn>}
+        <Btn block v="tertiary" to="/me/ask/sent" state={{ q: 'I disagree with my 2026 appraisal and would like a review.', a: '' }}>I disagree · contact HR for a review</Btn>
       </div>
-      <p className="small c2">You can ask for a review within 10 working days.</p>
+      <p className="small c2">You can request a review within 10 working days.</p>
     </Page>
   )
 }
 
 /* ---------------- Staff survey ---------------- */
 const SURVEY = [
-  ['My workload is manageable', 'However busy the month gets'],
+  ['My workload is manageable', 'However busy the month becomes'],
   ['I have the tools I need', 'Computers, CRM, phone'],
-  ['I’d recommend McGeorge as a place to work', 'To a friend looking for work'],
+  ['I would recommend McGeorge as a place to work', 'To a friend looking for work'],
 ]
 export function StaffSurvey() {
   const { pflag, setPflag } = useApp()
@@ -323,10 +323,10 @@ export function StaffSurvey() {
   if (pflag('surveyDone')) return <Navigate to="/notifications/survey/done" replace />
   const all = SURVEY.every((_, i) => a[i])
   return (
-    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" heading="Staff engagement survey" sub="December 2026" dTitle="Staff survey" dSub=""
+    <Page title="Staff engagement survey" back="/memos" backLabel="Memos" width="narrow" heading="Staff engagement survey" sub="December 2026" dTitle="Staff engagement survey" dSub=""
       bar={<Btn block disabled={!all} onClick={() => { setPflag('surveyDone', true); nav('/notifications/survey/done', { replace: true }) }}>Send anonymously</Btn>}>
-      <div className="stack g2xs only-desktop"><h2 className="h3">Staff engagement survey · December 2026</h2><p className="small c2">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
-      <div className="only-mobile stack"><Alert tone="info">Anonymous. Your name isn’t stored with your answers, and HR only sees results for groups of 5 or more.</Alert></div>
+      <div className="stack g2xs only-desktop"><h2 className="h3">Staff engagement survey · December 2026</h2><p className="small c2">Anonymous. Your name is not stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
+      <div className="only-mobile stack"><Alert tone="info">Anonymous. Your name is not stored with your answers, and HR only sees results for groups of 5 or more.</Alert></div>
       {SURVEY.map(([q, sub], i) => (
         <fieldset key={q} className="plain stack gsm">
           <legend className="sr-only">{q}</legend>
@@ -361,10 +361,10 @@ export function TransferPage() {
         ['New manager', 'Kemi Adebayo, Customer service supervisor'],
         ['Clock in at', 'Lagos HQ'],
         ['Tax (PAYE)', 'Goes to the state you live in. It stays with Kano State Internal Revenue Service until you update your home address to Lagos.'],
-        ['Leave', 'Leave you’ve booked moves to Kemi to approve'],
+        ['Leave', 'Leave you have booked moves to Kemi to approve'],
         ['Pay', 'No change · Grade 5 · Step 2'],
       ]} />
-      <Alert tone="info">Approved by the MD on 15/01/2027 (MCG/HR/2027/0012). Questions? Ask Funke Adeyemi in HR.</Alert>
+      <Alert tone="info">Approved by the MD on 15/01/2027 (MCG/HR/2027/0012). For enquiries, contact Funke Adeyemi in HR.</Alert>
       <div className="stack gsm">
         <Btn block to="/transfer/letter">Read the transfer letter</Btn>
         <Btn block v="secondary" to="/me/details">Update my home address</Btn>
@@ -388,7 +388,7 @@ export function TransferLetter() {
 
 /** E20 · 01 for Peace Uche and E20 · 02 for Aisha Lawal: probation confirmed. */
 const PROBATION_OK: Partial<Record<PersonaId, { from: string; letter: string; comments: string; ratings: string; signed: string }>> = {
-  peace: { from: '18/12/2026', letter: 'MCG/HR/2026/0181', comments: 'Strong start; opened 14 new retail accounts in Lekki.', ratings: 'Does the job well 4 of 5 · Reliable 4 of 5 · Works well with others 5 of 5', signed: '07/12/2026, 09:50' },
+  peace: { from: '18/12/2026', letter: 'MCG/HR/2026/0181', comments: 'Strong start: opened 14 new retail accounts in Lekki.', ratings: 'Does the job well 4 of 5 · Reliable 4 of 5 · Works well with others 5 of 5', signed: '07/12/2026, 09:50' },
   aisha: { from: '04/11/2026', letter: 'MCG/HR/2026/0149', comments: 'Knows the Kano markets well and keeps her visit records up to date.', ratings: 'Does the job well 4 of 5 · Reliable 5 of 5 · Works well with others 4 of 5', signed: '04/11/2026, 10:20' },
 }
 export function ProbationConfirmed() {
@@ -397,7 +397,7 @@ export function ProbationConfirmed() {
   if (!c) return <Navigate to="/" replace />
   return (
     <Page title="Probation" back="/" backLabel="Home" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your probation is confirmed"><span className="num">You’re permanent from {c.from}. Your confirmation letter is in Me › Letters.</span></ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your probation is confirmed"><span className="num">You are permanent from {c.from}. Your confirmation letter is in Me › Letters.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Confirmation letter', <span className="num">{c.letter} · with a QR code</span>],
         ['Ngozi’s comments', c.comments],

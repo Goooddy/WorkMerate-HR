@@ -50,14 +50,14 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
   ].filter(Boolean) as { label: string; sub: string; icon: React.ReactNode; to: string }[]
   if (!mobile) {
     return (
-      <div className="popover new-req" role="menu" aria-label="What do you need?">
-        <p className="h4 new-req-title">What do you need?</p>
+      <div className="popover new-req" role="menu" aria-label="Select a request type">
+        <p className="h4 new-req-title">Select a request type</p>
         {items.map((it) => <button key={it.label} role="menuitem" className="menu-item" onClick={() => { onClose(); nav(it.to) }}>{it.icon}<span>{it.label}</span></button>)}
       </div>
     )
   }
   return (
-    <Sheet title="What do you need?" onClose={onClose}>
+    <Sheet title="Select a request type" onClose={onClose}>
       <div className="list">
         {items.map((it) => <Row key={it.label} lead={it.icon} title={it.label} sub={it.sub} onClick={() => { onClose(); nav(it.to) }} />)}
       </div>
@@ -110,13 +110,13 @@ export function RequestsPage() {
     const withWhom = (r: Req) => (isMgr(r.waitingOn) ? 'With your manager' : r.waitingOn === 'With HR' ? 'With HR' : `With ${r.waitingOn}`)
     const subOf = (r: Req) => (r.sub ?? '').replace(/\s·\s(sent|paid)\s\d\d\/\d\d.*$/, '')
     return (
-      <Page title="Requests" tab sub="Everything you’ve asked for and where it is. You get an SMS and an app message at each step." actions={<div className="new-req-btn" style={{ position: 'relative' }}><Btn icon={<PlusIcon />} aria-expanded={sheet} aria-haspopup="menu" onClick={() => setSheet(!sheet)}>New request</Btn>{sheet && <NewRequestSheet onClose={() => setSheet(false)} />}</div>}>
+      <Page title="Requests" tab sub="All your requests and their current status. You receive an SMS and an app message at each step." actions={<div className="new-req-btn" style={{ position: 'relative' }}><Btn icon={<PlusIcon />} aria-expanded={sheet} aria-haspopup="menu" onClick={() => setSheet(!sheet)}>New request</Btn>{sheet && <NewRequestSheet onClose={() => setSheet(false)} />}</div>}>
         <Tabs value={tab} onChange={setTab} tabs={[
           { value: 'open', label: <span className="row gsm">Open{open.length > 0 && <span className="count-pill num">{open.length}</span>}</span> },
           { value: 'done', label: 'Done' },
         ]} />
         {loading ? <Skeleton lines={6} kind="table" /> : rows.length === 0 ? (
-          <div className="card"><Empty icon={<ClipboardTextIcon />} title={tab === 'open' ? 'Nothing open' : 'Nothing done yet'}>{tab === 'open' ? 'Requests you send show here, with who has them now.' : 'Requests that are decided show here.'}</Empty></div>
+          <div className="card"><Empty icon={<ClipboardTextIcon />} title={tab === 'open' ? 'Nothing open' : 'No completed requests yet'}>{tab === 'open' ? 'Requests you send show here, with who has them now.' : 'Requests that are decided show here.'}</Empty></div>
         ) : (
           <div className="table-card">
             <table className="table">
@@ -153,7 +153,7 @@ export function RequestsPage() {
           {done.length > 0 && <div className="stack gsm"><h2 className="h4">Done</h2>{list(done)}</div>}
         </>
       )}
-      <Row className="card" lead={<HandPalmIcon />} title="Check a report" sub="See replies to a report you made anonymously" to="/requests/check-report" />
+      <Row className="card" lead={<HandPalmIcon />} title="Check a report" sub="View replies to a report you made anonymously" to="/requests/check-report" />
       {sheet && <NewRequestSheet onClose={() => setSheet(false)} />}
     </Page>
   )
@@ -179,7 +179,7 @@ export function RequestDetail() {
   const { s } = useApp()
   const r = s.requests.find((x) => x.id === id && x.persona === s.persona)
   useDecideOnView(r)
-  if (!r) return <Page title="Request" back="/requests" backLabel="Requests"><Alert tone="error">We couldn’t find this request.</Alert><Btn to="/requests">Back to Requests</Btn></Page>
+  if (!r) return <Page title="Request" back="/requests" backLabel="Requests"><Alert tone="error">We could not find this request.</Alert><Btn to="/requests">Back to Requests</Btn></Page>
   if (r.to && r.to !== `/requests/${r.id}`) return <Navigate to={r.to} replace />
   switch (r.type) {
     case 'leave': return r.data?.from ? <LeaveStatus r={r} /> : <GenericStatus r={r} />
@@ -209,7 +209,7 @@ function GenericStatus({ r }: { r: Req }) {
       </ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Request', <span className="num">{r.id}</span>], ['Details', <span className="num">{r.sub}</span>], ['Sent', <span className="num">{r.created}</span>],
-        r.status === 'rejected' && ['Reason', r.rejectReason], r.status === 'returned' && ['What to fix', r.returnReason], !!r.data?.reply && ['Funke Adeyemi (HR) replied', String(r.data.reply)],
+        r.status === 'rejected' && ['Reason', r.rejectReason], r.status === 'returned' && ['Corrections required', r.returnReason], !!r.data?.reply && ['Funke Adeyemi (HR) replied', String(r.data.reply)],
       ]} />
       <Btn block v="secondary" to="/requests">Back to Requests</Btn>
     </Page>
@@ -227,29 +227,29 @@ function BankStatus({ r }: { r: Req }) {
   if (r.status === 'approved') {
     return (
       <Page title="Done" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Bank account changed">From the December pay run, your salary goes to {to}.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Bank account changed">From the December pay run, your salary will be paid to {to}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Approved by', 'Funke Adeyemi (HR) and Adebayo Okafor (MD)'], ['First pay to the new account', <span className="num">24/12/2026</span>]]} />
         <Btn block to="/me">Back to Me</Btn>
       </Page>
     )
   }
   // HR turned it down (bank name check failed) rather than the MD.
-  const byHr = (r.data?.hr as { status?: string } | undefined)?.status === 'rejected' || /doesn’t match/.test(r.rejectReason ?? '')
+  const byHr = (r.data?.hr as { status?: string } | undefined)?.status === 'rejected' || /does not match/.test(r.rejectReason ?? '')
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Bank change not approved">Your salary keeps going to {from}.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title="Bank change not approved">Your salary will continue to be paid to {from}.</ResultHead>
         {/* E8 · 07 (Figma 17/12): the MD turns it down. When HR turns it down because the bank's name check failed (H2 · 21),
             the earlier name-mismatch screen stays (no Figma frame for that case any more: RESERVATIONS #231). */}
         {byHr ? (
           <Details variant="stacked-boxed" rows={[
-            ['Why', d.decidedBy === 'hr' && r.rejectReason ? r.rejectReason : `The account name at ${toBank} is “${String(d.wrongName)}”. It doesn’t match your HR record, “${person.first} ${person.last}”.`],
-            ['What to do', 'Bring your ID to HR to update your name, or use an account in your record name.'],
+            ['Reason', d.decidedBy === 'hr' && r.rejectReason ? r.rejectReason : `The account name at ${toBank} is “${String(d.wrongName)}”. It does not match your HR record, “${person.first} ${person.last}”.`],
+            ['Next steps', 'Bring your ID to HR to update your name, or use an account in your record name.'],
           ]} />
         ) : (
           <Details variant="stacked-boxed" rows={[
-            ['The MD’s reason', r.rejectReason && !/doesn’t match/.test(r.rejectReason) && !/didn’t give the second approval/.test(r.rejectReason) ? r.rejectReason : `Please call ${person.first} on the number in ${person.first === 'Kunle' || person.first === 'Tunde' ? 'his' : 'her'} record to confirm this change, then send it again.`],
-            ['What to do', <span className="num">Funke Adeyemi (HR) will call you on {person.phoneMasked}. Once you confirm, HR sends the change again. Decided by Adebayo Okafor (MD) on {r.decidedAt && /\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/.test(r.decidedAt) ? r.decidedAt : '04/12/2026, 08:30'}.</span>],
+            ['The MD’s reason', r.rejectReason && !/does not match/.test(r.rejectReason) && !/did not give the second approval/.test(r.rejectReason) ? r.rejectReason : `Please call ${person.first} on the number in ${person.first === 'Kunle' || person.first === 'Tunde' ? 'his' : 'her'} record to confirm this change, then resubmit it.`],
+            ['Next steps', <span className="num">Funke Adeyemi (HR) will call you on {person.phoneMasked}. Once you confirm, HR sends the change again. Decided by Adebayo Okafor (MD) on {r.decidedAt && /\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/.test(r.decidedAt) ? r.decidedAt : '04/12/2026, 08:30'}.</span>],
           ]} />
         )}
         {byHr ? <div className="stack gsm"><Btn block to="/me/bank">Try another account</Btn><Btn block v="secondary" to="/me">Back to Me</Btn></div> : <Btn block to="/me">Back to Me</Btn>}
@@ -259,7 +259,7 @@ function BankStatus({ r }: { r: Req }) {
   if (r.status === 'cancelled') {
     return (
       <Page title="Bank account" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
-        <ResultHead tone="neutral" icon={<BankIcon />} title="Bank change cancelled">Your salary keeps going to {from}.</ResultHead>
+        <ResultHead tone="neutral" icon={<BankIcon />} title="Bank change cancelled">Your salary will continue to be paid to {from}.</ResultHead>
         <Btn block to="/me">Back to Me</Btn>
       </Page>
     )

@@ -38,7 +38,7 @@ function ActingCard() {
   }
   return (
     <div className="stack gsm">
-      <Alert tone="info" title="Going on leave?">Hand your approvals to an acting officer so nothing waits for you.</Alert>
+      <Alert tone="info" title="Delegate approvals during leave">Hand your approvals to an acting officer so nothing waits for you.</Alert>
       <Btn block v="secondary" icon={<UserSwitchIcon />} onClick={() => nav('/hod/delegate')} data-me={me}>Choose an acting officer</Btn>
     </div>
   )
@@ -165,16 +165,16 @@ function ResignationBody() {
   return (
     <>
       <div className="stack gxs">
-        <div className="row gsm wrap-row"><span className="h3 grow">Tunde Bakare is resigning</span><Badge tone="warning">Waiting for you</Badge></div>
+        <div className="row gsm wrap-row"><span className="h3 grow">Tunde Bakare is resigning</span><Badge tone="warning">Awaiting your action</Badge></div>
         <span className="small c2 num">Sales officer · Kano · joined 08/01/2022 · sent 01/12/2026</span>
       </div>
       <Details variant="stacked-boxed" rows={[
         ['Last working day', <span className="num">Thu 31/12/2026 · 1 month’s notice, as in his contract</span>],
         ['Unused annual leave', <span className="num">5 days · paid in his final settlement</span>],
         ['His note to you', '“Thank you for the last four years.”'],
-        ['Why he’s leaving', 'Only HR sees his reason'],
+        ['Reason for leaving', 'Only HR sees his reason'],
       ]} />
-      <Alert tone="info">You can’t refuse a resignation, but you can agree a different last day with him and HR. Once you accept, he can only withdraw it with your agreement.</Alert>
+      <Alert tone="info">You cannot refuse a resignation, but you can agree a different last day with him and HR. Once you accept, he can only withdraw it with your agreement.</Alert>
     </>
   )
 }
@@ -183,7 +183,7 @@ function DetailBody({ it }: { it: ApItem }) {
   if (it.id === 'rs-tunde') return <ResignationBody />
   return (
     <>
-      <PersonHead initials={it.initials} name={it.who} role={it.role} status={it.id === 'ex-kunle' ? undefined : 'Waiting for you'} />
+      <PersonHead initials={it.initials} name={it.who} role={it.role} status={it.id === 'ex-kunle' ? undefined : 'Awaiting your action'} />
       {it.id === 'ex-kunle' && <p className="small c2 num">Sales officer, Lagos · sent 03/12/2026</p>}
       {it.blocks.map((b, i) => <BlockView key={i} b={b} />)}
     </>
@@ -226,7 +226,7 @@ export function ApprovalPage() {
   return (
     <Page title={it.topTitle} dTitle={dTitle} back={back} backLabel={back === '/hod' ? 'Home' : 'Approvals'} width="form" noHeading={mobile}
       bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
-      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can approve and reject again when you’re back online.</Alert>}
+      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You are offline. You can approve and reject again when you are back online.</Alert>}
       <DetailBody it={it} />
       {minuteField}
       {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{buttons}</div>}
@@ -256,7 +256,7 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
   const pickedItems = list.filter((x) => picked.includes(x.id))
   const tabs = (
     <Tabs value={tab} onChange={(v) => { setTab(v); setBulk(false) }} tabs={[
-      { value: 'wait', label: <span className="row gsm">Waiting on you{list.length + recItems.length > 0 && <span className="count-pill num">{list.length + recItems.length}</span>}</span> },
+      { value: 'wait', label: <span className="row gsm">Awaiting your action{list.length + recItems.length > 0 && <span className="count-pill num">{list.length + recItems.length}</span>}</span> },
       { value: 'done', label: 'Done' },
     ]} />
   )
@@ -270,14 +270,14 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
     </>
   )
   const overlap = list.find((x) => x.group === 'Leave' && !x.bulk)
-  const bulkNote = <p className="small c2">Tick the routine requests to approve together.{overlap ? ` ${overlap.who.split(' ')[0]}’s leave overlaps with two others in Customer service, so open it on its own.` : ''}</p>
+  const bulkNote = <p className="small c2">Select routine requests to approve together.{overlap ? ` ${overlap.who.split(' ')[0]}’s leave overlaps with two others in Customer service, so open it separately.` : ''}</p>
   const bulkDialog = confirm && (
-    <DecideDialog d={{ title: `Approve ${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'}?`, text: 'Each of them is told, and the days go on the team leave calendar.', label: pickedItems.length > 1 ? 'Minute for both' : 'Minute', value: 'Approved. Enjoy the break.', button: `Approve ${pickedItems.length}` }}
+    <DecideDialog d={{ title: `Approve ${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'}?`, text: 'Each of them is notified, and the days go on the team leave calendar.', label: pickedItems.length > 1 ? 'Minute for both' : 'Minute', value: 'Approved. Have a pleasant leave.', button: `Approve ${pickedItems.length}` }}
       onClose={() => setConfirm(false)}
       onDone={(t) => {
         h.decide(pickedItems, 'approved', t)
         setConfirm(false); setBulk(false); setPicked([])
-        h.toast(`${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'} approved. ${pickedItems.map((x) => x.who.split(' ')[0]).join(' and ')} ${pickedItems.length === 1 ? 'has' : 'have'} been told.`)
+        h.toast(`${pickedItems.length} leave request${pickedItems.length === 1 ? '' : 's'} approved. ${pickedItems.map((x) => x.who.split(' ')[0]).join(' and ')} ${pickedItems.length === 1 ? 'has' : 'have'} been notified.`)
       }}>
       <ul className="stack g2xs small">{pickedItems.map((x) => <li key={x.id} className="num">{x.who} · {x.line}</li>)}</ul>
     </DecideDialog>
@@ -285,13 +285,13 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
 
   let body: ReactNode
   if (loading) body = <Skeleton lines={6} />
-  else if (failed) body = <div className="card"><Empty icon={<WarningCircleIcon />} title="Approvals didn’t load" action={<Btn v="secondary" onClick={() => nav('/hod/approvals', { replace: true })}>Try again</Btn>}>Check your connection and try again. Nothing you approved earlier is lost.</Empty></div>
+  else if (failed) body = <div className="card"><Empty icon={<WarningCircleIcon />} title="Approvals could not be loaded" action={<Btn v="secondary" onClick={() => nav('/hod/approvals', { replace: true })}>Try again</Btn>}>Check your connection and try again. Your earlier approvals are saved.</Empty></div>
   else if (tab === 'done') body = <DoneList />
-  else if (list.length === 0 && recItems.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="Nothing waiting for you">Requests from your team show here, grouped by type. We’ll send you a message when something arrives.</Empty></div>
+  else if (list.length === 0 && recItems.length === 0) body = <div className="card"><Empty icon={<TrayIcon />} title="No items awaiting your action">Requests from your team show here, grouped by type. We will send you a message when something arrives.</Empty></div>
   else body = <div className="stack glg">{!bulk && <RecHodList />}{list.length > 0 && <ApList list={list} selected={sel?.id} bulk={bulk} picked={picked} onPick={(id, on) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id))} onBulk={() => setBulk(true)} onOpen={open} />}</div>
 
   const offline = !h.s.online && (
-    <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. This is what was waiting at 08:40. You can approve and reject again when you’re back online.</span></div>
+    <div className="banner" role="status"><WifiSlashIcon /><span>You are offline. This is what was waiting at 08:40. You can approve and reject again when you are back online.</span></div>
   )
 
   if (mobile) {
@@ -307,7 +307,7 @@ export function ApprovalsPage({ selected, fromEmail }: { selected?: string; from
     )
   }
   return (
-    <Page title="Approvals" sub="Everything waiting for you, grouped by type, oldest first.">
+    <Page title="Approvals" sub="All items awaiting your action, grouped by type, oldest first.">
       {offline}
       <div className="ap-grid">
         <div className="stack glg">
@@ -348,13 +348,13 @@ export function ApprovalEmail() {
         <div className="card stack glg">
           <div className="stack g2xs small c2">
             <span>From: WorkMerate HR &lt;no-reply@workmerate.com&gt;</span>
-            <span>Subject: Waiting for you: Musa Danjuma’s leave on Fri 11/12</span>
+            <span>Subject: Awaiting your action: Musa Danjuma’s leave on Fri 11/12</span>
           </div>
           <hr className="divider" />
           {/* Copy audit #30: formal greeting */}
-          <p className="body">Dear Bala, Musa Danjuma asked for 1 day of casual leave on Friday 11/12/2026. He has 3 casual days left, and nobody else in Customer service is off that day.</p>
+          <p className="body">Dear Bala, Musa Danjuma requested 1 day of casual leave on Friday 11/12/2026. He has 3 casual days left, and no one else in Customer service is off that day.</p>
           <Btn block to="/hod/approvals/lv-musa?from=email">Approve in WorkMerate HR</Btn>
-          <p className="small c2">The button opens the request in WorkMerate HR, where you confirm. You’ll be asked to sign in if you aren’t already. To reject it or add a minute, use the same page.</p>
+          <p className="small c2">The button opens the request in WorkMerate HR, where you confirm. You will be asked to sign in if you are not already. To reject it or add a minute, use the same page.</p>
         </div>
         <TextLink to="/hod/approvals">← Back to Approvals (prototype)</TextLink>
       </div>
@@ -389,7 +389,7 @@ export function DelegatePage() {
   }
   return (
     <Page title="Delegate approvals" dTitle="Hand over approvals" back={base + '/approvals'} backLabel="Approvals" width="form"
-      sub={`Choose someone to act for you while you’re away. What they approve shows “on behalf of ${h.person.first} ${h.person.last}”.`}
+      sub={`Choose someone to act for you while you are away. What they approve shows “on behalf of ${h.person.first} ${h.person.last}”.`}
       bar={<><Btn v="secondary" onClick={() => nav(base + '/approvals')}>Cancel</Btn><Btn onClick={submit}>Start delegation</Btn></>}>
       <div className="form-grid">
         <Select className="full" label="Acting officer" required value={who} onChange={setWho} options={people} help="They must already have access to the areas below." />
@@ -398,12 +398,12 @@ export function DelegatePage() {
           help={!bad ? <span className="num">{workingDays(a, b)} working days</span> : undefined} />
       </div>
       <fieldset className="plain stack gsm">
-        <legend className="label">What they can do for you</legend>
+        <legend className="label">Permissions while you are away</legend>
         {ACTING_SCOPES.map((x) => <Check key={x.key} checked={scopes[x.key]} onChange={(v) => setScopes({ ...scopes, [x.key]: v })}>{x.label}</Check>)}
-        {tried && none && <p className="small ce">Select at least one thing they can do.</p>}
+        {tried && none && <p className="small ce">Select at least one permission.</p>}
       </fieldset>
       <Alert tone="info" icon={<InfoIcon />}>{first} only sees what comes to you as {hrm ? 'HR manager' : 'head of department'}. Your own requests stay with you.</Alert>
-      <Toggle checked={tell} onChange={setTell} label={`Tell ${first} by email and text message`} />
+      <Toggle checked={tell} onChange={setTell} label={`Notify ${first} by email and text message`} />
     </Page>
   )
 }
@@ -419,7 +419,7 @@ export function DelegateDone() {
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
   return (
     <Page title="Done" dTitle="Delegation set up" back={base + '/approvals'} backLabel="Approvals" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Delegation set up"><span className="num">{d.who} acts for you from {d.from} to {d.to}. {first === 'Zainab' ? 'She’s' : `${first}’s`} been told.</span></ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Delegation set up"><span className="num">{d.who} acts for you from {d.from} to {d.to}. {first === 'Zainab' ? 'She is' : `${first}’s`} been notified.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Acting officer', `${d.who}, ${(hrm ? ACTING_HR : ACTING[h.me]).find((x) => x.value === d.who)?.sub.split(' · ')[0] ?? ''}`],
         ['Can act on', cap(d.can.join(', ').replace(/, ([^,]*)$/, ' and $1'))],
@@ -457,7 +457,7 @@ export function MemoPage() {
   if (approved && mobile) {
     return (
       <Page title="Internal Memo" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Approved and sent on">It now goes to Funke Adeyemi (HR), then Adebayo Okafor (MD). Zainab Ibrahim has been told.</ResultHead>
+        <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Approved and sent on">It now goes to Funke Adeyemi (HR), then Adebayo Okafor (MD). Zainab Ibrahim has been notified.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Registry number', <span className="num">{MEMO_087.ref}</span>], ['Signed', <span className="num">{at}</span>], ['Next step', 'HR review · Funke Adeyemi']]} />
         <div className="stack gsm">
           <Btn block to="/hod/approvals">Back to approvals</Btn>
@@ -488,12 +488,12 @@ export function MemoPage() {
     <Page title="Internal Memo" dTitle={MEMO_087.title} noHeading back="/hod/approvals" backLabel="Approvals" bare bar={mobile ? phoneBar : undefined}>
       {approved && (
         <Alert tone="success" title={`Approved and sent on · ${MEMO_087.ref}`} action={<TextLink to="/hod/memos/087">View the signed memo</TextLink>}>
-          <span className="num">You signed on {at.replace(', ', ' at ')}. It now goes to Funke Adeyemi (HR), then the MD. Zainab Ibrahim has been told.</span>
+          <span className="num">You signed on {at.replace(', ', ' at ')}. It now goes to Funke Adeyemi (HR), then the MD. Zainab Ibrahim has been notified.</span>
         </Alert>
       )}
-      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You’re offline. You can act on this memo again when you’re back online.</Alert>}
+      {!h.s.online && <Alert tone="info" icon={<WifiSlashIcon />}>You are offline. You can act on this memo again when you are back online.</Alert>}
       <div className="memo-grid">
-        <MemoDoc log={m.log} badge={approved ? <Badge tone="success">Approved</Badge> : <Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Waiting on you</Badge>} />
+        <MemoDoc log={m.log} badge={approved ? <Badge tone="success">Approved</Badge> : <Badge tone="warning" dot={false} icon={<HourglassMediumIcon />}>Awaiting your action</Badge>} />
         <MemoSide log={m.log} />
       </div>
       {!mobile && deskBar}
@@ -510,7 +510,7 @@ export function MemoPage() {
       )}
       {dlg === 'approve' && (
         <DecideDialog extraValid={read}
-          d={{ title: 'Approve and sign', text: `You’re approving “${MEMO_087.title}”: ₦195,000.00 for one temporary officer. It goes to Funke Adeyemi (HR) next, then the MD.`, label: 'Add a minute', value: '', placeholder: 'e.g. Supported. The desk needs the cover over Christmas.', button: 'Approve and sign' }}
+          d={{ title: 'Approve and sign', text: `You are approving “${MEMO_087.title}”: ₦195,000.00 for one temporary officer. It goes to Funke Adeyemi (HR) next, then the MD.`, label: 'Add a minute', value: '', placeholder: 'e.g. Supported. The desk needs the cover over Christmas.', button: 'Approve and sign' }}
           onClose={() => { setDlg(null); setRead(false) }}
           onDone={(t) => { m.act('bala', 'approved', { text: t || undefined }); h.decide(it, 'approved', t || 'Approved.'); setDlg(null); h.toast(it.approvedToast) }}>
           <p className="small c2 row gsm"><SignatureIcon />Your signature on file · {h.person.first} {h.person.last}</p>
@@ -519,12 +519,12 @@ export function MemoPage() {
         </DecideDialog>
       )}
       {dlg === 'reject' && (
-        <DecideDialog danger d={{ title: 'Reject this memo?', text: 'It goes back to Zainab Ibrahim with your reason and doesn’t reach HR or the MD.', label: 'Reason (Zainab will see this)', required: true, value: 'Let’s cover December from the Lagos desk first. Ask Kemi which officer can move for three weeks.', button: 'Reject memo' }}
+        <DecideDialog danger d={{ title: 'Reject this memo?', text: 'It goes back to Zainab Ibrahim with your reason and does not reach HR or the MD.', label: 'Reason (Zainab will see this)', required: true, value: 'Let us cover December from the Lagos desk first. Ask Kemi which officer can move for three weeks.', button: 'Reject memo' }}
           onClose={() => setDlg(null)} onDone={(t) => leave('rejected', t, it.rejectedToast)} />
       )}
       {dlg === 'return' && (
-        <DecideDialog d={{ title: 'Return for correction', text: 'The memo goes back to Zainab Ibrahim to fix. It comes back to you when she sends it again.', label: 'What needs fixing?', required: true, value: 'Please add last December’s call numbers by week, not just the month.', button: 'Return to sender' }}
-          onClose={() => setDlg(null)} onDone={(t) => leave('returned', t, 'Returned to Zainab Ibrahim to fix.')} />
+        <DecideDialog d={{ title: 'Return for correction', text: 'The memo goes back to Zainab Ibrahim to correct. It comes back to you when she resubmits it.', label: 'Corrections required', required: true, value: 'Please add last December’s call numbers by week, not just the month.', button: 'Return to sender' }}
+          onClose={() => setDlg(null)} onDone={(t) => leave('returned', t, 'Returned to Zainab Ibrahim to correct.')} />
       )}
       {dlg === 'forward' && <ForwardDialog who="bala" onClose={() => setDlg(null)} />}
       {dlg === 'minute' && <MinuteDialog who="bala" value="Please confirm the overtime figures for Operations before I approve." onClose={() => setDlg(null)} />}
@@ -540,7 +540,7 @@ export function MaternityApproved() {
   if (!d) return <Navigate to="/hod/approvals/ml-aisha" replace />
   return (
     <Page title="Approved" back="/hod/approvals" backLabel="Approvals" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Aisha’s maternity leave is approved">Funke Adeyemi (HR) records it and tells payroll. Aisha has been told.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Aisha’s maternity leave is approved">Funke Adeyemi (HR) records it and notifies payroll. Aisha has been notified.</ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Leave', <span className="num">Maternity · 04/01/2027 – 23/04/2027 · 16 weeks</span>],
         ['You approved', <span className="num">03/12/2026, 11:10</span>],

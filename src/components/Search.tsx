@@ -57,7 +57,7 @@ const PAGES: [string, string, string, string?, string?][] = [
   ['Appraisals', '/appraisals', 'My growth', 'review performance self-review'],
   ['My goals', '/appraisals/goals', 'My growth', 'targets'],
   ['Training', '/training', 'My growth', 'course learning'],
-  ['Ask for training', '/requests/new/training', 'My growth', 'course'],
+  ['Request training', '/requests/new/training', 'My growth', 'course'],
   ['Raise a concern', '/requests/new/concern', 'Help', 'whistleblow report grievance'],
   ['Ask a question', '/me/ask', 'Help', 'help faq'],
   ['Refer someone for a job', '/me/refer', 'More', 'referral vacancy'],
@@ -76,7 +76,7 @@ function hrHits(s: AppState, has: (h: string) => boolean): Hit[] {
   if (has('halima bello')) {
     HR_SEARCH_HALIMA.requests.forEach((r) => {
       const d = 'ap' in r && r.ap ? hrDecision(s, r.ap) : undefined
-      const status = d ? (d.status === 'approved' ? 'Done' : d.status === 'rejected' ? 'Not approved' : 'Sent back') : r.status
+      const status = d ? (d.status === 'approved' ? 'Done' : d.status === 'rejected' ? 'Not approved' : 'Returned') : r.status
       const tone = d ? (d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning') : r.tone
       out.push({ group: 'Requests', title: r.title, sub: d ? `Decided by you · ${d.at.slice(0, 10)}` : r.sub, to: 'ap' in r && r.ap ? `/hr/approvals/${r.ap}` : (r as { to: string }).to, icon: <ClipboardTextIcon />, status, tone })
     })
@@ -155,7 +155,7 @@ function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
   const out: Hit[] = []
   if (has('Tunde Bakare Sales officer Kano leaving')) out.push({ group: 'People', title: 'Tunde Bakare · Sales officer', sub: 'Sales · Kano · leaving 31/12/2026', to: '/md/people', icon: <UserIcon /> })
   if (has('Halima Bello Customer service officer Operations Kano MCG-0187')) out.push({ group: 'People', title: 'Halima Bello · Customer service officer', sub: 'Operations · Kano · MCG-0187', to: '/md/people', icon: <UserIcon /> })
-  waitingList(s).forEach((w) => { if (has(`${w.title} ${w.line}`)) out.push({ group: 'Waiting on you', title: w.title, sub: w.line, to: w.to, icon: <StampIcon />, status: w.badge, tone: w.tone || undefined }) })
+  waitingList(s).forEach((w) => { if (has(`${w.title} ${w.line}`)) out.push({ group: 'Awaiting your action', title: w.title, sub: w.line, to: w.to, icon: <StampIcon />, status: w.badge, tone: w.tone || undefined }) })
   if (has('Final settlement Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Final settlement · Tunde Bakare', sub: 'From Ibrahim Musa · 21/12/2026, 14:30', to: '/md/approvals/md-settle', icon: <FileTextIcon /> })
   if (has('Resignation Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Resignation · Tunde Bakare', sub: 'Accepted by Ngozi Eze · 02/12/2026', to: '/md/memos', icon: <FileTextIcon /> })
   if (has('Sales team end-of-year review day memo MCG/SAL/2026/031')) out.push({ group: 'Memos', title: 'Sales team end-of-year review day', sub: 'MCG/SAL/2026/031 · signed for you', to: '/md/memos/031', icon: <FileTextIcon /> })
@@ -209,12 +209,12 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
   const hr = s.flags.space === 'hr'
   const rec = s.flags.space === 'rec'
   const pay = s.flags.space === 'payroll' || s.flags.space === 'md'
-  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another word, like “leave”, “payslip” or “loan”. Staff names aren’t searchable from the employee portal.'}</span></div>
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records are not open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another search term, such as “leave”, “payslip” or “loan”. Staff names are not searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
     <div className="stack glg" aria-label="Search results">
       {hr && <p className="small c2">HR sees everyone at McGeorge. Pay and bank details stay hidden here.</p>}
-      {rec && <p className="small c2">You can search candidates, jobs, requisitions and offers. Staff records aren’t open to recruiters.</p>}
+      {rec && <p className="small c2">You can search candidates, jobs, requisitions and offers. Staff records are not open to recruiters.</p>}
       {groups.map((g) => (
         <section key={g} className="stack gsm">
           <h2 className="h4">{g}</h2>
@@ -288,7 +288,7 @@ export function TopbarSearch() {
         {q ? <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQ('')}><XIcon size={14} /></button> : <kbd className="kbd" aria-hidden>{mac ? '⌘K' : 'Ctrl K'}</kbd>}
       </label>
       {open && <div className="popover search-pop"><Results q={q} onPick={pick} recent={recent} onRecent={setQ} onClear={clear} />
-        {q.trim() && <button className="menu-item search-all" onClick={() => { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) }}><MagnifyingGlassIcon /><span className="grow ellipsis">See all results for “{q.trim()}”</span><kbd className="kbd" aria-hidden>Enter</kbd></button>}
+        {q.trim() && <button className="menu-item search-all" onClick={() => { remember(q); setOpen(false); nav(`/search?q=${encodeURIComponent(q.trim())}`) }}><MagnifyingGlassIcon /><span className="grow ellipsis">View all results for “{q.trim()}”</span><kbd className="kbd" aria-hidden>Enter</kbd></button>}
       </div>}
     </div>
   )

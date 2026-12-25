@@ -340,25 +340,25 @@ export function useSwitchSpace() {
     setFlag('space', id)
     if (id === 'me') {
       nav(to ?? '/')
-      toast({ text: `You’re now in My Space. Switch back any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role) ? account!.role : 'hod') } })
+      toast({ text: `You are now in My Space. Switch back at any time from your ${mobile ? 'initials' : 'name'} at the top.`, action: mobile ? undefined : { label: 'Switch back', onClick: () => go(account?.role === 'hr' || account?.role === 'rec' || account?.role === 'payroll' || account?.role === 'md' || portalOf(account?.role) ? account!.role : 'hod') } })
     } else if (portalOf(id)) {
       nav(portalOf(id)!.base)
       toast({ text: portalOf(id)!.back })
     } else if (id === 'md') {
       nav('/md')
-      toast({ text: 'You’re back in MD.' })
+      toast({ text: 'You are back in MD.' })
     } else if (id === 'payroll') {
       nav('/payroll')
-      toast({ text: 'You’re back in Payroll and Finance.' })
+      toast({ text: 'You are back in Payroll and Finance.' })
     } else if (id === 'rec') {
       nav('/rec')
-      toast({ text: 'You’re back in Recruitment.' })
+      toast({ text: 'You are back in Recruitment.' })
     } else if (id === 'hr') {
       nav('/hr')
-      toast({ text: 'You’re back in HR Manager.' })
+      toast({ text: 'You are back in HR Manager.' })
     } else {
       nav('/hod')
-      toast({ text: 'You’re back in Head of Department.' })
+      toast({ text: 'You are back in Head of Department.' })
     }
   }
   return go
@@ -467,7 +467,7 @@ function Bell() {
             </div>
             <div className="bell-list notif-list">
               {notes.length === 0
-                ? <p className="small c2 bell-empty">You’re all caught up.</p>
+                ? <p className="small c2 bell-empty">No outstanding items.</p>
                 : notes.slice(0, 5).map((x) => <NoteRow key={x.id} n={x} onOpen={() => { markRead([x.id]); setOpen(false); if (x.to === '@myspace') switchTo('me'); else go(x.to ?? '/notifications') }} />)}
             </div>
             <div className="bell-foot">
@@ -486,9 +486,9 @@ export function OfflineBanner() {
   const space = useSpace()
   if (s.online) return null
   if (portalOf(space)) return <div className="banner" role="status"><WifiSlashIcon /><span>{portalOf(space)!.offline}</span></div>
-  if (space === 'md') return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. Showing what was saved at 08:45. You can read, but approving needs a connection.</span></div>
-  if (space === 'payroll') return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. Showing Home as it was at 08:10. Pay runs, payments and journals need a connection.</span></div>
-  return <div className="banner" role="status"><WifiSlashIcon /><span>You’re offline. You can see saved payslips and clock in; we’ll send it when you’re back online.</span></div>
+  if (space === 'md') return <div className="banner" role="status"><WifiSlashIcon /><span>You are offline. Showing what was saved at 08:45. You can read, but approving needs a connection.</span></div>
+  if (space === 'payroll') return <div className="banner" role="status"><WifiSlashIcon /><span>You are offline. Showing Home as it was at 08:10. Pay runs, payments and journals need a connection.</span></div>
+  return <div className="banner" role="status"><WifiSlashIcon /><span>You are offline. You can see saved payslips and clock in; we will send it when you are back online.</span></div>
 }
 
 interface PageProps {

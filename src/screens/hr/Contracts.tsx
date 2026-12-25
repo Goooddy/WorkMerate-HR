@@ -36,7 +36,7 @@ export function ContractsPage() {
   const rows = all.filter((c) => tab === 'all' || c.status === STATUS[tab]).filter((c) => type === 'all' || c.type === type).filter((c) => !t || `${c.name} ${c.staffId} ${c.ref}`.toLowerCase().includes(t))
   const n = (s: ContractStatus) => all.filter((c) => c.status === s).length
   return (
-    <Page title="Contracts" back="/hr/staff" backLabel="Staff" sub="One contract for each person: their grade, pay, dates and notice. Payroll works out pay from it.">
+    <Page title="Contracts" back="/hr/staff" backLabel="Staff" sub="One contract for each person: their grade, pay, dates and notice. Payroll calculates pay from it.">
       <RouteTabs value={tab} base="/hr/staff/contracts" tabs={[{ value: 'all', label: 'All' }, { value: 'new', label: 'New', count: n('New') }, { value: 'running', label: 'Running', count: n('Running') }, { value: 'expired', label: 'Expired', count: n('Expired') }, { value: 'cancelled', label: 'Cancelled', count: n('Cancelled') }]} />
       <div className="filter-bar">
         <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search by name or staff ID" aria-label="Search contracts" value={term} onChange={(e) => setTerm(e.target.value)} /></label>
@@ -88,7 +88,7 @@ export function ContractPage() {
   const live = c.status === 'New' || c.status === 'Running'
   const actions = live && (
     <>
-      {c.pending ? <Btn v="secondary" block={mobile} onClick={() => { save({ pending: null }); h.toast({ text: `${first} no longer needs to sign.`, undo: () => h.put('contract:' + id, old) }) }}>Take it back</Btn> : <Btn block={mobile} to={`/hr/staff/contracts/${id}/new`}>{c.status === 'New' ? 'Send to sign' : 'Change or renew'}</Btn>}
+      {c.pending ? <Btn v="secondary" block={mobile} onClick={() => { save({ pending: null }); h.toast({ text: `${first} no longer needs to sign.`, undo: () => h.put('contract:' + id, old) }) }}>Withdraw</Btn> : <Btn block={mobile} to={`/hr/staff/contracts/${id}/new`}>{c.status === 'New' ? 'Send to sign' : 'Change or renew'}</Btn>}
       {c.status === 'New' && <Btn v="secondary" block={mobile} onClick={() => setOpen('record')}>Record a signed copy</Btn>}
       {c.status === 'New' ? <Btn v="tertiary" block={mobile} onClick={() => setOpen('cancel')}>Cancel contract</Btn> : c.type === 'Fixed term' ? <Btn v="tertiary" block={mobile} onClick={() => setOpen('end')}>End contract</Btn> : <Btn v="tertiary" block={mobile} to="/hr/exit/start">Start an exit</Btn>}
     </>
@@ -97,7 +97,7 @@ export function ContractPage() {
     <Page title={`Contract · ${c.name}`} back="/hr/staff/contracts" backLabel="Contracts" sub={<span className="num">{c.ref} · {c.staffId}</span>} bar={mobile && live ? <div className="stack gsm">{actions}</div> : undefined}>
       <ContractPills c={c} />
       {c.pending && <Alert tone="info" title={`Waiting for ${c.name} to sign`}><span className="num">Sent {c.pending.at} · {termsText(c.pending)}, from {c.pending.start}.</span> {c.status === 'Running' ? 'The current terms stay until then.' : ''}</Alert>}
-      {c.status === 'New' && !c.pending && <Alert tone="warning" title="Not signed yet">Payroll can’t pay {first} until the contract is signed.</Alert>}
+      {c.status === 'New' && !c.pending && <Alert tone="warning" title="Not signed yet">Payroll cannot pay {first} until the contract is signed.</Alert>}
       {c.why && !live && <Alert tone={c.status === 'Cancelled' ? 'error' : 'info'} title={c.status === 'Cancelled' ? 'This contract was cancelled' : 'This contract ended'}>{c.why}</Alert>}
       <div className="hr-profile-grid">
         <div className="stack glg">
@@ -117,8 +117,8 @@ export function ContractPage() {
         </div>
       </div>
       {!mobile && live && <div className="row gsm">{actions}</div>}
-      {open === 'record' && <RecordSigned c={c} onClose={() => setOpen('')} onDone={(date, file) => { save({ status: 'Running', signed: date, pending: null, log: [[date, `Signed copy added: ${file}`, 'Funke Adeyemi'], ...c.log] }); setOpen(''); h.toast(`${c.name}’s contract is running. Payroll has been told.`) }} />}
-      {open === 'cancel' && <ReasonSheet title={`Cancel ${first}’s contract?`} text="The staff record stays, but payroll can’t pay them. You can’t undo this." button="Cancel contract" danger onClose={() => setOpen('')} onDone={(t) => { stop('Cancelled', 'Contract cancelled', t); h.toast(`${c.name}’s contract was cancelled.`) }} />}
+      {open === 'record' && <RecordSigned c={c} onClose={() => setOpen('')} onDone={(date, file) => { save({ status: 'Running', signed: date, pending: null, log: [[date, `Signed copy added: ${file}`, 'Funke Adeyemi'], ...c.log] }); setOpen(''); h.toast(`${c.name}’s contract is running. Payroll has been notified.`) }} />}
+      {open === 'cancel' && <ReasonSheet title={`Cancel ${first}’s contract?`} text="The staff record stays, but payroll cannot pay them. You cannot undo this." button="Cancel contract" danger onClose={() => setOpen('')} onDone={(t) => { stop('Cancelled', 'Contract cancelled', t); h.toast(`${c.name}’s contract was cancelled.`) }} />}
       {open === 'end' && <ReasonSheet title={`End ${first}’s contract today?`} text="Payroll stops paying them after today." button="End contract" danger onClose={() => setOpen('')} onDone={(t) => { stop('Expired', 'Contract ended', t); nav('/hr/staff/contracts?tab=expired') }} />}
     </Page>
   )
@@ -194,7 +194,7 @@ export function MyContract() {
   const full = `${person.first} ${person.last}`
   if (done) return (
     <Page title="Contract" back="/me/job" backLabel="Job" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Contract signed">Your new terms are saved in your file. HR and payroll have been told.</ResultHead>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Contract signed">Your new terms are saved in your file. HR and payroll have been notified.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Contract', termsText(c)], ['Signed', <span className="num">{c.signed}</span>]]} />
       <Btn block to="/me/job">Back to Job</Btn>
     </Page>
@@ -218,12 +218,12 @@ export function MyContract() {
       <h2 className="label c2">{n ? 'Your terms now' : 'Your terms'}</h2>
       <Details variant="stacked-boxed" rows={[['Status', <ContractPills c={{ ...c, pending: undefined }} />], ['Type', c.type], ['Started', <span className="num">{c.start}</span>], ...(c.type === 'Permanent' && !c.leaving ? [] : [[endLabel(c), <span className="num">{ends(c)}</span>] as [ReactNode, ReactNode]]), ['Notice', noticeText(c.notice)], ['Grade', c.grade], ...(c.pay ? [['Monthly gross', <span className="num">{naira(grossOf(c.pay))}</span>] as [ReactNode, ReactNode]] : [])]} />
       {n && <>
-        <Check checked={ok} onChange={setOk}>I’ve read the new terms and I agree to them</Check>
-        <Field label="Type your full name to sign" required value={name} onChange={setName} placeholder={full} error={tried && wrong ? `Type your name as it is on your record: ${full}.` : undefined} />
+        <Check checked={ok} onChange={setOk}>I have read the new terms and I agree to them</Check>
+        <Field label="Enter your full name to sign" required value={name} onChange={setName} placeholder={full} error={tried && wrong ? `Enter your name as it is on your record: ${full}.` : undefined} />
         {!mobile && <div>{btn}</div>}
       </>}
       {!n && <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={() => review('contract')}>Download contract</Btn>}
-      {n && <p className="small c2">Not sure about something? <button className="link" onClick={() => toast('Ask HR on +234 700 626 4367 or hr@mcgeorgeconsulting.com.')}>Ask HR</button> before you sign.</p>}
+      {n && <p className="small c2">Do you have a question? <button className="link" onClick={() => toast('Contact HR on +234 700 626 4367 or hr@mcgeorgeconsulting.com.')}>Contact HR</button> before you sign.</p>}
     </Page>
   )
 }
@@ -249,4 +249,4 @@ export function ContractDriver() {
   return null
 }
 
-export const ContractRow = ({ c }: { c: Contract }) => <Row leadPlain lead={<FileTextIcon />} title="View your contract" sub={c.pending ? 'New terms are waiting for you' : 'Terms, pay and signature'} end={c.pending ? <Badge tone="warning">To sign</Badge> : undefined} to="/me/contract" />
+export const ContractRow = ({ c }: { c: Contract }) => <Row leadPlain lead={<FileTextIcon />} title="View your contract" sub={c.pending ? 'New terms are awaiting your action' : 'Terms, pay and signature'} end={c.pending ? <Badge tone="warning">To sign</Badge> : undefined} to="/me/contract" />
