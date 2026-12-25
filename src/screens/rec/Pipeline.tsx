@@ -1,14 +1,14 @@
 // Recruitment · Pipeline (R7 · 01 – 04, 13), a candidate (R7 · 05 – 07), rejected list (R7 · 08), add a candidate (R7 · 09 – 12).
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, DownloadSimpleIcon, FileTextIcon, LinkIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
+import { CertificateIcon, CheckCircleIcon, XCircleIcon, HourglassMediumIcon, DownloadSimpleIcon, FileTextIcon, LinkIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, Details, Empty, Field, FilterChip, Row, Select, Sheet, Skeleton, Tabs, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { countPill } from '../hr/parts'
 import {
-  CAREERS, JOB_LINK_021, JOB_LINK_029, OPEN_JOBS, PROFILES, REJECT_MESSAGE, REJECT_REASONS, SCORES, SOURCES, STAGES, STAGE_TONE, STAGE_WORD, type Cand, type Stage,
+  CAREERS, KEEP_UNTIL, JOB_LINK_021, JOB_LINK_029, OPEN_JOBS, PROFILES, rejectMessage, REJECT_REASONS, SCORES, SOURCES, STAGES, STAGE_TONE, STAGE_WORD, type Cand, type Stage,
   MOVES,
 } from '../../data/rec'
 import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
@@ -255,7 +255,7 @@ export function RejectSheet({ who, many, onClose, onDone }: { who: string; many?
       {reason === 'Something else' && <Field label="Note" required multiline value={note} onChange={setNote} maxLength={300} count />}
       <div className="stack gxs">
         <p className="small c2">{he} this by email and text:</p>
-        <div className="card tight"><p className="body">{REJECT_MESSAGE}</p></div>
+        <div className="card tight"><p className="body">{rejectMessage(pool)}</p></div>
       </div>
       <Check checked={pool} onChange={setPool} sub={many ? 'They agreed to this when they applied' : 'He agreed to this when he applied'}>{many ? 'Keep them in the talent pool' : 'Keep him in the talent pool'}</Check>
       <div className="stack gsm">
@@ -292,7 +292,15 @@ export function CandidatePage() {
   const next = c.live !== 'rejected' ? NEXT[c.live as Live] : undefined
   const canMove = next === 'screened'
   const back = `/rec/jobs/${c.job}`
-  const btns = c.live === 'rejected' ? (
+  const off = c.id === 'aminu' || c.id === 'khadija' ? r.offer(c.id) : undefined
+  const declined = off?.stage === 'declined'
+  if (off && declined && !r.kept(off.who)) return (
+    <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · Declined the offer</span>}>
+      <Alert tone="info" title={`${c.name.split(' ')[0]}’s details are deleted`}>{off.who === 'khadija' ? 'She' : 'He'} declined the offer and didn’t ask us to keep them. Only the record of the offer stays.</Alert>
+      <div className="list"><Row lead={<CertificateIcon />} title="Offer" sub={<span className="num">Declined {off.t.declined}</span>} to={`/rec/offers/${off.who}`} /></div>
+    </Page>
+  )
+  const btns = declined ? <Btn block={mobile} v="secondary" to={`/rec/offers/${c.id}`}>See the offer</Btn> : c.live === 'rejected' ? (
     <Btn block={mobile} v="secondary" onClick={() => {
       if (rejFlag) r.put('rej:' + c.id, undefined)
       else r.put('moved', { ...(r.get<Record<string, Stage>>('moved') ?? {}), [c.id]: 'applied' })
@@ -306,9 +314,9 @@ export function CandidatePage() {
     </>
   )
   return (
-    <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · {stageLine}</span>}
+    <Page title={c.name} back={back} backLabel={`${j.title} pipeline`} width="form" sub={<span className="num">{j.title} · {j.ref} · {declined ? 'Offer declined' : stageLine}</span>}
       bar={mobile ? <div className="row gsm ap-bar">{btns}</div> : undefined}>
-      {c.live === 'rejected' && <Alert tone="error" title="Rejected"><span className="num">{rejFlag ? `${rejFlag.reason} · ${rejFlag.date} · ${rejFlag.by}` : c.meta}</span></Alert>}
+      {c.live === 'rejected' && <Alert tone="error" title={declined ? 'Declined the offer' : 'Rejected'}><span className="num">{declined ? `${off?.t.declined} · details kept until ${KEEP_UNTIL}, as ${c.id === 'khadija' ? 'she' : 'he'} asked` : rejFlag ? `${rejFlag.reason} · ${rejFlag.date} · ${rejFlag.by}` : c.meta}</span></Alert>}
       {(c.live === 'offer' || c.live === 'hired') && <div><Badge tone={STAGE_TONE[c.live]}>{STAGE_WORD[c.live]}</Badge></div>}
       <AiCandidate id={c.id} live={c.live} />
       <AiSummaryRow id={c.id} />

@@ -6,7 +6,7 @@ import { Alert, Btn, Details, Field, Hero, Sheet, TextLink } from '../../compone
 import { useApp } from '../../store/app'
 import { OFFER_REF } from '../../data/rec'
 import { Again, CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
-import { Track } from './Status'
+import { DeleteDetails, Track } from './Status'
 import { useRec } from './state'
 import { PasswordRules, passwordOk } from '../auth/SignIn'
 import { review } from '../../docs'
@@ -82,11 +82,7 @@ export function PoolQuestion() {
         </>
       )}
       {sure && (
-        <Sheet title="Delete your details?" onClose={() => setSure(false)}>
-          <p className="body">Your CV, certificates and answers are deleted now. We can’t get them back.</p>
-          <Btn block v="danger" onClick={del}>Delete my details</Btn>
-          <Btn block v="secondary" onClick={() => setSure(false)}>Cancel</Btn>
-        </Sheet>
+        <DeleteDetails onClose={() => setSure(false)} onDelete={del} />
       )}
     </CareersShell>
   )

@@ -207,7 +207,8 @@ export const REJECT_REASONS = [
   { value: 'Withdrew', label: 'Withdrew', sub: 'The candidate asked to stop' },
   { value: 'Something else', label: 'Something else', sub: 'Write it in the note' },
 ]
-export const REJECT_MESSAGE = 'Thank you for applying for Sales officer at McGeorge Consulting, and for the time you put in. This was a difficult decision, and we won’t be going further with your application for this job. We’ll keep your details for 6 months, as you agreed, and reach out when a job that suits you opens.'
+/** What a rejected candidate is sent. It says what really happens to their details. */
+export const rejectMessage = (keep: boolean) => `Thank you for applying for Sales officer at McGeorge Consulting, and for the time you put in. This was a difficult decision, and we won’t be going further with your application for this job. ${keep ? 'We’ll keep your details for 6 months, as you agreed, and reach out when a job that suits you opens.' : 'We won’t keep your details for other jobs.'}`
 
 export const SOURCES = [
   { value: 'Walked in to the Kano office', label: 'Walked in to the Kano office' },
@@ -238,6 +239,12 @@ export const REFERRALS = [
 ]
 
 /* ---------------- Talent pool (R13) ---------------- */
+/** Someone who declines an offer and asks to be kept: 6 months from the day they declined. */
+export const KEEP_UNTIL = '12/06/2027'
+export const POOL_DECLINED = [
+  { id: 'aminu', name: 'Aminu Bello', sub: 'Sales officer, Kano · offer declined', until: `Kept until ${KEEP_UNTIL}`, ending: false, match: 'Sales officer, Kano · offer declined · 12/12/2026' },
+  { id: 'khadija', name: 'Khadija Umar', sub: 'Sales officer, Kano · offer declined', until: `Kept until ${KEEP_UNTIL}`, ending: false, match: 'Sales officer, Kano · offer declined · 12/12/2026' },
+]
 export const POOL = [
   { id: 'ibrahim', name: 'Ibrahim Yakubu', sub: 'Sales officer, Kano · got to interview', until: 'Kept until 10/06/2027', ending: false, match: 'Sales officer, Kano · interviewed 09/12/2026 · 3.7' },
   { id: 'zainab-y', name: 'Zainab Yusuf', sub: 'Sales officer, Kano · got to interview', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · interview · 12/08/2026' },

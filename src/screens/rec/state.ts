@@ -111,6 +111,8 @@ export function useRec() {
     shortlist: get<Shortlist>('shortlist'), shortlistDec: get<ShortlistDec>('shortlistDec'),
     hire: get<Hire>('hire'), hireDec: get<HireDec>('hireDec'),
     offer: (who: 'khadija' | 'aminu') => offerOf(f, who),
+    /** Someone who declined the offer and asked to be kept for other jobs. If not, their details are deleted. */
+    kept: (who: 'khadija' | 'aminu') => offerOf(f, who)?.stage === 'declined' && !!get('declineKeep:' + who) && get('pool:' + who) !== 'removed',
     putOffer: (o: Offer) => setFlag('rec:offer:' + o.who, o),
     /** What the candidate sees: the live offer, or the sample one while nobody has prepared it. */
     candOffer: (who: 'khadija' | 'aminu') => offerOf(f, who) ?? sampleOffer(who),

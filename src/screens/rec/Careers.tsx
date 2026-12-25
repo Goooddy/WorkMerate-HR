@@ -12,10 +12,10 @@ import { Alert, Badge, Btn, Check, DateField, Details, Field, Hero, Select, Text
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COMPANY } from '../../data/people'
-import { OFFER_REF } from '../../data/rec'
+import { KEEP_UNTIL, OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { JOBS, jobFacts, type JobId } from './Apply'
-import { StatusPage } from './Status'
+import { DeleteDetails, StatusPage } from './Status'
 import { useRec } from './state'
 import { sampleOffer, type Offer } from './story'
 import { download } from '../../docs'
@@ -145,10 +145,10 @@ export function CandidateOffer() {
   const { who } = useParams()
   const mobile = useIsMobile()
   if (who === 'expired') return <OfferExpired reply="18/12/2026" />
-  const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
+  const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ['pool:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
   if (!seen) return <StatusPage who={w} end={<Again onClick={again}>Skip the approvals and see the offer (prototype)</Again>} />
   if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} again={again} />
-  if (o.stage === 'declined') return <OfferDeclined o={o} w={w} again={again} />
+  if (o.stage === 'declined') return <OfferDeclined o={o} w={w} first={first} again={again} />
   if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} again={again} />
   const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
@@ -236,7 +236,7 @@ export function DeclineOffer() {
   const decline = () => {
     r.act('10/12', {
       ['offer:' + w]: { ...o, stage: 'declined', due: undefined, t: { ...o.t, declined: '12/12/2026, 13:10' } },
-      ['declineWhy:' + w]: add.trim() || why || 'No reason given', ...(keep ? { ['declineKeep:' + w]: true } : {}),
+      ['declineWhy:' + w]: add.trim() || why || 'No reason given', ['declineKeep:' + w]: keep || undefined, ['pool:' + w]: undefined,
     })
     nav(`/careers/offer/${w}`, { replace: true })
   }
@@ -247,18 +247,26 @@ export function DeclineOffer() {
       <section className="careers-sec">
         <Select label="Why are you saying no? (optional)" value={why} onChange={setWhy} title="Why are you saying no?" options={WHY_NO} />
         <Field label="Anything to add (optional)" multiline value={add} onChange={setAdd} maxLength={300} count />
-        <Check checked={keep} onChange={setKeep} sub="Until 12/06/2027">Keep my details for future jobs</Check>
+        <Check checked={keep} onChange={setKeep} sub={`Until ${KEEP_UNTIL}, so we can tell you about other jobs. If you leave this empty, we delete them when you decline.`}>Keep my details for future jobs</Check>
       </section>
     </CareersShell>
   )
 }
-function OfferDeclined({ o, w, again }: { o: Offer; w: Who; again: () => void }) {
+function OfferDeclined({ o, w, first, again }: { o: Offer; w: Who; first: string; again: () => void }) {
+  const r = useRec()
+  const kept = r.kept(w)
+  const [sure, setSure] = useState(false)
   return (
     <CareersShell page>
       <Head title="You’ve declined the offer" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
-      <Alert tone="info" icon={<InfoIcon />}>Thank you for telling us. We’ve let HR know. Your details will be deleted after 6 months.</Alert>
+      <p className="body">Thank you for telling us, {first}. We’ve let HR know, and we wish you all the best.</p>
+      {kept
+        ? <Alert tone="success" title="We’ll stay in touch"><span className="num">Your details stay in our talent pool until {KEEP_UNTIL}, only so our recruiters can tell you about other jobs. You can delete them any time from this page.</span></Alert>
+        : <Alert tone="info" icon={<InfoIcon />} title="Your details are deleted">Your CV, certificates and answers are gone, and we won’t use them for anything. We only keep a record that the offer was made and declined.</Alert>}
       <Details variant="stacked-boxed" rows={[['Declined', <span className="num">{o.t.declined ?? '12/12/2026, 13:10'}</span>], ['Letter', <span className="num">{OFFER_REF[w].letter} · now withdrawn</span>]]} />
+      {kept && <Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn>}
       <Again onClick={again} />
+      {sure && <DeleteDetails onClose={() => setSure(false)} onDelete={() => { r.put('declineKeep:' + w, undefined); setSure(false) }} />}
     </CareersShell>
   )
 }

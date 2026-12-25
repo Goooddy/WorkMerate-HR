@@ -6,7 +6,7 @@ import { MagnifyingGlassIcon, PlusIcon, UserListIcon } from '@phosphor-icons/rea
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Sheet, Skeleton, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { CHECK_OPTS, NEW_THIS_WEEK, OPEN_JOBS, POOL, REFERRALS, RESULT_OPTS, STAGE_TONE, STAGE_WORD, type Cand, type Stage } from '../../data/rec'
+import { CHECK_OPTS, NEW_THIS_WEEK, OPEN_JOBS, POOL, POOL_DECLINED, REFERRALS, RESULT_OPTS, STAGE_TONE, STAGE_WORD, type Cand, type Stage } from '../../data/rec'
 import { RecLocked } from './Jobs'
 import { useRec } from './state'
 
@@ -149,7 +149,7 @@ export function TalentPool() {
   const [adding, setAdding] = useState(false)
   if (r.locked) return <RecLocked title="Talent pool" />
   const removed = (id: string) => r.get(`pool:${id}`) === 'removed'
-  const people = POOL.filter((p) => !removed(p.id))
+  const people = [...POOL_DECLINED.filter((p) => r.kept(p.id as 'aminu' | 'khadija')), ...POOL.filter((p) => !removed(p.id))]
   const term = q.trim().toLowerCase()
   const words = term.split(/\s+/).filter(Boolean)
   const hits = term ? people.filter((p) => words.every((w) => p.sub.toLowerCase().includes(w) || p.name.toLowerCase().includes(w))) : people
@@ -160,7 +160,7 @@ export function TalentPool() {
       <label className="filter-search search-field"><MagnifyingGlassIcon size={20} /><input type="text" placeholder="Search the talent pool" aria-label="Search the talent pool" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       {loading ? <Skeleton lines={5} kind="list" card={false} /> : (
         <>
-          <p className="small c2 num">{term ? `${hits.length} ${hits.length === 1 ? 'person matches' : 'people match'} “${q.trim()}”` : `${86 - (POOL.length - people.length)} people who agreed to be kept for future jobs. Each person’s consent has an end date.`}</p>
+          <p className="small c2 num">{term ? `${hits.length} ${hits.length === 1 ? 'person matches' : 'people match'} “${q.trim()}”` : `${86 + people.length - POOL.length} people who agreed to be kept for future jobs. Each person’s consent has an end date.`}</p>
           {hits.length === 0 ? <div className="card"><Empty icon={<UserListIcon />} title="No one matches">Try a job title or a place, for example “Kano sales”.</Empty></div> : (
             <div className="list">
               {hits.map((p) => (
@@ -197,6 +197,8 @@ const POOL_INFO: Record<string, { line: string; phone: string; given: string; en
   'zainab-y': { line: 'Sales officer, Kano · applied 12/08/2026 · got to interview', phone: '+234 806 ••• 2241', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'her' },
   femi: { line: 'Sales officer, Kano · applied 12/08/2026 · got to screened', phone: '+234 803 ••• 7710', given: '12/08/2026, on the application form', ends: '12/02/2027', months: '6 months', again: '12/08/2027', she: 'his' },
   obinna: { line: 'Accountant, Lagos HQ · applied 20/10/2026 · offer declined', phone: '+234 802 ••• 5531', given: '20/10/2026, on the application form', ends: '20/04/2027', months: '6 months', again: '20/10/2027', she: 'his' },
+  aminu: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 4418', given: '12/12/2026, when he declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'his' },
+  khadija: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 5527', given: '12/12/2026, when she declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'her' },
   amina: { line: 'HR officer, Kano · applied 01/12/2026 · got to interview', phone: '+234 807 ••• 9012', given: '01/12/2026, on the application form', ends: '01/06/2027', months: '6 months', again: '01/12/2027', she: 'her' },
 }
 export function PoolPerson() {
@@ -205,13 +207,13 @@ export function PoolPerson() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [removing, setRemoving] = useState(false)
-  const p = POOL.find((x) => x.id === id)
+  const p = [...POOL, ...POOL_DECLINED].find((x) => x.id === id)
   const info = POOL_INFO[id]
-  if (!p || !info || r.get(`pool:${id}`) === 'removed') return <Navigate to="/rec/talent-pool" replace />
+  if (!p || !info || r.get(`pool:${id}`) === 'removed' || ((id === 'aminu' || id === 'khadija') && !r.kept(id))) return <Navigate to="/rec/talent-pool" replace />
   const first = p.name.split(' ')[0]
   const asked = r.get(`pool:${id}`) === 'asked'
   const she = info.she === 'her' ? 'she' : 'he'
-  const btns = asked ? undefined : <><Btn block={mobile} onClick={() => { r.put(`pool:${id}`, 'asked'); r.toast(`${first} has been texted.`) }}>Ask {info.she} to agree again</Btn><Btn block={mobile} v="danger-outline" onClick={() => setRemoving(true)}>Remove from the talent pool</Btn></>
+  const btns = asked ? undefined : <><Btn block={mobile} onClick={() => { r.put(`pool:${id}`, 'asked'); r.toast(`${first} has been texted.`) }}>Ask {info.she === 'her' ? 'her' : 'him'} to agree again</Btn><Btn block={mobile} v="danger-outline" onClick={() => setRemoving(true)}>Remove from the talent pool</Btn></>
   return (
     <Page title={p.name} back="/rec/talent-pool" backLabel="Talent pool" width="form" sub={<span className="num">{info.line}</span>} bar={mobile && btns ? btns : undefined}>
       {asked

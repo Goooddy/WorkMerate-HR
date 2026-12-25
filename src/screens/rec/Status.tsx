@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { CheckIcon, HourglassMediumIcon } from '@phosphor-icons/react'
-import { Alert, Btn, Field, Select, TextLink, cx } from '../../components/ui'
+import { Alert, Btn, Field, Select, Sheet, TextLink, cx } from '../../components/ui'
 import { MOVES, type Mover } from '../../data/rec'
 import { Again, CareersShell, Head, VISIBLE } from './Careers'
 import { useRec } from './state'
@@ -103,5 +103,16 @@ export function MovePage({ who }: { who: Mover }) {
         <p className="small c2">HR will reply by text and email. Your {m.booked} time stays until they do.</p>
       </section>
     </CareersShell>
+  )
+}
+
+/* ---------------- Delete my details ---------------- */
+export function DeleteDetails({ onClose, onDelete }: { onClose: () => void; onDelete: () => void }) {
+  return (
+    <Sheet title="Delete your details?" onClose={onClose}>
+      <p className="body">Your CV, certificates and answers are deleted now. We can’t get them back.</p>
+      <Btn block v="danger" onClick={onDelete}>Delete my details</Btn>
+      <Btn block v="secondary" onClick={onClose}>Cancel</Btn>
+    </Sheet>
   )
 }

@@ -6,7 +6,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
-import { EARLIER_OFFERS, GRADES, OFFER_PAY, OFFER_REF, PROBATION, REPORTS_TO, TEMPLATES, AMINU_REASON } from '../../data/rec'
+import { EARLIER_OFFERS, GRADES, KEEP_UNTIL, OFFER_PAY, OFFER_REF, PROBATION, REPORTS_TO, TEMPLATES, AMINU_REASON } from '../../data/rec'
 import { RecLocked } from './Jobs'
 import { REC_DECIDE_AFTER, TERMS, type Offer, type OfferStage, type OfferTerms } from './story'
 import { useRec } from './state'
@@ -278,7 +278,8 @@ export function OfferPage() {
       break
     case 'declined':
       head = <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title={`${name} declined the offer`}>Place 2 is open again. Ibrahim Yakubu, from the talent pool, was next.</ResultHead>
-      rows = [['Letter', <span className="num">{ref.letter} · now withdrawn</span>], ['Declined', <span className="num">{o.t.declined}</span>], [w === 'aminu' ? 'His reason' : 'Her reason', r.get<string>('declineWhy:' + w) ?? AMINU_REASON]]
+      rows = [['Letter', <span className="num">{ref.letter} · now withdrawn</span>], ['Declined', <span className="num">{o.t.declined}</span>], [w === 'aminu' ? 'His reason' : 'Her reason', r.get<string>('declineWhy:' + w) ?? AMINU_REASON],
+        [w === 'aminu' ? 'His details' : 'Her details', <span className="num">{r.kept(w) ? `In the talent pool until ${KEEP_UNTIL}, as ${he} asked` : `Deleted. ${he === 'she' ? 'She' : 'He'} didn’t ask us to keep them`}</span>]]
       btns = <><Btn block={mobile} disabled={!!r.get('askIbrahim')} onClick={() => { r.put('askIbrahim', true); r.toast('Message sent to Ngozi Eze about Ibrahim Yakubu.') }}>{r.get('askIbrahim') ? 'Ngozi has been asked' : 'Ask Ngozi about Ibrahim Yakubu'}</Btn>{back}</>
       break
     case 'noreply':
