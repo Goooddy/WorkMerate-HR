@@ -1,5 +1,6 @@
 // Compliance officer (Figma: Role · Compliance officer, K1–K10): Amaka Obi, story day Wednesday 09/12/2026.
 import { TENDER } from '../../data/md'
+import { shareVisits, visitRow } from '../../data/shares'
 import { mapBlocks, norm, setCounts, swap } from '../lib'
 import type { Api, Block, Cell, PortalDef, RowData, Side } from '../types'
 import { docFrame, docSub, docTweak, mySpaceAct, pageFrame, reportsFrame, signOutAct, type Doc } from './common'
@@ -247,9 +248,12 @@ export const compliance: PortalDef = {
       if (f === 'K5.09' && d?.text) body((b) => b.k === 'alert' ? { ...b, x: `${d.at}: “${d.text}” Nothing was sent.` } : b)
     }
     if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To fix' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
+    // Real visits to the link in this demo room, above the sample ones, newest first.
+    const visits = shareVisits(api.app.s.flags)
+    if ((f === 'K6.01' || f === 'K6.03') && visits.length) body((b) => b.k === 'list' ? { ...b, rows: [...visits.map(visitRow), ...[...b.rows].reverse()] } : b)
     if (f === 'K6.05' && md(api)?.by === 'md') side = swap(side, { 'The MD has been told': 'The MD withdrew it' })
     if (f === 'K6.07') {
-      if (T !== 'K5.07') body((b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => r[0] !== TENDER.title) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => r.t !== TENDER.title) } : b)
+      if (T !== 'K5.07' && !visits.length) body((b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => r[0] !== TENDER.title) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => r.t !== TENDER.title) } : b)
       else if (md(api)?.withdrawn) badge(TENDER.title, 'Withdrawn', 'Withdrawn 12/12/2026, 09:15')
     }
     if (f === 'K8.01' || f === 'K8.03') {

@@ -1,6 +1,7 @@
 // Bell notifications and side-menu counts for the portals drawn from Figma frames.
 import { useApp, type AppState } from '../store/app'
 import type { Note } from '../data/notifications'
+import { shareVisits, visitTime } from '../data/shares'
 import { coopQueue } from './coopState'
 import { kano, tenderAt } from './defs/compliance'
 import { supportAt, taxAt } from './defs/platform'
@@ -22,6 +23,7 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
   const a = { app: { s } } as never
   if (role === 'compliance') {
     const T = tenderAt(a), d = s.flags['md:tender'] as { at: string; text?: string; withdrawn?: boolean; by?: string } | undefined, n = (s.flags['compliance:tender'] as { round: number } | undefined)?.round ?? 1
+    for (const v of shareVisits(s.flags).filter((x) => x.kind === 'blocked').slice(0, 5)) push('kn-try-' + v.t, { icon: 'Warning', title: 'Someone else tried the FCT Water Board link', sub: `${v.email} · stopped: not the named email`, time: visitTime(v.t).replace('Today, ', ''), to: '/compliance/shared-links/fct' })
     if (d?.withdrawn && d.by === 'md') push('kn-wd-' + n, { icon: 'XCircle', title: 'The MD withdrew the FCT Water Board link', sub: 'Nobody can open the pack now', time: 'Just now', to: '/compliance/shared-links/fct' })
     if (T === 'K5.07') push('kn-ok-' + n, { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
     if (T === 'K5.09') push('kn-no-' + n, { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: d!.text ? `“${d!.text}”` : 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
