@@ -93,7 +93,7 @@ h2.body, h3.body { font-weight: 400; }
 .btn.danger { background: var(--color-bg-error); color: var(--color-text-on-color); }
 .btn.danger:hover { background: var(--color-bg-error-hover); }
 .btn.danger-outline { background: var(--color-bg-surface); border-color: var(--color-border-error); color: var(--color-text-error); }
-.btn:disabled, .btn[aria-disabled='true'] { background: var(--color-bg-disabled); color: var(--color-text-disabled); border-color: transparent; cursor: not-allowed; }
+.btn:disabled, .btn:disabled:hover, .btn:disabled:active, .btn[aria-disabled='true'] { background: var(--color-bg-disabled); color: var(--color-text-disabled); border-color: transparent; cursor: not-allowed; }
 .btn.loading { color: transparent !important; position: relative; }
 .btn.loading::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--color-text-on-brand); border-right-color: transparent; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -125,6 +125,7 @@ h2.body, h3.body { font-weight: 400; }
 }
 .field-box:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 3px var(--color-effect-focus-ring); }
 .field.error .field-box { border-color: var(--color-border-error); }
+.field.locked .field-box { background: var(--color-bg-surface-subtle); border-color: var(--color-border-subtle); }
 .field.disabled .field-box { background: var(--color-bg-disabled); border-color: var(--color-border-subtle); }
 .field-box input, .field-box textarea, .field-box select, .field-box .value {
   flex: 1 1 auto; min-width: 0; border: 0; background: transparent; padding: 0;

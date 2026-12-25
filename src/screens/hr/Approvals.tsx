@@ -16,6 +16,10 @@ import { HR_APPROVALS, HR_DONE_BASE, HR_GROUPS, HR_MEMO_087, type HrBlock, type 
 import { Checks, DecideDialog, PersonHead } from '../hod/parts'
 import { ResultHead } from '../common'
 import { useHr } from './state'
+import { useApp } from '../../store/app'
+import { askedFor, liveOfferRows } from '../../data/rec'
+import { offerOf } from '../rec/state'
+import type { OfferTerms } from '../rec/story'
 import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 import { review } from '../../docs'
 
@@ -201,11 +205,20 @@ function useDecide(it: HrItem | undefined) {
   return { dialog, buttons, extra }
 }
 
+/** Khadija's offer memo shows the terms the recruiter sent, such as the step. */
+function withOffer(b: HrBlock, t?: OfferTerms): HrBlock {
+  if (!t) return b
+  if (b.t === 'section') return { ...b, rows: liveOfferRows(b.rows, t) }
+  if (b.t === 'checks') return { ...b, items: b.items.map((x) => (x.sub === 'Matches what she asked for' ? { ...x, sub: askedFor(t.grade) } : x)) }
+  return b
+}
 function DetailBody({ it }: { it: HrItem }) {
+  const { s } = useApp()
+  const terms = it.id === 'offer-khadija' ? offerOf(s.flags, 'khadija')?.terms : undefined
   return (
     <>
       <PersonHead initials={it.initials} name={it.who} role={it.role} status={it.status} />
-      {it.blocks.map((b, i) => <HrBlockView key={i} b={b} />)}
+      {it.blocks.map((b, i) => <HrBlockView key={i} b={withOffer(b, terms)} />)}
     </>
   )
 }

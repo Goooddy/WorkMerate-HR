@@ -13,10 +13,11 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import {
-  AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS as JOBS0, JOB_029_LIVE, JOB_POST, OFFER_LETTER, OFFER_PAY, ONBOARDING, REC_KPIS as REC_KPIS0, REQUISITIONS, TALENT,
+  AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS as JOBS0, JOB_029_LIVE, JOB_POST, OFFER_LETTER, ONBOARDING, REC_KPIS as REC_KPIS0, REQUISITIONS, TALENT,
 } from '../../data/hrStaff'
 import { InfoCard, RouteTabs, Who } from './parts'
 import { useHr } from './state'
+import { JOB_GRADE, STEPS, payFor } from '../../data/rec'
 
 /* ---------------- Onboarding list (H17 · 01) ---------------- */
 export function OnboardingPage() {
@@ -376,6 +377,7 @@ export function MakeOffer() {
   const sent = !!h.get('offer:aisha')
   const [start, setStart] = useState('04/05/2026')
   const [grade, setGrade] = useState('Grade 4 · Step 2')
+  const pay = payFor(grade)
   const [to, setTo] = useState('Ngozi Eze · Head of Sales')
   const [prob, setProb] = useState('6 months')
   const [reply, setReply] = useState('24/04/2026')
@@ -392,15 +394,16 @@ export function MakeOffer() {
             <h2 className="h3">Terms</h2>
             <div className="form-grid">
               <DateField label="Start date" required value={start} onChange={setStart} />
-              <Select label="Grade and step" required value={grade} onChange={setGrade} options={['Grade 4 · Step 1', 'Grade 4 · Step 2', 'Grade 4 · Step 3', 'Grade 4 · Step 4'].map((x) => ({ value: x, label: x }))} />
               <Select label="Reports to" required value={to} onChange={setTo} options={['Ngozi Eze · Head of Sales', 'Bisi Alade · Sales supervisor'].map((x) => ({ value: x, label: x }))} />
-              <Select label="Probation" required value={prob} onChange={setProb} options={['3 months', '6 months'].map((x) => ({ value: x, label: x }))} />
+              <Field className="locked" label="Grade" value={JOB_GRADE.label} onChange={() => {}} readOnly help="The level of the job. It comes from the approved job." />
+              <Select label="Step" required value={grade} onChange={setGrade} options={STEPS} help="The pay point inside the grade" />
+              <Select className="full" label="Probation" required value={prob} onChange={setProb} options={['3 months', '6 months'].map((x) => ({ value: x, label: x }))} />
             </div>
           </section>
           <section className="card pad-xl stack gmd">
-            <h2 className="h3">Monthly pay</h2>
-            <Details rows={[...OFFER_PAY.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">₦220,000</span>, 'total']]} />
-            <Alert tone="success">Inside the Grade 4 band (₦200,000 – ₦280,000). Matches what she asked for.</Alert>
+            <div className="stack g2xs"><h2 className="h3">Monthly pay</h2><p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They can’t be edited here.</p></div>
+            <Details rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">₦{pay.gross.toLocaleString('en-NG')}.00</span>, 'total']]} />
+            <Alert tone="success">Inside the Grade 4 band (₦200,000 – ₦280,000).{pay.gross === 220000 ? ' Matches what she asked for.' : ''}</Alert>
             <div className="form-grid">
               <DateField label="Reply by" required value={reply} onChange={setReply} help="The link stops working after this date" />
               <Select label="Letter template" required value={tpl} onChange={setTpl} options={['Offer letter · Sales staff', 'Offer letter · General'].map((x) => ({ value: x, label: x }))} />
@@ -423,7 +426,7 @@ export function MakeOffer() {
             <div className="row gsm small c2 num"><span className="grow">Ref: MCG/HR/2026/0088</span><span>Date: on approval</span></div>
             <h3 className="h3">Offer of employment</h3>
             <p className="body">Dear Aisha,</p>
-            <p className="body num">{OFFER_LETTER}</p>
+            <p className="body num">{OFFER_LETTER.replace('Step 2', grade.split(' · ')[1]).replace('₦220,000', `₦${pay.gross.toLocaleString('en-NG')}`)}</p>
             <div className="row gsm"><div className="stack grow"><span className="label">Adebayo Okafor</span><span className="small c2">Managing Director</span></div><span className="small c2">QR added on approval</span></div>
           </div>
         </section>

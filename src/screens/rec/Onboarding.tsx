@@ -5,6 +5,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Btn, Details, Row } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
+import { payFor } from '../../data/rec'
 import { RecLocked } from './Jobs'
 import { useRec } from './state'
 
@@ -27,7 +28,7 @@ export function StartOnboarding() {
           <h2 className="body c2">What moves to onboarding (nothing is retyped)</h2>
           <Details variant="stacked-boxed" rows={[
             ['From her application', 'Name, phone, email, address (Tarauni Local Government Area, Kano), certificates already checked'],
-            ['From the offer', <span className="num">Sales officer · Sales · Kano · {o.terms.grade} · ₦200,000.00 a month · reports to Ngozi Eze · probation {o.terms.probation}</span>],
+            ['From the offer', <span className="num">Sales officer · Sales · Kano · {o.terms.grade} · ₦{payFor(o.terms.grade).gross.toLocaleString('en-NG')}.00 a month · reports to {o.terms.reportsTo.split(' · ')[0]} · probation {o.terms.probation}</span>],
             ['Still to collect', 'Bank, Bank Verification Number (BVN), National Identification Number (NIN), tax ID, pension, 2 guarantors, medical report'],
           ]} />
         </div>

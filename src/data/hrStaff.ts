@@ -219,7 +219,6 @@ export const JOB_POST = {
   need: 'OND or degree in any field. 2 years in field sales, ideally FMCG. Speak Hausa and English. Live in or near Kano.',
   criteria: ['Communication', 'Field sales experience', 'Knows Kano markets', 'Hausa fluency'],
 }
-export const OFFER_PAY: Rows = [['Basic', '₦110,000'], ['Housing', '₦55,000'], ['Transport', '₦33,000'], ['Motorbike allowance', '₦22,000']]
 export const OFFER_LETTER = 'We are pleased to offer you the role of Sales officer (Grade 4, Step 2) in our Kano sales team, starting on Monday 04/05/2026. You will report to Ngozi Eze, Head of Sales. Your gross pay is ₦220,000 a month, made up of basic, housing, transport and a motorbike allowance. The first 6 months are probation. Please accept or decline online by 24/04/2026.'
 
 /* ---------------- Letters (H3 · 01 – 10, H13 · 02) ---------------- */

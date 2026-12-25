@@ -307,11 +307,13 @@ export const HIRE_CHANGES = 'Before we decide on Aminu, I’d like a second inte
 export const KHADIJA_SUMMARY = 'Strong on Kano markets: knows the Sabon Gari and Kantin Kwari traders. Sells with ease in Hausa. 4 years of van sales with good results. Needs a motorbike allowance. All three panel members said Hire.'
 
 /* ---------------- Offers (R11) ---------------- */
-export const GRADES = [
-  { value: 'Grade 4 · Step 1', label: 'Grade 4 · Step 1', sub: '₦200,000 a month · where new staff start', pay: 200000 },
-  { value: 'Grade 4 · Step 2', label: 'Grade 4 · Step 2', sub: '₦220,000 a month', pay: 220000 },
-  { value: 'Grade 4 · Step 3', label: 'Grade 4 · Step 3', sub: '₦260,000 a month', pay: 260000 },
-  { value: 'Grade 4 · Step 4', label: 'Grade 4 · Step 4', sub: '₦280,000 a month · top of the band', pay: 280000 },
+/** The job decides the grade; the recruiter picks the step, which is a pay point inside it. Payroll's salary structure sets the pay. */
+export const JOB_GRADE = { value: 'Grade 4', label: 'Grade 4 · Officers' }
+export const STEPS = [
+  { value: 'Grade 4 · Step 1', label: 'Step 1', sub: '₦200,000 a month · where new staff start', pay: 200000 },
+  { value: 'Grade 4 · Step 2', label: 'Step 2', sub: '₦220,000 a month', pay: 220000 },
+  { value: 'Grade 4 · Step 3', label: 'Step 3', sub: '₦260,000 a month', pay: 260000 },
+  { value: 'Grade 4 · Step 4', label: 'Step 4', sub: '₦280,000 a month · top of the grade', pay: 280000 },
 ]
 export const REPORTS_TO = [
   { value: 'Ngozi Eze · Head of Sales', label: 'Ngozi Eze · Head of Sales', sub: 'Hiring manager' },
@@ -327,6 +329,24 @@ export const TEMPLATES = [
   { value: 'Offer letter · Internship', label: 'Offer letter · Internship' },
 ]
 export const OFFER_PAY: [string, string][] = [['Basic', '₦100,000.00'], ['Housing', '₦50,000.00'], ['Transport', '₦30,000.00'], ['Motorbike allowance', '₦20,000.00']]
+const ngn = (n: number, dp = 2) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: dp, maximumFractionDigits: dp })
+/** Pay lines for a step. Every step splits pay the way Step 1 does, which is also how Aisha's Step 2 letter reads. */
+export function payFor(grade: string): { lines: [string, string][]; gross: number } {
+  const gross = (STEPS.find((x) => x.value === grade) ?? STEPS[0]).pay
+  return { gross, lines: OFFER_PAY.map(([k, v]) => [k, ngn((Number(v.replace(/[₦,]/g, '')) * gross) / 200000)]) }
+}
+/** How the pay compares with what the candidate asked for (Step 1). */
+export const askedFor = (grade: string, she = 'she') => { const more = payFor(grade).gross - 200000; return more ? `₦${more.toLocaleString('en-NG')} more than ${she} asked for` : `Matches what ${she} asked for` }
+/** Khadija's offer as Funke and the MD read it, with the terms the recruiter actually sent. */
+export function liveOfferRows(rows: [string, string][], t?: { start: string; grade: string; reportsTo: string; probation: string; reply: string }): [string, string][] {
+  if (!t) return rows
+  const { lines, gross } = payFor(t.grade)
+  const now: Record<string, string> = {
+    'Start date': `Monday ${t.start}`, Starts: t.start, 'Grade and step': t.grade, Job: `Sales officer · Sales · Kano · ${t.grade}`, 'Reports to': t.reportsTo.replace(' · ', ', '), Probation: t.probation,
+    Pay: `${ngn(gross, 0)} a month`, 'Pay a month': `${lines.map(([k, v], i) => `${i ? k.toLowerCase() : k} ${v.replace('.00', '')}`).join(' · ')} · gross ${ngn(gross)}`,
+  }
+  return rows.map(([k, v]) => [k, k === 'Reply by' ? v.replace('18/12/2026', t.reply) : now[k] ?? v])
+}
 export const OFFER_REF = {
   khadija: { memo: 'MCG/HRM/2026/446', letter: 'MCG/HR/2026/0188', code: 'R8K2QM', email: 'khadija.umar@gmail.com', phone: '+234 806 ••• 3318' },
   aminu: { memo: 'MCG/HRM/2026/447', letter: 'MCG/HR/2026/0189', code: 'T4N7WB', email: 'aminu.bello@gmail.com', phone: '+234 803 ••• 7741' },
@@ -337,9 +357,11 @@ export const FUNKE_BACK = 'Say in the letter that the motorbike allowance stops 
 export const MD_REASON = 'Hold this offer until the January sales review on 15/01/2027.'
 export const AMINU_REASON = 'I’ve accepted a counter-offer from Nestlé.'
 
-export const EARLIER_OFFERS = [
-  { title: 'Aisha Lawal · Sales officer, Kano', sub: 'Accepted 22/04/2026 · started 04/05/2026', status: 'Accepted', tone: 'success' },
-  { title: 'Obinna Eke · Accountant, Lagos HQ', sub: 'Declined 20/10/2026 · in the talent pool', status: 'Declined', tone: 'error' },
+/** Offers from earlier in the year, each with its own page. Obinna's reason is sample text. */
+export interface EarlierOffer { id: string; name: string; job: string; he: 'he' | 'she'; status: 'Accepted' | 'Declined'; on: string; letter: string; started?: string; probation?: string; why?: string; keepUntil?: string }
+export const EARLIER_OFFERS: EarlierOffer[] = [
+  { id: 'aisha', name: 'Aisha Lawal', job: 'Sales officer, Kano', he: 'she', status: 'Accepted', on: '22/04/2026', letter: 'MCG/HR/2026/0088', started: '04/05/2026', probation: 'Passed on 04/11/2026' },
+  { id: 'obinna', name: 'Obinna Eke', job: 'Accountant, Lagos HQ', he: 'he', status: 'Declined', on: '20/10/2026', letter: 'MCG/HR/2026/0133', why: 'The pay isn’t right for me. My current employer has offered me a higher salary.', keepUntil: '20/04/2027' },
 ]
 
 /* ---------------- Notifications (R4 · 02) ---------------- */

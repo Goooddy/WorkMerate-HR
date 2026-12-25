@@ -11,6 +11,8 @@ import { Alert, Badge, Btn, Details, Field, Sheet, TextLink, cx } from '../../co
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultPage } from '../pay/parts'
 import type { AppState } from '../../store/app'
+import { liveOfferRows } from '../../data/rec'
+import { offerOf } from '../rec/state'
 import type { Minute, MdDialog, MdItem, MdChoice } from '../../data/md'
 import { ForwardDialog, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 import { itemOf, reqItem, isMine, memo087Signed, useMd, isWaiting, type MdDec } from './state'
@@ -127,7 +129,7 @@ export function ItemPage({ k }: { k: string }) {
             <Details rows={it.head.rows.map(([a, b]) => [a, <span className="num">{b}</span>])} />
           </section>
         )}
-        {it.rows && <section className="card"><Details variant="stacked" rows={it.rows.map(([a, b]) => [a, <span className="num">{b}</span>])} /></section>}
+        {it.rows && <section className="card"><Details variant="stacked" rows={(it.key === 'offer' ? liveOfferRows(it.rows, offerOf(md.s.flags, 'khadija')?.terms) : it.rows).map(([a, b]) => [a, <span className="num">{b}</span>])} /></section>}
         {it.extra && (
           <section className="card stack gsm">
             <h2 className="label">{it.extra.label}</h2>

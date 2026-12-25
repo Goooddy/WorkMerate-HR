@@ -7,6 +7,8 @@ import { Alert, Btn } from '../../components/ui'
 import { RecHome, RecMe, RecMemos } from './Home'
 import { HodHire, HodHireDone, HodOffer, HodOfferDone, HodShortlist, HodShortlistDone, KhadijaScorecard, KhadijaScorecardSent } from './Hod'
 import { EditOffer, MakeOffer, OfferPage, OffersPage } from './Offers'
+import { OfferPreview } from './Careers'
+import { OfferLetter } from './Candidate'
 import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
 import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
 import { HireChoice, HireSent, InterviewsPage, InvitesSent, MoveRequest, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
@@ -58,6 +60,8 @@ export const recRoutes = [
   R('/rec/candidates/:id', <CandidatePage />),
   R('/rec/offers', <OffersPage />),
   R('/rec/offers/:who', <OfferPage />),
+  R('/rec/offers/:who/preview', <OfferPreview />),
+  R('/rec/offers/:who/preview/letter', <OfferLetter preview />),
   R('/rec/offers/:who/new', <MakeOffer />),
   R('/rec/offers/:who/edit', <EditOffer />),
   R('/rec/onboarding/:who', <StartOnboarding />),

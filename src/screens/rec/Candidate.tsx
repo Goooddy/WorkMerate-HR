@@ -1,11 +1,11 @@
 // The candidate's own pages after applying (X5): tracking by email link, the talent pool question, the offer letter and the account invitation.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, QrCodeIcon, TrashIcon } from '@phosphor-icons/react'
 import { Alert, Btn, Details, Field, Hero, Sheet, TextLink } from '../../components/ui'
 import { useApp } from '../../store/app'
-import { OFFER_REF } from '../../data/rec'
-import { Again, CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
+import { OFFER_REF, payFor } from '../../data/rec'
+import { Again, CareersShell, Head, NAME, PreviewNote, VISIBLE, type Who } from './Careers'
 import { DeleteDetails, Track } from './Status'
 import { useRec } from './state'
 import { PasswordRules, passwordOk } from '../auth/SignIn'
@@ -95,18 +95,21 @@ function useWho() {
   const o = useRec().candOffer(w)
   return { w, o: VISIBLE.includes(o.stage) ? o : undefined }
 }
-export function OfferLetter() {
+export function OfferLetter({ preview }: { preview?: boolean }) {
   const { w, o } = useWho()
   const { toast } = useApp()
-  if (!o) return <Navigate to={`/careers/offer/${w}`} replace />
+  const back = preview ? `/rec/offers/${w}/preview` : `/careers/offer/${w}`
+  if (!o) return <Navigate to={back} replace />
+  const pay = payFor(o.terms.grade)
   const ref = OFFER_REF[w]
   return (
-    <CareersShell page careers={false} bar={<><Btn block v="secondary" onClick={() => review('offer', w)}>Download (PDF)</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
+    <CareersShell page careers={false} bar={<><Btn block v="secondary" onClick={() => review('offer', w)}>Download (PDF)</Btn><Btn block v="secondary" to={back}>Back to the offer</Btn></>} brandTo={preview ? back : undefined}>
+      {preview && <PreviewNote w={w} />}
       <Head title="Offer letter" sub={`${ref.letter} · signed by Adebayo Okafor, MD · 10/12/2026`} />
       <section className="card stack gmd">
         <p className="body">Dear {NAME[w]},</p>
-        <p className="body num">We are pleased to offer you the job of Sales officer, {o.terms.grade}, in Kano, from Monday {o.terms.start}. You will report to Ngozi Eze, Head of Sales.</p>
-        <Details rows={[['Basic', <span className="num">₦100,000.00</span>], ['Housing', <span className="num">₦50,000.00</span>], ['Transport', <span className="num">₦30,000.00</span>], ['Motorbike allowance', <span className="num">₦20,000.00</span>], ['Monthly gross', <strong className="num">₦200,000.00</strong>]]} />
+        <p className="body num">We are pleased to offer you the job of Sales officer, {o.terms.grade}, in Kano, from Monday {o.terms.start}. You will report to {o.terms.reportsTo.replace(' · ', ', ')}.</p>
+        <Details rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Monthly gross', <strong className="num">₦{pay.gross.toLocaleString('en-NG')}.00</strong>]]} />
         <div className="row gsm"><QrCodeIcon size={40} aria-hidden /><p className="small c2 num">Check code {ref.code} · verify.workmerate.com</p></div>
       </section>
     </CareersShell>

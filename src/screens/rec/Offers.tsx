@@ -6,7 +6,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
-import { EARLIER_OFFERS, GRADES, KEEP_UNTIL, OFFER_PAY, OFFER_REF, PROBATION, REPORTS_TO, TEMPLATES, AMINU_REASON } from '../../data/rec'
+import { EARLIER_OFFERS, JOB_GRADE, KEEP_UNTIL, OFFER_REF, PROBATION, REPORTS_TO, STEPS, TEMPLATES, AMINU_REASON, askedFor, payFor, type EarlierOffer } from '../../data/rec'
 import { RecLocked } from './Jobs'
 import { REC_DECIDE_AFTER, TERMS, type Offer, type OfferStage, type OfferTerms } from './story'
 import { useRec } from './state'
@@ -20,14 +20,6 @@ export const STAGE_PILL: Record<OfferStage, [string, string]> = {
   ngozi: ['With Ngozi', 'info'], funke: ['With HR', 'info'], md: ['With the MD', 'info'], sent: ['Sent', 'info'], accepted: ['Accepted', 'success'], declined: ['Declined', 'error'],
   noreply: ['No reply', 'warning'], 'back-ngozi': ['Sent back', 'warning'], 'back-funke': ['Sent back', 'warning'], notapproved: ['Not approved', 'error'], closed: ['Closed', ''],
 }
-/** Pay lines for a grade: Step 1 is the designed split; other steps scale basic and housing. */
-export function payFor(grade: string): { lines: [string, string][]; gross: number } {
-  const g = GRADES.find((x) => x.value === grade) ?? GRADES[0]
-  if (g.pay === 200000) return { lines: OFFER_PAY, gross: 200000 }
-  const extra = g.pay - 200000
-  return { lines: [['Basic', naira(100000 + extra * 0.75)], ['Housing', naira(50000 + extra * 0.25)], ['Transport', '₦30,000.00'], ['Motorbike allowance', '₦20,000.00']], gross: g.pay }
-}
-
 /** The offer memo as Ngozi, Funke and the MD read it (R10 · 10). */
 export function OfferMemo({ o }: { o: Offer }) {
   const ref = OFFER_REF[o.who as Who]
@@ -54,7 +46,7 @@ export function OfferMemo({ o }: { o: Offer }) {
         ['Reply by', <span className="num">{o.terms.reply}</span>],
       ]} />
       <div className="list">
-        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦200,000 – ₦280,000)</span>} sub={o.who === 'khadija' ? 'Matches what she asked for' : 'Matches what he asked for'} chevron={false} />
+        <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦200,000 – ₦280,000)</span>} sub={<span className="num">{askedFor(o.terms.grade, o.who === 'khadija' ? 'she' : 'he')}</span>} chevron={false} />
         <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title="Credential checks · 3 of 3 confirmed" sub="Degree, National Youth Service Corps (NYSC) certificate and reference" chevron={false} />
       </div>
       {o.note && <Alert><span className="num">Tolulope’s note: {o.note}</span></Alert>}
@@ -69,6 +61,7 @@ export function OffersPage() {
   const nav = useNavigate()
   const loading = useLoading()
   if (r.locked) return <RecLocked title="Offers" />
+  const pooled = (x: EarlierOffer) => !!x.keepUntil && r.get('pool:' + x.id) !== 'removed'
   const offers = (['khadija', 'aminu'] as Who[]).map((w) => r.offer(w)).filter(Boolean) as Offer[]
   const line = (o: Offer) => {
     const ref = OFFER_REF[o.who as Who]
@@ -112,7 +105,7 @@ export function OffersPage() {
           })}
           <section className="stack gsm">
             <h2 className="label c2">Earlier this year</h2>
-            <div className="list">{EARLIER_OFFERS.map((x) => <Row key={x.title} title={x.title} sub={<span className="num">{x.sub}</span>} end={<Badge tone={x.tone}>{x.status}</Badge>} chevron={false} />)}</div>
+            <div className="list">{EARLIER_OFFERS.map((x) => <Row key={x.id} title={`${x.name} · ${x.job}`} sub={<span className="num">{x.status} {x.on}{x.started ? ` · started ${x.started}` : pooled(x) ? ' · in the talent pool' : ''}</span>} end={<Badge tone={x.status === 'Accepted' ? 'success' : 'error'}>{x.status}</Badge>} onClick={() => nav(`/rec/offers/${x.id}`)} />)}</div>
           </section>
         </>
       )}
@@ -150,16 +143,20 @@ export function MakeOffer() {
       sub={<span className="num">Sales officer · Kano · MCG/SAL/2026/021 · hire choice agreed by Ngozi Eze on {r.hireDec.at.split(', ')[0]}</span>}>
       <div className="form-grid">
         <DateField label="Start date" required value={t.start} onChange={set('start')} min={new Date(2026, 11, 14)} />
-        <Select label="Grade and step" required value={t.grade} onChange={set('grade')} options={GRADES} />
         <Select label="Reports to" required value={t.reportsTo} onChange={set('reportsTo')} options={REPORTS_TO} />
-        <Select label="Probation" required value={t.probation} onChange={set('probation')} options={PROBATION} />
+        <Field className="locked" label="Grade" value={JOB_GRADE.label} onChange={() => {}} readOnly help="The level of the job. It comes from the approved job." />
+        <Select label="Step" required value={t.grade} onChange={set('grade')} options={STEPS} help="The pay point inside the grade. New staff normally start at Step 1." />
+        <Select className="full" label="Probation" required value={t.probation} onChange={set('probation')} options={PROBATION} />
       </div>
       <section className="stack gsm">
-        <h2 className="label c2">Pay a month</h2>
+        <div className="stack g2xs">
+          <h2 className="label c2">Pay a month</h2>
+          <p className="small c2">These amounts come from Payroll’s salary structure for this grade and step. They can’t be edited here.</p>
+        </div>
         <Details variant="boxed" rows={[...pay.lines.map(([k, v]) => [k, <span className="num">{v}</span>] as [string, ReactNode]), ['Gross a month', <span className="num">{naira(pay.gross)}</span>, 'total']]} />
         <div className="list">
           <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">Inside the Grade 4 band (₦200,000 – ₦280,000)</span>} chevron={false} />
-          <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={pay.gross === 200000 ? 'Matches what she asked for' : `₦${(pay.gross - 200000).toLocaleString()} more than she asked for`} chevron={false} />
+          <Row lead={<CheckCircleIcon weight="fill" className="cs" />} leadPlain title={<span className="num">{askedFor(t.grade, w === 'khadija' ? 'she' : 'he')}</span>} chevron={false} />
         </div>
       </section>
       <div className="form-grid">
@@ -223,6 +220,8 @@ export function OfferPage() {
   const w = who as Who
   const o = r.offer(w)
   if (r.locked) return <RecLocked title="Offers" />
+  const earlier = EARLIER_OFFERS.find((x) => x.id === who)
+  if (earlier) return <EarlierOfferPage x={earlier} />
   if (!OFFER_NAME[w]) return <Navigate to="/rec/offers" replace />
   if (!o) return <Navigate to={r.hireDec?.status === 'agreed' ? `/rec/offers/${w}/new` : '/rec/offers'} replace />
   const name = OFFER_NAME[w]
@@ -278,7 +277,7 @@ export function OfferPage() {
       break
     case 'declined':
       head = <ResultHead tone="error" icon={<XCircleIcon weight="fill" />} title={`${name} declined the offer`}>Place 2 is open again. Ibrahim Yakubu, from the talent pool, was next.</ResultHead>
-      rows = [['Letter', <span className="num">{ref.letter} · now withdrawn</span>], ['Declined', <span className="num">{o.t.declined}</span>], [w === 'aminu' ? 'His reason' : 'Her reason', r.get<string>('declineWhy:' + w) ?? AMINU_REASON],
+      rows = [['Letter', <span className="num">{ref.letter} · now withdrawn</span>], ['Declined', <span className="num">{o.t.declined}</span>], ['Reason for declining', r.get<string>('declineWhy:' + w) ?? AMINU_REASON],
         [w === 'aminu' ? 'His details' : 'Her details', <span className="num">{r.kept(w) ? `In the talent pool until ${KEEP_UNTIL}, as ${he} asked` : `Deleted. ${he === 'she' ? 'She' : 'He'} didn’t ask us to keep them`}</span>]]
       btns = <><Btn block={mobile} disabled={!!r.get('askIbrahim')} onClick={() => { r.put('askIbrahim', true); r.toast('Message sent to Ngozi Eze about Ibrahim Yakubu.') }}>{r.get('askIbrahim') ? 'Ngozi has been asked' : 'Ask Ngozi about Ibrahim Yakubu'}</Btn>{back}</>
       break
@@ -306,11 +305,35 @@ export function OfferPage() {
         <Sheet title={`Offer letter · ${name}`} onClose={() => setLetter(false)}>
           <Details variant="stacked-boxed" rows={[['Letter', <span className="num">{ref.letter}</span>], ['Signed by', 'Adebayo Okafor, Managing Director (MD)'], ['Start', <span className="num">Monday {o.terms.start}</span>], ['Pay', <span className="num">{naira(payFor(o.terms.grade).gross)} a month · {o.terms.grade}</span>], o.terms.route ? ['Sales route', o.terms.route] : null]} />
           <div className="row gsm"><QrCodeIcon size={40} /><p className="small c2 num">Anyone can check it’s real at verify.workmerate.com with code {ref.code}.</p></div>
-          <Btn block v="secondary" to={`/careers/offer/${w}`}>See what {first} sees</Btn>
+          <Btn block v="secondary" to={`/rec/offers/${w}/preview`}>See what {first} sees</Btn>
           <Btn block v="tertiary" onClick={() => setLetter(false)}>Close</Btn>
         </Sheet>
       )}
       {msg && <MessageSheet first={first} onClose={() => setMsg(false)} onSend={() => { r.put('msg:' + w, true); setMsg(false); r.toast(`Message sent to ${first} by email and text.`) }} />}
+    </Page>
+  )
+}
+
+/** An offer from earlier in the year: how it ended and, if they said no, why. */
+function EarlierOfferPage({ x }: { x: EarlierOffer }) {
+  const r = useRec()
+  const mobile = useIsMobile()
+  const yes = x.status === 'Accepted'
+  const His = x.he === 'she' ? 'Her' : 'His'
+  const pooled = !!x.keepUntil && r.get('pool:' + x.id) !== 'removed'
+  const btns = <>{pooled && <Btn block={mobile} to={`/rec/talent-pool/${x.id}`}>See {x.he === 'she' ? 'her' : 'him'} in the talent pool</Btn>}<Btn block={mobile} v="secondary" to="/rec/offers">Back to Offers</Btn></>
+  return (
+    <Page title={yes ? 'Offer accepted' : 'Offer declined'} back="/rec/offers" backLabel="Offers" width="narrow" noHeading bar={mobile ? btns : undefined}>
+      <ResultHead tone={yes ? 'success' : 'error'} icon={yes ? <CheckCircleIcon weight="fill" /> : <XCircleIcon weight="fill" />} title={`${x.name} ${yes ? 'accepted' : 'declined'} the offer`}>{x.job}</ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        ['Letter', <span className="num">{x.letter}{yes ? '' : ' · now withdrawn'}</span>],
+        [x.status, <span className="num">{x.on}</span>],
+        x.started ? ['Started', <span className="num">{x.started}</span>] : null,
+        x.probation ? ['Probation', <span className="num">{x.probation}</span>] : null,
+        x.why ? ['Reason for declining', x.why] : null,
+        x.keepUntil ? [`${His} details`, <span className="num">{pooled ? `In the talent pool until ${x.keepUntil}, as ${x.he} agreed` : 'Removed from the talent pool'}</span>] : null,
+      ]} />
+      {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
 }

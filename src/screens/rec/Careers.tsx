@@ -12,7 +12,7 @@ import { Alert, Badge, Btn, Check, DateField, Details, Field, Select, TextLink, 
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COMPANY } from '../../data/people'
-import { KEEP_UNTIL, OFFER_REF } from '../../data/rec'
+import { KEEP_UNTIL, OFFER_REF, payFor } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { JOBS, jobFacts, type JobId } from './Apply'
 import { DeleteDetails, StatusPage } from './Status'
@@ -27,12 +27,12 @@ export const VISIBLE: Offer['stage'][] = ['sent', 'accepted', 'declined', 'norep
 
 /* ---------------- Layout ---------------- */
 /** `page` is the later, wider layout (X5 and V4), with buttons at their own width on a computer. */
-export function CareersShell({ children, bar, careers = true, wide, page, pack }: { children: ReactNode; bar?: ReactNode; careers?: boolean; wide?: boolean; page?: boolean; pack?: boolean }) {
+export function CareersShell({ children, bar, careers = true, wide, page, pack, brandTo = '/careers' }: { brandTo?: string; children: ReactNode; bar?: ReactNode; careers?: boolean; wide?: boolean; page?: boolean; pack?: boolean }) {
   const mobile = useIsMobile()
   return (
     <div className="careers">
       <header className="careers-top">
-        <Link to="/careers" className="careers-brand"><span className="careers-mark" aria-hidden>M</span><span className="label">McGeorge Consulting Ltd</span></Link>
+        <Link to={brandTo} className="careers-brand"><span className="careers-mark" aria-hidden>M</span><span className="label">McGeorge Consulting Ltd</span></Link>
         {pack ? <span className="label c2">Documents</span> : careers && <Link to="/careers/jobs/021" className="link">Careers</Link>}
       </header>
       <main className={cx('careers-main', wide && 'wide', page && 'page')}>
@@ -143,22 +143,27 @@ function useCandOffer() {
 export function CandidateOffer() {
   const { r, w, o, first, seen } = useCandOffer()
   const { who } = useParams()
-  const mobile = useIsMobile()
   if (who === 'expired') return <OfferExpired w="aminu" o={sampleOffer('aminu')} />
   const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ['pool:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
   if (!seen) return <StatusPage who={w} end={<Again onClick={again}>Skip the approvals and see the offer (prototype)</Again>} />
   if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} again={again} />
   if (o.stage === 'declined') return <OfferDeclined o={o} w={w} first={first} again={again} />
   if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired w={w} o={o} again={again} />
-  const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
+  return <OfferView w={w} o={o} />
+}
+/** The offer as the candidate reads it. `preview` is the recruiter looking at it: the same page, but nothing can be answered. */
+function OfferView({ w, o, preview }: { w: Who; o: Offer; preview?: boolean }) {
+  const mobile = useIsMobile()
+  const btns = <><Btn block disabled={preview} to={preview ? undefined : `/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" disabled={preview} to={preview ? undefined : `/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
-    <CareersShell page careers={false} bar={btns}>
+    <CareersShell page careers={false} bar={btns} brandTo={preview ? `/rec/offers/${w}` : undefined}>
+      {preview && <PreviewNote w={w} />}
       <Head title="You’ve got an offer" sub={`Sales officer at McGeorge Consulting Ltd, Kano. Please reply by ${o.terms.reply}.`} />
       <Details variant="stacked-boxed" rows={[
-        ['Start date', <span className="num">Mon {o.terms.start}</span>], ['Pay', <span className="num">₦200,000 a month (gross)</span>],
-        ['Reports to', 'Ngozi Eze, Head of Sales'], ['Probation', o.terms.probation], ['Where', 'Kano sales team, Bompai Road'],
+        ['Start date', <span className="num">Mon {o.terms.start}</span>], ['Pay', <span className="num">₦{payFor(o.terms.grade).gross.toLocaleString('en-NG')} a month (gross)</span>],
+        ['Reports to', o.terms.reportsTo.replace(' · ', ', ')], ['Probation', o.terms.probation], ['Where', 'Kano sales team, Bompai Road'],
       ]} />
-      <Link className="careers-file" to={`/careers/offer/${w}/letter`} aria-label="Open Offer letter.pdf">
+      <Link className="careers-file" to={preview ? `/rec/offers/${w}/preview/letter` : `/careers/offer/${w}/letter`} aria-label="Open Offer letter.pdf">
         <span className="careers-file-ic"><FileTextIcon /></span>
         <span className="t"><span className="n ellipsis">Offer letter.pdf</span><span className="small c2">PDF · 2 pages</span></span>
         <CaretRightIcon className="c2" />
@@ -167,6 +172,18 @@ export function CandidateOffer() {
       <p className="small c2 center num">Questions? Call Tolulope Ade (HR) on +234 700 626 4367.</p>
     </CareersShell>
   )
+}
+/** Sits on top of a candidate page when the recruiter is the one looking. */
+export const PreviewNote = ({ w }: { w: Who }) => (
+  <Alert tone="info" title="View only" action={<Link className="link" to={`/rec/offers/${w}`}>Back to {NAME[w].split(' ')[0]}’s offer</Link>}>This is the page {NAME[w].split(' ')[0]} received. Only the candidate can accept or decline.</Alert>
+)
+/** What the recruiter opens from “See what Khadija sees”. If the candidate answers meanwhile, it goes back to the offer. */
+export function OfferPreview() {
+  const { who } = useParams()
+  const w = (who === 'aminu' ? 'aminu' : 'khadija') as Who
+  const o = useRec().offer(w)
+  if (o?.stage !== 'sent') return <Navigate to={`/rec/offers/${w}`} replace />
+  return <OfferView w={w} o={o} preview />
 }
 /** X5 · 19 They got an offer but neither accepted nor declined it by the reply date, so it closed. */
 function OfferExpired({ w, o, again }: { w: Who; o: Offer; again?: () => void }) {
@@ -251,7 +268,7 @@ export function DeclineOffer() {
   return (
     <CareersShell page bar={<><Btn block v="danger" onClick={decline}>Decline the offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back to the offer</Btn></>}>
       <Head title="Decline the offer" sub={`${name} · McGeorge Consulting Ltd, Kano`} />
-      <p className="small c2 num">Sales officer · Kano · ₦200,000 a month · reply by {o.terms.reply}</p>
+      <p className="small c2 num">Sales officer · Kano · ₦{payFor(o.terms.grade).gross.toLocaleString('en-NG')} a month · reply by {o.terms.reply}</p>
       <section className="careers-sec">
         <Select label="Why are you saying no? (optional)" value={why} onChange={setWhy} title="Why are you saying no?" options={WHY_NO} />
         <Field label="Anything to add (optional)" multiline value={add} onChange={setAdd} maxLength={300} count />
