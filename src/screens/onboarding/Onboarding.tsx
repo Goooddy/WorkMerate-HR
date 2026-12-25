@@ -35,11 +35,13 @@ const DEFAULT: Onb = {
 export function useOnb() {
   const { flag, setFlag, account } = useApp()
   const key = onbKeyOf(account?.email ?? null)
-  const o = { ...DEFAULT, ...(flag<Onb>(key) ?? {}) }
-  const save = (p: Partial<Onb>) => setFlag(key, { ...o, ...p })
   // Funke's side is linked to Aisha's own form only, not to the returned-form login's copy.
   const linked = key === 'onb'
   const hr = linked ? flag<DetailsBack>(HR_DETAILS) : undefined
+  const o: Onb = { ...DEFAULT, ...(flag<Onb>(key) ?? {}) }
+  // Funke may answer before her device has heard that Aisha sent the form: her answer still counts.
+  if (o.sent && hr?.status === 'returned') o.sent = 'returned'
+  const save = (p: Partial<Onb>) => setFlag(key, { ...o, ...p })
   const setHr = (v: DetailsBack | undefined) => { if (linked) setFlag(HR_DETAILS, v) }
   /** Back to where this login begins, on Funke's side too. */
   const start = account?.seed?.[key] as Partial<Onb> | undefined

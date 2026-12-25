@@ -1,5 +1,5 @@
 // The story: sample data for each demo person. Where a Figma screen shows a figure, the screen wins.
-import { onbKeyOf } from './onboarding'
+import { HR_DETAILS, onbKeyOf, type DetailsBack } from './onboarding'
 import { docsFor, readOn } from './memos'
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
@@ -48,7 +48,9 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
   switch (p) {
     case 'aisha': {
       // Once her form is with HR there is nothing left for her to do; a returned item brings it back.
-      const sent = (f[onbKeyOf(s.accountEmail)] as { sent?: string } | undefined)?.sent
+      const key = onbKeyOf(s.accountEmail)
+      const own = (f[key] as { sent?: string } | undefined)?.sent
+      const sent = own && key === 'onb' && (f[HR_DETAILS] as DetailsBack | undefined)?.status === 'returned' ? 'returned' : own
       const mine = sent === 'returned' ? [{ title: 'Correct your details', sub: 'HR returned your passport photo', to: '/onboarding', action: 'Open' }]
         : sent ? [] : [{ title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }]
       return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · no leave booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, ...mine] }
