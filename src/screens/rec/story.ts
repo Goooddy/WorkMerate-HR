@@ -81,3 +81,17 @@ export function recBaseline(day: RecDay | '02/12s', out: RecOut = {}): Record<st
     : { who: 'aminu', stage: 'declined', round: 1, terms: TERMS, out: o, t: { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10', md: '10/12/2026, 15:25', sent: '10/12/2026, 15:26', declined: '12/12/2026, 13:10' } } satisfies Offer)
   return f
 }
+
+/** The candidate pages open at the step they are about even when no recruiter has got there yet, so a link works on its own. */
+export const sampleOffer = (who: Offer['who']): Offer => ({
+  who, stage: 'sent', round: 1, terms: TERMS, out: DEFAULT_OUT, minute: '',
+  t: who === 'khadija'
+    ? { prep: '10/12/2026, 09:40', ngozi: '10/12/2026, 10:15', funke: '10/12/2026, 11:05', md: '10/12/2026, 15:20', sent: '10/12/2026, 15:21' }
+    : { prep: '10/12/2026, 09:50', ngozi: '10/12/2026, 10:20', funke: '10/12/2026, 11:10', md: '10/12/2026, 15:25', sent: '10/12/2026, 15:26' },
+})
+/** Fill in the steps before `day` that nobody has done, so the recruiter's screens agree with what the candidate just did. Steps already taken stay. */
+export function catchUp(flags: Record<string, unknown>, day: RecDay): Record<string, unknown> {
+  const add = Object.entries(recBaseline(day)).filter(([k, v]) => v !== undefined && !k.startsWith('rec:offer:') && k !== 'rec:day' && k !== 'rec:joy' && flags[k] === undefined)
+  const now = flags['rec:day'] as RecDay | undefined
+  return { ...Object.fromEntries(add), 'rec:day': now && Number(now.slice(0, 2)) > Number(day.slice(0, 2)) ? now : day }
+}

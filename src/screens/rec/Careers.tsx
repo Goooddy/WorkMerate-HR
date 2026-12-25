@@ -1,6 +1,7 @@
 // The candidate's side (X4 · 01 – 13) and the verifier's check of an offer letter (V1 · 05). No sign-in.
 // These pages read and write the same shared recruitment flags as Tolulope and Ngozi, so what a candidate does shows
-// on the recruiter's screens in the same demo room, and an offer only shows here once the MD has approved it.
+// on the recruiter's screens in the same demo room. An offer being approved stays hidden until the MD says yes. If nobody has
+// prepared one, the page shows the sample offer, so a link in the tester guide works on its own.
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -15,7 +16,7 @@ import { OFFER_REF } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { JOBS, jobFacts, type JobId } from './Apply'
 import { useRec } from './state'
-import type { Offer } from './story'
+import { sampleOffer, type Offer } from './story'
 import { download } from '../../docs'
 
 export type Who = 'khadija' | 'aminu'
@@ -46,11 +47,18 @@ export const Head = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
   <div className="stack g2xs"><h1 className="h2">{title}</h1>{sub && <p className="body c2 num">{sub}</p>}</div>
 )
 
+/** Puts a candidate page back to its first step, so the next tester can try it. Not in Figma: prototype only. */
+export const Again = ({ onClick, children = 'Start again (prototype)' }: { onClick: () => void; children?: ReactNode }) => (
+  <button type="button" className="link center" onClick={onClick}>{children}</button>
+)
+
 /* ---------------- Prototype index ---------------- */
 export function CareersHub() {
   const r = useRec()
-  const k = r.offer('khadija'), a = r.offer('aminu')
-  const see = (o?: Offer) => !!o && VISIBLE.includes(o.stage)
+  const hint = (w: Who, open: string) => {
+    const st = r.candOffer(w).stage
+    return !VISIBLE.includes(st) ? 'Shows once the MD approves it' : st === 'sent' ? open : st === 'accepted' ? 'Accepted' : st === 'declined' ? 'Declined' : 'Expired'
+  }
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg-canvas)', display: 'flex', justifyContent: 'center', padding: 'var(--inset-xl) var(--grid-margin)' }}>
       <div className="stack gxl" style={{ width: '100%', maxWidth: 560 }}>
@@ -62,8 +70,8 @@ export function CareersHub() {
             <Hub to="/careers/track" title="Track your application" sub="Khadija asks for a sign-in link by email" />
             <Hub to="/careers/status/ibrahim" title="Ibrahim Yakubu: not hired" sub="He says yes or no to the talent pool" />
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she asks for another time" />
-            <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={see(k) ? 'Accept the offer' : 'Shows once the MD approves it'} />
-            <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={see(a) ? 'Decline the offer' : 'Shows once the MD approves it'} />
+            <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={hint('khadija', 'Accept the offer')} />
+            <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={hint('aminu', 'Decline the offer')} />
             <Hub to="/careers/offer/expired" title="An offer with no reply by the date" sub="The offer has expired" />
             <Hub to="/careers/jobs/029/apply" title="Apply when AI recruitment is on" sub="Hadiza Bello agrees, or not, to a computer suggesting a score" />
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
@@ -129,8 +137,8 @@ export function JoyStatus() {
   const joy = r.get<string>('joy')
   const asked = r.get<{ time: string }>('joyAsk')
   const moved = joy === 'moved'
-  const steps: [string, ReactNode, ReactNode?][] = [['Applied', '20/11/2026'], ['Reviewed by HR', '01/12/2026']]
-  if (r.invited) steps.push(['Interview', `Wednesday 09/12/2026, ${moved ? '14:00' : '13:00'} · ${WHERE}`, <Badge tone={moved ? 'warning' : 'success'} dot={false}>{moved ? 'Moved' : 'Next'}</Badge>])
+  const steps: [string, ReactNode, ReactNode?][] = [['Applied', '20/11/2026'], ['Reviewed by HR', '01/12/2026'],
+    ['Interview', `Wednesday 09/12/2026, ${moved ? '14:00' : '13:00'} · ${WHERE}`, <Badge tone={moved ? 'warning' : 'success'} dot={false}>{moved ? 'Moved' : 'Next'}</Badge>]]
   return (
     <CareersShell>
       <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
@@ -142,9 +150,10 @@ export function JoyStatus() {
           <div className="lrow" key={t}><span className="t"><span className="n">{t}</span><span className="s num">{s}</span></span>{end}</div>
         ))}
       </div>
-      {!r.invited && <p className="small c2">HR will text and email you if you’re invited to an interview.</p>}
-      {r.invited && <Btn block v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>}
-      {r.invited && !joy && <TextLink to="/careers/status/joy/move" className="center">Can’t make it? Ask for another time</TextLink>}
+      <Btn block v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
+      {joy
+        ? <Again onClick={() => { r.put('joy', undefined); r.put('joyAsk', undefined); r.put('joyMsg', undefined) }} />
+        : <TextLink to="/careers/status/joy/move" className="center">Can’t make it? Ask for another time</TextLink>}
     </CareersShell>
   )
 }
@@ -155,7 +164,7 @@ export function JoyMove() {
   const [why, setWhy] = useState('I’m travelling from Kaduna this morning and the road is slow.')
   if (r.get('joy')) return <Navigate to="/careers/status/joy" replace />
   const send = () => {
-    r.put('joy', 'asked'); r.put('joyAsk', { time, why: why.trim() })
+    r.act('09/12', { joy: 'asked', joyAsk: { time, why: why.trim() } })
     r.toast('Request sent. HR will reply by text and email.')
     nav('/careers/status/joy', { replace: true })
   }
@@ -180,26 +189,28 @@ function useCandOffer() {
   const { who } = useParams()
   const r = useRec()
   const w = (who === 'aminu' ? 'aminu' : 'khadija') as Who
-  const o = r.offer(w)
-  return { r, w, o, name: NAME[w], first: NAME[w].split(' ')[0], seen: !!o && VISIBLE.includes(o.stage) }
+  const o = r.candOffer(w)
+  return { r, w, o, name: NAME[w], first: NAME[w].split(' ')[0], seen: VISIBLE.includes(o.stage) }
 }
-function NoOffer({ first }: { first: string }) {
+function NoOffer({ first, onSkip }: { first: string; onSkip: () => void }) {
   return (
     <CareersShell>
       <Head title="Your application" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
       <Alert tone="info" icon={<HourglassMediumIcon />}>Thank you for coming to the interview, {first}. HR will text and email you as soon as there’s news.</Alert>
+      <Again onClick={onSkip}>Skip the approvals and see the offer (prototype)</Again>
     </CareersShell>
   )
 }
 export function CandidateOffer() {
-  const { w, o, first, seen } = useCandOffer()
+  const { r, w, o, first, seen } = useCandOffer()
   const { who } = useParams()
   const mobile = useIsMobile()
   if (who === 'expired') return <OfferExpired reply="18/12/2026" />
-  if (!o || !seen) return <NoOffer first={first} />
-  if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} />
-  if (o.stage === 'declined') return <OfferDeclined o={o} w={w} />
-  if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} />
+  const again = () => r.act('10/12', { ['offer:' + w]: sampleOffer(w), ['declineWhy:' + w]: undefined, ['declineKeep:' + w]: undefined, ...(w === 'khadija' ? { 'onb:khadija': undefined } : {}) })
+  if (!seen) return <NoOffer first={first} onSkip={again} />
+  if (o.stage === 'accepted') return <OfferAccepted o={o} first={first} w={w} again={again} />
+  if (o.stage === 'declined') return <OfferDeclined o={o} w={w} again={again} />
+  if (o.stage === 'noreply' || o.stage === 'closed') return <OfferExpired reply={o.terms.reply} again={again} />
   const btns = <><Btn block to={`/careers/offer/${w}/accept`}>Accept offer</Btn><Btn block v="secondary" to={`/careers/offer/${w}/decline`}>Decline</Btn></>
   return (
     <CareersShell careers={false} bar={btns}>
@@ -219,27 +230,27 @@ export function CandidateOffer() {
   )
 }
 /** X5 · 19 No reply by the date. */
-function OfferExpired({ reply }: { reply: string }) {
+function OfferExpired({ reply, again }: { reply: string; again?: () => void }) {
   return (
     <CareersShell page>
       <Hero tone="error" icon={<XCircleIcon weight="fill" />} title="This offer has expired"><span className="num">The reply date was {reply}. If you still want the job, call HR on {COMPANY.hrPhone}.</span></Hero>
+      {again && <Again onClick={again} />}
     </CareersShell>
   )
 }
 export function AcceptOffer() {
-  const { r, w, o, name, first, seen } = useCandOffer()
+  const { r, w, o, name, first } = useCandOffer()
   const nav = useNavigate()
   const [typed, setTyped] = useState(name)
-  const [start, setStart] = useState(o?.terms.start ?? '04/01/2027')
+  const [start, setStart] = useState(o.terms.start)
   const [ok, setOk] = useState(false)
   const [tried, setTried] = useState(false)
-  if (!o || !seen || o.stage !== 'sent') return <Navigate to={`/careers/offer/${w}`} replace />
+  if (o.stage !== 'sent') return <Navigate to={`/careers/offer/${w}`} replace />
   const match = typed.trim().toLowerCase() === name.toLowerCase()
   const sign = () => {
     setTried(true)
     if (!match || !ok || !start) return
-    r.putOffer({ ...o, stage: 'accepted', due: undefined, terms: { ...o.terms, start }, t: { ...o.t, accepted: '11/12/2026, 08:45' } })
-    r.put('day', '11/12')
+    r.act('11/12', { ['offer:' + w]: { ...o, stage: 'accepted', due: undefined, terms: { ...o.terms, start }, t: { ...o.t, accepted: '11/12/2026, 08:45' } } })
     nav(`/careers/offer/${w}`, { replace: true })
   }
   return (
@@ -254,7 +265,7 @@ export function AcceptOffer() {
     </CareersShell>
   )
 }
-function OfferAccepted({ o, first, w }: { o: Offer; first: string; w: Who }) {
+function OfferAccepted({ o, first, w, again }: { o: Offer; first: string; w: Who; again: () => void }) {
   const [d, t] = (o.t.accepted ?? '11/12/2026, 08:45').split(', ')
   return (
     <CareersShell bar={<Btn block to={`/careers/offer/${w}/account`}>Set up my account</Btn>}>
@@ -266,6 +277,7 @@ function OfferAccepted({ o, first, w }: { o: Offer; first: string; w: Who }) {
           <div className="lrow" key={a}><span className="t"><span className="n">{a}</span><span className="s num">{b}</span></span></div>
         ))}
       </div>
+      <Again onClick={again} />
     </CareersShell>
   )
 }
@@ -276,16 +288,17 @@ const WHY_NO = [
   { value: 'Something else', label: 'Something else' },
 ]
 export function DeclineOffer() {
-  const { r, w, o, name, seen } = useCandOffer()
+  const { r, w, o, name } = useCandOffer()
   const nav = useNavigate()
   const [why, setWhy] = useState(w === 'aminu' ? 'I’ve accepted another offer' : '')
   const [add, setAdd] = useState(w === 'aminu' ? 'I’ve accepted a counter-offer from Nestlé.' : '')
   const [keep, setKeep] = useState(false)
-  if (!o || !seen || o.stage !== 'sent') return <Navigate to={`/careers/offer/${w}`} replace />
+  if (o.stage !== 'sent') return <Navigate to={`/careers/offer/${w}`} replace />
   const decline = () => {
-    r.putOffer({ ...o, stage: 'declined', due: undefined, t: { ...o.t, declined: '12/12/2026, 13:10' } })
-    r.put('declineWhy:' + w, add.trim() || why || 'No reason given')
-    if (keep) r.put('declineKeep:' + w, true)
+    r.act('10/12', {
+      ['offer:' + w]: { ...o, stage: 'declined', due: undefined, t: { ...o.t, declined: '12/12/2026, 13:10' } },
+      ['declineWhy:' + w]: add.trim() || why || 'No reason given', ...(keep ? { ['declineKeep:' + w]: true } : {}),
+    })
     nav(`/careers/offer/${w}`, { replace: true })
   }
   return (
@@ -300,12 +313,13 @@ export function DeclineOffer() {
     </CareersShell>
   )
 }
-function OfferDeclined({ o, w }: { o: Offer; w: Who }) {
+function OfferDeclined({ o, w, again }: { o: Offer; w: Who; again: () => void }) {
   return (
     <CareersShell>
       <Head title="You’ve declined the offer" sub="Sales officer · McGeorge Consulting Ltd, Kano" />
       <Alert tone="info" icon={<InfoIcon />}>Thank you for telling us. We’ve let HR know. Your details will be deleted after 6 months.</Alert>
       <Details variant="stacked-boxed" rows={[['Declined', <span className="num">{o.t.declined ?? '12/12/2026, 13:10'}</span>], ['Letter', <span className="num">{OFFER_REF[w].letter} · now withdrawn</span>]]} />
+      <Again onClick={again} />
     </CareersShell>
   )
 }
@@ -323,7 +337,7 @@ export function VerifyDoc() {
   const { code } = useParams()
   const r = useRec()
   const w = (Object.keys(OFFER_REF) as Who[]).find((k) => OFFER_REF[k].code === (code ?? '').toUpperCase())
-  const o = w ? r.offer(w) : undefined
+  const o = w ? r.candOffer(w) : undefined
   const again = <Btn block v="secondary" icon={<ScanIcon />} to="/verify">Check another document</Btn>
   if (!w || !o || !VISIBLE.includes(o.stage)) return <LetterResult code={(code ?? '').toUpperCase()} />
   const withdrawn = o.stage === 'declined' || o.stage === 'closed'

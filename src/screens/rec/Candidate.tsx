@@ -5,7 +5,7 @@ import { CheckCircleIcon, CheckIcon, QrCodeIcon, TrashIcon } from '@phosphor-ico
 import { Alert, Btn, Details, Field, Hero, Sheet, TextLink, cx } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { OFFER_REF } from '../../data/rec'
-import { CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
+import { Again, CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
 import { useRec } from './state'
 import { review } from '../../docs'
 
@@ -81,7 +81,8 @@ export function PoolQuestion() {
   const said = r.get('pool:ibrahim') === 'removed' ? 'no' : r.get<string>('keep:ibrahim')
   const [sure, setSure] = useState(false)
   const del = () => { r.put('keep:ibrahim', 'no'); r.put('pool:ibrahim', 'removed'); setSure(false) }
-  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We’ve deleted your details">Your CV, certificates and answers are gone. Thank you for applying.</Hero></CareersShell>
+  const again = <Again onClick={() => { r.put('keep:ibrahim', undefined); if (said === 'no') r.put('pool:ibrahim', undefined) }} />
+  if (said === 'no') return <CareersShell page><Head title="Your details are deleted" /><Hero tone="error" icon={<TrashIcon />} title="We’ve deleted your details">Your CV, certificates and answers are gone. Thank you for applying.</Hero>{again}</CareersShell>
   return (
     <CareersShell page>
       {said === 'yes' ? (
@@ -89,6 +90,7 @@ export function PoolQuestion() {
           <Head title="Your details are kept" />
           <Hero tone="success" icon={<CheckCircleIcon weight="fill" />} title="You’re in McGeorge’s talent pool"><span className="num">We’ll keep your application until 10/06/2027. You can ask us to delete it any time from this page.</span></Hero>
           <Btn block v="secondary" onClick={() => setSure(true)}>Delete my details</Btn>
+          {again}
         </>
       ) : (
         <>
@@ -113,8 +115,8 @@ export function PoolQuestion() {
 function useWho() {
   const { who } = useParams()
   const w: Who = who === 'aminu' ? 'aminu' : 'khadija'
-  const o = useRec().offer(w)
-  return { w, o: o && VISIBLE.includes(o.stage) ? o : undefined }
+  const o = useRec().candOffer(w)
+  return { w, o: VISIBLE.includes(o.stage) ? o : undefined }
 }
 export function OfferLetter() {
   const { w, o } = useWho()

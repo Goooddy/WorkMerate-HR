@@ -136,7 +136,7 @@ export function RecDriver() {
           sent: `Adebayo Okafor (MD) approved ${name}’s offer. The letter has gone to ${name.split(' ')[0]}.`, 'back-ngozi': `Ngozi Eze sent ${name}’s offer back.`,
           'back-funke': `Funke Adeyemi sent ${name}’s offer back.`, notapproved: `The MD didn’t approve ${name}’s offer.`, accepted: `${name} accepted the offer.`, declined: `${name} declined the offer.`,
         }
-        if (msg[stage] && was[k]) say(msg[stage], `/rec/offers/${who}`)
+        if (msg[stage] && (was[k] || stage === 'accepted' || stage === 'declined')) say(msg[stage], `/rec/offers/${who}`)
       }
     } else if (s.persona === 'ngozi') {
       if (snap.shortlist && snap.shortlist !== was.shortlist && !snap.shortlistDec) say('Tolulope Ade sent you the Kano shortlist to agree.', '/hod/approvals/rec-shortlist')

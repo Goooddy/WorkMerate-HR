@@ -4,7 +4,7 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { CANDS, CHECKS, DAY_LABEL, REC_NOTES, type Cand, type RecDay, type Stage, type Check } from '../../data/rec'
 import type { Note } from '../../data/notifications'
-import { DEFAULT_OUT, type Hire, type HireDec, type Invites, type Offer, type RecOut, type Shortlist, type ShortlistDec } from './story'
+import { DEFAULT_OUT, catchUp, sampleOffer, type Hire, type HireDec, type Invites, type Offer, type RecOut, type Shortlist, type ShortlistDec } from './story'
 
 type Flags = AppState['flags']
 export const rget = <T,>(f: Flags, k: string) => f['rec:' + k] as T | undefined
@@ -79,7 +79,7 @@ export function offerOf(f: Flags, who: 'khadija' | 'aminu') { return rget<Offer>
 
 export function useRec() {
   const app = useApp()
-  const { s, setFlag, account } = app
+  const { s, set, setFlag, account } = app
   const f = s.flags
   const get = useCallback(<T,>(k: string) => rget<T>(s.flags, k), [s.flags])
   const put = useCallback((k: string, v: unknown) => setFlag('rec:' + k, v), [setFlag])
@@ -97,6 +97,10 @@ export function useRec() {
     hire: get<Hire>('hire'), hireDec: get<HireDec>('hireDec'),
     offer: (who: 'khadija' | 'aminu') => offerOf(f, who),
     putOffer: (o: Offer) => setFlag('rec:offer:' + o.who, o),
+    /** What the candidate sees: the live offer, or the sample one while nobody has prepared it. */
+    candOffer: (who: 'khadija' | 'aminu') => offerOf(f, who) ?? sampleOffer(who),
+    /** A candidate's action: recorded with any earlier steps nobody has done yet. */
+    act: (on: RecDay, w: Record<string, unknown>) => set((p) => ({ flags: { ...p.flags, ...catchUp(p.flags, on), ...Object.fromEntries(Object.entries(w).map(([k, v]) => ['rec:' + k, v])) } })),
     stage: (c: Cand) => stageOf(f, c),
     cands: (job: Cand['job']) => candsFor(f, job),
     time: (id: string) => timeOf(f, id),
