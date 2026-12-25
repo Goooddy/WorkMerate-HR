@@ -15,6 +15,8 @@ import { flowState } from '../pay/state'
 import {
   WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
 } from '../../data/md'
+import { shareVisits, visitRow } from '../../data/shares'
+import { useApp } from '../../store/app'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
 import { download, review } from '../../docs'
@@ -280,6 +282,7 @@ export function MdTenderDone() {
 export function MdTenderActivity() {
   const md = useMd()
   const t = md.get<Tender>('tender')
+  const visits = shareVisits(useApp().s.flags)
   const [open, setOpen] = useState(false)
   if (t?.status !== 'approved') return <Navigate to="/md/tender-packs" replace />
   return (
@@ -288,9 +291,10 @@ export function MdTenderActivity() {
       <section className="stack gsm">
         <h2 className="label c2">Activity</h2>
         <div className="list card flush">
-          <Row title={`Opened by ${TENDER.to}`} sub={<span className="num">10/12/2026, 10:05 · Abuja</span>} end={<Badge tone="success">Allowed</Badge>} chevron={false} />
-          <Row title="Downloaded all files (ZIP)" sub={<span className="num">10/12/2026, 10:07 · Abuja</span>} chevron={false} />
+          {visits.map((v) => { const r = visitRow(v); return <Row key={v.t} title={r.t} sub={<span className="num">{r.s}</span>} end={<Badge tone={r.badge[0]}>{r.badge[1]}</Badge>} chevron={false} /> })}
           <Row title="Someone else tried the forwarded link" sub={<span className="num">11/12/2026, 14:30 · stopped: not the named email</span>} end={<Badge tone="error">Blocked</Badge>} chevron={false} />
+          <Row title="Downloaded all files (ZIP)" sub={<span className="num">10/12/2026, 10:07 · Abuja</span>} chevron={false} />
+          <Row title={`Opened by ${TENDER.to}`} sub={<span className="num">10/12/2026, 10:05 · Abuja</span>} end={<Badge tone="success">Allowed</Badge>} chevron={false} />
         </div>
       </section>
       {!t.withdrawn && <div><Btn v="danger" onClick={() => setOpen(true)}>Withdraw link</Btn></div>}

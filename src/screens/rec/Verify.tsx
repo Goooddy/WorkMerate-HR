@@ -5,6 +5,7 @@ import { CaretRightIcon, FileTextIcon, ScanIcon, ShieldCheckIcon, WarningIcon, W
 import { Alert, Btn, Details, Empty, Field, Hero } from '../../components/ui'
 import { COMPANY } from '../../data/people'
 import { TENDER } from '../../data/md'
+import { maskEmail, withVisit, type ShareVisit } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { CareersShell, VerifyShell } from './Careers'
 import { download, review } from '../../docs'
@@ -66,17 +67,18 @@ const Stop = ({ title, text, again }: { title: string; text: string; again?: () 
 )
 export function SharedPack() {
   const { id } = useParams()
-  const { s, toast } = useApp()
-  const [email, setEmail] = useState(TENDER.to)
+  const { s, set } = useApp()
+  const [email, setEmail] = useState('')
   const [err, setErr] = useState<string>()
   const [at, setAt] = useState<'ask' | 'open' | 'blocked'>('ask')
   const pack = s.flags['md:tender'] as { withdrawn?: boolean } | undefined
   const to = ((s.flags['compliance:tender'] as { to?: string } | undefined)?.to ?? TENDER.to).toLowerCase()
+  const record = (kind: ShareVisit['kind']) => set((p) => ({ flags: withVisit(p.flags, { t: Date.now(), kind, email: kind === 'blocked' ? maskEmail(email.trim().toLowerCase()) : to }) }))
   if (id === 'fct-late') return <Stop title="This link has expired" text={`It worked until ${TENDER.until}. If you still need the documents, ask McGeorge Consulting Ltd for a new link.`} />
   if (id !== 'fct' || pack?.withdrawn) return <Stop title="This link no longer works" text={id === 'fct' ? 'McGeorge Consulting Ltd withdrew it on 12/12/2026. If you still need the documents, ask them for a new link.' : 'Check the link in your email, or ask McGeorge Consulting Ltd for a new one.'} />
-  if (at === 'blocked') return <Stop title="This link is not for you" text="It only opens for the email McGeorge Consulting Ltd sent it to. They have been notified someone else tried it." again={() => setAt('ask')} />
+  if (at === 'blocked') return <Stop title="This link is not for you" text="It only opens for the email McGeorge Consulting Ltd sent it to. They have been notified someone else tried it." again={() => { setEmail(''); setAt('ask') }} />
   if (at === 'ask') {
-    const open = () => { const e = email.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) { setErr('Enter an email address like name@example.com.'); return } setAt(e === to ? 'open' : 'blocked') }
+    const open = () => { const e = email.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) { setErr('Enter an email address like name@example.com.'); return } const ok = e === to; record(ok ? 'open' : 'blocked'); setAt(ok ? 'open' : 'blocked') }
     return (
       <CareersShell page pack>
         <div className="stack g2xs"><h1 className="h2">Tender pack for FCT Water Board</h1><p className="body c2">Shared by McGeorge Consulting Ltd. Enter the email this link was sent to.</p></div>
@@ -97,7 +99,7 @@ export function SharedPack() {
         ))}
       </div>
       <p className="small c2 num">Every page is watermarked “For FCT Water Board tender FCTWB/PS/2026/044 only”.</p>
-      <Btn block onClick={() => download('tender-pack')}>Download all (ZIP)</Btn>
+      <Btn block onClick={() => { record('download'); download('tender-pack') }}>Download all (ZIP)</Btn>
     </CareersShell>
   )
 }
