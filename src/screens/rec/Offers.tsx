@@ -305,7 +305,7 @@ export function OfferPage() {
         <Sheet title={`Offer letter · ${name}`} onClose={() => setLetter(false)}>
           <Details variant="stacked-boxed" rows={[['Letter', <span className="num">{ref.letter}</span>], ['Signed by', 'Adebayo Okafor, Managing Director (MD)'], ['Start', <span className="num">Monday {o.terms.start}</span>], ['Pay', <span className="num">{naira(payFor(o.terms.grade).gross)} a month · {o.terms.grade}</span>], o.terms.route ? ['Sales route', o.terms.route] : null]} />
           <div className="row gsm"><QrCodeIcon size={40} /><p className="small c2 num">Anyone can check it is real at verify.workmerate.com with code {ref.code}.</p></div>
-          <Btn block v="secondary" to={`/rec/offers/${w}/preview`}>View what {first} sees</Btn>
+          <Btn block v="secondary" to={`/rec/offers/${w}/preview`}>View {first}’s offer page</Btn>
           <Btn block v="tertiary" onClick={() => setLetter(false)}>Close</Btn>
         </Sheet>
       )}

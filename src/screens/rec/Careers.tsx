@@ -177,7 +177,7 @@ function OfferView({ w, o, preview }: { w: Who; o: Offer; preview?: boolean }) {
 export const PreviewNote = ({ w }: { w: Who }) => (
   <Alert tone="info" title="View only" action={<Link className="link" to={`/rec/offers/${w}`}>Back to {NAME[w].split(' ')[0]}’s offer</Link>}>This is the page {NAME[w].split(' ')[0]} received. Only the candidate can accept or decline.</Alert>
 )
-/** What the recruiter opens from “See what Khadija sees”. If the candidate answers meanwhile, it goes back to the offer. */
+/** What the recruiter opens from “View Khadija’s offer page”. If the candidate answers meanwhile, it goes back to the offer. */
 export function OfferPreview() {
   const { who } = useParams()
   const w = (who === 'aminu' ? 'aminu' : 'khadija') as Who
