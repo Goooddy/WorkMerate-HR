@@ -1,5 +1,5 @@
 import { usePresence, usePresenceKnown } from '../../store/sync'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CheckCircleIcon, CheckIcon, FileTextIcon, DownloadSimpleIcon, XIcon, InfoIcon } from '@phosphor-icons/react'
 import { Alert, Btn, Check, DateField, Details, Field, Progress, RadioCards, Select, TextLink, cx } from '../../components/ui'
@@ -7,6 +7,8 @@ import { ContactHrSheet } from '../auth/Activate'
 import { useApp } from '../../store/app'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 import { download, review } from '../../docs'
+import { HR_CHECKS, HR_DETAILS, PHOTO_NOTE, onbKeyOf, type DetailsBack } from '../../data/onboarding'
+import { Again } from '../../components/Again'
 
 const STEPS = ['About you', 'IDs for payroll', 'Pension', 'Bank account', 'Documents', 'Your choices', 'Sign', 'Check and send']
 
@@ -32,13 +34,24 @@ const DEFAULT: Onb = {
 
 export function useOnb() {
   const { flag, setFlag, account } = useApp()
-  const key = account?.onbKey ?? 'onb'
+  const key = onbKeyOf(account?.email ?? null)
   const o = { ...DEFAULT, ...(flag<Onb>(key) ?? {}) }
   const save = (p: Partial<Onb>) => setFlag(key, { ...o, ...p })
-  return { o, save }
+  // Funke's side is linked to Aisha's own form only, not to the returned-form login's copy.
+  const linked = key === 'onb'
+  const hr = linked ? flag<DetailsBack>(HR_DETAILS) : undefined
+  const setHr = (v: DetailsBack | undefined) => { if (linked) setFlag(HR_DETAILS, v) }
+  /** Back to where this login begins, on Funke's side too. */
+  const start = account?.seed?.[key] as Partial<Onb> | undefined
+  const restart = () => { setFlag(key, start); setHr(undefined); if (linked) setFlag(HR_CHECKS, undefined) }
+  const moved = o.sent !== start?.sent || (!o.sent && o.done > 0)
+  return { o, save, hr, setHr, restart, moved }
 }
 
 function CareersLayout({ step, children, wide }: { step?: number; children: ReactNode; wide?: boolean }) {
+  const { restart, moved } = useOnb()
+  const { toast } = useApp()
+  const nav = useNavigate()
   return (
     <div className="onb">
       <header className="onb-head"><span className="mini-logo" style={{ width: 28, height: 28, fontSize: 14, color: '#fff' }}>M</span><span className="label">McGeorge Consulting Ltd</span></header>
@@ -60,6 +73,7 @@ function CareersLayout({ step, children, wide }: { step?: number; children: Reac
             </div>
           )}
           {children}
+          {!step && moved && <p className="center"><Again onClick={() => { restart(); nav('/onboarding'); window.scrollTo(0, 0); toast('This login is back at its first page.') }} /></p>}
         </main>
       </div>
       <p className="small c2 center" style={{ padding: 'var(--inset-xl) 0' }}>Hiring with WorkMerate HR</p>
@@ -71,26 +85,26 @@ function Head({ title, children }: { title: string; children?: ReactNode }) {
   return <div className="stack gsm"><h1 className="h1">{title}</h1>{children && <p className="body c2">{children}</p>}</div>
 }
 
-function Nav({ step, onNext, nextLabel = 'Continue', noLater, disabled }: { step: number; onNext: () => void; nextLabel?: string; noLater?: boolean; disabled?: boolean }) {
+function Nav({ step, draft, onNext, nextLabel = 'Continue', noLater, disabled }: { step: number; /** what is typed so far, kept by Save and finish later */ draft: Partial<Onb>; onNext: () => void; nextLabel?: string; noLater?: boolean; disabled?: boolean }) {
   const nav = useNavigate()
-  const { save } = useOnb()
+  const { o, save } = useOnb()
   const { toast, signOut } = useApp()
   return (
     <div className="stack gsm">
       <Btn block onClick={onNext} disabled={disabled}>{nextLabel}</Btn>
       {step > 1 && <Btn block v="secondary" onClick={() => nav(`/onboarding/step/${step - 1}`)}>Back</Btn>}
-      {!noLater && <Btn block v="tertiary" onClick={() => { save({ done: Math.max(step - 1, 0) }); toast('Saved. Sign in again to continue.'); signOut(); nav('/sign-in') }}>Save and finish later</Btn>}
+      {!noLater && <Btn block v="tertiary" onClick={() => { save({ ...draft, done: Math.max(o.done, step - 1) }); toast('Saved. Sign in again to continue.'); signOut(); nav('/sign-in') }}>Save and finish later</Btn>}
     </div>
   )
 }
 
-function Attachment({ name, meta, sign, onRemove }: { name: string; meta: string; /** something to read before signing */ sign?: boolean; onRemove?: () => void }) {
+function Attachment({ name, meta, sign, own, onRemove }: { name: string; meta: string; /** the tester's own file: it is never uploaded, so there is nothing to download */ own?: boolean; /** something to read before signing */ sign?: boolean; onRemove?: () => void }) {
   const { toast } = useApp()
   return (
     <div className="file-row">
       <span className="chip"><FileTextIcon /></span>
       <span className="stack g2xs grow" style={{ minWidth: 0 }}><span className="label ellipsis">{name}</span><span className="small c2">{meta}</span></span>
-      <button className="icon-btn" aria-label={`Download ${name}`} onClick={() => (sign ? review : download)('own-file', name)}><DownloadSimpleIcon /></button>
+      {!own && <button className="icon-btn" aria-label={`Download ${name}`} onClick={() => (sign ? review : download)('own-file', name)}><DownloadSimpleIcon /></button>}
       {onRemove && <button className="icon-btn" aria-label={`Remove ${name}`} onClick={onRemove}><XIcon /></button>}
     </div>
   )
@@ -98,18 +112,32 @@ function Attachment({ name, meta, sign, onRemove }: { name: string; meta: string
 
 /** /onboarding — welcome, welcome back, sent to HR, or one thing to fix */
 export function OnboardingStart() {
-  const { o } = useOnb()
+  const { o, save, hr, setHr } = useOnb()
   const nav = useNavigate()
   const [contact, setContact] = useState(false)
-  const { save } = useOnb()
+  const [photo, setPhoto] = useState('')
+  const [photoErr, setPhotoErr] = useState('')
+  const pick = (file: File) => {
+    if (!file.type.startsWith('image/')) { setPhotoErr('Select a photo, such as a JPG or PNG file.'); return }
+    setPhoto(file.name); setPhotoErr('')
+  }
   if (o.sent === 'returned') {
     return (
       <CareersLayout>
         <Head title="One item needs correcting">Funke Adeyemi in HR checked your details. All other details are correct.</Head>
-        <Details variant="stacked-boxed" rows={[['Corrections required', 'Passport photo'], ['Funke’s note', 'Your face is not clear in this photo. Please upload a new one with a plain background.']]} />
+        <Details variant="stacked-boxed" rows={[['Corrections required', 'Passport photo'], ['Funke’s note', hr?.note ?? PHOTO_NOTE]]} />
         <Attachment name="Passport photo.jpg" meta="Returned on 27/04/2026" />
+        {photo && (
+          <div className="stack gsm">
+            <h2 className="h4">New photo</h2>
+            <Attachment name={photo} meta="Ready to send" own onRemove={() => setPhoto('')} />
+          </div>
+        )}
         <div className="stack gsm">
-          <Btn block onClick={() => { save({ sent: 'resent' }); nav('/onboarding/sent') }}>Upload a new photo</Btn>
+          {photo
+            ? <Btn block onClick={() => { save({ sent: 'resent' }); setHr({ status: 'resent' }); nav('/onboarding/sent') }}>Send to HR</Btn>
+            : <PhotoBtn onFile={pick} />}
+          {photoErr && <span className="small ce" role="alert">{photoErr}</span>}
           <Btn block v="secondary" onClick={() => setContact(true)}>Contact HR</Btn>
         </div>
         {contact && <ContactHrSheet onClose={() => setContact(false)} />}
@@ -127,7 +155,7 @@ export function OnboardingStart() {
         </div>
         <Head title="Welcome back, Aisha">You have done {o.done} of 8 steps. Continue where you stopped.</Head>
         <Details variant="card" rows={STEPS.map((s, i) => [`${i + 1} · ${s}`, i < o.done ? <span className="cs">Done</span> : i === o.done ? <b>Next</b> : <span className="c2">To do</span>])} />
-        <Btn block to={`/onboarding/step/${next}`}>Carry on: {STEPS[next - 1]}</Btn>
+        <Btn block to={`/onboarding/step/${next}`}>Continue: {STEPS[next - 1]}</Btn>
         <p className="small c2 center">Please finish by Thu 30/04/2026 so we can pay you from your first month.</p>
       </CareersLayout>
     )
@@ -163,7 +191,7 @@ const HOSPITALS = ['Kano Clinic, Zoo Road', 'Aminu Kano Teaching Hospital', 'Nas
 export function OnboardingStep() {
   const { n } = useParams()
   const step = Math.min(8, Math.max(1, Number(n) || 1))
-  const { o, save } = useOnb()
+  const { o, save, setHr } = useOnb()
   const nav = useNavigate()
   const [f, setF] = useState(o.f)
   const [errs, setErrs] = useState<Record<string, string>>({})
@@ -174,6 +202,7 @@ export function OnboardingStep() {
   useEffect(() => { setErrs({}) }, [step])
   const u = (k: string) => (v: string) => { setF({ ...f, [k]: v }); setErrs({ ...errs, [k]: '' }) }
   const go = (extra?: Partial<Onb>) => { save({ f, later, agree, done: Math.max(o.done, step), ...extra }); nav(step === 8 ? '/onboarding/sent' : `/onboarding/step/${step + 1}`) }
+  const draft = { f, later, agree }
   const need = (keys: string[]) => {
     const e: Record<string, string> = {}
     keys.forEach((k) => { if (!f[k]?.trim()) e[k] = 'This is needed.' })
@@ -199,7 +228,7 @@ export function OnboardingStep() {
         <Select label="Relationship" required value={f.kinRel} onChange={u('kinRel')} options={RELS} />
         <Field label="Phone" required type="tel" value={f.kinPhone} onChange={u('kinPhone')} error={errs.kinPhone} />
       </div>
-      <Nav step={1} onNext={() => need(['name', 'dob', 'phone', 'email', 'street', 'lga', 'kin', 'kinEmail', 'kinPhone']) && go()} />
+      <Nav draft={draft} step={1} onNext={() => need(['name', 'dob', 'phone', 'email', 'street', 'lga', 'kin', 'kinEmail', 'kinPhone']) && go()} />
     </CareersLayout>
   )
 
@@ -227,7 +256,7 @@ export function OnboardingStep() {
             </div>
           )}
         </div>
-        <Nav step={2} onNext={() => {
+        <Nav draft={draft} step={2} onNext={() => {
           const e: Record<string, string> = {}
           if (f.bvn.length !== 11) e.bvn = 'Enter the 11-digit BVN.'
           if (f.nin.length !== 11) e.nin = 'Enter the 11-digit NIN.'
@@ -253,7 +282,7 @@ export function OnboardingStep() {
         {f.rsa === 'yes' && <Field label="RSA PIN" required value={f.pin} onChange={(v) => u('pin')(v.toUpperCase())} error={errs.pin} help="PEN followed by 12 digits" />}
         <Select label="Pension fund administrator (PFA)" required value={f.pfa} onChange={u('pfa')} options={PFAS} />
       </div>
-      <Nav step={3} onNext={() => {
+      <Nav draft={draft} step={3} onNext={() => {
         if (f.rsa === 'yes' && !/^PEN\d{12}$/.test(f.pin)) { setErrs({ pin: 'Enter the 15-character RSA PIN, like PEN100938274651.' }); return }
         go()
       }} />
@@ -269,7 +298,7 @@ export function OnboardingStep() {
           error={errs.acct} help={f.acct.length === 10 ? <span className="cs">Account name: AISHA LAWAL</span> : 'Enter the 10-digit account number'} />
       </div>
       <Alert tone="info">We checked the name with your bank. If it is wrong, check the number or choose another bank.</Alert>
-      <Nav step={4} onNext={() => { if (f.acct.length !== 10) { setErrs({ acct: 'Enter the 10-digit account number.' }); return } go() }} />
+      <Nav draft={draft} step={4} onNext={() => { if (f.acct.length !== 10) { setErrs({ acct: 'Enter the 10-digit account number.' }); return } go() }} />
     </CareersLayout>
   )
 
@@ -281,7 +310,7 @@ export function OnboardingStep() {
         <Attachment name="Passport photo.jpg" meta="JPG · uploaded 24/04/2026" />
         <Attachment name="BSc Marketing certificate.pdf" meta="From your application" />
         <Attachment name="NYSC certificate.pdf" meta="From your application" />
-        {files.map((x) => <Attachment key={x} name={x} meta="Just added" onRemove={() => setFiles(files.filter((y) => y !== x))} />)}
+        {files.map((x) => <Attachment key={x} name={x} meta="Just added" own onRemove={() => setFiles(files.filter((y) => y !== x))} />)}
       </div>
       <div className="card stack gmd">
         <h2 className="h4">Guarantor forms (2)</h2>
@@ -298,7 +327,9 @@ export function OnboardingStep() {
         <div className="btn-row stack-mobile"><UploadBtn label="Upload certificate" onFile={(x) => { setFiles([...files, x]); setLater({ ...later, medical: false }) }} /></div>
         <Check checked={later.medical} onChange={(v) => setLater({ ...later, medical: v })}>I will add this later, by Fri 01/05/2026</Check>
       </div>
-      <Nav step={5} onNext={() => go()} />
+      {o.sent
+        ? <Btn block onClick={() => { save(draft); nav('/onboarding/sent') }}>Send to HR</Btn>
+        : <Nav draft={draft} step={5} onNext={() => go()} />}
     </CareersLayout>
   )
 
@@ -318,7 +349,7 @@ export function OnboardingStep() {
           { value: 'no', label: 'No, not at this time', sub: 'You can join later' },
         ]} />
       </div>
-      <Nav step={6} onNext={() => go()} />
+      <Nav draft={draft} step={6} onNext={() => go()} />
     </CareersLayout>
   )
 
@@ -338,7 +369,7 @@ export function OnboardingStep() {
       </div>
       <Field label="Enter your full name to sign" required value={f.sign} onChange={u('sign')} error={errs.sign}
         help={f.sign.trim().toLowerCase() === f.name.trim().toLowerCase() ? 'Signed 24/04/2026, 10:12' : undefined} />
-      <Nav step={7} disabled={!agree} onNext={() => {
+      <Nav draft={draft} step={7} disabled={!agree} onNext={() => {
         const e: Record<string, string> = {}
         if (!agree) e.agree = 'Select “I agree” to sign.'
         if (f.sign.trim().toLowerCase() !== f.name.trim().toLowerCase()) e.sign = `Enter your full name exactly: ${f.name}.`
@@ -359,13 +390,13 @@ export function OnboardingStep() {
     <CareersLayout step={8}>
       <Head title="Check and send">Please confirm that all details are correct. You can change anything until HR checks it.</Head>
       {sec('About you', 1, [['You', `${f.name} · ${f.dob} · ${f.phone}`], ['Home', `${f.street}, ${f.lga}, ${f.state} State`], ['Next of kin', `${f.kin} (${f.kinRel.toLowerCase()}) · ${f.kinPhone}`]])}
-      {sec('IDs for payroll', 2, [['Bank Verification Number (BVN) and National Identification Number (NIN)', f.bvnChoice === 'me' ? 'NIN checked · BVN name to confirm with HR' : 'Both checked'], ['Tax ID', f.tin || 'HR will receive it']])}
+      {sec('IDs for payroll', 2, [['Bank Verification Number (BVN) and National Identification Number (NIN)', f.bvnChoice === 'me' ? 'NIN checked · BVN name to confirm with HR' : 'Both checked'], ['Tax ID', f.tin || 'HR will obtain it']])}
       {sec('Pension', 3, [['Retirement Savings Account (RSA)', f.rsa === 'yes' ? `${f.pfa.replace(' Pension Managers', '')} · PEN••••${f.pin.slice(-4)}` : `HR will open one with ${f.pfa}`]])}
       {sec('Bank account', 4, [['Salary paid into', `${f.bank} ••••${f.acct.slice(-4)} · AISHA LAWAL`]])}
       {sec('Documents', 5, [['Added', files.length ? `Passport photo, 2 certificates, ${files.length} more` : 'Passport photo, 2 certificates'], ['Later', later.guarantor || later.medical ? [later.guarantor && 'Guarantor forms', later.medical && 'medical certificate'].filter(Boolean).join(' and ') + ' by 01/05/2026' : 'Nothing']])}
       {sec('Your choices', 6, [['HMO (health insurance)', `Hygeia Silver · ${f.hospital}`], ['National Housing Fund (NHF)', f.nhf === 'yes' ? 'Joining' : 'Not contributing']])}
       {sec('Signed', 7, [['Documents', 'Contract, non-disclosure agreement (NDA), staff handbook · 24/04/2026']])}
-      <Nav step={8} nextLabel="Send to HR" noLater onNext={() => go({ sent: 'sent', sentAt: Date.now() })} />
+      <Nav draft={draft} step={8} nextLabel="Send to HR" noLater onNext={() => { setHr(undefined); go({ sent: 'sent', sentAt: Date.now() }) }} />
     </CareersLayout>
   )
 }
@@ -373,6 +404,15 @@ export function OnboardingStep() {
 function DownloadBtn({ label }: { label: string }) {
   const { toast } = useApp()
   return <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('guarantor-form')}>{label}</Btn>
+}
+function PhotoBtn({ onFile }: { onFile: (f: File) => void }) {
+  const ref = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <Btn block onClick={() => ref.current?.click()}>Upload a new photo</Btn>
+      <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (x) onFile(x) }} />
+    </>
+  )
 }
 function UploadBtn({ label, onFile }: { label: string; onFile: (n: string) => void }) {
   const id = 'up-' + label.replace(/\W/g, '')
@@ -385,7 +425,8 @@ function UploadBtn({ label, onFile }: { label: string; onFile: (n: string) => vo
 }
 
 export function OnboardingSent() {
-  const { o, save } = useOnb()
+  const { o, save, hr, setHr } = useOnb()
+  const accepted = hr?.status === 'accepted'
   const present = usePresence()
   const known = usePresenceKnown()
   const { toast } = useApp()
@@ -393,11 +434,11 @@ export function OnboardingSent() {
   // stands in for HR: the first time, HR sends the passport photo back after about 20 seconds
   useEffect(() => {
     // Funke signed in on another device sends it back herself (H19 · 01 – 03).
-    if (o.sent !== 'sent' || !known || present.some((p) => p.persona === 'funke')) return
-    const t = setTimeout(() => { save({ sent: 'returned' }); toast({ text: 'HR has returned one item for correction: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
+    if (o.sent !== 'sent' || accepted || !known || present.some((p) => p.persona === 'funke')) return
+    const t = setTimeout(() => { save({ sent: 'returned' }); setHr({ status: 'returned', note: PHOTO_NOTE }); toast({ text: 'HR has returned one item for correction: your passport photo.', action: { label: 'View', onClick: () => nav('/onboarding') } }) }, 20000)
     return () => clearTimeout(t)
   })
-  if (!o.sent) return <Navigate to="/onboarding" replace />
+  if (!o.sent || o.sent === 'returned') return <Navigate to="/onboarding" replace />
   return (
     <CareersLayout>
       <div className="hero" style={{ alignItems: 'flex-start', textAlign: 'left' }}>
@@ -417,7 +458,8 @@ export function OnboardingSent() {
         </div>
       )}
       <Btn v="tertiary" block to="/">Go to my portal</Btn>
-      {o.sent === 'sent' && <Alert tone="info" icon={<InfoIcon />}>Prototype: in about 20 seconds HR returns one item, so you can see that screen.</Alert>}
+      {accepted && <Alert tone="success">Funke Adeyemi in HR has accepted all your details.</Alert>}
+      {o.sent === 'sent' && !accepted && !present.some((p) => p.persona === 'funke') && <Alert tone="info" icon={<InfoIcon />}>Prototype: in about 20 seconds HR returns one item, so you can see that screen.</Alert>}
     </CareersLayout>
   )
 }

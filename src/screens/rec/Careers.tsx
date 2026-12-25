@@ -2,6 +2,7 @@
 // These pages read and write the same shared recruitment flags as Tolulope and Ngozi, so what a candidate does shows
 // on the recruiter's screens in the same demo room. An offer being approved stays hidden until the MD says yes. If nobody has
 // prepared one, the page shows the sample offer, so a link in the tester guide works on its own.
+import { Again } from '../../components/Again'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -48,10 +49,7 @@ export const Head = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
   <div className="stack g2xs"><h1 className="h2">{title}</h1>{sub && <p className="body c2 num">{sub}</p>}</div>
 )
 
-/** Puts a candidate page back to its first step, so the next tester can try it. Not in Figma: prototype only. */
-export const Again = ({ onClick, children = 'Start again (prototype)' }: { onClick: () => void; children?: ReactNode }) => (
-  <button type="button" className="link center" onClick={onClick}>{children}</button>
-)
+export { Again }
 
 /* ---------------- Prototype index ---------------- */
 export function CareersHub() {

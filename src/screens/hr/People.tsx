@@ -1,5 +1,6 @@
 // HR manager · Onboarding (H17 · 01 – 05, H1 · 05 – 07) and Recruitment (H1 · 01, 02, 04, 08 – 11),
 // from Figma "Role · HR manager · 4". Recruitment's story time is April 2026, when Aisha was hired.
+import { PHOTO_NOTE, type DetailsBack } from '../../data/onboarding'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -444,8 +445,6 @@ const AISHA_SENT_CHECKS: [string, string, boolean][] = [
   ['Passport photo', 'Passport photo.jpg · face not clear', false],
   ['Signed', 'Contract, non-disclosure agreement (NDA) and staff handbook · 26/04/2026', true],
 ]
-const PHOTO_NOTE = 'Your face is not clear in this photo. Please upload a new one with a plain background.'
-interface DetailsBack { status: 'returned' | 'accepted'; note?: string }
 
 export function AishaDetailsCheck() {
   const h = useHr()
@@ -461,14 +460,14 @@ export function AishaDetailsCheck() {
     h.put('onb:aishaDetails', { status: 'returned', note: note.trim() } satisfies DetailsBack)
     // Aisha's own new-starter form (E18 · 13) shows the same note, on her device too.
     const onb = h.s.flags['onb'] as { sent?: string } | undefined
-    if (onb?.sent === 'sent') h.setFlag('onb', { ...onb, sent: 'returned' })
+    if (onb?.sent === 'sent' || onb?.sent === 'resent') h.setFlag('onb', { ...onb, sent: 'returned' })
     setBack(false)
   }
   return (
     <Page title="Aisha Lawal · new starter details" back="/hr/onboarding/aisha" backLabel="Onboarding" width="form"
       sub="Aisha Lawal · Sales officer · Kano · starts Mon 04/05/2026. She sent her details on 26/04/2026 at 19:40.">
       <ul className="check-list card pad-xl" role="list">
-        {AISHA_SENT_CHECKS.map(([t, s, ok]) => (
+        {AISHA_SENT_CHECKS.map((c): [string, string, boolean] => (c[0] === 'Passport photo' && (done?.status === 'resent' || done?.status === 'accepted') ? [c[0], done.status === 'resent' ? 'New photo received from Aisha' : 'Accepted', true] : c)).map(([t, s, ok]) => (
           <li key={t} className={cx('check-result', ok ? 'ok' : 'warn')}>
             {ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningCircleIcon weight="fill" aria-label="Requires review" />}
             <span className="stack g2xs grow"><span className="label">{t}</span><span className="small c2 num">{s}</span></span>

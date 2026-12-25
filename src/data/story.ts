@@ -1,4 +1,5 @@
 // The story: sample data for each demo person. Where a Figma screen shows a figure, the screen wins.
+import { onbKeyOf } from './onboarding'
 import { docsFor, readOn } from './memos'
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
@@ -45,8 +46,13 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
   if (p === 'zainab' && !f.guaranteeDone) todo.push({ key: 'guarantee', title: 'Guarantee a colleague’s car loan', sub: 'Halima Bello asked you · reply by 11/12', to: '/notifications/guarantee', action: 'Open' })
 
   switch (p) {
-    case 'aisha':
-      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · no leave booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, { title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }] }
+    case 'aisha': {
+      // Once her form is with HR there is nothing left for her to do; a returned item brings it back.
+      const sent = (f[onbKeyOf(s.accountEmail)] as { sent?: string } | undefined)?.sent
+      const mine = sent === 'returned' ? [{ title: 'Correct your details', sub: 'HR returned your passport photo', to: '/onboarding', action: 'Open' }]
+        : sent ? [] : [{ title: 'Finish your details', sub: 'HR needs them before your first pay', to: '/onboarding', action: 'Continue' }]
+      return { date: DATE, leaveLeft: '20 days', leaveMeta: 'Annual · no leave booked yet', lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, ...mine] }
+    }
     case 'kunle':
       return { date: DATE, clockIn: '08:02', leaveLeft: '11 days', leaveMeta: 'Annual · nothing booked', lastPay: '₦206,153.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', todo }
     case 'tunde':
