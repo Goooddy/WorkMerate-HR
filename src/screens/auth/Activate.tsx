@@ -5,7 +5,7 @@ import { AuthLayout } from '../../components/AuthLayout'
 import { Logo } from '../../components/Logo'
 import { Alert, Btn, CodeInput, ResendCode, DateField, Details, Field, Progress, Sheet, TextLink } from '../../components/ui'
 import { COMPANY, PEOPLE } from '../../data/people'
-import { PasswordRules } from './SignIn'
+import { PasswordRules, passwordOk } from './SignIn'
 import { useApp } from '../../store/app'
 
 /** Who the invite is for: Halima (employee, HR approves) or Funke (HR manager, the MD approves). /invite/hr starts Funke's. */
@@ -139,7 +139,7 @@ export function ActivatePassword() {
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [err, setErr] = useState<string | null>(null)
-  const valid = a.length >= 10 && /[\d\W_]/.test(a) && !a.toLowerCase().includes(P.first.toLowerCase())
+  const valid = passwordOk(a, P.first)
   return (
     <AuthLayout>
       <Step n={3} label="Create a password" />

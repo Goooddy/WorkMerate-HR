@@ -8,6 +8,7 @@ import { OFFER_REF } from '../../data/rec'
 import { Again, CareersShell, Head, NAME, VISIBLE, type Who } from './Careers'
 import { Track } from './Status'
 import { useRec } from './state'
+import { PasswordRules, passwordOk } from '../auth/SignIn'
 import { review } from '../../docs'
 
 /* ---------------- X5 · 05 – 07 Track by email link ---------------- */
@@ -119,15 +120,26 @@ export function OfferLetter() {
 /* ---------------- X5 · 21 The account invitation ---------------- */
 export function AccountInvite() {
   const { w, o } = useWho()
+  const first = NAME[w].split(' ')[0]
   const [pw, setPw] = useState('')
+  const [again, setAgain] = useState('')
   const [err, setErr] = useState<string>()
   const [done, setDone] = useState(false)
+  const create = () => {
+    if (!passwordOk(pw, first)) { setErr('The password doesn’t meet all the rules above.'); return }
+    if (pw !== again) { setErr('The passwords don’t match.'); return }
+    setDone(true)
+  }
   if (o?.stage !== 'accepted') return <Navigate to={`/careers/offer/${w}`} replace />
   return (
-    <CareersShell page careers={false} bar={<><Btn block onClick={() => (pw.length < 8 ? setErr('Use at least 8 characters.') : setDone(true))}>Create account</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back</Btn></>}>
+    <CareersShell page careers={false} bar={<><Btn block onClick={create}>Create account</Btn><Btn block v="secondary" to={`/careers/offer/${w}`}>Back</Btn></>}>
       <Head title="Set up your WorkMerate HR account" sub="Invitation sent 11/12/2026, 08:50" />
-      <Field label="Email" value={OFFER_REF[w].email} onChange={() => {}} readOnly />
-      <Field label="Create a password" required type="password" value={pw} onChange={(v) => { setPw(v); setErr(undefined) }} help="At least 8 characters" error={err} autoComplete="new-password" />
+      <section className="careers-sec">
+        <Field label="Email" value={OFFER_REF[w].email} onChange={() => {}} readOnly />
+        <Field label="Create a password" required type="password" value={pw} onChange={(v) => { setPw(v); setErr(undefined) }} autoComplete="new-password" />
+        <PasswordRules pw={pw} name={first.toLowerCase()} />
+        <Field label="Confirm password" required type="password" value={again} onChange={(v) => { setAgain(v); setErr(undefined) }} error={err} autoComplete="new-password" />
+      </section>
       <Alert tone="info"><span className="num">Next: your new starter steps, due 28/12/2026. Your staff ID is MCG-0253.</span></Alert>
       {done && (
         <Sheet title="Your account is ready" onClose={() => setDone(false)}>

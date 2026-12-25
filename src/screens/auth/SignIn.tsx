@@ -148,6 +148,8 @@ export function ResetSent() {
   )
 }
 
+/** The rules every new password has to meet, whoever is setting it. */
+export const passwordOk = (pw: string, name: string) => pw.length >= 10 && /[\d\W_]/.test(pw) && !pw.toLowerCase().includes(name.toLowerCase())
 export function PasswordRules({ pw, name }: { pw: string; name: string }) {
   const rules = [
     { ok: pw.length >= 10, t: 'At least 10 characters' },
