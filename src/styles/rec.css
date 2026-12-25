@@ -45,8 +45,11 @@ button.careers-file { cursor: pointer; }
 @media (max-width: 767px) { .careers-job { grid-template-columns: minmax(0, 1fr); } }
 .sec-gap { margin-top: var(--gap-sm); } /* 16 px column gap + 8 = a full 24 px section gap above a label */
 
-.careers-steps { list-style: none; margin: 0; display: grid; gap: var(--gap-md); }
-.careers-steps .careers-step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--gap-sm); align-items: start; }
+.careers-steps { list-style: none; margin: 0; display: grid; gap: var(--gap-lg); }
+.careers-steps .careers-step { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--gap-sm); align-items: start; }
+/* One line joins the circles: green up to the current step, grey for what's still to come */
+.careers-steps .careers-step:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 24px; bottom: calc(-1 * var(--gap-lg)); width: 2px; background: var(--color-border-default); }
+.careers-steps .careers-step.done:not(:last-child)::after { background: var(--color-bg-brand); }
 .careers-pair { display: grid; gap: var(--gap-sm); }
 @media (min-width: 960px) {
   .careers-main.page { max-width: 720px; }

@@ -349,3 +349,4 @@
 | 403 | Training request · When, and Society setup · Joining fee | A detail was typed inside the value ("4 weeks, 2 hours a week", "paid once") | The detail is now the help line under the field | nice to have |
 | 404 | HR · Post a job · Share link | The long link ran out of its card | It now wraps inside the card | should fix |
 | 405 | Claude | All portals, first visit | Two small states Figma doesn't draw: a spinner while a page is still downloading on a slow connection, and "This page didn’t load. Check your connection and try again." with a Try again button if it never arrives. | Confirm the wording or draw them | nice to have |
+| 406 | Goodness | Candidate · Your application (X5 · 09) | The five steps looked like separate items | A line now joins the circles: green up to the current step, grey after it. Add the same line in Figma | should fix |
