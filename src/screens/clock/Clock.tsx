@@ -1,15 +1,16 @@
 // Clock in and out (Figma E7, E14 · 02, S8 · 06). The clock screens are dated Thursday 03/12/2026, as in Figma.
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   FingerprintIcon, CheckCircleIcon, CheckIcon, ArrowClockwiseIcon, MapPinIcon, SignOutIcon, CloudSlashIcon, XCircleIcon, HourglassMediumIcon, InfoIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, cx, Details, Field, RadioCards, Row, Skeleton, TextLink, Toggle, Upload, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, cx, Details, Field, RadioCards, Row, Select, Skeleton, TextLink, Toggle, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
 import { homeFor } from '../../data/story'
+import { LAST_WEEK, THIS_WEEK, dayOf, earlierMonths, lateIn, type DayRow } from '../../data/attendance'
 import { ResultHead, useManager } from '../common'
 
 export interface ClockState { in?: string; out?: string; ot?: string; locAsked?: boolean; tries?: number; queued?: boolean }
@@ -27,21 +28,6 @@ export function useClock() {
   return { c, save: (p: Partial<ClockState>) => setPflag('clock', { ...c, ...p }) }
 }
 
-interface DayRow { key: string; day: string; in: string; out: string; worked: string; late?: boolean; lateBy?: string }
-const THIS_WEEK: DayRow[] = [
-  { key: '30-11', day: 'Mon 30/11', in: '07:58', out: '17:05', worked: '8 h 07 min' },
-  { key: '01-12', day: 'Tue 01/12', in: '08:03', out: '17:01', worked: '7 h 58 min' },
-  { key: '02-12', day: 'Wed 02/12', in: '08:02', out: '17:04', worked: '8 h 02 min' },
-]
-const LAST_WEEK: DayRow[] = [
-  { key: '23-11', day: 'Mon 23/11', in: '07:55', out: '17:02', worked: '8 h 07 min' },
-  { key: '24-11', day: 'Tue 24/11', in: '08:21', out: '17:30', worked: '8 h 09 min', late: true, lateBy: '21 minutes after the start' },
-  { key: '25-11', day: 'Wed 25/11', in: '07:58', out: '17:04', worked: '8 h 06 min' },
-  { key: '26-11', day: 'Thu 26/11', in: '08:00', out: '17:10', worked: '8 h 10 min' },
-  { key: '27-11', day: 'Fri 27/11', in: '07:57', out: '17:00', worked: '8 h 03 min' },
-]
-const ALL_DAYS = [...THIS_WEEK, ...LAST_WEEK]
-
 function siteFor(location: string) {
   return location === 'Kano branch' ? 'Kano branch, Bompai Road' : location
 }
@@ -57,7 +43,8 @@ function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table
   const { s } = useApp()
   const mobile = useIsMobile()
   const nav = useNavigate()
-  const items = rows.map((r) => {
+  const items: { key: string; day: string; in: string; out: string; worked: string; status: string; tone: string; to?: string; off?: boolean }[] = rows.map((r) => {
+    if (r.off) return { key: r.key, day: r.day, in: '—', out: '—', worked: '—', status: r.off, tone: r.holiday ? '' : 'info', off: true }
     const corr = s.requests.find((x) => x.persona === s.persona && x.type === 'correction' && x.data?.day === r.key)
     const fixed = corr?.status === 'approved'
     const late = r.late && !fixed
@@ -71,7 +58,7 @@ function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table
           <thead><tr><th>Day</th><th>Shift</th><th>In</th><th>Out</th><th>Worked</th><th>Status</th></tr></thead>
           <tbody>
             {items.map((r) => (
-              <tr key={r.key} className="click" tabIndex={0} onClick={() => nav(r.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(r.to) }}>
+              <tr key={r.key} className="click" tabIndex={0} onClick={() => r.to && nav(r.to)} onKeyDown={(e) => { if (e.key === 'Enter' && r.to) nav(r.to) }}>
                 <td className="num">{r.day}</td><td className="num">08:00 – 17:00</td><td className="num">{r.in}</td><td className="num">{r.out}</td><td className="num">{r.worked}</td><td><Badge tone={r.tone}>{r.status}</Badge></td>
               </tr>
             ))}
@@ -85,7 +72,7 @@ function WeekRows({ rows, today, table }: { rows: DayRow[]; today?: Today; table
     <div className="list card flush">
       {items.map((r) => (
         <Row key={r.key} to={r.to} title={<span className="num">{r.day}</span>}
-          sub={<span className="num">{r.in} – {r.out} · {r.worked}</span>}
+          sub={r.off ? 'No clock-in needed' : <span className="num">{r.in} – {r.out} · {r.worked}</span>}
           end={<Badge tone={r.tone}>{r.status}</Badge>} />
       ))}
       {today && <Row title={<span className="num">{today.label}</span>} sub={<span className="num">{today.sub}</span>} end={<Badge tone={today.tone}>{today.status}</Badge>} />}
@@ -348,11 +335,11 @@ export function OvertimeOutcome() {
 export function MyTimes() {
   const mobile = useIsMobile()
   const m = useManager()
-  const { toast } = useApp()
+  const { s } = useApp()
   const loading = useLoading()
   const today = TodayRow()
   const corr = useCorrection('24-11')
-  const lateDays = corr?.status === 'approved' ? 0 : 1
+  const lateDays = lateIn(s, 11) - (corr?.status === 'approved' ? 1 : 0)
   return (
     <Page title="My times" back="/clock" backLabel="Clock in" width="narrow">
       {loading ? <Skeleton lines={6} /> : (
@@ -369,7 +356,39 @@ export function MyTimes() {
             <h2 className="label c2 num">Last week · 23/11 – 27/11</h2>
             <WeekRows rows={LAST_WEEK} />
           </div>
-          <Btn v="secondary" block onClick={() => toast('Earlier weeks are not in this prototype.')}>Earlier weeks</Btn>
+          <Btn v="secondary" block to="/clock/times/earlier">Earlier weeks</Btn>
+        </div>
+      )}
+    </Page>
+  )
+}
+
+/** Weeks before the last two, one month at a time. No Figma frame: it follows My times (RESERVATIONS #446). */
+export function EarlierTimes() {
+  const { s } = useApp()
+  const loading = useLoading()
+  const [params, setParams] = useSearchParams()
+  const months = earlierMonths(s)
+  const m = months.find((x) => x.value === params.get('month')) ?? months[0]
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+  const days = m.weeks.flatMap((w) => w.rows)
+  const late = days.filter((d) => d.late).length, worked = days.filter((d) => !d.off).length
+  const leave = days.filter((d) => d.off && !d.holiday).length, holidays = days.filter((d) => d.holiday).length
+  return (
+    <Page title="Earlier weeks" back="/clock/times" backLabel="My times" width="narrow">
+      <Select label="Month" value={m.value} onChange={(v) => setParams({ month: v }, { replace: true })} options={months.map((x) => ({ value: x.value, label: x.label }))} />
+      {loading ? <Skeleton lines={6} /> : (
+        <div className="stack gxl">
+          <Details variant="stacked" className="card pad-md" rows={[
+            [m.part ? `${m.label}, ${m.part}` : m.label, <span className="num">{count(worked, 'day')} worked · {count(late, 'late day')} · 0 absent</span>],
+            ...(leave || holidays ? [['Days off', <span className="num">{[leave && `${count(leave, 'day')} of leave`, holidays && count(holidays, 'public holiday')].filter(Boolean).join(' · ')}</span>] as [string, React.ReactNode]] : []),
+          ]} />
+          {m.weeks.map((w) => (
+            <div key={w.label} className="stack gsm">
+              <h2 className="label c2 num">{w.label}</h2>
+              <WeekRows rows={w.rows} />
+            </div>
+          ))}
         </div>
       )}
     </Page>
@@ -379,14 +398,15 @@ export function MyTimes() {
 /** E7 · 11 a day; E7 · 12 / 13 / 14 after asking for a correction. */
 export function DayTimes() {
   const { day = '' } = useParams()
-  const { person } = useApp()
+  const { s, person } = useApp()
   const m = useManager()
-  const d = ALL_DAYS.find((x) => x.key === day)
+  const d = dayOf(s, day)
   const corr = useCorrection(day)
-  if (!d) return <Page title="My times" back="/clock/times" backLabel="My times"><Alert tone="error">No record for this day.</Alert></Page>
+  if (!d || d.off) return <Page title="My times" back="/clock/times" backLabel="My times"><Alert tone="error">No record for this day.</Alert></Page>
+  const old = !!d.month
   const fixed = corr?.status === 'approved'
   return (
-    <Page title={d.day} back="/clock/times" backLabel="My times" width="narrow">
+    <Page title={d.day} back={old ? `/clock/times/earlier?month=${d.month}` : '/clock/times'} backLabel={old ? 'Earlier weeks' : 'My times'} width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['Shift', <span className="num">08:00 – 17:00 · 15 minutes’ grace</span>],
         ['Clocked in', <span className="num">{fixed ? `08:00 · corrected by ${m.name} on 25/11` : `${d.in}${d.lateBy ? ' · ' + d.lateBy : ''}`}</span>],
@@ -394,7 +414,8 @@ export function DayTimes() {
         ['Worked', <span className="num">{fixed ? '8 h 30 min' : d.worked}</span>],
         ['Recorded', `From the app at ${siteFor(person.location)}`],
       ]} />
-      {!corr && (
+      {old && <Alert tone="info">Corrections can be requested for this week and last week only. For an older day, <TextLink to="/me/ask">contact HR</TextLink>.</Alert>}
+      {!corr && !old && (
         <>
           <Alert tone="info">If this time is incorrect, request a correction from {m.first}. {m.first} sees your note next to the app’s record.</Alert>
           <Btn block v="secondary" to={`/clock/times/${day}/correct`}>Ask {m.first} to correct it</Btn>
@@ -422,7 +443,7 @@ export function CorrectTime() {
   const { s, addRequest, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
-  const d = ALL_DAYS.find((x) => x.key === day) ?? LAST_WEEK[1]
+  const d = [...THIS_WEEK, ...LAST_WEEK].find((x) => x.key === day) ?? LAST_WEEK[1]
   const [what, setWhat] = useState('in')
   const [time, setTime] = useState('')
   const [why, setWhy] = useState('')

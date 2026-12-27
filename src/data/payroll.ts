@@ -23,6 +23,17 @@ export function yearTax(taxable: number): number {
   return tax
 }
 
+/** Before 2026: the Personal Income Tax Act (PITA), with the consolidated relief allowance (₦200,000 or 1% of gross income, whichever is higher, plus 20%). */
+const PITA_BANDS: [number, number][] = [[300000, 0.07], [300000, 0.11], [500000, 0.15], [500000, 0.19], [1600000, 0.21], [Infinity, 0.24]]
+export function pitaTax(gross: number, pension: number, nhf: number) {
+  const relief = Math.max(200000, gross * 0.01) + (gross - pension - nhf) * 0.2
+  const taxable = Math.max(0, gross - pension - nhf - relief)
+  const bands: { amount: number; rate: number; tax: number }[] = []
+  let left = taxable
+  for (const [w, rate] of PITA_BANDS) { const amount = Math.min(left, w); if (amount <= 0) break; bands.push({ amount, rate, tax: amount * rate }); left -= amount }
+  return { relief, taxable, bands, tax: bands.reduce((a, b) => a + b.tax, 0) }
+}
+
 /* ---------------- Salary rules ---------------- */
 export type RuleKind = 'Allowance' | 'Deduction'
 export type RuleBase = 'fixed' | 'basic' | 'bht' | 'gross'

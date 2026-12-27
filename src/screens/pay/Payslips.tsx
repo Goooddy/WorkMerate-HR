@@ -1,22 +1,24 @@
 // Payslips (E2): list, payslips for Nov / Dec (leave allowance) / Jan (rent relief, NHF stopped, loan),
 // tax summary and the rent relief claim, empty state for new staff, offline saved payslips (S8 · 07, S8 · 08).
 import { useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ReceiptIcon, DownloadSimpleIcon, InfoIcon, PercentIcon, CaretRightIcon, CheckCircleIcon, XCircleIcon, HourglassMediumIcon, WifiSlashIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { useIsMobile } from '../../components/useIsMobile'
 import { cx } from '../../components/ui'
-import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Skeleton, TextLink, Upload, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, DateField, Details, Empty, Field, Row, Skeleton, Tabs, TextLink, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { outcomeFor, type Req } from '../../data/requests'
 import { groupDigits, naira, parseNaira, stampOn } from '../../data/dates'
 import { MONTHS, paidSlips, slipState, type SlipRec } from '../../data/payroll'
+import { contractOf } from '../../data/contracts'
+import { earlierSlips, FIRST_MONTH, workedAll } from '../../data/earlierPay'
 import { payeWith } from './Reliefs'
 import { ResultHead } from '../common'
 import { download } from '../../docs'
 
 interface Line { k: ReactNode; v: string; note?: string }
-export interface Slip { persona?: string; bank?: string; id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean; single?: boolean; reversed?: boolean }
+export interface Slip { persona?: string; bank?: string; id: string; name: string; year: number; paid: string; paidFull: string; net: string; earnings: Line[]; gross: string; deductions: Line[]; total: string; foot: string; preview?: boolean; single?: boolean; reversed?: boolean; /** before 2026 */ earlier?: boolean; /** the grade then, when it differs from today's */ grade?: string }
 
 const BASE_EARN: Line[] = [
   { k: 'Basic', v: '₦155,000.00' }, { k: 'Housing', v: '₦46,500.00' }, { k: 'Transport', v: '₦31,000.00' }, { k: 'Other allowances', v: '₦77,500.00' },
@@ -25,10 +27,10 @@ const PENSION: Line = { k: 'Pension (8%)', v: '₦18,600.00', note: '8% of your 
 const NHF: Line = { k: 'National Housing Fund (NHF), 2.5% of basic', v: '₦3,875.00', note: 'A savings fund for buying a home. You chose to join; stop at any time in Me › NHF.' }
 const COOP: Line = { k: 'Cooperative savings', v: '₦20,000.00', note: 'Your monthly saving with McGeorge Staff Cooperative. The savings remain yours.' }
 
-const regular = (id: string, name: string, paid: string): Slip => ({
+const regular = (id: string, name: string, paid: string, foot = ' Your staff loan repayments start with January’s pay.'): Slip => ({
   id, name, year: 2026, paid: `Paid ${paid}`, paidFull: `${paid}/2026`, net: '₦233,270.50', earnings: BASE_EARN, gross: '₦310,000.00',
   deductions: [{ k: 'PAYE (income tax)', v: '₦34,254.50', note: 'Income tax under the Nigeria Tax Act 2025, paid to Kano State, where you live.' }, PENSION, NHF, COOP],
-  total: '₦76,729.50', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%). Your staff loan repayments start with January’s pay.',
+  total: '₦76,729.50', foot: 'McGeorge also paid ₦23,250.00 into your pension (10%).' + foot,
 })
 
 export const SLIPS: Slip[] = [
@@ -63,7 +65,18 @@ export const SLIPS: Slip[] = [
   regular('2026-09', 'September', '25/09'),
   regular('2026-08', 'August', '25/08'),
   regular('2026-07', 'July', '24/07'),
+  regular('2026-06', 'June', '25/06', ''),
+  regular('2026-05', 'May', '25/05', ''),
+  regular('2026-04', 'April', '24/04', ''),
+  regular('2026-03', 'March', '25/03', ''),
+  regular('2026-02', 'February', '25/02', ''),
+  regular('2026-01', 'January', '23/01', ''),
 ]
+/** The paid months of 2026, from the first whole month someone worked. */
+export function paidIn2026(s: State) {
+  const start = contractOf(s.flags, s.persona)?.start
+  return s.persona === 'aisha' ? [] : SLIPS.filter((m) => !m.preview && !m.persona && (!start || workedAll(start, m.id)))
+}
 /** A single payslip payroll paid outside the monthly run, shown like the others. */
 const singleSlip = (x: SlipRec, reversed: boolean, bank: string): Slip => {
   const m = MONTHS[x.month]
@@ -78,6 +91,32 @@ export function singlesFor(s: State): Slip[] {
 }
 /** Payslips saved on the phone for offline use (S8 · 08). */
 const SAVED = ['2026-11', '2026-10', '2026-09']
+
+/** Computer: the chosen payslip beside the list of months (E2 · 04). */
+function SlipPanel({ m }: { m: Slip }) {
+  const lines = (ls: Line[], total: [string, string]) => (
+    <div className="details ps-col">
+      {ls.map((l, i) => <div key={i} className="drow"><span className="k">{l.k}</span><span className="v num">{l.v}</span></div>)}
+      <div className="drow"><span className="k">{total[0]}</span><span className="v num">{total[1]}</span></div>
+    </div>
+  )
+  return (
+    <section className="card pad-lg stack glg" aria-label={`${m.name} ${m.year} payslip`}>
+      <div className="row gmd"><h2 className="h3 grow">{m.name} {m.year}</h2><Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={() => download('payslip', m.id)}>Download PDF</Btn></div>
+      {m.reversed && <Alert tone="warning" title="This payslip was reversed">It no longer counts. Payroll will inform you of the next steps.</Alert>}
+      {m.preview && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it is paid.</Alert>}
+      <div className="ps-cols">
+        <div className="stack gsm"><span className="label c2">Earnings</span>{lines(m.earnings, ['Gross pay', m.gross])}</div>
+        <div className="stack gsm"><span className="label c2">Deductions</span>{lines(m.deductions, ['Total', m.total])}</div>
+      </div>
+      <div className="net-row">
+        <span className="body">Net pay · paid into {m.bank ?? 'GTBank ••••4412'}</span>
+        <span className="kv-md num">{m.net}</span>
+      </div>
+      <div><TextLink to={`/payslips/${m.id}`} caret>View every line explained</TextLink></div>
+    </section>
+  )
+}
 
 export function PayslipsPage() {
   const { s, toast } = useApp()
@@ -96,6 +135,7 @@ export function PayslipsPage() {
     )
   }
   const offline = !s.online
+  const earlier = earlierSlips(s).length > 0
   const row = (m: Slip) => {
     const unavailable = offline && !SAVED.includes(m.id)
     return <Row key={m.id} onClick={() => unavailable ? toast('This payslip is not saved on this phone. Open it when you are back online.') : nav(`/payslips/${m.id}`)} lead={<ReceiptIcon />}
@@ -106,16 +146,9 @@ export function PayslipsPage() {
     const months = [
       ...(offline ? [] : singles),
       ...(s.persona === 'halima' && !offline ? SLIPS.filter((m) => m.preview && !m.persona && !hidden(m)) : []),
-      ...(s.persona === 'aisha' ? [] : SLIPS.filter((m) => !m.preview && !m.persona)),
+      ...paidIn2026(s),
     ]
     const m = months.find((x) => x.id === sel) ?? months.find((x) => x.id === '2026-11') ?? months[0]
-    const dl = () => download('payslip', m.id)
-    const lines = (ls: Line[], total: [string, string]) => (
-      <div className="details ps-col">
-        {ls.map((l, i) => <div key={i} className="drow"><span className="k">{l.k}</span><span className="v num">{l.v}</span></div>)}
-        <div className="drow"><span className="k">{total[0]}</span><span className="v num">{total[1]}</span></div>
-      </div>
-    )
     return (
       <Page title="Payslips" tab sub={<span className="num">Tax in 2026 so far: ₦376,799.50 · December pay on 24/12</span>}
         actions={<Btn v="secondary" icon={<PercentIcon />} to="/tax">Tax summary</Btn>}>
@@ -133,22 +166,9 @@ export function PayslipsPage() {
                   </button>
                 )
               })}
-              <button type="button" className="lrow" onClick={() => toast('Earlier years are not in this prototype.')}><span className="t"><span className="n">Earlier years</span></span><CaretRightIcon className="chev" /></button>
+              {earlier && <button type="button" className="lrow more" onClick={() => nav('/payslips/earlier')}><span className="t"><span className="n">Earlier years</span></span><CaretRightIcon className="chev" /></button>}
             </div>
-            <section className="card pad-lg stack glg" aria-label={`${m.name} ${m.year} payslip`}>
-              <div className="row gmd"><h2 className="h3 grow">{m.name} {m.year}</h2><Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={dl}>Download PDF</Btn></div>
-              {m.reversed && <Alert tone="warning" title="This payslip was reversed">It no longer counts. Payroll will inform you of the next steps.</Alert>}
-              {m.preview && <Alert tone="info">Preview: this is how your {m.name} payslip will look once it is paid.</Alert>}
-              <div className="ps-cols">
-                <div className="stack gsm"><span className="label c2">Earnings</span>{lines(m.earnings, ['Gross pay', m.gross])}</div>
-                <div className="stack gsm"><span className="label c2">Deductions</span>{lines(m.deductions, ['Total', m.total])}</div>
-              </div>
-              <div className="net-row">
-                <span className="body">Net pay · paid into {m.bank ?? 'GTBank ••••4412'}</span>
-                <span className="kv-md num">{m.net}</span>
-              </div>
-              <div><TextLink to={`/payslips/${m.id}`} caret>View every line explained</TextLink></div>
-            </section>
+            <SlipPanel m={m} />
           </div>
         )}
       </Page>
@@ -179,10 +199,64 @@ export function PayslipsPage() {
           )}
           {s.persona !== 'aisha' && <div className="stack gsm">
             <h2 className="h4">2026</h2>
-            <div className="list card flush">{SLIPS.filter((m) => !m.preview && !m.persona).map(row)}</div>
+            <div className="list card flush">{paidIn2026(s).map(row)}</div>
           </div>}
-          <Row className="card" title="Earlier years" onClick={() => toast('Earlier years are not in this prototype.')} />
+          {earlier && <Row className="card" title="Earlier years" to="/payslips/earlier" />}
         </>
+      )}
+    </Page>
+  )
+}
+
+/** Payslips before 2026, one year at a time. No Figma frame: it follows the Payslips page (RESERVATIONS #445). */
+export function EarlierPayslips() {
+  const { s, toast } = useApp()
+  const nav = useNavigate()
+  const loading = useLoading()
+  const mobile = useIsMobile()
+  const [params, setParams] = useSearchParams()
+  const [sel, setSel] = useState('')
+  const all = earlierSlips(s)
+  const years = [...new Set(all.map((m) => m.year))]
+  const year = years.find((y) => String(y) === params.get('year')) ?? years[0]
+  const months = all.filter((m) => m.year === year)
+  const m = months.find((x) => x.id === sel) ?? months[0]
+  const start = contractOf(s.flags, s.persona)?.start ?? ''
+  const device = mobile ? 'phone' : 'computer'
+  const head = { title: 'Earlier payslips', back: '/payslips', backLabel: 'Payslips' }
+  if (!m) return <Page {...head}><div className="card"><Empty icon={<ReceiptIcon />} title="No earlier payslips">Your payslips start from the month you joined.</Empty></div></Page>
+  const open = (x: Slip) => !s.online ? toast(`This payslip is not saved on this ${device}. Open it when you are back online.`) : mobile ? nav(`/payslips/${x.id}`) : setSel(x.id)
+  const older = `${start.slice(6)}-${start.slice(3, 5)}` < FIRST_MONTH
+  const foot = older && year === years[years.length - 1] && (
+    <Alert tone="info" title="Payslips before March 2024">McGeorge started using WorkMerate HR in March 2024. For an older payslip, <TextLink to="/me/ask">contact HR</TextLink>.</Alert>
+  )
+  return (
+    <Page {...head} actions={!mobile && s.online && year === 2025 && <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('tax-2025')}>Download 2025 tax summary</Btn>}>
+      {!s.online && <Alert tone="warning" icon={<WifiSlashIcon />}>You are offline. Payslips from earlier years are not saved on this {device}. Open them when you are back online.</Alert>}
+      <Tabs value={String(year)} onChange={(v) => { setSel(''); setParams({ year: v }, { replace: true }) }} tabs={years.map((y) => ({ value: String(y), label: String(y) }))} />
+      {loading ? <Skeleton lines={6} /> : mobile ? (
+        <>
+          {s.online && year === 2025 && <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={() => download('tax-2025')}>Download 2025 tax summary</Btn>}
+          <div className="list card flush">
+            {months.map((x) => <Row key={x.id} onClick={() => open(x)} lead={<ReceiptIcon />} title={x.name} sub={<span className="num">{s.online ? x.paid : 'Not saved on this phone'}</span>} end={<span className="label num">{x.net}</span>} />)}
+          </div>
+          {foot}
+        </>
+      ) : (
+        <div className="cols-list-detail">
+          <div className="stack gmd">
+            <div className="list card flush ps-months" role="listbox" aria-label={`Payslips for ${year}`}>
+              {months.map((x) => (
+                <button key={x.id} type="button" role="option" aria-selected={s.online && x.id === m.id} className={cx('lrow', s.online && x.id === m.id && 'on')} onClick={() => open(x)}>
+                  <span className="t"><span className="n">{x.name} {x.year}</span><span className="s num">{s.online ? x.paid : 'Not saved on this computer'}</span></span>
+                  <span className="end"><span className="label num">{x.net}</span></span>
+                </button>
+              ))}
+            </div>
+            {foot}
+          </div>
+          {s.online && <SlipPanel m={m} />}
+        </div>
       )}
     </Page>
   )
@@ -195,7 +269,7 @@ export function PayslipPage() {
   const { toast, s } = useApp()
   const loading = useLoading()
   const singles = useSingles()
-  const m = singles.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
+  const m = singles.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? earlierSlips(s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
   const dl = () => download('payslip', m.id)
   const lineRow = (l: Line, i: number) => (
     <div key={i} className="pslip-line">
@@ -204,7 +278,7 @@ export function PayslipPage() {
     </div>
   )
   return (
-    <Page title={`${m.name} ${m.year}`} back="/payslips" backLabel="Payslips" width="narrow">
+    <Page title={`${m.name} ${m.year}`} back={m.earlier ? `/payslips/earlier?year=${m.year}` : '/payslips'} backLabel={m.earlier ? 'Earlier payslips' : 'Payslips'} width="narrow">
       {loading ? <Skeleton lines={8} /> : (
         <>
           {m.reversed && <Alert tone="warning" title="This payslip was reversed">It no longer counts. Payroll will inform you of the next steps.</Alert>}
@@ -226,7 +300,7 @@ export function PayslipPage() {
           </section>
           <p className="small c2">{m.foot}</p>
           <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={dl}>Download PDF</Btn>
-          {s.persona !== 'halima' && !m.persona && !m.single && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
+          {s.persona !== 'halima' && !m.persona && !m.single && !m.earlier && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
         </>
       )}
     </Page>

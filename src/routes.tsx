@@ -1,14 +1,14 @@
 // Employee routes added batch by batch. Unbuilt paths fall through to "Coming in the next batch".
 import type { ReactNode } from 'react'
 import { OnboardingStart, OnboardingStep, OnboardingSent } from './screens/onboarding/Onboarding'
-import { ClockPage, ClockLocation, ClockOut, OvertimeOutcome, MyTimes, DayTimes, CorrectTime } from './screens/clock/Clock'
+import { ClockPage, ClockLocation, ClockOut, OvertimeOutcome, MyTimes, EarlierTimes, DayTimes, CorrectTime } from './screens/clock/Clock'
 import { LeavePage, RequestLeave, LeaveBalance } from './screens/leave/Leave'
 import { CircularPage, CircularAsk, CircularReply } from './screens/memos/Circular'
 import { RequestsPage, RequestDetail } from './screens/requests/Requests'
 import { LettersPage, IssuedLetter, RequestLetter } from './screens/letters/Letters'
 import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders, PartnerApply, PastLoan } from './screens/loans/Loans'
 import { CooperativePage } from './screens/coop/Cooperative'
-import { PayslipsPage, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
+import { PayslipsPage, EarlierPayslips, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
 import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
 import { PersonalDetails, ChangeDetails, PhoneOutcome } from './screens/me/Details'
 import { ClaimRelief, TaxReliefs } from './screens/pay/Reliefs'
@@ -33,6 +33,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/clock/out', element: <ClockOut /> },
   { path: '/clock/overtime/:id', element: <OvertimeOutcome /> },
   { path: '/clock/times', element: <MyTimes /> },
+  { path: '/clock/times/earlier', element: <EarlierTimes /> },
   { path: '/clock/times/:day', element: <DayTimes /> },
   { path: '/clock/times/:day/correct', element: <CorrectTime /> },
   { path: '/leave', element: <LeavePage /> },
@@ -57,6 +58,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/loans/partners/:id', element: <PartnerApply /> },
   { path: '/cooperative', element: <CooperativePage /> },
   { path: '/payslips', element: <PayslipsPage /> },
+  { path: '/payslips/earlier', element: <EarlierPayslips /> },
   { path: '/payslips/:id', element: <PayslipPage /> },
   // Batch 3
   { path: '/tax', element: <TaxSummary /> },

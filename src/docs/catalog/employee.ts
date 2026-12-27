@@ -1,6 +1,7 @@
 // What an employee can download: payslips, statements, letters, certificates and their own file.
 import { currentBank } from '../../data/bank'
 import { contractOf, grossOf, noticeText, type Contract } from '../../data/contracts'
+import { earlierSlips, pastYear } from '../../data/earlierPay'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { PENSION } from '../../screens/me/Me'
 import { IDS } from '../../screens/me/MyFile'
@@ -28,7 +29,7 @@ export function payslipDoc(m: Slip, id: PersonaId): PdfDoc {
     kind: 'pdf', look: 'report', file: `Payslip_${P.first}_${P.last}_${m.name}_${m.year}${m.single ? '_single' : ''}.pdf`, title: `Payslip · ${m.name} ${m.year}`, mark: 'Private and confidential',
     watermark: m.reversed ? 'REVERSED' : m.preview ? 'PREVIEW' : undefined,
     blocks: [
-      facts([['Name', `${P.first} ${P.last}`], ['Staff ID', P.staffId], ['Job', P.title], ['Department', `${P.dept} · ${P.location}`], ['Grade', pen.grade], ['Pay date', m.paidFull], ['Paid into', m.bank ?? 'GTBank ••••4412'], ['Pension', `${pen.pfa} · ${mask(pen.pin)}`], ['Tax paid to', id === 'halima' ? 'Kano State IRS' : taxOffice(id).replace('Internal Revenue Service', 'IRS')], ['Tax ID', taxId(id)]], 2),
+      facts([['Name', `${P.first} ${P.last}`], ['Staff ID', P.staffId], ['Job', P.title], ['Department', `${P.dept} · ${P.location}`], ['Grade', m.grade ?? pen.grade], ['Pay date', m.paidFull], ['Paid into', m.bank ?? 'GTBank ••••4412'], ['Pension', `${pen.pfa} · ${mask(pen.pin)}`], ['Tax paid to', id === 'halima' ? 'Kano State IRS' : taxOffice(id).replace('Internal Revenue Service', 'IRS')], ['Tax ID', taxId(id)]], 2),
       { k: 'two', a: [lines(m.earnings, ['Gross pay', m.gross], 'Earnings')], b: [lines(m.deductions, ['Total deductions', m.total], 'Deductions')] },
       { k: 'figure', label: 'Net pay', value: m.net, sub: `Paid into ${m.bank ?? 'GTBank ••••4412'} on ${m.paidFull}` },
       p(m.foot),
@@ -38,26 +39,19 @@ export function payslipDoc(m: Slip, id: PersonaId): PdfDoc {
   }
 }
 const payslip: Make = (a, id) => {
-  const m = singlesFor(a.s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
+  const m = singlesFor(a.s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? earlierSlips(a.s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
   return payslipDoc(m, (m.persona as PersonaId | undefined) ?? a.s.persona)
 }
 
 /* ---------------- Tax summary for 2025 (the Personal Income Tax Act still applied) ---------------- */
-const OLD_BANDS: [number, number][] = [[300000, 0.07], [300000, 0.11], [500000, 0.15], [500000, 0.19], [1600000, 0.21], [Infinity, 0.24]]
 const tax2025: Make = (a) => {
   const c = contractOf(a.s.flags, a.s.persona)
   const base = { kind: 'pdf', look: 'report', file: `Tax_summary_2025_${name(a).replace(' ', '_')}.pdf`, title: 'Tax summary 2025', sub: 'Year ended 31/12/2025', mark: 'Private and confidential' } as const
   const joined = c?.start.slice(6) ?? ''
   if (!c?.pay || joined > '2025') return { ...base, blocks: [facts(who(a), 2), { k: 'note', title: 'No pay in 2025', t: `You joined McGeorge on ${c?.start ?? 'a later date'}, so there is no pay or tax to show for 2025. Your first summary covers 2026.` }] }
-  // Halima moved from Step 1 (₦295,000) to Step 2 on 01/01/2026, so 2025 is on the lower step.
-  const gross = a.s.persona === 'halima' ? 295000 : grossOf(c.pay)
   const months = joined === '2025' ? 13 - Number(c.start.slice(3, 5)) : 12
-  const pay = gross * months, allowance = months === 12 ? gross * 0.5 * 12 * 0.1 : 0
-  const pension = gross * 0.75 * 0.08 * months, nhf = c.nhf ? gross * 0.5 * 0.025 * months : 0
-  const all = pay + allowance, after = all - pension - nhf, relief = Math.max(200000, all * 0.01) + after * 0.2, taxable = after - relief
-  let left = taxable, tax = 0
-  const bands: string[][] = []
-  for (const [w, r] of OLD_BANDS) { const x = Math.min(left, w); if (x <= 0) break; bands.push([`${bands.length ? 'Next' : 'First'} ${n2(x)}`, `${Math.round(r * 100)}%`, n2(x * r)]); tax += x * r; left -= x }
+  const { pay, allowance, pension, nhf, relief, taxable, tax, bands: used } = pastYear(c, months)
+  const bands = used.map((b, i) => [`${i ? 'Next' : 'First'} ${n2(b.amount)}`, `${Math.round(b.rate * 100)}%`, n2(b.tax)])
   return {
     ...base,
     blocks: [

@@ -9,15 +9,11 @@ import { useApp } from '../../store/app'
 import { naira, parseNaira, groupDigits } from '../../data/dates'
 import { outcomeFor, type Req } from '../../data/requests'
 import { currentBank } from '../../data/bank'
-import type { PersonaId } from '../../data/people'
+import { COOP_MEMBERS } from '../../data/coop'
 import { ResultHead } from '../common'
 import { download } from '../../docs'
 
 const MIN_KEEP = 50000
-const COOP: Partial<Record<PersonaId, { balance: number; monthly: number; since: string; dividend: number }>> = {
-  halima: { balance: 260000, monthly: 20000, since: '03/2024', dividend: 12400 },
-  zainab: { balance: 180000, monthly: 15000, since: '07/2024', dividend: 8600 },
-}
 const n0 = (n: number) => naira(n, 0)
 
 export const useCoop = () => coopFor(useApp().s)
@@ -26,7 +22,7 @@ export function coopFor(s: ReturnType<typeof useApp>['s'], left = false) {
   const mine = (k: string) => s.requests.find((r) => r.persona === s.persona && r.type === 'cooperative' && r.data?.kind === k && r.status === 'approved')
   const joined = mine('join')
   if (!left && mine('leave')) return undefined
-  const c = COOP[s.persona] ?? (joined ? { balance: 0, monthly: Number(joined.data?.amount), since: '12/2026', dividend: 0 } : undefined)
+  const c = COOP_MEMBERS[s.persona] ?? (joined ? { balance: 0, monthly: Number(joined.data?.amount), since: '12/2026', dividend: 0 } : undefined)
   const out = s.requests.filter((r) => r.persona === s.persona && r.type === 'withdrawal' && r.status === 'approved').reduce((n, r) => n + Number(r.data?.amount ?? 0), 0)
   const loan = mine('loan')
   return c ? { ...c, balance: c.balance - out, loan: loan ? { amount: Number(loan.data?.amount), monthly: Number(loan.data?.monthly), months: Number(loan.data?.months) } : undefined } : undefined
