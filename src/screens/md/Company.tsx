@@ -420,7 +420,7 @@ export function MdPlan() {
       <section className="card"><Details variant="stacked" rows={[
         ['Plan', 'Compliance'], ['Price', <span className="num">₦4,500 per active employee a month</span>], ['Active employees in December', <span className="num">207</span>],
         ['This month', <span className="num">₦931,500.00</span>], ['Next invoice', <span className="num">01/01/2027 · by bank transfer</span>],
-        ['Includes', 'Everything in Growth, plus compliance vault, tender packs, delegation and the compliance status page'],
+        ['Includes', 'Everything in Growth, plus compliance vault, tender packs and delegation'],
       ]} /></section>
       <section className="stack gsm">
         <h2 className="label c2">Not included</h2>
