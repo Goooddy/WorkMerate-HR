@@ -235,19 +235,12 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     : interest ? <Alert tone="info">McGeorge charges 5% a year, reducing. That is below bank rates, so the difference counts as a benefit and adds a little to your PAYE (income tax). Goes to {m.name}, then HR, then the MD.</Alert>
     : <Alert tone="info">Goes to {m.name}, then HR, then the MD. Payroll pays it into your {L.bank.split(' ')[0]} account once it is approved.</Alert>)
   if (!mobile) {
-    // E4 · 08 (desktop): one form for both kinds, four fields in a row, the repayment and checks beside it.
+    // E4 · 08 (desktop): four fields in a row, the repayment and checks beside it. The type was chosen on Loans, so it is not asked again.
     return (
       <Page title={advance ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" bare
         dTitle={advance ? 'Apply for a salary advance' : 'Apply for a staff loan'} dSub={advance ? 'No interest. Up to one month’s pay, repaid over 3 months or more.' : interest ? '5% a year, reducing. Repaid from your salary.' : 'No interest. Repaid from your salary.'}>
         <div className="cols-main-side">
           <div className="card pad-xl stack glg">
-            <div className="stack gsm" role="group" aria-label="Request type">
-              <span className="label">Request type</span>
-              <RadioCards name="kind" value={advance ? 'advance' : 'staff'} onChange={(v) => nav(v === 'advance' ? '/loans/advance' : '/loans/staff', { replace: true })} options={[
-                { value: 'staff', label: 'Staff loan', sub: 'Up to 12 months' },
-                { value: 'advance', label: 'Salary advance', sub: `Up to ${n0(L.pay)}, repaid over 3 months or more` },
-              ]} />
-            </div>
             <div className={cx('form-grid', advance ? 'pair' : 'four')}>{fields}</div>
             {instead}
             {route}

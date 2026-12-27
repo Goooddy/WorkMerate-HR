@@ -632,7 +632,7 @@ export function Page({ title: title0, noH1, section, back, backLabel: back0, tab
   }
   const toSettings = (back === '/me' || back === '/hod/me' || back === '/hr/me' || back === '/rec/me' || back === '/payroll/me' || back === '/md/me' || (!!back && portalOf(space)?.base + '/me' === back)) && inSettings(here) && here !== '/me/settings'
   const dBack = top || TOP_PATHS.has(here) || (tab && (space === 'group' || space === 'company')) ? undefined : toSettings ? '/me/settings' : back
-  // Loans & Cooperative (E4/E5 desktop): every page carries the two tabs and sits in the white card.
+  // Loans & Cooperative (E4/E5 desktop): every page sits in the white card. Only the two main pages carry the tabs; forms and details have the back link.
   const money = full && (here.startsWith('/loans') || here.startsWith('/cooperative'))
   const h1 = dTitle ?? (noHeading ? (money ? 'Loans & Cooperative' : title) : heading ?? title)
   const showH = !noH1 && (!noHeading || !!dBack || money)
@@ -663,7 +663,7 @@ export function Page({ title: title0, noH1, section, back, backLabel: back0, tab
               </div>
             </div>
           )}
-          {money && <MoneyTabs here={here} />}
+          {money && (here === '/loans' || here === '/cooperative') && <MoneyTabs here={here} />}
           {boxed ? (
             <div className="card pad-xl page-card">{subIn && <p className="body c2">{subD}</p>}{children}{bar && <div className="d-bar">{bar}</div>}</div>
           ) : (<>{children}{bar && <div className="d-bar">{bar}</div>}</>)}
