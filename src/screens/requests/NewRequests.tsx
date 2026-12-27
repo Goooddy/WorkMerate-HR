@@ -118,12 +118,21 @@ const EXP_TYPES = [
   { value: 'Airtime and data', label: 'Airtime and data', sub: 'Up to ₦10,000 a month', limit: 10000, per: 'a month' },
   { value: 'Something else', label: 'Something else', sub: 'HR checks it', limit: 0, per: '' },
 ]
-const EXP_FOR = [
-  { value: 'Client visit · FCT Water Board pitch', label: 'Client visit · FCT Water Board pitch', sub: 'Abuja · 02/12 – 03/12' },
-  { value: 'Client visit · Lagos State Waterways', label: 'Client visit · Lagos State Waterways', sub: 'Lagos · 26/11' },
-  { value: 'Training · Lagos HQ', label: 'Training · Lagos HQ', sub: '25/11 – 26/11' },
-  { value: 'Something else', label: 'Something else', sub: 'Briefly state the purpose' },
-]
+// Two fields, never one: what kind of purpose, then which visit or training (Goodness, 27/12: one input, one piece of data).
+const EXP_FOR = ['Client visit', 'Training', 'Something else'].map((x) => ({ value: x, label: x }))
+const EXP_EVENTS: Record<string, { value: string; label: string; sub: string }[]> = {
+  'Client visit': [
+    { value: 'FCT Water Board pitch', label: 'FCT Water Board pitch', sub: 'Abuja · 02/12 – 03/12' },
+    { value: 'Lagos State Waterways', label: 'Lagos State Waterways', sub: 'Lagos · 26/11' },
+  ],
+  Training: [{ value: 'Lagos HQ', label: 'Lagos HQ', sub: '25/11 – 26/11' }],
+}
+/** The stored purpose is one line, such as "Client visit · FCT Water Board pitch". This splits it for editing. */
+function splitPurpose(text: string, kind?: string) {
+  const k = kind ?? (!text ? '' : Object.keys(EXP_EVENTS).find((x) => text === x || EXP_EVENTS[x].some((e) => text === `${x} · ${e.value}`)) ?? 'Something else')
+  if (!EXP_EVENTS[k]) return { kind: k, event: '', other: text }
+  return { kind: k, event: text.startsWith(k + ' · ') ? text.slice(k.length + 3) : '', other: '' }
+}
 
 function SampleReceipt({ guest }: { guest: string }) {
   return (
@@ -211,8 +220,13 @@ export function ClaimExpense() {
   const [type, setType] = useState(String(d.type ?? 'Hotel'))
   const [amount, setAmount] = useState(d.amount ? groupDigits(String(d.amount)) : '120,000')
   const [date, setDate] = useState(String(d.date ?? '02/12/2026'))
-  const [purpose, setPurpose] = useState(String(d.purpose ?? ''))
-  const [other, setOther] = useState('')
+  const was = splitPurpose(String(d.purpose ?? ''), d.purposeKind as string | undefined)
+  const [kind, setKind] = useState(was.kind)
+  const [event, setEvent] = useState(was.event)
+  const [other, setOther] = useState(was.other)
+  const events = EXP_EVENTS[kind]
+  // One line for the approvers, the status page and the draft.
+  const purpose = events ? [kind, event].filter(Boolean).join(' · ') : other.trim()
   const [tried, setTried] = useState(false)
   const amt = parseNaira(amount)
   const t = EXP_TYPES.find((x) => x.value === type) ?? EXP_TYPES[0]
@@ -236,9 +250,9 @@ export function ClaimExpense() {
   }
   const send = () => {
     setTried(true)
-    if (!amt || !date || !purpose || (purpose === 'Something else' && !other.trim()) || over) return
-    const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
-    const sub = `${naira(amt)} · ${purpose === 'Something else' ? other : purpose}`
+    if (!amt || !date || !kind || (events ? !event : !other.trim()) || over) return
+    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: 'SS-0041287', sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
+    const sub = `${naira(amt)} · ${purpose}`
     if (editing) {
       updateRequest(editing.id, { status: 'waiting', sub, title: `${type} · ${naira(amt)}`, to: `/requests/${editing.id}`, data: { ...data, decideAt: Date.now() + 20000 }, waitingOn: m.name })
       nav(`/requests/${editing.id}`, { replace: true })
@@ -253,7 +267,7 @@ export function ClaimExpense() {
   }
   const saveDraft = () => {
     const t = new Date(); const at = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
-    const data = { type, amount: amt, date, purpose: purpose === 'Something else' ? other : purpose, receipt: 'SS-0041287', savedAt: at, big }
+    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: 'SS-0041287', savedAt: at, big }
     const title = `${type}${data.purpose ? ' · ' + data.purpose.split(' · ')[0] : ''}`
     if (editing) updateRequest(editing.id, { status: 'draft', title, sub: `Not sent · saved ${at}`, data })
     else addRequest({ id: 'EX-' + Date.now().toString().slice(-4), persona: s.persona, type: 'expense', title, sub: `Not sent · saved ${at}`, status: 'draft', to: undefined, rejectReason: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.', data })
@@ -268,8 +282,9 @@ export function ClaimExpense() {
         <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it is incorrect"
           error={tried && !amt ? 'Enter the amount.' : undefined} />
         <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Select the date.' : undefined} />
-        <Select label="Purpose of the expense" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="Purpose of the expense" error={tried && !purpose ? 'Select the purpose of the expense.' : undefined} />
-        {purpose === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} />}
+        <Select label="Purpose of the expense" required value={kind} onChange={(v) => { if (v !== kind) { setKind(v); setEvent(''); setTried(false) } }} options={EXP_FOR} title="Purpose of the expense" error={tried && !kind ? 'Select the purpose of the expense.' : undefined} />
+        {events && <Select key={kind} className="full" label={kind} required value={event} onChange={setEvent} options={events} title={kind} error={tried && !event ? `Select the ${kind.toLowerCase()}.` : undefined} />}
+        {kind === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'State the purpose of the expense.' : undefined} />}
       </div>
       <div className="list flush checks">
         {t.limit > 0 && (
