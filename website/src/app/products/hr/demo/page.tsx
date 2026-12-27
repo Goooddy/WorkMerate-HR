@@ -13,8 +13,7 @@ export default async function Demo({ searchParams }: { searchParams: Promise<Rec
   return (
     <Section tone="cream" lines linesOffset={0} className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,500fr)_minmax(0,684fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:py-18 xl:gap-x-16">
       <div>
-        <p className="t-h5 text-green">WorkMerate HR</p>
-        <h1 className="t-display mt-3 lg:mt-4">{v.title}</h1>
+        <h1 className="t-display">{v.title}</h1>
         <p className="t-xl mt-3 lg:mt-4">{v.body}</p>
       </div>
       <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1"><LeadForm key={kind} kind={kind} fail={query.simulate === 'failure'} /></div>

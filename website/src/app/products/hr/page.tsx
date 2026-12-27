@@ -27,8 +27,7 @@ export default function Overview() {
         </div>
         <div className="wrap pad-y relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] xl:gap-14">
           <div>
-            <p className="t-h5 text-green">{'WorkMerate HR'}</p>
-            <h1 className="t-display mt-3 lg:mt-4">HR and payroll that keep you compliant, down to the last naira</h1>
+            <h1 className="t-display">HR and payroll that keep you compliant, down to the last naira</h1>
             <p className="t-xl mt-3 lg:mt-4">Calculate, remit and reconcile every statutory deduction, post every naira to your books, and run every HR action as a formal memo or a letter anyone can verify. Built for Nigerian organisations of 30 to 1,000 staff.</p>
             <div className="mt-6 flex flex-wrap gap-3 lg:mt-10">
               <Button href={`${HR}/demo`}>Book a demo</Button>
