@@ -75,7 +75,7 @@ export function QuerySent() {
   const at = pflag<string>('queryReplied')
   if (!at) return <Navigate to="/memos/query" replace />
   return (
-    <Page title="Done" back="/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Reply to query" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Reply sent">Funke Adeyemi (HR) has your reply. It is filed with the query and you cannot change it now.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Query', 'Absent without permission, 24/11 and 25/11'], ['Sent', <span className="num">{at} · before the 17:00 deadline</span>]]} />
       <Btn block to="/memos">Back to memos</Btn>
@@ -344,7 +344,7 @@ export function StaffSurvey() {
 }
 export function SurveyDone() {
   return (
-    <Page title="Done" back="/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Thank you">Your answers are anonymous. HR shares what changes in January.</ResultHead>
       <Btn block to="/memos">Back to memos</Btn>
     </Page>

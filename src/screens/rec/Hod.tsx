@@ -193,7 +193,7 @@ export function KhadijaScorecardSent() {
   const word = RECS.find((x) => x.value === s.rec)?.label ?? ''
   const inNow = (r.get<number>('scoresIn') ?? 0) >= 15
   return (
-    <Page title="Done" back="/hod" backLabel="Home" width="narrow" noHeading>
+    <Page title="Interview scorecard" back="/hod" backLabel="Home" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Scorecard sent">You can now see the other panel members’ scores for Khadija Umar.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Your overall', <span className="num">{avg} · {word}</span>], ['Panel so far', <span className="num">{inNow ? '3 of 3 sent' : '1 of 3 sent'}</span>]]} />
       <div className="stack gsm"><Btn block onClick={() => setAll(true)}>View all scores</Btn><Btn block v="secondary" to="/hod/hiring">Back to pipeline</Btn></div>

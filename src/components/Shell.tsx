@@ -562,7 +562,7 @@ interface PageProps {
   backLabel?: string
   /** phone: show bottom nav (only on the five tab screens) */
   tab?: boolean
-  /** hide the H1 in the content area on computer */
+  /** hide the H1 in the content area on computer. A result card ("Request sent") always hides it: see .own-heading in shell.css */
   noHeading?: boolean
   heading?: ReactNode
   sub?: ReactNode
@@ -652,13 +652,13 @@ export function Page({ title: title0, noH1, section, back, backLabel: back0, tab
           <AccountMenu />
         </header>
         <OfflineBanner />
-        <main className={cx('d-content', money ? 'full' : width)}>
+        <main className={cx('d-content', money ? 'full' : width, noHeading && !money && 'own-heading')}>
           {(showH || actions || (noH1 && dBack)) && (
             <div className="stack gsm">
               {dBack && dBack !== '-1' && <Link to={dBack} className="link backlink"><ArrowLeftIcon />{toSettings ? 'Settings' : dBack === '/me' && backLabel === 'Me' ? 'My Profile' : backLabel ?? 'Back'}</Link>}
               {dBack === '-1' && <button onClick={() => nav(-1)} className="link backlink"><ArrowLeftIcon />{backLabel ?? 'Back'}</button>}
-              <div className="row gmd wrap-row">
-                {showH && <div className="stack g2xs grow"><h1 className="h1">{h1}</h1>{subD && !subIn && <p className="body c2">{subD}</p>}</div>}
+              <div className={cx('row gmd wrap-row', !actions && 'only-h')}>
+                {showH && <div className="stack g2xs grow page-h"><h1 className="h1">{h1}</h1>{subD && !subIn && <p className="body c2">{subD}</p>}</div>}
                 {actions}
               </div>
             </div>

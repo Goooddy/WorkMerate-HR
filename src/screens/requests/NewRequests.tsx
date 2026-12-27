@@ -8,59 +8,74 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import type { WbLine } from '../../data/live'
 import { skillsFor, devNeeded } from '../../data/skills'
+import { coursesFor, laterThan, planOf, timesOf, type PlanCourse } from '../../data/training'
 import { outcomeFor, type Req } from '../../data/requests'
-import { groupDigits, naira, parseNaira } from '../../data/dates'
+import { groupDigits, naira, parseDate, parseNaira } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
 
 /* ---------------- Training ---------------- */
-const COURSES = [
-  { value: 'crm', label: 'CRM admin', sub: 'Online on McTechy · February 2027', where: 'online on McTechy', short: 'McTechy', plan: true, skill: 'CRM admin' },
-  { value: 'firstaid', label: 'First aid at work', sub: 'Red Cross, Kano · January 2027', where: 'Red Cross, Kano', short: 'Red Cross', plan: true, skill: '' },
-  { value: 'sales', label: 'Sales negotiation', sub: 'In-house · every quarter', where: 'in-house', short: 'In-house', plan: true, skill: 'Sales negotiation' },
-  { value: 'fire', label: 'Fire safety and evacuation', sub: 'Lagos HQ · March 2027', where: 'Lagos HQ', short: 'Lagos HQ', plan: true, skill: '' },
-  { value: 'other', label: 'A course not in the plan', sub: 'Your manager and HR decide', where: '', short: '', plan: false, skill: '' },
-]
-const MONTHS = ['January 2027', 'February 2027', 'March 2027', 'April 2027']
-const course = (v: unknown) => COURSES.find((c) => c.value === v) ?? COURSES[0]
+const OTHER = { value: 'other', label: 'A course not in the plan', sub: 'Your manager and HR decide' }
+const TODAY = new Date(2026, 11, 7)
+const noYear = (w: string) => w.replace(' 2027', '')
 
 export function AskTraining() {
   const { s, addRequest, pflag } = useApp()
   const m = useManager()
   const nav = useNavigate()
-  const st = (useLocation().state ?? {}) as { course?: string; when?: string; from?: string }
+  const st = (useLocation().state ?? {}) as { course?: string; when?: string; other?: string; from?: string }
   // One course per request. Courses that build a skill she needs to develop come first, marked "For: skill",
   // and the first of them is chosen when she comes from My skills (RESERVATIONS #85).
   const need = devNeeded(skillsFor(s.persona, !!pflag<boolean>('courseDone')))
-  const forNeed = (x: (typeof COURSES)[number]) => !!x.skill && need.includes(x.skill)
-  const options = [...COURSES.filter(forNeed), ...COURSES.filter((x) => !forNeed(x))]
-    .map((x) => ({ ...x, sub: forNeed(x) ? `For: ${x.skill} · ${x.sub}` : x.sub }))
-  const [c, setC] = useState(st.course ?? (st.from === 'skills' ? (options.find(forNeed)?.value ?? 'crm') : 'crm'))
-  const [when, setWhen] = useState(st.when ?? 'February 2027')
-  const [other, setOther] = useState('')
+  // The list is HR's training plan, live: a course HR adds shows here for the people it is meant for.
+  const mine = coursesFor(s.flags, s.persona, need)
+  const again = st.course && !mine.some((x) => x.id === st.course) ? planOf(s.flags).filter((x) => x.id === st.course) : []
+  const forNeed = (x?: PlanCourse) => !!x?.skill && need.includes(x.skill)
+  const list = [...mine.filter(forNeed), ...mine.filter((x) => !forNeed(x)), ...again]
+  const options = [...list.map((x) => ({ value: x.id, label: x.course, sub: forNeed(x) ? `For: ${x.skill} · ${x.line}` : x.line })), OTHER]
+  const [picked, setC] = useState(st.course ?? list[0]?.id ?? 'other')
+  // HR can take a course back while this page is open.
+  const c = options.some((x) => x.value === picked) ? picked : options[0].value
+  const cc = list.find((x) => x.id === c)
+  const [month, setWhen] = useState(st.when)
+  // A planned course runs when HR planned it, or at the later time her manager asked for. Any other course has its own dates.
+  const times = cc ? [...new Set([...timesOf(cc), ...(st.when && cc.id === st.course ? [st.when] : [])])] : []
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const a = parseDate(from), b = parseDate(to)
+  const toErr = !to ? 'Enter the end date.' : a && b && b < a ? 'The end date must be on or after the start date.' : undefined
+  const when = cc ? (month && times.includes(month) ? month : times[0]) : from === to ? from : `${from} – ${to}`
+  const [other, setOther] = useState(st.other ?? '')
   const [why, setWhy] = useState('')
   const [tried, setTried] = useState(false)
-  const cc = course(c)
   const send = () => {
     setTried(true)
-    if (!why.trim() || (c === 'other' && !other.trim())) return
+    if (!why.trim() || (!cc && (!other.trim() || !from || toErr))) return
     const id = 'TR-' + Date.now().toString().slice(-4)
-    const name = c === 'other' ? other : cc.label
+    const name = cc ? cc.course : other.trim()
+    const later = laterThan(when)
     addRequest({
       id, persona: s.persona, type: 'training', title: `Training: ${name}`, sub: `Sent to ${m.name} · ${when}`, status: 'waiting', waitingOn: 'Manager', to: `/requests/${id}`,
-      rejectReason: `${name} training will be scheduled for March, after the year-end close.`,
-      data: { course: c, other, when, why, autoDecide: outcomeFor(s.persona) },
+      rejectReason: cc ? `${name} training will be scheduled for ${noYear(later)}${later === 'March 2027' ? ', after the year-end close' : ''}.` : 'Please request a later date for this course.',
+      data: { course: c, other, from: cc ? undefined : from, to: cc ? undefined : to, provider: cc?.provider, short: cc?.short, when, why, autoDecide: outcomeFor(s.persona) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
   return (
     <Page title="Request training" back={st.from === 'skills' ? '/training/skills' : '/requests'} backLabel={st.from === 'skills' ? 'My skills' : 'Requests'} width="form" bar={<Btn block onClick={send}>Send to {m.name}</Btn>}>
       <div className="form-grid">
-        <Select className="full" label="Course" required value={c} onChange={setC} options={options} title="Course"
-          help={forNeed(cc) ? `For: ${cc.skill} · in the 2027 training plan` : cc.plan ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
-        {c === 'other' && <Field className="full" label="Course" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Enter the course name.' : undefined} />}
-        <Select className="full" label="When" value={when} onChange={setWhen} title="When"
-          options={MONTHS.map((x) => ({ value: x, label: x, sub: x === 'February 2027' && c === 'crm' ? '4 weeks, 2 hours a week' : undefined }))}
-          help={c === 'crm' && when === 'February 2027' ? '4 weeks, 2 hours a week' : undefined} />
+        <Select className="full" label="Course" required value={c} onChange={(v) => { setC(v); setWhen(undefined) }} options={options} title="Course"
+          help={forNeed(cc) ? `For: ${cc!.skill} · in the 2027 training plan` : cc ? 'In the 2027 training plan' : `${m.first} and HR decide`} />
+        {c === 'other' && <Field className="full" label="Course name" required value={other} onChange={setOther} error={tried && !other.trim() ? 'Enter the course name.' : undefined} />}
+        {cc ? (
+          <Select className="full" label="When" value={when} onChange={setWhen} title="When"
+            options={times.map((x) => ({ value: x, label: x, sub: x === 'February 2027' && c === 'crm' ? '4 weeks, 2 hours a week' : undefined }))}
+            help={c === 'crm' && when === 'February 2027' ? '4 weeks, 2 hours a week' : undefined} />
+        ) : (
+          <>
+            <DateField label="Start date" required value={from} onChange={setFrom} min={TODAY} title="Start date" error={tried && !from ? 'Enter the start date.' : undefined} />
+            <DateField label="End date" required value={to} onChange={setTo} min={a ?? TODAY} title="End date" error={(tried || to) && toErr ? toErr : undefined} />
+          </>
+        )}
         <Field className="full" label="How the course supports your work" required multiline maxLength={500} count value={why} onChange={setWhy}
           placeholder="So I can train the Lagos customer desk on the CRM after their move." error={tried && !why.trim() ? 'State how the course supports your work.' : undefined} />
       </div>
@@ -71,17 +86,22 @@ export function AskTraining() {
 
 /** E12 · 07 sent, E12 · 12 booked, E12 · 11 not approved yet. */
 export function TrainingStatus({ r }: { r: Req }) {
-  const { toast } = useApp()
+  const { s, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
   const d = r.data ?? {}
-  const cc = course(d.course)
-  const name = d.course === 'other' ? String(d.other) : cc.label
+  // The provider is kept with the request; older requests look it up in the plan.
+  const cc = planOf(s.flags).find((x) => x.id === d.course)
+  const provider = String(d.provider ?? cc?.provider ?? '').replace(/^Online/, 'online').replace(/^In-house/, 'in-house'), short = String(d.short ?? cc?.short ?? '')
+  const name = r.title.replace('Training: ', '')
+  const when = String(d.when ?? 'February 2027'), later = laterThan(when)
+  const dated = !!d.from
+  const crm = d.course === 'crm' && when === 'February 2027'
   if (r.status === 'approved') {
     return (
-      <Page title="Done" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <Page title="Training request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your place is booked">{m.name} approved it and HR booked you on the course.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Course', `${name}${cc.where ? ' · ' + cc.where : ''}`], ['Starts', <span className="num">01/02/2027 · 2 hours a week for 4 weeks</span>], ['Joining link', 'Sent to your work email']]} />
+        <Details variant="stacked-boxed" rows={[['Course', `${name}${provider ? ' · ' + provider : ''}`], [dated ? 'Dates' : 'Starts', <span className="num">{crm ? `${d.start ?? '01/02/2027'} · 2 hours a week for 4 weeks` : when}</span>], [/^online/.test(provider) ? 'Joining link' : 'Joining details', 'Sent to your work email']]} />
         <div className="stack gsm">
           <Btn block onClick={() => toast('Added to your calendar.')}>Add to my calendar</Btn>
           <Btn block v="secondary" to="/">Back to Home</Btn>
@@ -91,20 +111,20 @@ export function TrainingStatus({ r }: { r: Req }) {
   }
   if (r.status === 'rejected') {
     return (
-      <Page title="Request" back="/requests" backLabel="Requests" width="narrow" noHeading>
+      <Page title="Training request" back="/requests" backLabel="Requests" width="narrow" noHeading>
         <ResultHead tone="error" icon={<XCircleIcon />} title="Training not approved yet">{m.name} has asked you to take the course at a later date.</ResultHead>
-        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Course', `${name}${cc.short ? ' · ' + cc.short : ''}`]]} />
+        <Details variant="stacked-boxed" rows={[[`${m.first}’s reason`, r.rejectReason], ['Course', `${name}${short ? ' · ' + short : ''}`]]} />
         <div className="stack gsm">
-          <Btn block onClick={() => nav('/requests/new/training', { state: { course: d.course, when: 'March 2027' } })}>Request March instead</Btn>
+          <Btn block onClick={() => nav('/requests/new/training', { state: d.course === 'other' ? { course: 'other', other: name } : { course: d.course, when: later } })}>Request {d.course === 'other' ? 'other dates' : `${noYear(later)} instead`}</Btn>
           <Btn block v="secondary" to="/">Back to Home</Btn>
         </div>
       </Page>
     )
   }
   return (
-    <Page title="Done" back="/requests" backLabel="Requests" width="narrow" noHeading>
+    <Page title="Training request" back="/requests" backLabel="Requests" width="narrow" noHeading>
       <ResultHead tone="success" icon={<GraduationCapIcon />} title="Request sent" overline={<Badge tone="warning">Waiting for {m.name}</Badge>}>{m.name} approves it, then HR books your place.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Course', `${name}${cc.short ? ' · ' + cc.short : ''}`], ['When', String(d.when ?? 'February 2027')]]} />
+      <Details variant="stacked-boxed" rows={[['Course', `${name}${short ? ' · ' + short : ''}`], [dated ? 'Dates' : 'When', <span className="num">{when}</span>]]} />
       <Btn block v="secondary" to="/">Back to Home</Btn>
     </Page>
   )

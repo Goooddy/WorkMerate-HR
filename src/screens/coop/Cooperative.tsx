@@ -208,7 +208,7 @@ export function WithdrawalStatus({ r }: { r: Req }) {
   const bal = Number(d.balance)
   const rows: [React.ReactNode, React.ReactNode][] = [['Withdrawing', <span className="num">{naira(a)}</span>], ['Left in savings', <span className="num">{naira(bal - a)}</span>], ['Minimum to keep', <span className="num">{naira(MIN_KEEP)}</span>]]
   return (
-    <Page title="Done" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
+    <Page title="Savings withdrawal" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
       {r.status === 'waiting' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Request sent">The cooperative secretary reviews it. Chiamaka Okeke (treasurer) pays it within 14 days of approval.</ResultHead>}
       {r.status === 'approved' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Withdrawal approved">Yetunde Bakare approved it. Chiamaka Okeke (treasurer) pays {naira(a)} into your bank account within 14 days.</ResultHead>}
       {r.status === 'rejected' && <ResultHead tone="error" icon={<XCircleIcon />} title="Withdrawal not approved">Yetunde Bakare did not approve it: {r.rejectReason} Your savings are unchanged.</ResultHead>}

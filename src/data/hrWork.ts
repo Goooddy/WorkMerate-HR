@@ -109,13 +109,6 @@ export const SKILLS: [string, string, string[]][] = [
   ['Emeka Obi', 'Store assistant', ['1', '1', '1', '0 · needs 1', '1 · needs 2']],
   ['Grace Adamu', 'Supervisor', ['3', '3', '3', '2', '0']],
 ]
-export const TRAINING_PLAN = [
-  ['CRM admin', 'Online on McTechy', 'Halima Bello and 5 more', 'Feb 2027', 180000, 'Saved automatically'],
-  ['First aid at work', 'Red Cross, Kano', '3 staff, Kano', 'Jan 2027', 135000, 'Upload attendance list after'],
-  ['Forklift safety', 'Accredited trainer', 'Emeka Obi', 'Mar 2027', 95000, 'Upload certificate after'],
-  ['Sales negotiation', 'In-house · Ngozi Eze', 'All sales officers', 'Quarterly', 0, 'Attendance from the app'],
-  ['Leadership for new heads', 'Lagos Business School', '2 heads of department', 'May 2027', 855000, 'Upload certificate after'],
-] as [string, string, string, string, number, string][]
 export const NEW_COURSE = { course: 'Fire safety and evacuation', provider: 'Lagos State Fire Service', who: 'All Lagos HQ staff · 148', when: 'March 2027', cost: '210000', evidence: 'Attendance list after' }
 export const SURVEY = [
   ['Operations · Kano', '29 of 38', '2.9', '3.1', '3.8'], ['Operations · Lagos', '40 of 55', '3.4', '3.9', '4.0'], ['Sales', '52 of 90', '3.2', '3.6', '3.7'],
