@@ -6,24 +6,25 @@ export const ANNUAL_DISCOUNT = 5
 export type Plan = { name: string; bestFor: string; price?: number; button: { label: string; href: string }; recommended?: boolean; plus?: string; included: string[]; soon?: string[] }
 
 const demo = { label: 'Book a demo', href: `${HR}/demo` }
-/** Move a line between plans by moving it between these lists. The layout follows. */
+/** Feature names are short and in Title Case, with small words such as "and" in lower case.
+ *  Move a line between plans by moving it between these lists. The layout follows. */
 export const plans: Plan[] = [
   {
     name: 'Essentials', bestFor: '0–50 staff', price: 1500, button: demo,
-    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory Schedule', 'Compliance Status', 'Payroll Accounting', 'Multi-Level Approval'],
+    included: ['Core HR and Self-Service', 'E-Memo and QR-Verified Letters', 'Attendance and Leave Management', 'Payroll with PAYE, Pension, NHF, NSITF and ITF', 'Statutory Schedule', 'Compliance Status', 'Payroll Accounting', 'Multi-Level Approval'],
   },
   {
     name: 'Growth', bestFor: '51–200 staff', price: 2500, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
-    included: ['Salary advances and loans', 'The staff cooperative', 'Phone clock-in inside a set location and biometric attendance', 'Full recruitment', 'Employee relations and exit', 'Schedules for every state', 'Journals by cost centre', 'Unlimited approval levels', 'The audit pack and auditor access'],
+    included: ['Salary Advances and Loans', 'Staff Cooperative', 'Phone Clock-In by Location and Biometric Attendance', 'Full Recruitment', 'Employee Relations and Exit', 'Schedules for Every State', 'Journals by Cost Centre', 'Unlimited Approval Levels', 'Audit Pack and Auditor Access'],
   },
   {
     name: 'Compliance', bestFor: '201+ staff', price: 4500, button: demo, plus: 'Everything in Growth, plus',
-    included: ['Delegation and escalation when approvals wait too long'],
-    soon: ['Compliance vault', 'Tender pack', 'Shareable compliance link', 'Contribution passport', 'Compliance risk score'],
+    included: ['Approval Delegation and Escalation'],
+    soon: ['Compliance Vault', 'Tender Pack', 'Shareable Compliance Link', 'Contribution Passport', 'Compliance Risk Score'],
   },
   {
     name: 'Enterprise and State', bestFor: 'Groups, state governments and parastatals', button: { label: 'Talk to sales', href: parent('/contact-us') }, plus: 'Everything in Compliance, plus',
-    included: ['Custom workflows'], soon: ['Multiple companies', 'The state edition', 'On-premise hosting'],
+    included: ['Custom Workflows'], soon: ['Multiple Companies', 'State Edition', 'On-Premise Hosting'],
   },
 ]
 /** The lowest plan price, for "Plans start at" sentences. */

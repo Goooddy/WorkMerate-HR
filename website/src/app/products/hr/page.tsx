@@ -29,7 +29,7 @@ export default function Overview() {
         <div className="wrap pad-y relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] xl:gap-14">
           <div>
             <h1 className="t-display">HR and payroll that keep you compliant, down to the last naira</h1>
-            <p className="t-xl mt-3 lg:mt-4">Calculate, remit and reconcile every statutory deduction, post every naira to your books, and run every HR action as a formal memo or a letter anyone can verify. Built for Nigerian organisations of 30 to 1,000 staff.</p>
+            <p className="t-xl mt-3 lg:mt-4">Calculate, remit and reconcile every statutory deduction, post every naira to your books, and run every HR action as a formal memo or a letter anyone can verify. Built for Nigerian organisations of up to 1,000 staff.</p>
             <div className="mt-6 flex flex-wrap gap-3 lg:mt-10">
               <Button href={`${HR}/demo`}>Book a demo</Button>
               <Button href={`${HR}/demo?type=health-check`} variant="secondary">Get a free compliance health check</Button>
