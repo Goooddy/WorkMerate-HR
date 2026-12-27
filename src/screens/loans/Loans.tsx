@@ -8,7 +8,7 @@ import { Page } from '../../components/Shell'
 import { useIsMobile } from '../../components/useIsMobile'
 import { Alert, Badge, Btn, cx, Check, Details, Empty, Field, RadioCards, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp, type AppState } from '../../store/app'
-import { LOAN_BOOK, ROW_WORD, earlyPays, earlyTotal, loanFlag, schedule, type EarlyPay } from '../../data/loans'
+import { LOAN_BOOK, ROW_WORD, STORY_LOAN, allEarlyPays, approvedLoans, bookEarly, earlyPays, earlyTotal, isClosed, ledgerOf, loanFlag, replacedBy, schedule, waitingTopUp, type EarlyPay } from '../../data/loans'
 import { flowState } from '../pay/state'
 import { outcomeFor, type Req } from '../../data/requests'
 import { stageOf } from '../../data/live'
@@ -41,13 +41,30 @@ const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; 
   emekan: { pay: 0, other: 0, bank: '—', since: '—' },
 }
 
-export function useLimits() {
+/** A loan that was running before the story began (payroll's loan book). Tunde's is already in his deductions above. */
+const bookLoan = (s: AppState) => {
+  if (s.persona !== 'tunde' && s.persona !== 'ibrahim') return undefined
+  const r = LOAN_BOOK[s.persona]
+  const l = schedule(r, { flag: loanFlag(s.flags, r.id), early: earlyTotal(bookEarly(s, r.id)) })
+  return isClosed(l) ? undefined : { r, l }
+}
+
+/** What a person can still repay each month. Loans already running count; `without` is the loan a top-up replaces. */
+export function useLimits(without?: string) {
   const { s } = useApp()
   const p = PAY[s.persona]
   const third = p.pay / 3
   const cap30 = p.pay * 0.3
-  const max = Math.floor(Math.min(cap30, third - p.other))
-  return { ...p, third, cap30, max, bothRule: p.other > 0 }
+  const before = s.persona === 'ibrahim' ? bookLoan(s)?.r.monthly ?? 0 : 0
+  const running = approvedLoans(s.requests, s.persona).filter((r) => r.id !== without).map((r) => ({ r, l: ledgerOf(s, r) })).filter(({ l }) => !isClosed(l)).map(({ r, l }) => Math.min(Number(r.data?.monthly), l.left))
+  const loans = [...(before ? [before] : []), ...running]
+  /** taken from this month's pay: repayments on new loans start in January */
+  const otherNow = p.other + before
+  const other = p.other + loans.reduce((a, x) => a + x, 0)
+  const word = loans.length > 1 ? 'loan repayments' : 'loan repayment'
+  const otherLabel = !loans.length ? p.otherLabel : !p.otherLabel ? word : / loan repayment$/.test(p.otherLabel) ? `${p.otherLabel}s` : `${p.otherLabel} and ${word}`
+  const max = Math.max(0, Math.floor(Math.min(cap30, third - other)))
+  return { ...p, other, otherNow, otherLabel, third, cap30, max, bothRule: third - other < cap30 }
 }
 
 const n0 = (n: number) => naira(n, 0)
@@ -60,12 +77,10 @@ export function LoansPage() {
   const [retry, setRetry] = useState(0)
   const nav = useNavigate()
   const loans = s.requests.filter((r) => r.persona === s.persona && ['loan', 'advance', 'partner'].includes(r.type) && r.status !== 'cancelled')
-  const paid = loans.filter((r) => r.status === 'approved' && r.type !== 'partner')
-  // Only the newest loan has a statement, so that is the one that can be finished.
-  const finished = paid[0] && myLoan(s, paid[0]).l.status === 'Completed' ? paid[0] : undefined
-  const active = paid.filter((r) => r !== finished)
-  /** Tunde's loan, which was running before the story began (payroll's loan book). */
-  const running = s.persona === 'tunde' ? LOAN_BOOK.tunde : undefined
+  const paid = approvedLoans(s.requests, s.persona).map((r) => ({ r, ...myLoan(s, r) }))
+  const active = paid.filter((x) => !isClosed(x.l))
+  const closed = paid.filter((x) => isClosed(x.l))
+  const running = bookLoan(s)
   const open = loans.filter((r) => r.status === 'waiting' || r.status === 'rejected' || (r.type === 'partner' && r.status === 'approved'))
   if (!full) return <Page title="Loans and advances" back="/" backLabel="Home"><div className="card"><Empty icon={<HandCoinsIcon />} title="Not on your company’s plan">Loans and the cooperative are not part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   return (
@@ -93,8 +108,8 @@ export function LoansPage() {
             <div className="stack gsm">
               <h2 className="label c2">Current</h2>
               <div className="list card flush">
-                {running && <Row title={`${running.kind} · ${n0(running.amount)}`} sub={<span className="num">{n0(running.amount - running.monthly * running.taken)} outstanding · from your final settlement</span>} end={<Badge tone="info">{`${running.taken} of ${running.months} paid`}</Badge>} />}
-                {active.map((r) => <Row key={r.id} to="/loans/statement" title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={myLoan(s, r).waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid out</Badge>} />)}
+                {running && <Row title={`${running.r.kind} · ${n0(running.r.amount)}`} sub={<span className="num">{n0(running.l.left)} outstanding · {running.r.leaver ? 'from your final settlement' : `${n0(running.r.monthly)} a month`}</span>} end={<Badge tone="info">{`${running.l.made} of ${running.r.months} paid`}</Badge>} />}
+                {active.map(({ r, waiting }) => <Row key={r.id} to={`/loans/statement/${r.id}`} title={`${nameOf(r)} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{r.data?.replaces ? `Replaces your ${n0(amountOf(s, r.data.replaces))} loan · ` : ''}{n0(Number(r.data?.monthly))} a month{r.data?.replaces ? '' : ' from January 2027'}</span>} end={waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid out</Badge>} />)}
               </div>
             </div>
           )}
@@ -107,10 +122,11 @@ export function LoansPage() {
               </div>
             </div>
           )}
-          {!running && <div className="stack gsm">
+          {(!running || closed.length > 0) && <div className="stack gsm">
             <h2 className="label c2">Past</h2>
-            {s.persona === 'halima' ? (
-              <div className="list card flush">{finished && <Row to="/loans/statement" title={`${finished.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(finished.data?.amount))}`} sub="Repaid early" end={<Badge tone="success">Completed</Badge>} />}<Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Fully repaid 30/06/2025</span>} end={<Badge>Closed</Badge>} /></div>
+            {s.persona === 'halima' || closed.length > 0 ? (
+              <div className="list card flush">{closed.map(({ r, l }) => <Row key={r.id} to={`/loans/statement/${r.id}`} title={`${nameOf(r)} · ${n0(Number(r.data?.amount))}`}
+                sub={<span className="num">{l.status === 'Replaced' ? `Replaced by your ${n0(Number(replacedBy(s.requests, r.id)?.data?.amount))} topped-up loan` : 'Repaid early'}</span>} end={l.status === 'Replaced' ? <Badge>Closed</Badge> : <Badge tone="success">Completed</Badge>} />)}{s.persona === 'halima' && <Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Fully repaid 30/06/2025</span>} end={<Badge>Closed</Badge>} />}</div>
             ) : <Empty icon={<HandCoinsIcon />} title="No loans yet">Your loans and their statements will be shown here.</Empty>}
           </div>}
         </>
@@ -229,7 +245,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
         sub={`${n0(Math.round(totalDed))} of ${n0(Math.round(L.third))} a month${L.other ? `, with your ${n0(L.other)} ${L.otherLabel}` : ''}.`} />
     </div>
   )
-  const instead = amt > 0 && overLimit && !overCap && <Btn block={mobile} v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>
+  const instead = amt > 0 && overLimit && !overCap && suggest > 0 && <Btn block={mobile} v="secondary" onClick={() => setAmount(groupDigits(String(suggest)))}>Use {n0(suggest)} instead ({n0(Math.round(suggest / mo))} a month)</Btn>
   const route = !advance && (K.guarantors
     ? <Alert tone="info">Goes to {guar.filter(Boolean).join(' and ') || (K.guarantors > 1 ? 'your guarantors' : 'your guarantor')} to accept as guarantor, then {m.name}, HR and the MD.</Alert>
     : interest ? <Alert tone="info">McGeorge charges 5% a year, reducing. That is below bank rates, so the difference counts as a benefit and adds a little to your PAYE (income tax). Goes to {m.name}, then HR, then the MD.</Alert>
@@ -277,24 +293,28 @@ export function LoanStatus({ r }: { r: Req }) {
   const { s, updateRequest, toast, pflag, setPflag } = useApp()
   const m = useManager()
   const nav = useNavigate()
-  const L = useLimits()
+  const L = useLimits(r.data?.replaces as string | undefined)
   const d = r.data ?? {}
+  const old = d.replaces ? s.requests.find((x) => x.id === d.replaces) : undefined
   const isTop = !!d.topUp
   if (stageOf(r) === 'guarantor' && r.status !== 'approved') return <GuarantorStatus r={r} />
   if (d.kind === 'car' && (r.status === 'approved' || r.status === 'rejected')) return <CarLoanOutcome r={r} />
-  if (r.status === 'approved') return <Navigate to="/loans/statement" replace />
+  if (r.status === 'approved') return <Navigate to={`/loans/statement/${r.id}`} replace />
+  const asked = isTop ? `request for ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} ${r.type === 'advance' ? 'salary advance' : 'staff loan'}`
+  const kept: [string, ReactNode] | null = old ? ['Your current loan', <span className="num">Unchanged · {n0(ledgerOf(s, old).left)} outstanding, {n0(Number(old.data?.monthly))} a month</span>] : null
   // E4 · 34: her manager turned it down, so it never reached HR.
   if (r.status === 'rejected' && d.stage === 'manager' && !d.managerApproved && r.type === 'loan' && s.persona === 'halima') {
     return (
       <Page title="Loans" back="/loans" backLabel="Loans" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">{m.name}, your manager, did not approve your {n0(Number(d.amount))} staff loan, so it did not go to HR.</ResultHead>
+        <ResultHead tone="error" icon={<XCircleIcon />} title={isTop ? 'Top-up not approved' : 'Loan not approved'}>{m.name}, your manager, did not approve your {asked}, so it did not go to HR.</ResultHead>
         <Details variant="stacked-boxed" rows={[
           [`${m.first}’s reason`, (r.rejectReason ?? '').replace('₦300,000.00', '₦300,000')],
           ['Decided', <span className="num">{r.decidedAt && /\d{2}\/\d{2}\/\d{4}/.test(r.decidedAt) ? r.decidedAt : '02/12/2026, 08:50'}</span>],
+          kept,
           ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>],
         ]} />
         <div className="stack gsm">
-          <Btn block to="/loans/staff">Request a smaller loan</Btn>
+          {old ? <Btn block to={`/loans/top-up/${old.id}`}>Request a smaller top-up</Btn> : <Btn block to="/loans/staff">Request a smaller loan</Btn>}
           <Btn block v="secondary" to="/loans">Back to Loans</Btn>
         </div>
       </Page>
@@ -304,8 +324,8 @@ export function LoanStatus({ r }: { r: Req }) {
   if (r.status === 'rejected') {
     return (
       <Page title="Request" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
-        <ResultHead tone="error" icon={<XCircleIcon />} title="Loan not approved">{byWho} did not approve your {n0(Number(d.amount))} {r.type === 'advance' ? 'salary advance' : 'staff loan'}.</ResultHead>
-        <Details variant="stacked-boxed" rows={[[d.decidedBy === 'manager' ? `${m.first}’s reason` : d.decidedBy === 'md' ? 'The MD’s reason' : 'HR’s reason', r.rejectReason], ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
+        <ResultHead tone="error" icon={<XCircleIcon />} title={isTop ? 'Top-up not approved' : 'Loan not approved'}>{byWho} did not approve your {asked}.</ResultHead>
+        <Details variant="stacked-boxed" rows={[[d.decidedBy === 'manager' ? `${m.first}’s reason` : d.decidedBy === 'md' ? 'The MD’s reason' : 'HR’s reason', r.rejectReason], kept, ['Your limit', <span className="num">Unchanged · {n0(L.max * 12)} over 12 months</span>]]} />
         <div className="stack gsm">
           <Btn block onClick={() => { setPflag('loanReminder', '05/01/2027'); toast('We will remind you on 05/01/2027.') }} disabled={!!pflag('loanReminder')}>{pflag('loanReminder') ? 'Reminder set for 05/01' : 'Remind me on 05/01'}</Btn>
           <Btn block v="secondary" to="/loans">Back to Loans</Btn>
@@ -386,10 +406,12 @@ function CarLoanOutcome({ r }: { r: Req }) {
 /** E4 · 04 statement, E4 · 07 repay early, E4 · 12 done. */
 export function LoanStatement() {
   const { s, setFlag } = useApp()
+  const { id } = useParams()
   const L = useLimits()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const loan = s.requests.find((r) => r.persona === s.persona && (r.type === 'loan' || r.type === 'advance') && r.status === 'approved')
+  const mine = approvedLoans(s.requests, s.persona)
+  const loan = id ? mine.find((r) => r.id === id) : mine[0]
   const [sheet, setSheet] = useState(false)
   const [amount, setAmount] = useState('')
   const [how, setHow] = useState('salary')
@@ -397,23 +419,32 @@ export function LoanStatement() {
   if (!loan) return <Page title="Staff loan" back="/loans" backLabel="Loans & Cooperative"><Empty icon={<HandCoinsIcon />} title="No loan paid out yet">Once your loan is approved and paid, its statement shows here.</Empty></Page>
   const { l, monthly, months, total, waiting } = myLoan(s, loan)
   const money = (x: number) => (Number.isInteger(Math.round(x * 100) / 100) ? n0(x) : naira(x))
-  const done = l.status === 'Completed'
-  const wait = earlyPays(s.flags, s.persona).find((x) => x.how === 'transfer' && !x.ok)
-  const fromPay = earlyPays(s.flags, s.persona).filter((x) => x.how === 'salary').reduce((a, x) => a + x.amount, 0)
+  const next = replacedBy(s.requests, loan.id)
+  const asked = waitingTopUp(s.requests, loan.id)
+  const d = loan.data ?? {}
+  const done = isClosed(l)
+  const early = earlyPays(s.flags, s.persona, loan.id)
+  const wait = early.find((x) => x.how === 'transfer' && !x.ok)
+  const sumPay = (list: EarlyPay[]) => list.filter((x) => x.how === 'salary').reduce((a, x) => a + x.amount, 0)
+  const fromPay = sumPay(early)
+  /** still free in December's pay, after early repayments of any loan */
+  const free = Math.max(0, Math.floor(L.third - L.otherNow - sumPay(allEarlyPays(s.flags, s.persona))))
   const cont = () => {
     const a = parseNaira(amount)
     const min = Math.min(monthly, l.left)
     if (!a || a < min || a > l.left) { setErr(`Repay the full balance, or any amount from ${money(min)}`); return }
     // From pay, the rest of the month's pay must stay at least two-thirds.
-    if (how === 'salary' && fromPay + a > L.third - L.other) { setErr(`From one month’s pay you can repay up to ${n0(Math.max(0, Math.floor(L.third - L.other - fromPay)))}. Use a bank transfer for more.`); return }
-    setFlag(`${s.persona}:loanEarly`, [...earlyPays(s.flags, s.persona), { amount: a, how: how as 'salary' | 'transfer', ref: how === 'transfer' ? `${loan.id}-EARLY` : undefined }] satisfies EarlyPay[])
+    if (how === 'salary' && a > free) { setErr(`From one month’s pay you can repay up to ${n0(free)}. Use a bank transfer for more.`); return }
+    setFlag(`${s.persona}:loanEarly`, [...allEarlyPays(s.flags, s.persona), { loan: loan.id, amount: a, how: how as 'salary' | 'transfer', ref: how === 'transfer' ? `${loan.id}-EARLY` : undefined }] satisfies EarlyPay[])
     setSheet(false)
     nav('/loans/repaid')
   }
   return (
-    <Page title={loan.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="narrow" dTitle="Loans & Cooperative">
-      {done ? <Badge tone="success">Completed</Badge> : waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid into your account 09/12/2026</Badge>}
-      {done && <Alert tone="success" title="This loan has been fully repaid">No further deductions will be made from your pay.</Alert>}
+    <Page title={nameOf(loan)} back="/loans" backLabel="Loans & Cooperative" width="narrow" dTitle="Loans & Cooperative">
+      {next ? <Badge>Closed</Badge> : done ? <Badge tone="success">Completed</Badge> : waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid into your account 09/12/2026</Badge>}
+      {next && <Alert tone="info" title="Replaced by a top-up"><span className="num">{money(Number(next.data?.owed))} still outstanding is now part of your {n0(Number(next.data?.amount))} topped-up loan. No further deductions will be made for this loan.</span></Alert>}
+      {asked && <Alert tone="info" title="Top-up request waiting for approval"><span className="num">You requested {n0(Number(asked.data?.more))} more. This loan stays as it is until the top-up is approved.</span></Alert>}
+      {done && !next && <Alert tone="success" title="This loan has been fully repaid">No further deductions will be made from your pay.</Alert>}
       {waiting && <Alert tone="info">Your loan is approved. Payroll is doing a second check before the payment is made.</Alert>}
       {wait && <Alert tone="warning" title={`${naira(wait.amount)} by bank transfer`}><span className="num">Payroll records it when it is received in McGeorge’s account. Reference {wait.ref}.</span></Alert>}
       <div className="card brand stack gxs">
@@ -421,23 +452,27 @@ export function LoanStatement() {
         <span className="kv-big">{money(l.left)}</span>
         <span className="small c2 num">{l.made} of {months} repayments made</span>
       </div>
-      <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - l.left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - l.left) / total) * 100}%` }} /></div>
+      {!next && <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - l.left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - l.left) / total) * 100}%` }} /></div>}
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
         l.next ? ['Next deduction', <span className="num">{money(l.next.amount)} on {l.next.when}</span>] : null,
         l.ends ? ['Last deduction', <span className="num">{l.ends}</span>] : null,
         ['Loan', <span className="num">{n0(Number(loan.data?.amount))} · {loan.data?.interest ? `5% a year, reducing · ${naira(Number(loan.data.interest))} interest` : 'no interest'}</span>],
+        d.replaces ? ['Balance from your previous loan', <span className="num">{money(Number(d.owed))}</span>] : null,
+        d.replaces ? ['Additional amount', <span className="num">{n0(Number(d.more))}</span>] : null,
         fromPay ? ['Early repayment', <span className="num">{naira(fromPay)} from December’s pay</span>] : null,
       ]} />
       <div className="stack gsm">
         <h2 className="label c2">Repayments</h2>
         <div className="list card flush">
-          {l.rows.map((x) => <Row key={x.month} chevron={false} title={x.month} sub={<span className="num">{money(x.amount)} · {x.state === 'pending' || x.state === 'due' ? 'from your payslip' : x.note.replace(/ · NIP.*/, '').toLowerCase()}</span>} end={<Badge tone={ROW_WORD[x.state][1]}>{x.i === l.next?.i ? 'Next' : ROW_WORD[x.state][0]}</Badge>} />)}
+          {l.rows.map((x) => <Row key={x.month} chevron={false} title={x.month} sub={<span className="num">{money(x.amount)}{x.state === 'moved' ? '' : ` · ${x.state === 'pending' || x.state === 'due' ? 'from your payslip' : x.note.replace(/ · NIP.*/, '').toLowerCase()}`}</span>} end={<Badge tone={ROW_WORD[x.state][1]}>{x.i === l.next?.i ? 'Next' : ROW_WORD[x.state][0]}</Badge>} />)}
         </div>
       </div>
-      {!done && (
+      {next && <Btn block to={`/loans/statement/${next.id}`}>View the new loan</Btn>}
+      {asked && <Btn block to={`/requests/${asked.id}`}>View the top-up request</Btn>}
+      {!done && !asked && (
         <div className="stack gsm">
           <Btn block v="secondary" disabled={waiting || !!wait} onClick={() => { setAmount(groupDigits(String(l.left))); setHow('transfer'); setErr(''); setSheet(true) }}>Repay early</Btn>
-          {loan.type === 'loan' && <Btn block v="tertiary" to="/loans/top-up">Request a top-up</Btn>}
+          {canTopUp(loan) && <Btn block v="tertiary" disabled={waiting || !!wait} to={waiting || wait ? undefined : `/loans/top-up/${loan.id}`}>Request a top-up</Btn>}
         </div>
       )}
       {sheet && (
@@ -458,18 +493,23 @@ function myLoan(s: AppState, loan: Req) {
   const months = Number(loan.data?.months)
   const monthly = Number(loan.data?.monthly)
   const total = Number(loan.data?.amount) + Number(loan.data?.interest ?? 0)
-  // Payroll carries Halima's story loan. Loans asked for in the prototype have only the employee's side.
-  const story = s.persona === 'halima' && loan.id === 'LN-0311'
-  const st = story ? flowState(s.flags, 'loan') : 'approved'
-  const l = schedule({ amount: total, monthly, months, start: [2027, 1], taken: 0 }, { flag: story ? loanFlag(s.flags, 'halima') : undefined, early: earlyTotal(earlyPays(s.flags, s.persona)) })
+  // Payroll pays out Halima's story loan in its own steps. Other loans count as paid out once they are approved.
+  const st = loan.id === STORY_LOAN ? flowState(s.flags, 'loan') : 'approved'
+  const l = ledgerOf(s, loan)
   return { l, months, monthly, total, waiting: st === 'chidi' || st === 'rejected' }
 }
 
+/** Only a personal staff loan can be topped up: a car or housing loan needs its guarantors again. */
+const canTopUp = (r: Req) => r.type === 'loan' && (!r.data?.kind || r.data.kind === 'personal')
+const nameOf = (r: Req) => (r.type === 'advance' ? 'Salary advance' : r.data?.topUp ? 'Topped-up staff loan' : r.title)
+const amountOf = (s: AppState, id: unknown) => Number(s.requests.find((r) => r.id === id)?.data?.amount ?? 0)
+
 export function EarlyRepaid() {
   const { s } = useApp()
-  const loan = s.requests.find((r) => r.persona === s.persona && (r.type === 'loan' || r.type === 'advance') && r.status === 'approved')
-  const list = earlyPays(s.flags, s.persona)
+  const list = allEarlyPays(s.flags, s.persona)
   const x = list[list.length - 1]
+  const mine = approvedLoans(s.requests, s.persona)
+  const loan = mine.find((r) => r.id === x?.loan) ?? mine[0]
   if (!loan || !x) return <Navigate to="/loans/statement" replace />
   const { l, monthly, months } = myLoan(s, loan)
   const transfer = x.how === 'transfer' && !x.ok
@@ -481,7 +521,7 @@ export function EarlyRepaid() {
       <Page title="Early repayment" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Complete your bank transfer">Send {naira(x.amount)} from your own bank account. Your balance changes when payroll receives it.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{naira(x.amount)}</span>], ['Account', <span className="num">Zenith Bank · 1010045520</span>], ['Account name', 'McGeorge Consulting Ltd'], ['Reference', <span className="num">{x.ref}</span>], ...after]} />
-        <Btn block to="/loans/statement">Back to my loan</Btn>
+        <Btn block to={`/loans/statement/${loan.id}`}>Back to my loan</Btn>
       </Page>
     )
   }
@@ -494,22 +534,34 @@ export function EarlyRepaid() {
   )
 }
 
-/** E4 · 09 Ask for a top-up, E4 · 18 sent. */
+/** E4 · 09 Ask for a top-up, E4 · 18 sent. The new loan is what is still owed plus the additional amount. */
 export function TopUp() {
-  const { s, addRequest } = useApp()
-  const L = useLimits()
+  const { s, addRequest, account } = useApp()
+  const { id } = useParams()
+  const mine = approvedLoans(s.requests, s.persona).filter((r) => canTopUp(r) && !isClosed(ledgerOf(s, r)))
+  const loan = id ? mine.find((r) => r.id === id) : mine[0]
+  const L = useLimits(loan?.id)
   const m = useManager()
   const nav = useNavigate()
-  // Figma shows the top-up a few months in: ₦450,000 left after 3 of 12 repayments.
-  const leftNow = 450000
   const [more, setMore] = useState('')
   const [months, setMonths] = useState('12')
   const [tried, setTried] = useState(false)
+  const pending = loan && waitingTopUp(s.requests, loan.id)
+  if (!loan) return <Navigate to="/loans" replace />
+  if (pending) return <Navigate to={`/requests/${pending.id}`} replace />
+  const { l, total, waiting } = myLoan(s, loan)
+  if (waiting || earlyPays(s.flags, s.persona, loan.id).some((x) => x.how === 'transfer' && !x.ok)) return <Navigate to={`/loans/statement/${loan.id}`} replace />
+  const interest = !!account?.interest
+  // Interest not yet charged is not carried into the new loan.
+  const leftNow = Math.round((l.left * Number(loan.data?.amount) / total) * 100) / 100
+  const mo = Number(months)
   const add = parseNaira(more)
   const newTotal = leftNow + add
-  const monthly = newTotal / Number(months)
-  const maxMore = L.max * 12 - leftNow
-  const over = add > maxMore || monthly > L.max
+  const monthly = interest ? pmt(newTotal, mo) : newTotal / mo
+  const newInterest = interest ? Math.round((monthly * mo - newTotal) * 100) / 100 : 0
+  const maxMore = Math.max(0, Math.floor(Math.min(KINDS.personal.cap, interest ? principalFor(L.max, mo) : L.max * mo) - leftNow))
+  const over = add > maxMore
+  const upTo = maxMore ? `Up to ${n0(maxMore)} more, based on your limits` : `No additional amount is available over ${mo} months, based on your limits`
   const send = () => {
     setTried(true)
     if (!add || over) return
@@ -517,22 +569,26 @@ export function TopUp() {
     addRequest({
       id, persona: s.persona, type: 'loan', title: 'Loan top-up', sub: `${n0(add)} more · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
       rejectReason: 'This year’s loan budget has been fully allocated. You may reapply from 05/01/2027.',
-      data: { topUp: true, more: add, amount: newTotal, months: Number(months), monthly, sentAt: '04/12/2026, 10:15', autoDecide: outcomeFor(s.persona) },
+      data: { topUp: true, replaces: loan.id, owed: leftNow, more: add, amount: newTotal, months: mo, monthly, sentAt: '04/12/2026, 10:15', autoDecide: outcomeFor(s.persona), ...(interest ? { interest: newInterest } : {}) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
   return (
-    <Page title="Top up your loan" back="/loans/statement" backLabel="Staff loan" width="form" bar={<Btn block onClick={send} disabled={over}>Send request</Btn>}>
-      <Details variant="stacked-boxed" rows={[['Outstanding balance', <span className="num">{n0(leftNow)}</span>], ['Repayments made', <span className="num">3 of 12</span>]]} />
+    <Page title="Top up your loan" back={`/loans/statement/${loan.id}`} backLabel={nameOf(loan)} width="form" bar={<Btn block onClick={send} disabled={over}>Send request</Btn>}>
+      <Details variant="stacked-boxed" rows={[['Outstanding balance', <span className="num">{n0(leftNow)}{interest ? ' · before interest' : ''}</span>], ['Repayments made', <span className="num">{l.made} of {l.rows.length}</span>]]} />
       <div className="form-grid">
         <Field label="Additional amount" required prefix="₦" inputMode="numeric" value={more} onChange={(v) => setMore(groupDigits(v))} placeholder="150,000"
-          help={`Up to ${n0(maxMore)} more, based on your limits`} error={tried && !add ? 'Enter the additional amount.' : over ? `Up to ${n0(maxMore)} more, based on your limits` : undefined} />
+          help={upTo} error={tried && !add ? 'Enter the additional amount.' : over ? upTo : undefined} />
         <Select label="Repayment period for the new total" required value={months} onChange={setMonths} options={[6, 9, 12].map((x) => ({ value: String(x), label: `${x} months` }))} title="Repayment period" />
       </div>
       {add > 0 && (
         <>
-          <Details variant="stacked-boxed" rows={[['New loan', <span className="num">{n0(newTotal)} · {n0(Math.round(monthly))} a month</span>]]} />
-          <p className="small c2">Your current loan is closed and replaced by this one from May 2027 pay.</p>
+          <Details variant="stacked-boxed" rows={[
+            ['New loan', <span className="num">{n0(newTotal)} · {n0(Math.round(monthly))} a month</span>],
+            ['Paid into your account', <span className="num">{n0(add)}</span>],
+            interest ? ['Interest', <span className="num">{naira(newInterest)} in total · 5% a year, reducing</span>] : null,
+          ]} />
+          <p className="small c2">Your current loan is closed and replaced by this one from January 2027 pay.</p>
           {!over && <Alert tone="success" title="Within your limits">{n0(Math.round(monthly))} a month is {pct(monthly, L.pay)}% of your pay</Alert>}
         </>
       )}
@@ -578,7 +634,8 @@ export function PartnerApply() {
   const [amount, setAmount] = useState('')
   const [months, setMonths] = useState('6')
   const [tried, setTried] = useState(false)
-  const staffLoan = s.requests.some((r) => r.persona === s.persona && r.type === 'loan' && ['waiting', 'approved'].includes(r.status)) ? 50000 : 0
+  // Approved loans are already in P.other. One that is still waiting would add its repayment too.
+  const staffLoan = s.requests.filter((r) => r.persona === s.persona && r.type === 'loan' && r.status === 'waiting').reduce((a, r) => a + Number(r.data?.monthly ?? 0) - Number(s.requests.find((x) => x.id === r.data?.replaces)?.data?.monthly ?? 0), 0)
   const amt = parseNaira(amount)
   const mo = Number(months)
   const interest = amt * l.rate * mo

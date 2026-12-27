@@ -621,7 +621,7 @@ export function Leavers() {
             ...LEAVERS.map((x) => {
               // Sunday Okon left owing more than his final pay: the loan page has the refund.
               const owes = x.name === 'Sunday Okon'
-              const back = owes && loanLedger(p.f, 'sunday').status === 'Completed'
+              const back = owes && loanLedger(p.s, 'sunday').status === 'Completed'
               const badge = owes && !back ? <Badge tone="warning">Refund due</Badge> : <Badge tone="success">{owes ? 'Refund received' : x.status}</Badge>
               return { key: x.name, to: owes ? '/payroll/loans/sunday' : undefined, title: x.name, sub: `Last day ${x.last} · ${x.settle}`, end: badge, cells: [<Two a={x.name} b={x.role} />, x.last, x.settle, x.loan, badge] }
             }),

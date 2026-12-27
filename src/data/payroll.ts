@@ -6,7 +6,7 @@
 //   pay:slip:<id>   a single payslip. It is paid once Chidi, and the MD from ₦250,000, approve it (flow "slip-<id>")
 import type { AppState } from '../store/app'
 import { contractOf, grossOf, type Contract, type Pay } from './contracts'
-import { LOAN_BOOK, earlyPays, earlyTotal, loanFlag, schedule, type LoanId } from './loans'
+import { LOAN_BOOK, STORY_LOAN, approvedLoans, bookEarly, earlyTotal, ledgerOf, loanFlag, recOf, replacedBy, schedule, type LoanId } from './loans'
 import { naira, parseDate } from './dates'
 import type { Req } from './requests'
 import { actingDue } from './acting'
@@ -115,8 +115,8 @@ export function workOut(f: Flags, { contract: c, month, days = MONTH_DAYS, extra
   if (nhf) deductions.push({ k: 'National Housing Fund (NHF), 2.5% of basic', n: nhf })
   const coop = essentials ? 0 : c.coop ?? 0
   if (coop) deductions.push({ k: 'Cooperative savings', n: coop })
-  const loan = essentials ? undefined : loanDue(f, c.id, month)
-  if (loan) deductions.push({ k: `${loan.kind} repayment`, n: loan.amount, note: loan.note })
+  const loans = essentials ? [] : loansDue(f, reqs, c.id, month)
+  for (const loan of loans) deductions.push({ k: `${loan.kind} repayment`, n: loan.amount, note: loan.note })
   let ruleOff = 0
   for (const r of mine.filter((x) => x.kind === 'Deduction')) { const n = cut(ruleAmount(r, pay, full)); deductions.push({ k: r.name, n }); ruleOff += n; post(r.credit, 0, n) }
   if (extra?.amount && extra.kind === 'deduct') { deductions.push({ k: extra.name, n: r2(extra.amount) }); post('1410 Staff debtors', 0, r2(extra.amount)) }
@@ -130,18 +130,22 @@ export function workOut(f: Flags, { contract: c, month, days = MONTH_DAYS, extra
   post('2220 Pension', 0, r2(pension + employerPension + more))
   if (nhf) post('2230 National Housing Fund (NHF)', 0, nhf)
   if (coop) post('2260 McGeorge Staff Cooperative', 0, coop)
-  if (loan) post('1310 Staff loans and advances repaid', 0, loan.amount)
+  for (const loan of loans) post('1310 Staff loans and advances repaid', 0, loan.amount)
   const journal = Object.entries(J).map(([a, [d, cr]]) => [a, d, cr] as [string, number, number]).filter((x) => x[1] || x[2]).sort((a, b) => (b[1] ? 1 : 0) - (a[1] ? 1 : 0))
   return { earnings, gross, deductions, total, net, paye, pension, employerPension, taxableYear: r2(normal * 12), reliefs, journal }
 }
 
-/** The loan or advance repayment due from pay in a month. A loan not paid out yet has none. */
-function loanDue(f: Flags, id: string, month: string) {
+/** The loan and advance repayments due from pay in a month. A loan not paid out yet has none, and nor has one a top-up replaced. */
+function loansDue(f: Flags, reqs: Req[], id: string, month: string) {
+  const s = { flags: f, requests: reqs }
   const rec = LOAN_BOOK[id as LoanId]
-  if (!rec || ((id === 'halima' || id === 'emeka') && flowState(f, id === 'halima' ? 'loan' : 'emeka') !== 'approved')) return undefined
-  const led = schedule(rec, { flag: loanFlag(f, id), early: earlyTotal(earlyPays(f, id)) })
-  const row = led.rows.find((x) => `${x.when.slice(6)}-${x.when.slice(3, 5)}` === month && (x.state === 'due' || x.state === 'pending'))
-  return row ? { kind: rec.kind, amount: row.amount, note: `Payment ${row.i + 1} of ${rec.months}.` } : undefined
+  const notPaid = (id === 'halima' || id === 'emeka') && flowState(f, id === 'halima' ? 'loan' : 'emeka') !== 'approved'
+  const book = rec && !notPaid ? [{ rec, led: schedule(rec, { flag: loanFlag(f, id), early: earlyTotal(bookEarly(s, id)), replaced: id === 'halima' && !!replacedBy(reqs, STORY_LOAN) }) }] : []
+  const asked = approvedLoans(reqs, id).filter((r) => r.id !== STORY_LOAN).map((r) => ({ rec: recOf(r), led: ledgerOf(s, r) }))
+  return [...book, ...asked].flatMap(({ rec, led }) => {
+    const row = led.rows.find((x) => `${x.when.slice(6)}-${x.when.slice(3, 5)}` === month && (x.state === 'due' || x.state === 'pending'))
+    return row ? [{ kind: rec.kind, amount: r2(row.amount), note: `Payment ${row.i + 1} of ${rec.months}.` }] : []
+  })
 }
 
 /* ---------------- Single payslips ---------------- */

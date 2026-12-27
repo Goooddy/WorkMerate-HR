@@ -6,9 +6,10 @@ import { useMemo087 } from '../memos/Memo087'
 import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
-import { addMonths, parseDate, stampOn } from '../../data/dates'
+import { addMonths, naira, parseDate, stampOn } from '../../data/dates'
 import { beneficiariesNow, beneficiaryText, isBeneficiaries } from '../../data/beneficiaries'
 import { replaced } from '../../data/live'
+import { STORY_LOAN, approvedLoans, isClosed, ledgerOf, replacedBy } from '../../data/loans'
 import { detailsNow, homeAddress, maskPhone, recordHistory, withApproved } from '../../data/details'
 import { STATE_OPTIONS } from '../../data/places'
 import { ContractCard } from './Contracts'
@@ -495,9 +496,17 @@ function MemosOnFile({ id }: { id: string }) {
   )
 }
 
+/** Halima's deductions against the one-third limit, with every loan she is repaying. */
+function loanRoom(s: AppState): [string, string][] {
+  const pay = 310000, coop = 20000
+  const story = replacedBy(s.requests, STORY_LOAN) ? 0 : 50000
+  const loans = story + approvedLoans(s.requests, 'halima').filter((r) => r.id !== STORY_LOAN && !isClosed(ledgerOf(s, r))).reduce((a, r) => a + Number(r.data?.monthly), 0)
+  return [['Monthly pay', `${naira(pay, 0)} · one-third is ${naira(pay / 3, 0)}`], ['Now', `${naira(loans + coop, 0)} · staff loan${loans > story && story ? 's' : ''} ${naira(loans, 0)} and cooperative ${naira(coop, 0)}`], ['Remaining capacity', `${naira(Math.max(0, Math.floor(pay / 3 - loans - coop)), 0)} a month`]]
+}
+
 function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
   const cards = HALIMA_PROFILE[tab]
-  const plain = cards?.map((c) => <InfoCard key={c.title} title={c.title} end={c.change ? change : undefined} rows={rowsOf(withApproved(s, 'halima', c.rows ?? []))} />)
+  const plain = cards?.map((c) => <InfoCard key={c.title} title={c.title} end={c.change ? change : undefined} rows={rowsOf(withApproved(s, 'halima', /one-third/.test(c.title) ? loanRoom(s) : c.rows ?? []))} />)
   const now = detailsNow(s, 'halima')
   const benReq = s.requests.find((r) => r.persona === 'halima' && isBeneficiaries(r) && r.status === 'waiting')
   const benWaiting = benReq || (!s.flags['hr:dec:ben-halima'] && !replaced(s, 'ben-halima'))
@@ -548,7 +557,11 @@ function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
         <>
           <InfoCard title="Loans">
             <div className="list flush">
-              <div className="lrow"><span className="t"><span className="n">Staff loan · ₦600,000</span><span className="s num">Paid 09/12/2026 · ₦50,000 a month from 25/01/2027 · 0 of 12 paid</span></span><Badge tone="success">Running</Badge></div>
+              {approvedLoans(s.requests, 'halima').filter((r) => r.id !== STORY_LOAN).map((r) => {
+                const l = ledgerOf(s, r)
+                return <div className="lrow" key={r.id}><span className="t"><span className="n">{r.data?.topUp ? 'Topped-up staff loan' : r.title} · {naira(Number(r.data?.amount), 0)}</span><span className="s num">{l.status === 'Replaced' ? 'Replaced by a top-up' : `${naira(Number(r.data?.monthly), 0)} a month from 25/01/2027 · ${l.made} of ${l.rows.length} paid`}</span></span><Badge tone={l.status === 'Running' ? 'success' : ''}>{isClosed(l) ? 'Closed' : l.status}</Badge></div>
+              })}
+              {replacedBy(s.requests, STORY_LOAN) ? <div className="lrow"><span className="t"><span className="n">Staff loan · ₦600,000</span><span className="s num">Replaced by a top-up</span></span><Badge>Closed</Badge></div> : <div className="lrow"><span className="t"><span className="n">Staff loan · ₦600,000</span><span className="s num">Paid 09/12/2026 · ₦50,000 a month from 25/01/2027 · 0 of 12 paid</span></span><Badge tone="success">Running</Badge></div>}
               <Link className="lrow" to="/hr/approvals/car-halima"><span className="t"><span className="n">Car loan · ₦2,400,000</span><span className="s num">₦66,666.67 a month for 36 months · guarantor Zainab Ibrahim</span></span><Badge tone="warning">Awaiting your action</Badge></Link>
             </div>
           </InfoCard>

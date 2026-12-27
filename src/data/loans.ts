@@ -3,11 +3,14 @@
 //   pay:loan:<id>       instalments payroll recorded as settled, a missed one moved to the next pay run, a refund received
 //   <person>:loanEarly  early repayments the employee set up from their own statement
 import type { AppState } from '../store/app'
+import { PEOPLE, type PersonaId } from './people'
+import type { Req } from './requests'
 
 type Flags = AppState['flags']
 export type LoanId = 'halima' | 'emeka' | 'musa' | 'fatima' | 'yusuf' | 'ibrahim' | 'tunde' | 'sunday'
 export interface LoanRec {
-  id: LoanId; name: string; first: string; job: string; kind: 'Staff loan' | 'Salary advance'
+  /** the loan book's own id, or the request's for a loan asked for in the prototype */
+  id: string; name: string; first: string; job: string; kind: 'Staff loan' | 'Salary advance'
   amount: number; monthly: number; months: number
   /** month of the first deduction */
   start: [year: number, month: number]
@@ -22,10 +25,12 @@ export interface LoanRec {
   leaver?: { last: string; to: string }
   /** a leaver whose final pay didn't cover the loan */
   refund?: { finalPay: number; paidOn: string; by: string }
+  /** total interest, already inside `amount` */
+  interest?: number
 }
 export interface Settled { on: string; ref: string; jv?: string }
 export interface LoanFlag { settled?: Record<number, Settled>; carry?: boolean; refunded?: Settled }
-export interface EarlyPay { amount: number; how: 'salary' | 'transfer'; ref?: string; ok?: boolean; jv?: string }
+export interface EarlyPay { /** the loan it repays */ loan?: string; amount: number; how: 'salary' | 'transfer'; ref?: string; ok?: boolean; jv?: string }
 
 export const LOAN_BOOK: Record<LoanId, LoanRec> = {
   halima: { id: 'halima', name: 'Halima Bello', first: 'Halima', job: 'Customer service officer · Kano', kind: 'Staff loan', amount: 600000, monthly: 50000, months: 12, start: [2027, 1], taken: 0, paidOn: '09/12/2026', bank: 'Access Bank ••••7781', registry: 'MCG/FIN/2026/433' },
@@ -39,22 +44,25 @@ export const LOAN_BOOK: Record<LoanId, LoanRec> = {
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-export type RowState = 'paid' | 'settled' | 'due' | 'pending' | 'overdue' | 'final'
+export type RowState = 'moved' | 'paid' | 'settled' | 'due' | 'pending' | 'overdue' | 'final'
 export interface LoanRow { i: number; month: string; when: string; amount: number; state: RowState; note: string }
-export interface Ledger { rows: LoanRow[]; total: number; left: number; made: number; status: 'Running' | 'Overdue' | 'Refund due' | 'Completed' | 'In final settlement'; ends: string; next?: LoanRow; overdue: LoanRow[]; early: number }
+export interface Ledger { rows: LoanRow[]; total: number; left: number; made: number; status: 'Running' | 'Overdue' | 'Refund due' | 'Completed' | 'Replaced' | 'In final settlement'; ends: string; next?: LoanRow; overdue: LoanRow[]; early: number }
 
 export const ROW_WORD: Record<RowState, [string, string]> = {
+  moved: ['Moved to the new loan', ''],
   paid: ['Paid', 'success'], settled: ['Settled early', 'success'], due: ['Next deduction', 'info'], pending: ['Pending', ''], overdue: ['Overdue', 'error'], final: ['Final settlement', 'info'],
 }
-export const LOAN_TONE: Record<Ledger['status'], string> = { Running: 'info', Overdue: 'error', 'Refund due': 'warning', Completed: 'success', 'In final settlement': 'info' }
+export const LOAN_TONE: Record<Ledger['status'], string> = { Running: 'info', Overdue: 'error', 'Refund due': 'warning', Completed: 'success', Replaced: '', 'In final settlement': 'info' }
 
 export const loanFlag = (f: Flags, id: string) => (f[`pay:loan:${id}`] as LoanFlag | undefined) ?? {}
-export const earlyPays = (f: Flags, persona: string) => (f[`${persona}:loanEarly`] as EarlyPay[] | undefined) ?? []
+export const allEarlyPays = (f: Flags, persona: string) => (f[`${persona}:loanEarly`] as EarlyPay[] | undefined) ?? []
+/** Early repayments of one loan. */
+export const earlyPays = (f: Flags, persona: string, loan: string) => allEarlyPays(f, persona).filter((x) => { const l = x.loan ?? x.ref?.replace(/-EARLY$/, ''); return !l || l === loan })
 /** Money from pay counts at once; a bank transfer counts when payroll has seen it arrive. */
 export const earlyTotal = (list: EarlyPay[]) => list.filter((x) => x.how === 'salary' || x.ok).reduce((a, x) => a + x.amount, 0)
 
-interface Extra { flag?: LoanFlag; early?: number; decemberPaid?: boolean; finalPaid?: boolean }
-export function schedule(r: Pick<LoanRec, 'amount' | 'monthly' | 'months' | 'start' | 'taken' | 'missed' | 'settled' | 'leaver' | 'refund'>, { flag = {}, early = 0, decemberPaid, finalPaid }: Extra = {}): Ledger {
+interface Extra { flag?: LoanFlag; early?: number; decemberPaid?: boolean; finalPaid?: boolean; /** closed and replaced by a top-up */ replaced?: boolean }
+export function schedule(r: Pick<LoanRec, 'amount' | 'monthly' | 'months' | 'start' | 'taken' | 'missed' | 'settled' | 'leaver' | 'refund'>, { flag = {}, early = 0, decemberPaid, finalPaid, replaced }: Extra = {}): Ledger {
   const settled = { ...r.settled, ...flag.settled }
   const rows: LoanRow[] = Array.from({ length: r.months }, (_, i) => {
     const k = r.start[1] - 1 + i
@@ -95,15 +103,46 @@ export function schedule(r: Pick<LoanRec, 'amount' | 'monthly' | 'months' | 'sta
       cover = Math.max(0, cover - r.monthly)
     }
   }
-  const open = rows.filter((x) => x.state !== 'paid' && x.state !== 'settled')
+  // A top-up closes the loan: what was still owed is part of the new one.
+  if (replaced) for (const x of rows) if (x.state !== 'paid' && x.state !== 'settled') { x.state = 'moved'; x.note = 'Included in the topped-up loan' }
+  const moved = rows.filter((x) => x.state === 'moved')
+  const open = rows.filter((x) => x.state !== 'paid' && x.state !== 'settled' && x.state !== 'moved')
   const left = Math.round(open.reduce((a, x) => a + x.amount, 0) * 100) / 100
   const overdue = rows.filter((x) => x.state === 'overdue')
   return {
-    rows, total: r.amount, left, overdue, early, made: rows.length - open.length,
-    status: !open.length ? 'Completed' : r.refund ? 'Refund due' : r.leaver ? 'In final settlement' : overdue.length ? 'Overdue' : 'Running',
+    rows, total: r.amount, left, overdue, early, made: rows.length - open.length - moved.length,
+    status: replaced ? 'Replaced' : !open.length ? 'Completed' : r.refund ? 'Refund due' : r.leaver ? 'In final settlement' : overdue.length ? 'Overdue' : 'Running',
     ends: open.length ? open[open.length - 1].when : '', next: open.find((x) => x.state === 'due' || x.state === 'pending'),
   }
 }
+
+/* ---------------- Loans people asked for in the prototype ---------------- */
+type Loans = Pick<AppState, 'flags' | 'requests'>
+/** Halima's story loan. Payroll carries it in the loan book under her name. */
+export const STORY_LOAN = 'LN-0311'
+export const isClosed = (l: Ledger) => l.status === 'Completed' || l.status === 'Replaced'
+/** Approved staff loans and salary advances, newest first. */
+export const approvedLoans = (reqs: Req[], persona?: string) => reqs.filter((r) => (r.type === 'loan' || r.type === 'advance') && r.status === 'approved' && (!persona || r.persona === persona))
+/** The approved top-up that closed a loan. A top-up that is waiting or was rejected leaves the loan as it is. */
+export const replacedBy = (reqs: Req[], id: string) => reqs.find((r) => r.data?.replaces === id && r.status === 'approved')
+export const waitingTopUp = (reqs: Req[], id: string) => reqs.find((r) => r.data?.replaces === id && r.status === 'waiting')
+const bookId = (r: Req) => (r.id === STORY_LOAN ? 'halima' : r.id)
+
+export function recOf(r: Req): LoanRec {
+  const p = PEOPLE[r.persona as PersonaId], d = r.data ?? {}, interest = Number(d.interest ?? 0)
+  return {
+    id: bookId(r), name: `${p.first} ${p.last}`, first: p.first, job: `${p.title} · ${p.location.replace(/^Head office, | branch$/g, '')}`, kind: r.type === 'advance' ? 'Salary advance' : 'Staff loan',
+    amount: Number(d.amount) + interest, monthly: Number(d.monthly), months: Number(d.months), start: [2027, 1], taken: 0, paidOn: '09/12/2026', bank: '', registry: '', interest: interest || undefined,
+  }
+}
+/** A loan with everything that has happened to it, on the employee's side and on payroll's. */
+export const ledgerOf = (s: Loans, r: Req): Ledger => schedule(recOf(r), { flag: loanFlag(s.flags, bookId(r)), early: earlyTotal(earlyPays(s.flags, r.persona, r.id)), replaced: !!replacedBy(s.requests, r.id) })
+/** Payroll's records for them. The story loan already has its own. */
+export const requestLoans = (s: Loans): LoanRec[] => approvedLoans(s.requests).filter((r) => r.id !== STORY_LOAN).map(recOf)
+export const loanRequest = (s: Loans, id: string) => (id in LOAN_BOOK ? undefined : approvedLoans(s.requests).find((r) => r.id === id))
+/** Early repayments of a loan in payroll's book, and whose they are. */
+export const bookOwner = (s: Loans, id: string): string => loanRequest(s, id)?.persona ?? id
+export const bookEarly = (s: Loans, id: string) => earlyPays(s.flags, bookOwner(s, id), id === 'halima' ? STORY_LOAN : id)
 
 /** Journal numbers for repayments payroll records, after the ones the story already uses. */
 export function nextJournal(f: Flags): string {
@@ -116,17 +155,18 @@ export function nextJournal(f: Flags): string {
   return `JV-2026-${String(n + 1).padStart(4, '0')}`
 }
 /** Repayments recorded in the prototype, for the journal list. */
-export function repaymentJournals(f: Flags): string[][] {
+export function repaymentJournals(s: Loans): string[][] {
+  const f = s.flags
   const out: [string, string, number, string][] = []
-  for (const id of Object.keys(LOAN_BOOK) as LoanId[]) {
-    const r = LOAN_BOOK[id]
+  for (const r of [...Object.values(LOAN_BOOK), ...requestLoans(s)]) {
+    const id = r.id, early = bookEarly(s, id)
     const l = loanFlag(f, id)
     const by: Record<string, [string, number]> = {}
-    const base = schedule(r, { flag: { carry: l.carry }, early: earlyTotal(earlyPays(f, id)) })
+    const base = schedule(r, { flag: { carry: l.carry }, early: earlyTotal(early) })
     for (const [i, x] of Object.entries(l.settled ?? {})) if (x.jv) by[x.jv] = [x.on, (by[x.jv]?.[1] ?? 0) + (base.rows[Number(i)]?.amount ?? 0)]
     for (const jv of Object.keys(by)) out.push([jv, by[jv][0], by[jv][1], `Loan repaid early · ${r.name}`])
     if (l.refunded?.jv && r.refund) out.push([l.refunded.jv, l.refunded.on, schedule(r).left, `Loan refund received · ${r.name}`])
-    for (const e of earlyPays(f, id)) if (e.ok && e.jv) out.push([e.jv, '21/12/2026', e.amount, `Loan repaid early · ${r.name}`])
+    for (const e of early) if (e.ok && e.jv) out.push([e.jv, '21/12/2026', e.amount, `Loan repaid early · ${r.name}`])
   }
   return out.sort((a, b) => b[0].localeCompare(a[0])).map(([jv, on, n, what]) => [jv, on, '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), what, ''])
 }

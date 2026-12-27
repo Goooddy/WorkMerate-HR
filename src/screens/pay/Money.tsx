@@ -9,8 +9,8 @@ import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skele
 import { useIsMobile } from '../../components/useIsMobile'
 import { DECIDE_TEXT, halimaRent, usePay } from './state'
 import { payeWith } from './Reliefs'
-import { Instalments, RunningLoan, isLoan, loanLedger, paidOutLoans } from './LoanBook'
-import { LOAN_TONE, earlyPays } from '../../data/loans'
+import { Instalments, RunningLoan, loanLedger, loanRec, paidOutLoans } from './LoanBook'
+import { LOAN_TONE, bookEarly, isClosed } from '../../data/loans'
 import { DecisionPage, Issue, PayTable, ResultPage, Section, Totals, Two, TwoCol } from './parts'
 
 const naira = (n: number) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -77,10 +77,10 @@ export function PayLoans() {
   const toPay = [HALIMA_LOAN, EMEKA_ADV].filter((c) => stOf(c) !== 'approved')
   const total = toPay.reduce((a, c) => a + Number(c.amount.replace(/[₦,]/g, '')), 0)
   const emekaNo = stOf(EMEKA_ADV) === 'rejected'
-  const book = paidOutLoans(p.f)
-  const running = book.filter(({ l }) => l.status !== 'Completed' && l.status !== 'Refund due')
+  const book = paidOutLoans(p.s)
+  const running = book.filter(({ l }) => !isClosed(l) && l.status !== 'Refund due')
   const late = book.filter(({ l }) => l.status === 'Overdue' || l.status === 'Refund due')
-  const done = book.filter(({ l }) => l.status === 'Completed')
+  const done = book.filter(({ l }) => isClosed(l))
   // Five of the 34 running loans have their own page. The count moves with what happens to them and with new payouts.
   const runningN = 34 + running.length - 5
   const statusOf = (c: LoanCfg) => {
@@ -128,7 +128,7 @@ export function PayLoans() {
         </>
       ) : tab === 'closed' ? (
         <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Amount', right: true }, { label: 'Closed' }, { label: 'Method' }]}
-          rows={[...done.map(({ r }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · completed`, end: <Badge tone="success">Completed</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone="success">Completed</Badge>] })), ...CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
+          rows={[...done.map(({ r, l }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · ${l.status === 'Replaced' ? 'replaced by a top-up' : 'completed'}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>] })), ...CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
       ) : (
         <>
           <p className="small c2">Shown to explain why no payment instruction reached payroll. The reasons are the approvers’ own words.</p>
@@ -149,13 +149,13 @@ export function LoanPage() {
   const { who = '' } = useParams()
   const c = LOANS[who]
   const p = usePay()
-  if (!c && isLoan(who)) return p.locked ? <Locked title="Loans and advances" /> : <RunningLoan id={who} />
+  if (!c && loanRec(p.s, who)) return p.locked ? <Locked title="Loans and advances" /> : <RunningLoan id={who} />
   if (!c) return <Navigate to="/payroll/loans" replace />
   if (p.locked) return <Locked title="Loans and advances" />
   const st = p.state(c.flow)
   if (st === 'chidi') return <LoanSent c={c} />
   // After a repayment or a transfer to check, the running page takes over from the payout confirmation.
-  if (st === 'approved' && (loanLedger(p.f, c.who).made > 0 || earlyPays(p.f, c.who).length > 0)) return <RunningLoan id={c.who} />
+  if (st === 'approved' && (loanLedger(p.s, c.who).made > 0 || isClosed(loanLedger(p.s, c.who)) || bookEarly(p.s, c.who).length > 0)) return <RunningLoan id={c.who} />
   if (st === 'approved') return <LoanPaid c={c} />
   if (st === 'rejected' && c.who === 'emeka') return <LoanNotApproved c={c} />
   return <LoanPrepare c={c} />
@@ -201,7 +201,7 @@ function LoanPaid({ c }: { c: LoanCfg }) {
   const p = usePay()
   const d = p.dec(c.flow, 'chidi')
   const halima = c.who === 'halima'
-  const l = loanLedger(p.f, c.who)
+  const l = loanLedger(p.s, c.who)
   const settle = !p.chidi && !p.md && l.status !== 'Completed'
   return (
     <Page title={`${c.kind} · ${c.name}`} back="/payroll/loans" backLabel="Loans and advances" sub={<span className="num">Paid out · {c.terms}</span>}>
@@ -247,7 +247,7 @@ export function OwnAdvance() {
         ['Prepared by', 'Chidi Nwosu · finance controller'],
         ['Registry number', <span className="num">MCG/FIN/2026/366</span>],
       ]} />
-      <Instalments l={loanLedger(p.f, 'ibrahim')} />
+      <Instalments l={loanLedger(p.s, 'ibrahim')} />
       <Section title="Approvals"><Details variant="stacked-boxed" rows={[['Chidi Nwosu · his manager', '14/10/2026, 09:10'], ['Funke Adeyemi · HR manager', '15/10/2026, 11:30'], ['Adebayo Okafor · Managing Director', '16/10/2026, 15:05'], ['Adebayo Okafor · payout', '20/10/2026, 12:15']].map(([k, v]) => [k, <span className="num">{v}</span>])} /></Section>
     </Page>
   )

@@ -107,7 +107,7 @@ export function PayJournals() {
   const queued = !p.get('jv331')
   const list = [
     ...slipJournals(p.f),
-    ...repaymentJournals(p.f),
+    ...repaymentJournals(p.s),
     ...(p.state('emeka') === 'approved' ? [['JV-2026-0351', '21/12/2026', '₦150,000.00', 'Salary advance paid · Emeka Obi', '/payroll/loans/emeka']] : []),
     ...(p.stage === 'complete' ? [['JV-2026-0352', '23/12/2026', '₦59,062,476.89', 'Payment entry · December salaries', '']] : []),
     ...(p.get('nhf:paid') ? [['JV-2026-0349', '22/12/2026', '₦640,500.00', 'NHF for November paid', '']] : []),
