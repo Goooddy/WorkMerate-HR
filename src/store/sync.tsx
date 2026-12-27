@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { initialState, useApp, type AppState } from './app'
 import { PEOPLE } from '../data/people'
 import { deviceId, isTabKey, loadCopy, onTabs, saveCopy, setTab, tabsHere, tellTabs, whoIsHere } from './tabs'
+import { concernLines, concernReplied } from '../data/live'
 import type { Req } from '../data/requests'
 
 const META_KEY = 'wm-sync-v1'
@@ -137,8 +138,10 @@ export function LiveSync({ children }: { children: ReactNode }) {
         const open = () => navRef.current(n.to ?? '/requests/' + n.id)
         if (o.status !== n.status && n.status !== 'waiting') {
           if (n.type === 'acting') continue // the bell note has its own pop-up
-          const word = n.type === 'question' && n.status === 'done' ? 'HR replied' : n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'returned to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? (n.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
+          const word = n.type === 'question' && n.status === 'done' ? 'HR replied' : n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'returned to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? (n.type === 'concern' ? 'closed' : 'ready') : 'approved'
           toastRef.current({ text: `${n.title}: ${word}.`, action: { label: 'View', onClick: open } })
+        } else if (n.type === 'concern' && concernReplied(n) && concernLines(n).length > concernLines(o).length) {
+          toastRef.current({ text: `${n.title}: you have a reply.`, action: { label: 'View', onClick: open } })
         } else if (!o.data?.managerApproved && n.data?.managerApproved) {
           toastRef.current({ text: `${n.title}: approved by ${PEOPLE[me]?.manager ?? 'your manager'}. Now with ${(n.waitingOn ?? 'the next approver').replace(/^With /, '')}.`, action: { label: 'View', onClick: open } })
         } else if (n.status === 'waiting' && n.waitingOn && o.waitingOn && n.waitingOn !== o.waitingOn) {

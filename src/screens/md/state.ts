@@ -13,7 +13,7 @@ import { rget } from '../rec/state'
 import type { Offer } from '../rec/story'
 import type { Note } from '../../data/notifications'
 import type { Req } from '../../data/requests'
-import { decideStep, holderOf, mdItem, mdLive, toldNotes } from '../../data/live'
+import { concernNote, concernReplied, concernReply, decideStep, holderOf, mdItem, mdLive, toldNotes } from '../../data/live'
 
 type Flags = AppState['flags']
 export interface MdDec { status: MdChoice; text?: string; at: string; t: number; by: string }
@@ -122,8 +122,9 @@ export function doneList(s: AppState): DoneRow[] {
     if (!it) continue
     const memo = 'section' in it && it.section === 'Memos'
     const appeal = key === 'appeal'
-    const badge = appeal ? (d.status === 'approved' ? 'Upheld' : 'Decided') : memo && d.status === 'approved' ? 'Signed' : memo && d.status === 'returned' ? 'Returned' : WORD[d.status]
-    live.push({ key, title: memo ? `Memo · ${it.title}` : it.title, line: `${it.done ? it.done.split(' · ').filter((x) => !/approved|decided|signed/.test(x)).join(' · ') + ' · ' : ''}${d.status === 'approved' ? (memo ? 'signed' : 'approved') : 'decided'} ${d.at}`, badge, tone: d.status === 'approved' || appeal ? 'success' : d.status === 'returned' ? 'warning' : 'error', to: `/md/done/${key}` })
+    const concern = key.startsWith('lv-CN-')
+    const badge = concern ? 'Closed' : appeal ? (d.status === 'approved' ? 'Upheld' : 'Decided') : memo && d.status === 'approved' ? 'Signed' : memo && d.status === 'returned' ? 'Returned' : WORD[d.status]
+    live.push({ key, title: memo ? `Memo · ${it.title}` : it.title, line: `${it.done ? it.done.split(' · ').filter((x) => !/approved|decided|signed/.test(x)).join(' · ') + ' · ' : ''}${d.status === 'approved' ? (memo ? 'signed' : concern ? 'closed' : 'approved') : 'decided'} ${d.at}`, badge, tone: d.status === 'approved' || appeal ? 'success' : d.status === 'returned' ? 'warning' : 'error', to: `/md/done/${key}` })
   }
   const base: DoneRow[] = []
   for (const key of MD_DONE_ORDER) {
@@ -142,6 +143,11 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
   const waiting = new Set(waitingList(s).map((w) => w.key))
   const out: (Note & { unread: boolean; group?: string })[] = []
   for (const w of waitingList(s)) {
+    const c = w.key.startsWith('lv-CN-') ? s.requests.find((r) => r.id === w.key.slice(3)) : undefined
+    if (c) {
+      if (!concernReplied(c)) { const n = concernNote(c, 'md', w.to); out.push({ ...(n as Note), unread: !s.readNotes.includes(n.id), group: 'Today' }) }
+      continue
+    }
     if (MD_NOTES_BASE.some((n) => n.key === w.key) || f['md:open:' + w.key]) continue
     const id = `md-n-live-${w.key}`
     out.push({ id, icon: 'Stamp', title: `${w.title} is awaiting your action`, sub: w.line, time: 'Today', to: w.to, unread: !s.readNotes.includes(id), group: 'Today' })
@@ -207,9 +213,11 @@ export function useMd() {
     delete w.__req
     set((p) => ({ flags: { ...p.flags, ...w }, requests: rq ? p.requests.map((x) => (x.id === rq.id ? { ...x, ...rq.p } as Req : x)) : p.requests }))
   }
+  /** A message on a named concern; it stays open. */
+  const reply = (req: Req, text: string) => app.updateRequest(req.id, concernReply(req, person.id as Req['persona'], text))
   const dec = (key: string) => mget<MdDec>(f, 'dec:' + key)
   return {
-    ...app, f, get, put, waiting, olumide, name, decide, dec, day: mdDay(s),
+    ...app, f, get, put, waiting, olumide, name, decide, reply, dec, day: mdDay(s),
     toastMsg: toast,
     /** delegation (M28): undefined = Funke acts 15/12/2026 – 02/01/2027 (the base story) */
     deleg: (mget<{ stopped?: boolean; who?: string; from?: string; to?: string; at?: string }>(f, 'deleg') ?? { who: 'Funke Adeyemi', from: '15/12/2026', to: '02/01/2027', at: '14/12/2026, 17:30' }),

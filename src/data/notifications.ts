@@ -2,7 +2,7 @@
 import type { AppState } from '../store/app'
 import { PEOPLE, type PersonaId } from './people'
 import { actingData, appointments, isActing, period } from './acting'
-import { guaranteesFor } from './live'
+import { concernLines, concernNoun, guaranteesFor } from './live'
 import { contractOf } from './contracts'
 import { months2026 } from './myPay'
 import { MONTHS, paidSlips, slipState } from './payroll'
@@ -68,6 +68,12 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
   const live: (Note & { unread: boolean })[] = [...guar]
   const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })
   for (const r of appointments(s.requests, s.persona)) { const d = actingData(r); push({ id: `acting-${r.id}`, icon: 'Certificate', title: `You are appointed to act as ${d.title}`, sub: `${period(d)} · your letter is ready`, time: 'Just now', to: `/letters/acting-${r.id}` }) }
+  // Each reply on a grievance or report sent with a name, and its outcome.
+  for (const r of s.requests) if (r.persona === s.persona && r.type === 'concern') {
+    const lines = concernLines(r).filter((x) => x.by === 'handler'), last = lines[lines.length - 1], to = r.to ?? '/requests/' + r.id
+    if (r.status === 'done') push({ id: `req-${r.id}-done`, icon: 'CheckCircle', title: `Your ${concernNoun(r)} is closed`, sub: 'Open to view the outcome', time: 'Just now', to })
+    else if (last && r.status === 'waiting') push({ id: `req-${r.id}-reply-${lines.length}`, icon: 'ChatText', title: `${last.who} replied to your ${concernNoun(r)}`, sub: 'Open to read it and reply', time: 'Just now', to })
+  }
   const c = contractOf(s.flags, s.persona)
   if (c?.pending) push({ id: `ct-${c.id}-${c.pending.t}`, icon: 'FileText', title: 'Your contract is ready to sign', sub: `From Funke Adeyemi (HR) · ${c.pending.type}, from ${c.pending.start}`, time: 'Today', to: '/me/contract' })
   for (const x of paidSlips(s.flags, s.persona)) {

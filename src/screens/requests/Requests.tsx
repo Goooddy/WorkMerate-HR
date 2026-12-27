@@ -10,7 +10,7 @@ import { Alert, Badge, Btn, Details, Empty, Row, Sheet, Skeleton, Tabs, TextLink
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
-import { holderOf } from '../../data/live'
+import { concernReplied, holderOf } from '../../data/live'
 import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { LeaveStatus } from '../leave/Leave'
@@ -67,6 +67,8 @@ export function NewRequestSheet({ onClose }: { onClose: () => void }) {
 
 const WHO: Partial<Record<string, string>> = { done: 'Issued' }
 function badgeFor(r: Req) {
+  if (r.type === 'concern' && r.status === 'waiting' && concernReplied(r)) return <Badge tone="info">New reply</Badge>
+  if (r.type === 'concern' && r.status === 'done') return <Badge>Closed</Badge>
   if (r.status === 'waiting') return <Badge tone="warning">{r.waitingOn ?? 'Waiting'}</Badge>
   if (r.status === 'done') return <Badge tone="success">{r.type === 'letter' ? 'Issued' : 'Done'}</Badge>
   return <Badge tone={STATUS_TONE[r.status]}>{WHO[r.status] ?? STATUS_LABEL[r.status]}</Badge>
@@ -130,7 +132,7 @@ export function RequestsPage() {
                       <td><div className="stack"><span className="body">{r.title}</span><span className="small c2 num">{subOf(r)}</span></div></td>
                       <td className="num">{sentOf(r)}</td>
                       <td>{whoHas(r)}</td>
-                      <td>{r.status === 'waiting' ? <Badge tone="warning">{withWhom(r)}</Badge> : badgeFor(r)}</td>
+                      <td>{r.status === 'waiting' && !(r.type === 'concern' && concernReplied(r)) ? <Badge tone="warning">{withWhom(r)}</Badge> : badgeFor(r)}</td>
                     </tr>
                   )
                 })}
@@ -167,8 +169,10 @@ function useDecideOnView(r?: Req) {
   // When whoever has it now is signed in, leave it to them.
   const approverHere = !!r && holderOf(r).some((x) => present.some((p) => p.persona === x))
   useEffect(() => {
-    if (!r || r.status !== 'waiting' || !r.data?.decideOnView) return
-    if (!r.data.autoDecide && !approverHere && known) {
+    // A concern nobody has answered yet gets the stand-in's first reply the same way.
+    const fresh = r?.type === 'concern' && !(r.data?.thread as unknown[] | undefined)?.length
+    if (!r || r.status !== 'waiting' || !(r.data?.decideOnView || fresh)) return
+    if (!r.data?.autoDecide && !approverHere && known) {
       updateRequest(r.id, { data: { ...r.data, autoDecide: outcomeFor(s.persona), decideAt: Date.now() + DECIDE_AFTER } })
     }
   }, [r, updateRequest, s.persona, approverHere, known])

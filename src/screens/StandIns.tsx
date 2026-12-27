@@ -37,9 +37,11 @@ export function FakeApprovers() {
       const view = { label: 'View', onClick: () => nav(r.to ?? '/requests/' + r.id) }
       if (next) return () => { const p = passTo(r, next.step); updateRequest(r.id, p); toast({ text: `${r.title}: now with ${String(p.waitingOn).replace(/^With /, '')}.`, action: view }) }
       return () => {
-        updateRequest(r.id, standIn(r, outcome))
+        const p = standIn(r, outcome)
+        updateRequest(r.id, p)
+        if (r.type === 'concern') { toast({ text: p.status ? `${r.title}: closed.` : `${r.title}: you have a reply.`, action: view }); return }
         if (r.type === 'acting') return // the bell note has its own pop-up
-        const word = r.type === 'question' && outcome === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && outcome === 'rejected' ? 'extended to 30/04/2027' : outcome === 'rejected' ? 'not approved' : outcome === 'returned' ? 'returned to you' : outcome === 'done' ? (r.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
+        const word = r.type === 'question' && outcome === 'done' ? 'HR replied' : r.id === 'PIP-CHECKIN' && outcome === 'rejected' ? 'extended to 30/04/2027' : outcome === 'rejected' ? 'not approved' : outcome === 'returned' ? 'returned to you' : outcome === 'done' ? 'ready' : 'approved'
         toast({ text: `${r.title}: ${word}.`, action: view })
       }
     }
