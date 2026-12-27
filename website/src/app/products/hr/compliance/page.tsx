@@ -1,5 +1,5 @@
 import { HR } from '@/config'
-import { callouts, markers, memoSteps, monthSteps, next, obligations, whyNow } from '@/content/compliance'
+import { callouts, markers, memoSteps, monthSteps, obligations, shareable, whyNow } from '@/content/compliance'
 import { certificates, memo, statusPage } from '@/content/demo-data'
 import { seo } from '@/content/seo'
 import { LetterShot } from '@/components/LetterShot'
@@ -106,13 +106,13 @@ export default function Compliance() {
       </Section>
 
       <Section>
-        <div className="rounded-2xl border border-dashed border-[#8f8c93] bg-app-bg p-6 lg:p-10">
-          <div className="flex flex-wrap gap-2"><Tag name="Coming soon" /><Tag name="Compliance plan" /></div>
-          <h2 className="t-h2 mt-6">Next: compliance you can share</h2>
+        <div className="rounded-2xl border border-[#a5b08b] bg-app-bg p-6 lg:p-10">
+          <Tag name="Compliance plan" />
+          <h2 className="t-h2 mt-6">Compliance you can share</h2>
           <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:gap-y-6">
-            {next.map(([t, d]) => <li key={t}><h3 className="t-h5">{t}</h3><p className="t-m mt-1 text-muted">{d}</p></li>)}
+            {shareable.map(([t, d]) => <li key={t}><h3 className="t-h5">{t}</h3><p className="t-m mt-1 text-muted">{d}</p></li>)}
           </ul>
-          <ArrowLink href={`${HR}/demo`} className="mt-6">Ask about early access</ArrowLink>
+          <ArrowLink href={`${HR}/demo`} className="mt-6">See it in a demo</ArrowLink>
         </div>
       </Section>
 

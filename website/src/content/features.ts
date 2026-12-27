@@ -62,7 +62,7 @@ export const stages: Stage[] = [
     difference: 'System access removed automatically when clearance is signed off, and QR-verified exit letters',
   },
   {
-    id: 'grow', nav: 'Grow', title: 'Probation, performance and more', tags: ['Coming soon'],
+    id: 'grow', nav: 'Grow', title: 'Probation, performance and more', tags: ['Available'],
     included: ['Probation reviews', 'KPIs and appraisals', 'Promotions', 'Training records kept as ITF evidence', 'Transfers and acting appointments', 'Full benefits', 'AI recruitment', 'A staff assistant'],
     difference: 'Every outcome approved through a memo, with a QR-verified letter',
   },

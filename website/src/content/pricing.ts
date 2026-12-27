@@ -3,7 +3,7 @@ import { HR, parent } from '@/config'
 
 /** TODO: placeholder for the demo, until the real annual discount is agreed. Percent off 12 months when paid once a year. Every price and sentence follows it. */
 export const ANNUAL_DISCOUNT = 5
-export type Plan = { name: string; bestFor: string; price?: number; button: { label: string; href: string }; recommended?: boolean; plus?: string; included: string[]; soon?: string[] }
+export type Plan = { name: string; bestFor: string; price?: number; button: { label: string; href: string }; recommended?: boolean; plus?: string; included: string[] }
 
 const demo = { label: 'Book a demo', href: `${HR}/demo` }
 /** Feature names are short and in Title Case, with small words such as "and" in lower case.
@@ -19,12 +19,11 @@ export const plans: Plan[] = [
   },
   {
     name: 'Compliance', bestFor: '201+ staff', price: 4500, button: demo, plus: 'Everything in Growth, plus',
-    included: ['Approval Delegation and Escalation'],
-    soon: ['Compliance Vault', 'Tender Pack', 'Shareable Compliance Link', 'Contribution Passport', 'Compliance Risk Score'],
+    included: ['Approval Delegation and Escalation', 'Compliance Vault', 'Tender Pack', 'Shareable Compliance Link', 'Contribution Passport', 'Compliance Risk Score'],
   },
   {
     name: 'Enterprise and State', bestFor: 'Groups, state governments and parastatals', button: { label: 'Talk to sales', href: parent('/contact-us') }, plus: 'Everything in Compliance, plus',
-    included: ['Custom Workflows'], soon: ['Multiple Companies', 'State Edition', 'On-Premise Hosting'],
+    included: ['Custom Workflows', 'Multiple Companies', 'State Edition', 'On-Premise Hosting'],
   },
 ]
 /** The lowest plan price, for "Plans start at" sentences. */

@@ -77,7 +77,7 @@ export function MdHome() {
             <Kpi label="Staff" value={<span className="num">207</span>} meta="Lagos 148 · Kano 59" icon={<UsersThreeIcon />} to="/md/people" />
             <Kpi label="December payroll cost" value={<span className="num">₦74,060,224.07</span>} meta="Up 8.2% on November" icon={<MoneyIcon />} to="/md/reports/cost" />
             <Kpi label={waitLabel} value={<span className="num">{n}</span>} meta={<span className="num">{oldest}</span>} icon={<StampIcon />} to="/md/approvals" />
-            <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk · Later" icon={<GaugeIcon />} to="/md/compliance/risk" />
+            <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk" icon={<GaugeIcon />} to="/md/compliance/risk" />
           </div>
           {md.olumide && <Alert tone="info" icon={<InfoIcon />}>Adebayo Okafor usually decides these. Either of you can give a second approval; the other is notified immediately.</Alert>}
           <div className="pay-home-grid">

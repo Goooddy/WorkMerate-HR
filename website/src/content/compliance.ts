@@ -30,7 +30,7 @@ export const memoSteps = [
   { title: 'Minute and approve', body: 'Each officer approves, returns or minutes it. Minutes can’t be edited once submitted.' },
   { title: 'File', body: 'The memo gets a registry number and is filed in the employee’s record automatically.' },
 ]
-export const next = [
+export const shareable = [
   ['Compliance vault', 'Every certificate, receipt, return and policy in one place'],
   ['Tender pack', 'Choose a tender’s requirements and download one bundle'],
   ['Shareable compliance link', 'A time-limited link for a buyer or auditor, which you can withdraw'],
