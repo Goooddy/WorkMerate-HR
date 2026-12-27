@@ -11,7 +11,7 @@ const demo = { label: 'Book a demo', href: `${HR}/demo` }
 export const plans: Plan[] = [
   {
     name: 'Essentials', bestFor: '30 to 80 staff in one state', price: 1850, button: demo,
-    included: ['Core HR and self-service', 'Memos and QR-verified letters', 'Leave and web clock-in', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory schedules for one state', 'The compliance status page', 'Payroll journals posted to your books', 'Two approval levels'],
+    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory schedules for one state', 'The compliance status page', 'Payroll Accounting', 'Two approval levels'],
   },
   {
     name: 'Growth', bestFor: '50 to 300 staff across several branches', price: 2850, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
