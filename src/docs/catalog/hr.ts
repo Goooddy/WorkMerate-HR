@@ -2,6 +2,7 @@
 import { contractOf, contractsOf, grossOf, newStaff, noticeText } from '../../data/contracts'
 import { MEMO_087, TEAM } from '../../data/hod'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
+import { detailsNow, homeAddress, recordHistory } from '../../data/details'
 import { HALIMA_HISTORY, STAFF } from '../../data/hrStaff'
 import { ATT_LOOK, BALANCES, LEAVE_REQS, OUTCOMES, RATING_WORDS, SALES_BALANCES, SALES_SICK_BALANCES, SICK_BALANCES, SKILLS, SKILLS_COLS, SURVEY, TIMESHEET } from '../../data/hrWork'
 import { audienceLabel, fullLog, hrDocs, memoLog, stepOf } from '../../data/memos'
@@ -37,15 +38,15 @@ const staffRecord: Make = (a, id): PdfDoc => {
     kind: 'pdf', look: 'report', file: `Staff_record_${slug(c.name)}.pdf`, title: 'Staff record', sub: c.name, mark: 'Confidential · HR',
     blocks: [
       h('Job'), facts([['Name', c.name], ['Staff ID', c.staffId], ['Job', c.title], ['Department', c.dept], ['Branch', c.branch], ['Grade', c.grade], ['Joined', c.start], ['Contract', `${c.type} · ${noticeText(c.notice)}`]], 2),
-      ...(hal ? [h('Personal'), facts([['Home address', '14 Zoo Road, Nassarawa LGA, Kano State'], ['Next of kin', 'Abdullahi Bello (spouse)'], ['Beneficiaries', 'Abdullahi Bello 60%, Hauwa Bello 40%'], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
+      ...(hal ? [h('Personal'), facts([['Home address', homeAddress(detailsNow(a.s, 'halima'))], ['Next of kin', detailsNow(a.s, 'halima').kin], ['Beneficiaries', 'Abdullahi Bello 60%, Hauwa Bello 40%'], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
       h('Pay and IDs'), facts([['Monthly gross', 'Hidden'], ['Bank account', 'Hidden'], ['Bank Verification Number (BVN)', 'Hidden'], ['National Identification Number (NIN)', 'Hidden'], ['Tax ID', 'Hidden'], ['Retirement Savings Account (RSA) PIN', 'Hidden']], 2),
       h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'Activity', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
-      ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'Description', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),
+      ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'Description', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: [...recordHistory(a.s, 'halima'), ...HALIMA_HISTORY].map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),
       { k: 'note', title: 'Hidden values', t: 'Pay, bank and ID numbers stay hidden in downloads. HR can show them in the app, with a reason that goes in the audit log.' },
     ],
   }
 }
-const history: Make = (a): TextDoc => csv('Change_history_Halima_Bello.csv', 'Change history · Halima Bello', ['When', 'Description', 'Change', 'Done by', 'Method', 'Approved by'], HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.by, r.how, r.kind === 'bank' && (a.s.flags['hr:dec:bank-halima'] as { status?: string } | undefined)?.status === 'approved' ? 'Funke Adeyemi, then MD' : r.approved]))
+const history: Make = (a): TextDoc => csv('Change_history_Halima_Bello.csv', 'Change history · Halima Bello', ['When', 'Description', 'Change', 'Done by', 'Method', 'Approved by'], [...recordHistory(a.s, 'halima'), ...HALIMA_HISTORY].map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.by, r.how, r.kind === 'bank' && (a.s.flags['hr:dec:bank-halima'] as { status?: string } | undefined)?.status === 'approved' ? 'Funke Adeyemi, then MD' : r.approved]))
 
 const IMPORT_COLS = ['First name*', 'Last name*', 'Phone*', 'Personal email', 'Date of birth*', 'Home address*', 'State*', 'Job*', 'Department*', 'Branch*', 'Manager*', 'Grade and step*', 'Start date*', 'Contract type*', 'Contract ends', 'Bank*', 'Account number*', 'BVN*', 'NIN*', 'Pension company', 'RSA PIN', 'Tax ID', 'Opening leave (days)']
 const importTemplate: Make = (): SheetDoc => ({ kind: 'sheet', file: 'WorkMerate_staff_import_template.xlsx', title: 'Staff import template', sheets: [

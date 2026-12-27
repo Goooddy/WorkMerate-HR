@@ -8,10 +8,9 @@ import { ResultHead } from '../common'
 import { hrDecision } from '../hr/state'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
-import { changeRequest, changesBetween, dateOfBirth, detailsNow, homeAddress, maskPhone, type ChangeRequest, type DetailsRecord } from '../../data/details'
+import { DECIDED_ON, changeRequest, changesBetween, dateOfBirth, detailsNow, homeAddress, maskPhone, type ChangeRequest, type DetailsRecord } from '../../data/details'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 
-const DECIDED_ON = '07/12/2026'
 const phoneOnly = (c: ChangeRequest) => c.changes.length === 1 && c.changes[0].label === 'Phone'
 const COMPARE = { waiting: ['Current', 'Requested'], approved: ['Previous', 'Approved'], rejected: ['Current, not changed', 'Requested, not approved'] } as const
 

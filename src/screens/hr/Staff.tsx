@@ -1,12 +1,13 @@
 // HR manager · Staff (Figma "Role · HR manager · 4"): the directory and its tabs (H2 · 01, 05 – 07), Halima's
 // profile tab by tab (H2 · 02, 08 – 12, 16 – 20) and change history (H2 · 04), change requests (H2 · 03, 15,
 // 21 – 23), Add staff (H2 · 13 – 14), Org chart (H2 · 24), Import (H2 · 25 – 27) and Account requests (S2 · 10 – 13).
-import { useApp } from '../../store/app'
+import { useApp, type AppState } from '../../store/app'
 import { useMemo087 } from '../memos/Memo087'
 import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
 import { addMonths, parseDate, stampOn } from '../../data/dates'
+import { detailsNow, homeAddress, maskPhone, recordHistory, withApproved } from '../../data/details'
 import { STATE_OPTIONS } from '../../data/places'
 import { ContractCard } from './Contracts'
 import { useState, type ReactNode } from 'react'
@@ -421,6 +422,7 @@ export function StaffProfile() {
         <div className="stack glg">
           <InfoCard title="Job" rows={[['Position', row.title], ['Department · branch', `${row.dept} · ${row.branch}`], ['Grade', row.grade], ...(rec ? [['Line manager', rec.manager] as [ReactNode, ReactNode]] : []), [row.status === 'Starting soon' ? 'Starts' : 'Joined', row.joined]]} />
           {rec && <InfoCard title="Personal" rows={[['Phone', rec.phone.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')], ...(rec.email ? [['Personal email', rec.email.replace(/^(.).*@/, '$1•••••@')] as [ReactNode, ReactNode]] : []), ['Date of birth', <ShowValue key="dob" masked={`••/••/${rec.dob.slice(6)}`} value={rec.dob} what={`${rec.first}’s date of birth`} />], ['State of origin', rec.state]]} />}
+          {!rec && id in PEOPLE && <ContactOnFile p={id as PersonaId} />}
           <ContractCard id={row.id} />
           <MemosOnFile id={row.id} />
         </div>
@@ -435,7 +437,7 @@ export function StaffProfile() {
         <div className="stack glg">
           <InfoCard title="Job" end={change} rows={rowsOf(o.job)} />
           <InfoCard title="Pay and pension" rows={rowsOf(bankDec && mdState(bankDec) === 'approved' ? o.pay.map(([k, v]) => [k, k === 'Bank' ? 'Access Bank · ••••7781' : v]) : o.pay)} />
-          <InfoCard title="Contact and next of kin" rows={rowsOf(o.contact)} />
+          <InfoCard title="Contact and next of kin" rows={rowsOf(withApproved(h.s, 'halima', o.contact))} />
         </div>
         <div className="stack glg">
           <InfoCard title="Current status" rows={rowsOf(o.now)} />
@@ -448,7 +450,7 @@ export function StaffProfile() {
   } else if (tab === 'history') {
     body = <History />
   } else {
-    body = <div className="stack glg hr-tab-body">{tabBody(tab, change)}</div>
+    body = <div className="stack glg hr-tab-body">{tabBody(tab, change, h.s)}</div>
   }
   return (
     <Page title={mobile ? row.name : 'Staff'} back="/hr/staff" backLabel="Staff" noHeading noH1>
@@ -458,6 +460,18 @@ export function StaffProfile() {
       {body}
       {mobile && <div className="stack gsm"><Btn block v="secondary" icon={<CertificateIcon />} onClick={() => nav('/hr/letters')}>Issue a letter</Btn>{halima && <Btn block v="secondary" onClick={() => nav('/hr/staff/halima?tab=history')}>Change history</Btn>}</div>}
     </Page>
+  )
+}
+
+/** Contact details of anyone with their own login, as last approved, and the changes HR approved. */
+function ContactOnFile({ p }: { p: PersonaId }) {
+  const { s } = useApp()
+  const now = detailsNow(s, p), past = recordHistory(s, p)
+  return (
+    <>
+      <InfoCard title="Contact and next of kin" rows={[['Phone', <span className="num">{maskPhone(now.phone)}</span>], ['Home address', homeAddress(now)], ['Next of kin', <span className="num">{now.kin} · {maskPhone(now.kinPhone)}</span>]]} />
+      {past.length > 0 && <InfoCard title="Change history"><div className="list">{past.map((r, n) => <Row key={n} title={r.what} sub={<span className="num">{r.change} · approved by {r.approved}, {r.when}</span>} />)}</div></InfoCard>}
+    </>
   )
 }
 
@@ -479,9 +493,10 @@ function MemosOnFile({ id }: { id: string }) {
   )
 }
 
-function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
+function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
   const cards = HALIMA_PROFILE[tab]
-  const plain = cards?.map((c) => <InfoCard key={c.title} title={c.title} end={c.change ? change : undefined} rows={rowsOf(c.rows ?? [])} />)
+  const plain = cards?.map((c) => <InfoCard key={c.title} title={c.title} end={c.change ? change : undefined} rows={rowsOf(withApproved(s, 'halima', c.rows ?? []))} />)
+  const now = detailsNow(s, 'halima')
   switch (tab) {
     case 'job':
       return (
@@ -502,7 +517,7 @@ function tabBody(tab: ProfileTab, change: ReactNode): ReactNode {
     case 'people':
       return (
         <>
-          <InfoCard title="Next of kin" rows={[['Name', 'Abdullahi Bello · spouse'], ['Phone', '+234 806 ••• 1190']]} />
+          <InfoCard title="Next of kin" rows={[['Name', now.kin], ['Phone', <span className="num">{maskPhone(now.kinPhone)}</span>]]} />
           <InfoCard title="Guarantors">
             <div className="list flush">{HALIMA_GUARANTORS.map((g) => <div key={g} className="lrow"><span className="t"><span className="n">{g}</span><span className="s">Form signed · checked by HR</span></span><Badge tone="success">Checked</Badge></div>)}</div>
           </InfoCard>
@@ -578,7 +593,7 @@ function History() {
   const d = h.dec('bank-halima')
   const m = mdState(d)
   const bankApproved = !d ? 'Waiting for HR, then MD' : d.status !== 'approved' ? (d.status === 'rejected' ? 'Not approved by Funke Adeyemi' : 'Returned by Funke Adeyemi') : m === 'waiting' ? 'Funke Adeyemi · waiting for MD' : m === 'rejected' ? 'Not approved by Adebayo Okafor' : 'Funke Adeyemi, Adebayo Okafor'
-  const rows = HALIMA_HISTORY.map((r) => (r.kind === 'bank' ? { ...r, approved: bankApproved } : r)).filter((r) => kind === 'all' || r.kind === kind)
+  const rows = [...recordHistory(h.s, 'halima'), ...HALIMA_HISTORY].map((r) => (r.kind === 'bank' ? { ...r, approved: bankApproved } : r)).filter((r) => kind === 'all' || r.kind === kind)
   return (
     <div className="stack glg">
       <div className="row gsm wrap-row">
@@ -586,12 +601,12 @@ function History() {
         <Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={() => download('staff-history')}>Export</Btn>
       </div>
       {mobile ? (
-        <div className="list">{rows.map((r) => <div key={r.when + r.what} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
+        <div className="list">{rows.map((r, n) => <div key={n} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
       ) : (
         <div className="table-card"><table className="table"><colgroup><col style={{ width: '11%' }} /><col style={{ width: '13%' }} /><col style={{ width: '32%' }} /><col style={{ width: '17%' }} /><col /></colgroup>
           <thead><tr><th>When</th><th>Description</th><th>Change</th><th>Done by</th><th>Approved by</th></tr></thead>
-          <tbody>{rows.map((r) => (
-            <tr key={r.when + r.what}><td className="num">{r.when}</td><td>{r.what}</td><td className="num">{r.change === 'Hidden · Show' ? <ShowValue masked="Hidden" value="₦300,000.00 → ₦310,000.00" what="her monthly gross change" /> : r.change}</td>
+          <tbody>{rows.map((r, n) => (
+            <tr key={n}><td className="num">{r.when}</td><td>{r.what}</td><td className="num">{r.change === 'Hidden · Show' ? <ShowValue masked="Hidden" value="₦300,000.00 → ₦310,000.00" what="her monthly gross change" /> : r.change}</td>
               <td><div className="stack"><span>{r.by}</span>{r.how && <span className="small c2">{r.how}</span>}</div></td><td>{r.approved}</td></tr>
           ))}</tbody></table></div>
       )}

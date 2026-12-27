@@ -91,6 +91,24 @@ export function detailsNow(s: State, p: PersonaId): DetailsRecord {
   return now
 }
 
+/** The day HR decides in the story, when a decision carries no date of its own. */
+export const DECIDED_ON = '07/12/2026'
+/** Approved changes for the change history HR keeps, newest first. */
+export function recordHistory(s: State, p: PersonaId) {
+  const row = (at: string | undefined) => (x: DetailsChange) => ({ when: at?.slice(0, 10) ?? DECIDED_ON, what: x.label, change: `${x.before} → ${x.after}`, by: `${PEOPLE[p].first} ${PEOPLE[p].last}`, how: 'request', approved: 'Funke Adeyemi', kind: 'personal' })
+  const story = storyPhone(s, p), first = firstRecord(p)
+  return [
+    ...s.requests.filter((r) => r.persona === p && isPersonal(r) && r.status === 'approved').flatMap((r) => changesOf(r).map(row((r.data?.hr as { at?: string } | undefined)?.at))),
+    ...(story?.status === 'approved' ? changesBetween(first, { ...first, phone: STORY_PHONE }).map(row(story.at)) : []),
+  ]
+}
+/** Rows of a staff file with the approved details in place of the sample ones; anything unchanged keeps its designed wording. */
+export function withApproved(s: State, p: PersonaId, rows: [string, string][]): [string, string][] {
+  const now = detailsNow(s, p), changed = new Set(changesBetween(firstRecord(p), now).map((x) => x.label))
+  const kin = changed.has('Next of kin') || changed.has('Next of kin phone')
+  return rows.map(([k, v]) => [k, k === 'Phone' && changed.has('Phone') ? maskPhone(now.phone) : k === 'Home address' && changed.has('Home address') ? homeAddress(now) : k === 'Next of kin' && kin ? `${now.kin} · ${maskPhone(now.kinPhone)}` : v])
+}
+
 export interface ChangeRequest { status: 'waiting' | 'approved' | 'rejected'; reason?: string; at?: string; changes: DetailsChange[] }
 /** One change request (by id), or the last one this person sent. */
 export function changeRequest(s: State, p: PersonaId, id?: string | null): ChangeRequest | undefined {
