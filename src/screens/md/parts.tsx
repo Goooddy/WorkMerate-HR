@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
   NotePencilIcon, CheckCircleIcon, ChatTextIcon, MoneyIcon, UserMinusIcon, StackIcon, HandCoinsIcon, WalletIcon, BankIcon,
-  FilePlusIcon, UsersIcon, FileTextIcon, CalendarBlankIcon, GavelIcon, UserGearIcon, CertificateIcon, InfoIcon, SignatureIcon, PaperPlaneTiltIcon,
+  FilePlusIcon, HandPalmIcon, UsersIcon, FileTextIcon, CalendarBlankIcon, GavelIcon, UserGearIcon, CertificateIcon, InfoIcon, SignatureIcon, PaperPlaneTiltIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Sheet, TextLink, cx } from '../../components/ui'
@@ -32,6 +32,7 @@ export function itemIcon(key: string): ReactNode {
   if (key === 'memo087' || key === 'apr') return <FileTextIcon />
   if (key === 'appeal') return <GavelIcon />
   if (['hauwa', 'yetunde', 'oluwaseun'].includes(key)) return <UserGearIcon />
+  if (key.startsWith('lv-CN-')) return <HandPalmIcon />
   if (key.endsWith('leave') || key.startsWith('lv-') || key === 'leave') return <CalendarBlankIcon />
   return <FileTextIcon />
 }
@@ -91,6 +92,7 @@ export function ItemPage({ k }: { k: string }) {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [open, setOpen] = useState<MdChoice | null>(null)
+  const [replying, setReplying] = useState(false)
   const [side, setSide] = useState<'forward' | 'minute' | null>(null)
   const m087 = useMemo087()
   const memo087 = k === 'memo087'
@@ -110,7 +112,12 @@ export function ItemPage({ k }: { k: string }) {
     nav(`/md/done/${k}`, { replace: true, state: { fresh: true } })
   }
   const softReject = it.reject.tone !== 'error'
-  const btns = (
+  const btns = it.reply ? (
+    <>
+      <Btn block={mobile} disabled={offline} onClick={() => setReplying(true)}>{it.reply.button}</Btn>
+      <Btn block={mobile} v="secondary" disabled={offline} onClick={() => setOpen('approved')}>{it.approve.button}</Btn>
+    </>
+  ) : (
     <>
       <Btn block={mobile} icon={/sign/i.test(it.approve.button) ? <SignatureIcon /> : undefined} disabled={offline} onClick={() => setOpen('approved')}>{it.approve.button}</Btn>
       {it.back && <Btn block={mobile} v="secondary" disabled={offline} onClick={() => setOpen('returned')}>{it.back.button}</Btn>}
@@ -156,6 +163,7 @@ export function ItemPage({ k }: { k: string }) {
       </div>
       {open && <DecideSheet d={open === 'approved' ? it.approve : open === 'returned' ? it.back! : it.reject} danger={open === 'rejected' && !softReject}
         onClose={() => setOpen(null)} onDone={(t) => go(open, t)} />}
+      {replying && it.reply && req && <DecideSheet d={it.reply} onClose={() => setReplying(false)} onDone={(t) => { md.reply(req, t); setReplying(false); md.toast(`Reply sent. ${it.title.split(' · ').pop()} has been notified.`) }} />}
       {side === 'forward' && <ForwardDialog who="md" onClose={() => setSide(null)} />}
       {side === 'minute' && <MinuteDialog who="md" onClose={() => setSide(null)} />}
     </Page>

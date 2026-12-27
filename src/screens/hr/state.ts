@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
-import { decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
+import { concernReply, decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
 import type { Req } from '../../data/requests'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import { actingRules } from '../../data/acting'
@@ -78,6 +78,8 @@ export function useHr() {
     memoCount: 12, leaveCount: 4,
     get: <T,>(k: string) => s.flags['hr:' + k] as T | undefined,
     put: (k: string, v: unknown) => setFlag('hr:' + k, v),
+    /** A message on a grievance; it stays open. */
+    reply: (id: string, text: string) => { const r = s.requests.find((x) => x.id === id); if (r) app.updateRequest(id, concernReply(r, 'funke', text)) },
     /** Record HR's decision; anything that needs the MD goes to him next. A linked employee request follows. */
     decide: (it: HrItem, status: HrDecision['status'], text?: string, data?: Record<string, unknown>) => {
       const d: HrDecision = { status, text, at: it.at, data }

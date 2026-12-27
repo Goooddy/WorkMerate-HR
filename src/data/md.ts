@@ -46,6 +46,8 @@ export interface MdItem {
   approve: MdDialog
   reject: MdDialog
   back?: MdDialog
+  /** a named concern: a message that keeps it open; approve closes it and there is no reject */
+  reply?: MdDialog
   /** story time of the decision */
   at: string
   /** Done tab line (Figma M1 · 09) */

@@ -6,7 +6,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
-import type { WbLine } from '../../data/live'
+import { ago, concernAdd, concernLines, concernNoun, concernTo, type WbLine } from '../../data/live'
 import { skillsFor, devNeeded } from '../../data/skills'
 import { coursesFor, laterThan, planOf, timesOf, type PlanCourse } from '../../data/training'
 import { outcomeFor, type Req } from '../../data/requests'
@@ -404,8 +404,8 @@ export function RaiseConcern() {
       return
     }
     const id = 'CN-' + Date.now().toString().slice(-4)
-    addRequest({ id, persona: s.persona, type: 'concern', title: wrong ? 'Report: ' + about.toLowerCase() : 'Grievance', sub: `${about} · in confidence`, status: 'waiting', waitingOn: wrong ? 'MD' : 'With HR', to: `/requests/${id}`, data: { about, what, wrong } })
-    nav(`/requests/${id}`, { replace: true })
+    addRequest({ id, persona: s.persona, type: 'concern', title: wrong ? 'Report: ' + about.toLowerCase() : 'Grievance', sub: `${about} · in confidence`, status: 'waiting', waitingOn: concernTo(s.persona, wrong) === 'Funke Adeyemi (HR)' ? 'With HR' : 'MD', to: `/requests/${id}`, data: { about, what, wrong } })
+    nav(`/requests/${id}`, { replace: true, state: { sent: true } })
   }
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" bar={<><Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn><Btn v="tertiary" block className="only-desktop" to="/requests/check-report">Check a report you already made</Btn></>}>
@@ -425,7 +425,7 @@ export function RaiseConcern() {
       </div>
       <Alert tone="info">{wrong
         ? 'Goes to the people named in McGeorge’s whistleblowing policy (the MD), not to your manager. Photos are cleaned of hidden details like location before they are sent.'
-        : 'Goes to Funke Adeyemi (HR) in confidence. Your manager is not notified unless you agree.'}</Alert>
+        : `Goes to ${concernTo(s.persona, false)} in confidence. Your manager is not notified unless you agree.`}</Alert>
       <Btn v="tertiary" block className="only-mobile" to="/requests/check-report">Check a report you already made</Btn>
     </Page>
   )
@@ -503,22 +503,51 @@ export function ReportReplies() {
   )
 }
 
-/** A named grievance or report waiting with HR or the MD (no Figma outcome yet). */
+/** A named grievance or report: the confirmation, then the conversation with HR or the MD until they close it (no Figma frame). */
 export function ConcernStatus({ r }: { r: Req }) {
+  const { updateRequest, toast } = useApp()
+  const nav = useNavigate()
+  const sent = (useLocation().state as { sent?: boolean } | null)?.sent
+  const [text, setText] = useState('')
   const d = r.data ?? {}
-  const by = d.wrong ? 'Adebayo Okafor (MD)' : 'Funke Adeyemi (HR)'
-  if (r.status !== 'waiting') return (
+  const by = concernTo(r.persona, !!d.wrong), noun = concernNoun(r), lines = concernLines(r)
+  const closed = r.status !== 'waiting'
+  const outcome = String(d.reply ?? d.mdMinute ?? r.rejectReason ?? '')
+  if (sent && !closed && !lines.length) return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<HandPalmIcon />} title={`${by} replied`}>Only you can see this.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Reply', String(d.reply ?? d.mdMinute ?? r.rejectReason ?? '')], ['Status', 'Closed']]} />
-      <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+      <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? `${by} will investigate under the whistleblowing policy.` : `${by} will contact you within 3 working days.`}</ResultHead>
+      <Details variant="stacked-boxed" rows={[
+        ['About', String(d.about)], ['Status', `With ${by}`],
+        ['Where to follow it', `Open this ${noun} in Requests at any time to read replies and respond. You do not need a code.`],
+        ['When there is a reply', 'You will receive a notification.'],
+      ]} />
+      <div className="stack gsm">
+        <Btn block onClick={() => nav(`/requests/${r.id}`, { replace: true })}>View your {noun}</Btn>
+        <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+      </div>
     </Page>
   )
+  const send = () => {
+    if (!text.trim()) return
+    updateRequest(r.id, concernAdd(r, text.trim()))
+    setText('')
+    toast(`Reply sent to ${by}.`)
+  }
   return (
-    <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<HandPalmIcon />} title="Sent in confidence">{d.wrong ? 'Adebayo Okafor (MD) will investigate under the whistleblowing policy.' : 'Funke Adeyemi (HR) will contact you within 3 working days.'}</ResultHead>
-      <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Status', d.wrong ? 'With the MD' : 'With HR']]} />
-      <Btn block v="secondary" to="/requests">Back to Requests</Btn>
+    <Page title={`Your ${noun}`} back="/requests" backLabel="Requests" width="narrow">
+      {closed && <Alert tone="success" title={`This ${noun} is closed`}>{outcome}</Alert>}
+      <Details variant="stacked-boxed" rows={[['About', String(d.about)], ['Status', closed ? 'Closed' : d.wrong ? `Under investigation by ${by}` : `With ${by}`]]} />
+      <div className="card subtle stack gxs"><span className="label c2">Your {noun}</span><p className="body">{String(d.what ?? '')}</p></div>
+      {lines.map((x, i) => (
+        <div key={i} className={x.by === 'handler' ? 'card stack gxs' : 'card subtle stack gxs'}><span className="label c2 num">{x.by === 'handler' ? x.who : 'You'} · {ago(x.t).toLowerCase()}</span><p className="body">{x.text}</p></div>
+      ))}
+      {!closed && (
+        <>
+          <Field label={lines.length ? 'Reply' : 'Add more information'} optional multiline maxLength={500} count value={text} onChange={setText} />
+          <Btn block onClick={send} disabled={!text.trim()}>{lines.length ? 'Send reply' : 'Send'}</Btn>
+        </>
+      )}
+      <p className="small c2">{closed ? 'Raise a new concern if you need to add anything.' : `Your line manager is not notified. You will receive a notification when ${by} replies or closes this ${noun}.`}</p>
     </Page>
   )
 }

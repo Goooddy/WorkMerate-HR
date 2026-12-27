@@ -47,6 +47,8 @@ export interface HrItem {
   /** Figma has only the not-approved path (car loan, 15/12) */
   noApprove?: boolean
   approve: HrDialog
+  /** a named concern: a message that keeps it open; approve closes it */
+  reply?: HrDialog
   rejectLabel?: string
   reject?: HrDialog
   /** what the reject/send-back/return is called in the result and in the Done list */

@@ -118,7 +118,7 @@ export function useDoneRows() {
     const d = h.decided[x.id]
     const m = h.mdOf(x.id)
     const line = m === 'approved' || m === 'rejected' ? x.done.md?.[m] ?? x.done.approved : d.status === 'approved' ? x.done.approved : x.done.rejected ?? x.done.approved
-    const status = m === 'rejected' || d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Returned' : m === 'waiting' ? 'With the MD' : x.group === 'Leave' ? 'Recorded' : x.group === 'Training' ? 'Booked' : 'Approved'
+    const status = m === 'rejected' || d.status === 'rejected' ? 'Not approved' : d.status === 'returned' ? 'Returned' : m === 'waiting' ? 'With the MD' : x.group === 'Leave' ? 'Recorded' : x.group === 'Training' ? 'Booked' : x.reply ? 'Closed' : 'Approved'
     const tone = status === 'Not approved' ? 'error' : status === 'Returned' ? 'warning' : status === 'With the MD' ? '' : 'success'
     return { id: x.id, group: x.group as string, who: x.who, initials: x.initials, line, date: d.at.slice(0, 5), status, tone }
   })
@@ -180,7 +180,7 @@ function TrainingFields({ start, setStart, email, setEmail }: { start: string; s
 function useDecide(it: HrItem | undefined) {
   const h = useHr()
   const nav = useNavigate()
-  const [dlg, setDlg] = useState<'approve' | 'reject' | null>(null)
+  const [dlg, setDlg] = useState<'approve' | 'reject' | 'reply' | null>(null)
   const [start, setStart] = useState('01/02/2027')
   const [email, setEmail] = useState('halima.bello@mcgeorgeconsulting.com')
   useEffect(() => { setDlg(null) }, [it?.id])
@@ -192,13 +192,19 @@ function useDecide(it: HrItem | undefined) {
   }
   const offline = !h.s.online
   const training = it.id === 'trn-halima'
-  const buttons = (
+  const buttons = it.reply ? (
+    <>
+      <Btn v="secondary" disabled={offline} onClick={() => setDlg('approve')}>{it.approveLabel}</Btn>
+      <Btn disabled={offline} onClick={() => setDlg('reply')}>Reply</Btn>
+    </>
+  ) : (
     <>
       {it.reject && <Btn v="secondary" disabled={offline} onClick={() => setDlg('reject')}>{it.rejectLabel}</Btn>}
       {!it.noApprove && <Btn disabled={offline || (training && (!start || !email.includes('@')))} onClick={() => (training ? finish('approved', undefined, { start, email }) : setDlg('approve'))}>{it.approveLabel}</Btn>}
     </>
   )
-  const dialog = dlg === 'approve' ? <DecideDialog d={it.approve} onClose={() => setDlg(null)} onDone={(t) => finish('approved', t)} />
+  const dialog = dlg === 'reply' && it.reply ? <DecideDialog d={it.reply} onClose={() => setDlg(null)} onDone={(t) => { h.reply(it.id, t); setDlg(null); h.toast(`Reply sent. ${it.who} has been notified.`) }} />
+    : dlg === 'approve' ? <DecideDialog d={it.approve} onClose={() => setDlg(null)} onDone={(t) => finish('approved', t)} />
     : dlg === 'reject' && it.reject ? <DecideDialog d={it.reject} danger={it.rejectWord === 'rejected'} onClose={() => setDlg(null)} onDone={(t) => finish(it.rejectWord ?? 'rejected', t)} />
     : null
   const extra = training ? <TrainingFields start={start} setStart={setStart} email={email} setEmail={setEmail} /> : null

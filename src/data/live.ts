@@ -34,7 +34,7 @@ const ORDER = (r: Req): Step[] => {
     case 'expense': return d.big ? ['manager', 'finance'] : ['manager']
     case 'bank': return ['hr', 'md']
     case 'details': case 'letter': case 'question': return ['hr']
-    case 'concern': return d.wrong ? ['md'] : ['hr']
+    case 'concern': return d.wrong || r.persona === 'funke' ? ['md'] : ['hr'] // HR never handles its own grievance
     case 'rent': case 'relief': return ['payroll']
     case 'cooperative': return d.kind === 'loan' ? ['guarantor', 'coop'] : ['coop']
     case 'withdrawal': return ['coop']
@@ -95,10 +95,11 @@ export function decideStep(r: Req, status: 'approved' | 'rejected' | 'returned',
   }
   if (next) return { waitingOn: LABEL[next](r), sub: tail(r.sub, `with ${LABEL[next](r).replace('With HR', 'Funke Adeyemi (HR)')}`), data: { ...data, stage: next, autoDecide: 'approved', decideAt: Date.now() + DECIDE_AFTER } }
   const done: ReqStatus = r.type === 'letter' || r.type === 'question' || r.type === 'concern' ? 'done' : 'approved'
-  return { status: done, decidedAt: 'Just now', sub: tail(r.sub, done === 'done' ? (r.type === 'letter' ? 'issued' : 'answered') : 'approved'), data }
+  return { status: done, decidedAt: 'Just now', sub: tail(r.sub, done === 'done' ? (r.type === 'letter' ? 'issued' : r.type === 'concern' ? 'closed' : 'answered') : 'approved'), data }
 }
 /** The stand-in's answer to the whole request, when nobody who decides it is signed in. */
 export function standIn(r: Req, outcome: ReqStatus): Partial<Req> {
+  if (r.type === 'concern') return concernStandIn(r)
   if ((outcome === 'approved' || outcome === 'done') && chainOf(r).length) {
     const p = passTo(r)
     if (p.status && p.status !== 'waiting') return p
@@ -114,6 +115,39 @@ export function passTo(r: Req, until?: Step): Partial<Req> {
   }
   return p
 }
+
+/* ---------------- Named concerns ---------------- */
+/** One message on a grievance or report sent with a name. `auto` is a stand-in's. Anonymous reports never use this (WbLine). */
+export interface ConcernLine { by: 'sender' | 'handler'; who: string; text: string; t: number; auto?: boolean }
+export const concernLines = (r: Req): ConcernLine[] => (r.data?.thread as ConcernLine[] | undefined) ?? []
+/** Who handles a concern from this person: the MD for wrongdoing, HR for a grievance, and never the sender. */
+export const concernTo = (p: PersonaId, wrong: boolean) => (!wrong && p !== 'funke' ? 'Funke Adeyemi (HR)' : p === 'adebayo' ? 'Olumide Bankole (Executive Director)' : 'Adebayo Okafor (MD)')
+export const concernNoun = (r: Req) => (r.data?.wrong ? 'report' : 'grievance')
+/** The latest message is from the person handling it, so it waits on the sender. */
+export const concernReplied = (r: Req) => concernLines(r).slice(-1)[0]?.by === 'handler'
+const fromSender = (r: Req) => concernLines(r).filter((x) => x.by === 'sender').length
+/** A reply from HR or the MD. The concern stays open until they close it. */
+export const concernReply = (r: Req, by: PersonaId, text: string, auto?: boolean): Partial<Req> => ({
+  data: { ...r.data, autoDecide: undefined, decideAt: undefined, thread: [...concernLines(r), { by: 'handler', who: fullName(by), text, t: Date.now(), ...(auto ? { auto } : {}) }] satisfies ConcernLine[] },
+})
+/** More from the sender. The stand-in answers again only if no real person has replied so far. */
+export const concernAdd = (r: Req, text: string): Partial<Req> => {
+  const auto = concernLines(r).every((x) => x.by === 'sender' || x.auto)
+  return { data: { ...r.data, autoDecide: auto ? 'done' : undefined, decideAt: auto ? Date.now() + DECIDE_AFTER : undefined, thread: [...concernLines(r), { by: 'sender', who: fullName(r.persona), text, t: Date.now() }] satisfies ConcernLine[] } }
+}
+/** The stand-in replies once, then closes the concern after the sender has answered. */
+function concernStandIn(r: Req): Partial<Req> {
+  const by = holderOf(r)[0]
+  if (!by) return { data: { ...r.data, autoDecide: undefined, decideAt: undefined } }
+  if (!concernLines(r).some((x) => x.by === 'handler')) return concernReply(r, by, r.data?.wrong ? 'An investigation has started. Please share the dates if you can.' : 'Thank you for raising this. Please share any dates or details that will help me review it.', true)
+  const text = r.data?.wrong ? 'The investigation is complete and action has been taken. Thank you for your report.' : 'Your grievance has been reviewed and action has been taken. Thank you for raising it.'
+  return decideStep(r, 'approved', by, text, { reply: text })
+}
+export function ago(t: number): string {
+  const m = Math.floor((Date.now() - t) / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24)
+  return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : h < 24 ? `${h} h ago` : `${d} day${d === 1 ? '' : 's'} ago`
+}
+const talk = (r: Req): [string, string][] => concernLines(r).map((x) => [`${x.who} · ${ago(x.t).toLowerCase()}`, x.text])
 
 /* ---------------- Words and figures ---------------- */
 const naira = (x: unknown) => '₦' + Number(x ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -177,7 +211,7 @@ function words(r: Req, step: Step) {
   const after = next === 'hr' ? 'Funke Adeyemi (HR)' : next === 'md' ? 'Adebayo Okafor (MD)' : next === 'finance' ? 'Chidi Nwosu (Finance)' : undefined
   const what = isActing(r) ? `${actingData(r).name}’s acting appointment` : `${first}’s ${s.what.replace(/^HMO/, 'HMO').replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}`
   const ask = r.type === 'question' || r.type === 'concern'
-  const yes = r.type === 'question' ? 'Send reply' : r.type === 'concern' ? 'Reply and close' : r.type === 'letter' ? 'Issue letter' : r.data?.kind === 'resign' ? 'Accept' : r.id === 'PIP-CHECKIN' ? 'Finish the plan' : r.data?.kind === 'appeal' ? (step === 'hr' ? 'Send to the MD' : 'Uphold the appeal') : 'Approve'
+  const yes = r.type === 'question' ? 'Send reply' : r.type === 'concern' ? `Close the ${concernNoun(r)}` : r.type === 'letter' ? 'Issue letter' : r.data?.kind === 'resign' ? 'Accept' : r.id === 'PIP-CHECKIN' ? 'Finish the plan' : r.data?.kind === 'appeal' ? (step === 'hr' ? 'Send to the MD' : 'Uphold the appeal') : 'Approve'
   const no = r.type === 'letter' ? 'Return' : r.id === 'PIP-CHECKIN' ? 'Extend the plan' : r.data?.kind === 'appeal' ? 'Keep the decision' : 'Reject'
   return { p, first, what, s, after, ask, yes, no, noReject: ask || r.data?.kind === 'resign' || (r.data?.kind === 'appeal' && step === 'hr') }
 }
@@ -258,6 +292,17 @@ export function hrItem(r: Req): HrItem {
   const act = rec ? (r.type === 'leave' ? 'Record leave' : r.type === 'training' ? 'Book the place' : 'Start clearance') : yes
   const doneWord = rec ? (r.type === 'leave' ? 'recorded' : r.type === 'training' ? 'booked' : 'clearance started') : r.type === 'letter' ? 'issued' : ask ? 'answered' : r.data?.kind === 'appeal' ? 'sent to the MD' : 'approved'
   const label = ask ? 'Your reply' : 'Minute'
+  if (r.type === 'concern') {
+    const noun = concernNoun(r), lines = talk(r)
+    return {
+      ...base, group, line: s.line, topTitle: s.what, status: concernReplied(r) ? 'Reply sent' : lines.length ? 'New reply' : 'Awaiting your action',
+      blocks: [...blocks, ...(lines.length ? [{ t: 'section', title: 'Replies', rows: lines } as HrBlock] : []), { t: 'alert', text: `Only you and ${first} can see this ${noun}. It stays open, and you can both reply, until you close it.` }],
+      reply: { title: `Reply to ${fullName(p)}`, text: `${first} is notified and can reply. The ${noun} stays open.`, label: 'Your reply', value: '', required: true, button: 'Send reply' },
+      approveLabel: yes, approve: { title: yes, text: `${first} is notified and sees the outcome. No more replies can be sent.`, label: 'Outcome', value: '', required: true, button: yes },
+      approved: { title: `${s.what} closed`, text: `${first} has been notified and sees the outcome.`, rows: [[s.head[0], s.head[1]], ...lines, ['Outcome', String(r.data?.reply ?? '')]] },
+      approvedToast: `${s.what} closed. ${first} has been notified.`, done: { approved: `${s.line} · closed` },
+    }
+  }
   return {
     ...base, group, line: rec ? `${s.line} · ${r.type === 'leave' ? 'record it' : r.type === 'training' ? 'book it' : 'start clearance'}` : s.line, topTitle: rec && r.type === 'leave' ? 'Leave to record' : s.what, status: rec ? (r.type === 'leave' ? 'To record' : 'To do') : 'Awaiting your action', blocks,
     approveLabel: act, rejectLabel: noReject || rec ? undefined : no, rejectWord: r.type === 'letter' ? 'returned' : 'rejected',
@@ -296,6 +341,19 @@ export function mdItem(r: Req, at?: Step): MdItem {
   const step = at ?? (chainOf(r).includes('md') ? 'md' : 'manager')
   const { p, first, what, s, after, yes, no, noReject, ask } = words(r, step)
   const appeal = r.data?.kind === 'appeal'
+  if (r.type === 'concern') {
+    const noun = concernNoun(r)
+    const close = { button: yes, title: yes, text: `${first} is notified and sees the outcome. No more replies can be sent.`, label: 'Outcome (needed)', required: true, value: '', head: `${s.what} closed`, result: `${fullName(p)} has been notified and sees the outcome.`, rows: [[s.head[0], s.head[1]], ...talk(r), ['Outcome', '{text}'], ['Closed', '{at}']] as [string, string][] }
+    return {
+      key: 'lv-' + r.id, group: 'People', section: 'Approvals', title: `${s.what} · ${fullName(p)}`, line: s.line, since: concernReplied(r) ? 'Reply sent' : concernLines(r).length ? 'New reply' : 'New',
+      sub: r.data?.wrong ? 'This comes straight to you, not to HR or the line manager' : 'This comes straight to you',
+      head: { label: s.head[0], rows: [['From', `${fullName(p)} · ${roleOf(p)}`], ['About', s.head[1]]] }, rows: s.rows,
+      minutes: concernLines(r).length ? concernLines(r).map((x) => ({ who: x.who, role: x.by === 'sender' ? 'Sender' : x.who === 'Olumide Bankole' ? 'Executive Director' : 'Managing Director', badge: 'Minuted', when: ago(x.t), text: x.text })) : undefined, minutesTitle: 'Replies',
+      note: `It stays open, and you and ${first} can both reply, until you close it.`,
+      reply: { button: 'Reply', title: `Reply to ${fullName(p)}`, text: `${first} is notified and can reply. The ${noun} stays open.`, label: 'Your reply', required: true, value: '', head: '', result: '', rows: [] },
+      approve: close, reject: close, at: '22/12/2026, 10:40', done: `${s.line} · closed`, doneBadge: 'Closed',
+    }
+  }
   const doneHead = ask ? 'Reply sent' : appeal ? 'Appeal upheld' : `${s.what} approved`
   return {
     key: 'lv-' + r.id, group: s.money || r.type === 'bank' ? 'Finance' : 'People', section: 'Approvals', title: `${s.what} · ${isActing(r) ? actingData(r).name : fullName(p)}`, line: s.line, since: 'New',
@@ -317,9 +375,14 @@ export const financeItem = (r: Req) => ({ ...mdItem(r, 'finance'), said: said(r)
 /* ---------------- Bell notifications ---------------- */
 export interface LiveNote { id: string; icon: string; title: string; sub: string; time: string; to: string }
 const note = (r: Req, at: string, to: string): LiveNote => { const s = said(r); return { id: `live-${r.id}-${at}-${((r.data?.trail as unknown[]) ?? []).length}`, icon: 'Stamp', title: `${s.what} from ${fullName(r.persona)}`, sub: `${s.line} · awaiting your action`, time: 'Just now', to } }
+/** A concern is news when it arrives and each time the sender replies; not while it waits on the sender. */
+export const concernNote = (r: Req, at: string, to: string): LiveNote => {
+  const n = fromSender(r), x = note(r, at, to)
+  return n ? { ...x, id: `${x.id}-${n}`, icon: 'ChatText', title: `${fullName(r.persona)} replied on ${his(r.persona)} ${concernNoun(r)}`, sub: `${String(r.data?.about)} · in confidence` } : x
+}
 export const hodLiveNotes = (s: State, me: PersonaId) => hodLive(s, me).map((r) => note(r, 'hod', `/hod/approvals/${r.id}`))
 export function hrLiveNotes(s: State): LiveNote[] {
-  const out = hrLive(s).map((r) => (r.status === 'waiting' ? note(r, 'hr', `/hr/approvals/${r.id}`) : { ...note(r, 'rec', `/hr/approvals/${r.id}`), title: `${said(r).what}: ${PEOPLE[r.persona].manager} approved ${fullName(r.persona)}’s`, sub: `${said(r).line} · ${lower(hrItem(r).approveLabel)}` }))
+  const out = hrLive(s).filter((r) => r.type !== 'concern' || !concernReplied(r)).map((r) => (r.type === 'concern' ? concernNote(r, 'hr', `/hr/approvals/${r.id}`) : r.status === 'waiting' ? note(r, 'hr', `/hr/approvals/${r.id}`) : { ...note(r, 'rec', `/hr/approvals/${r.id}`), title: `${said(r).what}: ${PEOPLE[r.persona].manager} approved ${fullName(r.persona)}’s`, sub: `${said(r).line} · ${lower(hrItem(r).approveLabel)}` }))
   // The story's own requests reach HR when the head of department approves them here.
   for (const it of HR_APPROVALS) {
     const r = it.reqId && s.requests.find((x) => x.id === it.reqId)
