@@ -11,7 +11,7 @@ import {
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, CodeInput, CodeTimers, Details, Field, Row, Select, TextLink, useLoading, Skeleton } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { INFO } from './Details'
+import { dateOfBirth, detailsNow, homeAddress, maskPhone as maskNumber } from '../../data/details'
 import { JOB } from './MyFile'
 import type { Req } from '../../data/requests'
 import { useApp } from '../../store/app'
@@ -99,7 +99,7 @@ export function MePage() {
   const g = (title: string, rows: React.ReactNode) => <div className="stack gsm"><h2 className="h4">{title}</h2><div className="list card flush">{rows}</div></div>
   if (!mobile) {
     // E8 · 05 (desktop): one page of sections with the facts inline; a change in progress sits on the right.
-    const i = INFO[s.persona], j = JOB[s.persona]
+    const i = detailsNow(s, s.persona), j = JOB[s.persona]
     const kv = (k: React.ReactNode, v: React.ReactNode, to?: string) => to
       ? <Link key={String(k)} to={to} className="kvrow link-row"><span className="k">{k}</span><span className="v">{v}</span><CaretRightIcon className="chev" /></Link>
       : <div key={String(k)} className="kvrow"><span className="k">{k}</span><span className="v">{v}</span></div>
@@ -120,11 +120,11 @@ export function MePage() {
           <div className="cols-main-side">
             <div className="stack glg">
               {sec('Personal details', <>
-                {kv('Phone', <span className="num">{person.phoneMasked}</span>)}
-                {kv('Home address', i.address)}
+                {kv('Phone', <span className="num">{maskNumber(i.phone)}</span>)}
+                {kv('Home address', homeAddress(i))}
                 {kv('State you live in', `${i.state} · your PAYE (income tax) goes here`)}
-                {kv('Next of kin', <span className="num">{i.kin} · {i.kinPhone}</span>)}
-                {kv('Date of birth', <span className="num">••/••/{i.dob.slice(6)}</span>, '/me/details')}
+                {kv('Next of kin', <span className="num">{i.kin} · {maskNumber(i.kinPhone)}</span>)}
+                {kv('Date of birth', <span className="num">••/••/{dateOfBirth(s.persona).slice(6)}</span>, '/me/details')}
                 {kv('Beneficiaries', 'Group life cover · who receives it', '/me/beneficiaries')}
               </>, <TextLink to="/me/details/change">Request a change</TextLink>)}
               {sec('Bank and pension', <>

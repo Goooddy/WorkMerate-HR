@@ -1,6 +1,6 @@
 // Personal details (E8 · 09) and asking HR to change them (E8 · 10, E8 · 11).
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircleIcon, HourglassMediumIcon, XCircleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Btn, Details, Field, Select } from '../../components/ui'
@@ -8,115 +8,84 @@ import { ResultHead } from '../common'
 import { hrDecision } from '../hr/state'
 import { useApp } from '../../store/app'
 import { outcomeFor } from '../../data/requests'
-import type { PersonaId } from '../../data/people'
+import { changeRequest, changesBetween, dateOfBirth, detailsNow, homeAddress, maskPhone, type ChangeRequest, type DetailsRecord } from '../../data/details'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 
-interface Info { dob: string; address: string; street: string; lga: string; state: string; kin: string; kinPhone: string; kinPhoneFull: string }
-export const INFO: Record<PersonaId, Info> = {
-  halima: { dob: '14/06/1996', street: '14 Zoo Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '14 Zoo Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Abdullahi Bello · spouse', kinPhone: '+234 806 ••• 1190', kinPhoneFull: '+234 806 221 1190' },
-  kunle: { dob: '02/09/1991', street: '22 Adeniran Ogunsanya Street, Surulere', lga: 'Surulere', state: 'Lagos', address: '22 Adeniran Ogunsanya Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Bisi Adebisi · spouse', kinPhone: '+234 802 ••• 7731', kinPhoneFull: '+234 802 114 7731' },
-  tunde: { dob: '19/03/1988', street: '22 Murtala Mohammed Way, Kano', lga: 'Nassarawa', state: 'Kano', address: '22 Murtala Mohammed Way, Nassarawa Local Government Area (LGA), Kano State', kin: 'Kemi Bakare · sister', kinPhone: '+234 805 ••• 2290', kinPhoneFull: '+234 805 330 2290' },
-  aisha: { dob: '11/08/2000', street: '3 Gidan Murtala Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '3 Gidan Murtala Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Musa Lawal · father', kinPhone: '+234 803 ••• 6612', kinPhoneFull: '+234 803 440 6612' },
-  peace: { dob: '02/02/1999', street: '7 Admiralty Way, Lekki Phase 1', lga: 'Eti-Osa', state: 'Lagos', address: '7 Admiralty Way, Lekki Phase 1, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Grace Uche · mother', kinPhone: '+234 803 ••• 2290', kinPhoneFull: '+234 803 551 2290' },
-  ngozi: { dob: '07/05/1982', street: '9 Admiralty Way, Lekki', lga: 'Eti-Osa', state: 'Lagos', address: '9 Admiralty Way, Lekki, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Chinedu Eze · spouse', kinPhone: '+234 803 ••• 9054', kinPhoneFull: '+234 803 118 9054' },
-  bala: { dob: '21/10/1979', street: '27 Sultan Road, Kano', lga: 'Nassarawa', state: 'Kano', address: '27 Sultan Road, Nassarawa Local Government Area (LGA), Kano State', kin: 'Amina Usman · spouse', kinPhone: '+234 806 ••• 4410', kinPhoneFull: '+234 806 551 4410' },
-  funke: { dob: '22/03/1985', street: '5 Adeola Odeku Street, Victoria Island, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '5 Adeola Odeku Street, Victoria Island, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Tayo Adeyemi · spouse', kinPhone: '+234 803 ••• 2290', kinPhoneFull: '+234 803 118 2290' },
-  tolulope: { dob: '11/09/1992', street: '21 Allen Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '21 Allen Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Bisi Ade · mother', kinPhone: '+234 802 ••• 4471', kinPhoneFull: '+234 802 650 4471' },
-  ibrahim: { dob: '14/03/1990', street: '8 Adeniyi Jones Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '8 Adeniyi Jones Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Amina Musa · spouse', kinPhone: '+234 803 ••• 2290', kinPhoneFull: '+234 803 441 2290' },
-  chidi: { dob: '02/10/1982', street: '5 Bourdillon Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '5 Bourdillon Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Ngozi Nwosu · spouse', kinPhone: '+234 809 ••• 6612', kinPhoneFull: '+234 809 310 6612' },
-  adebayo: { dob: '19/06/1970', street: '12 Glover Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '12 Glover Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Folake Okafor · spouse', kinPhone: '+234 802 ••• 1180', kinPhoneFull: '+234 802 555 1180' },
-  olumide: { dob: '19/06/1970', street: '12 Glover Road, Ikoyi, Lagos', lga: 'Eti-Osa', state: 'Lagos', address: '12 Glover Road, Eti-Osa Local Government Area (LGA), Lagos State', kin: 'Folake Okafor · spouse', kinPhone: '+234 802 ••• 1180', kinPhoneFull: '+234 802 555 1180' },
-  yetunde: { dob: '11/05/1988', street: '6 Maiduguri Road, Tarauni, Kano', lga: 'Tarauni', state: 'Kano', address: '6 Maiduguri Road, Tarauni Local Government Area (LGA), Kano State', kin: 'Segun Bakare · spouse', kinPhone: '+234 803 ••• 7140', kinPhoneFull: '+234 803 118 7140' },
-  chiamaka: { dob: '23/01/1994', street: '19 Allen Avenue, Ikeja, Lagos', lga: 'Ikeja', state: 'Lagos', address: '19 Allen Avenue, Ikeja Local Government Area (LGA), Lagos State', kin: 'Obinna Okeke · brother', kinPhone: '+234 806 ••• 3315', kinPhoneFull: '+234 806 240 3315' },
-  amaka: { dob: '30/08/1987', street: '4 Bode Thomas Street, Surulere, Lagos', lga: 'Surulere', state: 'Lagos', address: '4 Bode Thomas Street, Surulere Local Government Area (LGA), Lagos State', kin: 'Uche Obi · spouse', kinPhone: '+234 805 ••• 8821', kinPhoneFull: '+234 805 772 8821' },
-  oluwaseun: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
-  platform: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
-  emekan: { dob: '—', street: '—', lga: '—', state: '—', address: '—', kin: '—', kinPhone: '—', kinPhoneFull: '—' },
-  zainab: { dob: '25/01/1993', street: '8 Ibrahim Taiwo Road, Kano', lga: 'Fagge', state: 'Kano', address: '8 Ibrahim Taiwo Road, Fagge Local Government Area (LGA), Kano State', kin: 'Ibrahim Sani · brother', kinPhone: '+234 809 ••• 5521', kinPhoneFull: '+234 809 772 5521' },
-}
+const DECIDED_ON = '07/12/2026'
+const phoneOnly = (c: ChangeRequest) => c.changes.length === 1 && c.changes[0].label === 'Phone'
+const COMPARE = { waiting: ['Current', 'Requested'], approved: ['Previous', 'Approved'], rejected: ['Current, not changed', 'Requested, not approved'] } as const
 
-const NEW_PHONE = '+234 812 334 9020'
-const maskPhone = (p: string) => p.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')
-/** Funke's decision on Halima's phone change (HR approvals ph-halima), seen on her side as E8 · 35 / 36. */
-function usePhoneDecision() {
-  const { s, person } = useApp()
-  const r = useDetailsReq()
-  if (r) return r.status === 'approved' || r.status === 'rejected' ? { status: r.status, text: r.rejectReason, phone: String(r.data?.phone), isPhone: r.data?.phone !== person.phone, summary: String(r.data?.summary) } : undefined
-  const d = s.persona === 'halima' ? hrDecision(s, 'ph-halima') : undefined
-  return d && (d.status === 'approved' || d.status === 'rejected') ? { status: d.status, text: d.text, phone: NEW_PHONE, isPhone: true, summary: '' } : undefined
-}
-/** The last change this person asked HR for. */
-function useDetailsReq() {
-  const { s } = useApp()
-  return s.requests.find((x) => x.persona === s.persona && x.data?.kind === 'personal' && x.status !== 'cancelled')
+/** Each detail in a change request: what the record showed before, beside what was requested or approved. */
+function Compare({ c }: { c: ChangeRequest }) {
+  const [was, now] = COMPARE[c.status]
+  return (
+    <div className="details stacked boxed">
+      {c.changes.map((x) => (
+        <div key={x.label} className="drow compare">
+          <h2 className="label">{x.label}</h2>
+          <dl>
+            <div><dt>{was}</dt><dd className={c.status === 'approved' ? 'c2' : undefined}>{x.before}</dd></div>
+            <div><dt>{now}</dt><dd className={c.status === 'rejected' ? 'c2' : undefined}>{x.after}</dd></div>
+          </dl>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function PersonalDetails() {
   const { s, person } = useApp()
-  const i = INFO[s.persona]
+  const i = detailsNow(s, s.persona)
+  const dob = dateOfBirth(s.persona)
   const [show, setShow] = useState(false)
-  const phoneDec = usePhoneDecision()
-  const req = useDetailsReq()
-  const pending = req?.status === 'waiting' ? { summary: String(req.data?.summary) } : undefined
+  const c = changeRequest(s, s.persona)
+  const what = c && phoneOnly(c) ? 'Phone number' : 'Details'
+  const view = (label: string) => <Btn v="secondary" size="sm" to="/me/details/phone">{label}</Btn>
   return (
     <Page title="Personal details" back="/me" backLabel="Me" width="narrow">
       <div className="stack gsm">
         <h2 className="h4">You</h2>
         <Details variant="stacked-boxed" rows={[
           ['Full name', `${person.first} ${person.last}`],
-          ['Date of birth', <span className="row gsm"><span className="num">{show ? i.dob : `••/••/${i.dob.slice(6)}`}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
-          ['Phone', <span className="num">{phoneDec?.status === 'approved' && phoneDec.isPhone ? maskPhone(phoneDec.phone) : person.phoneMasked}</span>],
+          ['Date of birth', <span className="row gsm"><span className="num">{show ? dob : `••/••/${dob.slice(6)}`}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
+          ['Phone', <span className="num">{maskPhone(i.phone)}</span>],
           ['Personal email', person.personalEmail],
-          ['Home address', i.address],
+          ['Home address', homeAddress(i)],
           ['State you live in', `${i.state} · your income tax (PAYE) goes here`],
         ]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Next of kin</h2>
-        <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{i.kinPhone}</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{maskPhone(i.kinPhone)}</span>]]} />
       </div>
-      {phoneDec && (phoneDec.status === 'approved'
-        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
-      {pending
-        ? <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} is waiting for HR. Your record stays the same until they approve it.</Alert>
+      {c?.status === 'approved' && <Alert tone="success" title={`${what} updated`} action={view('View details')}>Funke Adeyemi (HR) approved it on {c.at?.slice(0, 10) ?? DECIDED_ON}.</Alert>}
+      {c?.status === 'rejected' && <Alert tone="error" title={`${what} not changed`} action={view('View why')}>Funke Adeyemi (HR) gave a reason.</Alert>}
+      {c?.status === 'waiting'
+        ? <Alert tone="info" icon={<HourglassMediumIcon />} title="Change request awaiting HR" action={view('View request')}>Your record stays the same until they approve it.</Alert>
         : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
-      <Btn block v={pending ? 'secondary' : 'primary'} to="/me/details/change">Request a change</Btn>
+      <Btn block v={c?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/details/change">Request a change</Btn>
     </Page>
   )
 }
 
-/** E8 · 35 Phone number updated, E8 · 36 Phone number not changed. */
-export function PhoneOutcome() {
-  const { person } = useApp()
-  const d = usePhoneDecision()
-  if (!d) return <Navigate to="/me/details" replace />
-  if (!d.isPhone) {
-    const ok = d.status === 'approved'
-    return (
-      <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
-        <ResultHead tone={ok ? 'success' : 'error'} icon={ok ? <CheckCircleIcon /> : <XCircleIcon />} title={ok ? 'Details updated' : 'Details not changed'}>{ok ? 'Funke Adeyemi (HR) approved your change.' : 'Your record stays the same. Funke Adeyemi (HR) gave a reason.'}</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Change', d.summary], !ok && ['Funke’s reason', d.text]]} />
-        <Btn block to="/me">Back to My profile</Btn>
-      </Page>
-    )
-  }
-  if (d.status === 'approved') {
-    return (
-      <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="Phone number updated">Your record now shows {d.phone}. We have sent a text message to your old and new numbers.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Phone', <span className="num">{d.phone}</span>], ['Approved by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:40</span>]]} />
-        <Btn block to="/me">Back to My profile</Btn>
-      </Page>
-    )
-  }
+/** A change request: awaiting HR, approved (E8 · 35) or not approved (E8 · 36), with the old and new details side by side. */
+export function ChangeRequestPage() {
+  const { s } = useApp()
+  const [q] = useSearchParams()
+  const c = changeRequest(s, s.persona, q.get('req'))
+  if (!c) return <Navigate to="/me/details" replace />
+  const phone = phoneOnly(c), what = phone ? 'Phone number' : 'Details'
   return (
     <Page title="Change request" back="/me/details" backLabel="My profile" width="narrow" noHeading>
-      <ResultHead tone="error" icon={<XCircleIcon />} title="Phone number not changed">Your record keeps {person.phoneMasked}. Funke Adeyemi (HR) gave a reason.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Funke’s reason', d.text]]} />
+      {c.status === 'waiting' && <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Awaiting HR">Your record stays the same until HR approves this change.</ResultHead>}
+      {c.status === 'approved' && <ResultHead tone="success" icon={<CheckCircleIcon />} title={`${what} updated`}>{phone ? <>Your record now shows <span className="num">{c.changes[0].after}</span>. We have sent a text message to your old and new numbers.</> : 'Funke Adeyemi (HR) approved your change.'}</ResultHead>}
+      {c.status === 'rejected' && <ResultHead tone="error" icon={<XCircleIcon />} title={`${what} not changed`}>{phone ? <>Your record keeps <span className="num">{c.changes[0].before}</span>.</> : 'Your record stays the same.'} Funke Adeyemi (HR) gave a reason.</ResultHead>}
+      {c.status === 'rejected' && <Details variant="stacked-boxed" rows={[['Funke’s reason', c.reason]]} />}
+      <Compare c={c} />
+      {c.status === 'approved' && <Details variant="stacked-boxed" rows={[['Approved by', <span className="num">Funke Adeyemi (HR) · {c.at ?? DECIDED_ON}</span>]]} />}
       <div className="stack gsm">
-        <Btn block to="/me/details/change">Amend and resubmit</Btn>
-        <Btn block v="secondary" to="/me">Back to My profile</Btn>
+        {c.status === 'rejected' && <Btn block to="/me/details/change">Amend and resubmit</Btn>}
+        <Btn block v={c.status === 'rejected' ? 'secondary' : 'primary'} to="/me">Back to My profile</Btn>
       </div>
     </Page>
   )
@@ -124,10 +93,10 @@ export function PhoneOutcome() {
 
 const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 export function ChangeDetails() {
-  const { s, person, addRequest, setFlag, toast } = useApp()
+  const { s, addRequest, setFlag, toast } = useApp()
   const nav = useNavigate()
-  const i = INFO[s.persona]
-  const [phone, setPhone] = useState(person.phone)
+  const i = detailsNow(s, s.persona)
+  const [phone, setPhone] = useState(i.phone)
   const [street, setStreet] = useState(i.street)
   const [state, setState] = useState(i.state)
   const [lga, setLga] = useState(i.lga)
@@ -135,7 +104,7 @@ export function ChangeDetails() {
   const [kinName, setKinName] = useState(kinName0)
   const [kinRel, setKinRel] = useState(kinRel0 ? kinRel0[0].toUpperCase() + kinRel0.slice(1) : '')
   const kin = kinRel ? `${kinName.trim()} · ${kinRel.toLowerCase()}` : kinName.trim()
-  const [kinPhone, setKinPhone] = useState(i.kinPhoneFull)
+  const [kinPhone, setKinPhone] = useState(i.kinPhone)
   const [err, setErr] = useState<Record<string, string>>({})
   const phoneOk = (v: string) => /^\+234\s?\d{3}\s?\d{3}\s?\d{4}$/.test(v.trim())
   const send = () => {
@@ -146,21 +115,15 @@ export function ChangeDetails() {
     if (!phoneOk(kinPhone)) e.kinPhone = 'Enter a Nigerian number, like +234 806 221 1190.'
     setErr(e)
     if (Object.keys(e).length) return
-    const changed = [
-      phone !== person.phone && `Phone change to ${phone}`,
-      (street !== i.street || lga !== i.lga || state !== i.state) && 'Address change',
-      (kin !== i.kin || kinPhone !== i.kinPhoneFull) && 'Next of kin change',
-    ].filter(Boolean) as string[]
-    if (!changed.length) { toast('No changes have been made.'); return }
-    const summary = changed.join(' and ')
+    const after: DetailsRecord = { phone: phone.trim(), street: street.trim(), lga, state, kin, kinPhone: kinPhone.trim() }
+    const changes = changesBetween(i, after), has = (...l: string[]) => changes.some((x) => l.includes(x.label))
+    if (!changes.length) { toast('No changes have been made.'); return }
+    const summary = [has('Phone') && `Phone change to ${after.phone}`, has('Home address') && 'Address change', has('Next of kin', 'Next of kin phone') && 'Next of kin change'].filter(Boolean).join(' and ')
+    const id = 'DC-' + Date.now().toString().slice(-4)
     addRequest({
-      id: 'DC-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/details',
-      rejectReason: 'We could not reach you on the new number. Call HR on +234 700 626 4367, then resubmit it.',
-      data: { kind: 'personal', phone, summary, autoDecide: outcomeFor(s.persona), changes: [
-        ...(phone !== person.phone ? [['New phone number', phone]] : []),
-        ...(street !== i.street || lga !== i.lga || state !== i.state ? [['New address', `${street}, ${lga}, ${state} State`]] : []),
-        ...(kin !== i.kin || kinPhone !== i.kinPhoneFull ? [['Next of kin', `${kin} · ${kinPhone}`]] : []),
-      ] },
+      id, persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: `/me/details/phone?req=${id}`,
+      rejectReason: has('Phone') ? 'We could not reach you on the new number. Call HR on +234 700 626 4367, then resubmit it.' : 'We could not confirm the new details. Call HR on +234 700 626 4367, then resubmit it.',
+      data: { kind: 'personal', summary, autoDecide: outcomeFor(s.persona), before: i, after },
     })
     // Sending again after HR said no puts it back in Funke's Approvals.
     if (s.persona === 'halima' && hrDecision(s, 'ph-halima')?.status === 'rejected') setFlag('hr:dec:ph-halima', undefined)

@@ -6,6 +6,7 @@ import { APPROVALS, type ApItem, type Block, type HodId } from './hod'
 import { HR_APPROVALS, type HrBlock, type HrGroup, type HrItem } from './hr'
 import type { MdItem } from './md'
 import { actingData, actingTotal, aMonth, isActing, period } from './acting'
+import { changesOf } from './details'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from './requests'
 
 type State = { requests: Req[]; flags: Record<string, unknown> }
@@ -149,7 +150,7 @@ function said(r: Req): Said {
     case 'letter':
       return { what: r.title, line: r.title, head: ['Letter', r.title, r.sub.replace(/ · with HR$/i, '')], rows: row(['For', d.purpose === 'Something else' ? d.other : d.purpose], ['Addressed to', d.addressedTo], ['Shows salary', d.salary === true ? 'Yes' : undefined], ['Requested', sent]) }
     case 'details':
-      if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...((d.changes as [string, string][] | undefined) ?? []), ['Requested', sent]) }
+      if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...changesOf(r).map((x) => [x.label, `${x.before} → ${x.after}`] as [string, string]), ['Requested', sent]) }
       return { what: d.kind === 'hmo' ? 'HMO family request' : r.title, line: `${r.title} · ${r.sub.split(' · ')[0]}`, head: [r.title, d.kind === 'hmo' ? String(d.name) : r.sub.split(' · ')[0], d.kind === 'hmo' ? `${d.who} · Hygeia HMO Silver` : 'Staff record'],
         rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
     case 'acting': {

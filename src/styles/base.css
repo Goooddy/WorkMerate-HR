@@ -214,6 +214,13 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .details.stacked .drow .v { text-align: left; }
 .details.boxed { background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-xs) var(--inset-lg); }
 .details.card-like { background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); padding: var(--inset-xs) var(--inset-lg); }
+/* A changed detail: old value beside the new one, one above the other on a phone */
+.details.stacked .drow.compare { gap: var(--gap-sm); }
+.compare dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-sm) var(--gap-lg); }
+.compare dl > div { min-width: 0; }
+.compare dt { color: var(--color-text-secondary); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+.compare dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 959px) { .compare dl { grid-template-columns: minmax(0, 1fr); } }
 .details.boxed.brand { background: var(--color-bg-brand-subtle); border-color: transparent; }
 .details.boxed.plain { border: 0; padding: 0; background: none; }
 

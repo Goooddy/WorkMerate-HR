@@ -10,7 +10,7 @@ import { LoansPage, ApplyLoan, LoanStatement, EarlyRepaid, TopUp, PartnerLenders
 import { CooperativePage } from './screens/coop/Cooperative'
 import { PayslipsPage, EarlierPayslips, PayslipPage, TaxSummary, ClaimRentRelief } from './screens/pay/Payslips'
 import { AskTraining, ClaimExpense, RaiseConcern, ReportSent, CheckReport, ReportReplies } from './screens/requests/NewRequests'
-import { PersonalDetails, ChangeDetails, PhoneOutcome } from './screens/me/Details'
+import { PersonalDetails, ChangeDetails, ChangeRequestPage } from './screens/me/Details'
 import { ClaimRelief, TaxReliefs } from './screens/pay/Reliefs'
 import { MyContract } from './screens/hr/Contracts'
 import { MeRentRelief, TaxIds, JobPage, MemosPage, OldMemo, Documents, UploadMedical } from './screens/me/MyFile'
@@ -71,7 +71,7 @@ export const employeeRoutes: { path: string; element: ReactNode }[] = [
   { path: '/requests/report/:code', element: <ReportReplies /> },
   { path: '/me/details', element: <PersonalDetails /> },
   { path: '/me/details/change', element: <ChangeDetails /> },
-  { path: '/me/details/phone', element: <PhoneOutcome /> },
+  { path: '/me/details/phone', element: <ChangeRequestPage /> },
   // Batch 4
   { path: '/me', element: <MePage /> },
   { path: '/me/beneficiaries', element: <Beneficiaries /> },
