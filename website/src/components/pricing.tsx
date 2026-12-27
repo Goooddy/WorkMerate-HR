@@ -1,10 +1,10 @@
 'use client'
 import { createContext, use, useState } from 'react'
-import { Check, Clock, Plus, X } from 'lucide-react'
+import { Check, Plus, X } from 'lucide-react'
 import { ANNUAL_DISCOUNT, faqs, plans, type Plan } from '@/content/pricing'
 import { cost, naira, yearOf } from '@/lib/cost'
 import { Select } from './Select'
-import { Button, Tag, cx } from './ui'
+import { Button, cx } from './ui'
 
 const Billing = createContext<{ annual: boolean; setAnnual: (annual: boolean) => void }>({ annual: false, setAnnual: () => {} })
 /** Holds the Monthly or Annual choice for the whole page, so the plans and the calculator change together. */
@@ -46,14 +46,6 @@ export function PlanCard({ plan }: { plan: Plan }) {
         <ul className="mt-3 grid gap-3">
           {plan.included.map(x => <li key={x} className="t-m flex gap-2 text-muted"><span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-green text-white"><Check aria-hidden size={12} /></span>{x}</li>)}
         </ul>
-        {plan.soon && (
-          <>
-            <p className="mt-5"><Tag name="Coming soon" /></p>
-            <ul className="mt-3 grid gap-3">
-              {plan.soon.map(x => <li key={x} className="t-m flex gap-2 text-muted"><Clock aria-hidden size={16} className="mt-0.5 shrink-0" />{x}</li>)}
-            </ul>
-          </>
-        )}
       </div>
     </div>
   )
