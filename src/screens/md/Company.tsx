@@ -4,7 +4,7 @@ import type { WbLine } from '../../data/live'
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
-  ShieldCheckIcon, GaugeIcon, CertificateIcon, BankIcon, PercentIcon, DownloadSimpleIcon, LockIcon, InfoIcon, UsersThreeIcon,
+  ShieldCheckIcon, GaugeIcon, CertificateIcon, BankIcon, PercentIcon, DownloadSimpleIcon, LockIcon, UsersThreeIcon,
   ChatTextIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -144,7 +144,7 @@ export function MdCompliance() {
           )}
           <div className="kpi-grid">
             <Kpi label="November remittances" value={<span className="num">{over || !nhfApproved ? '4 of 5 paid' : '5 of 5 paid'}</span>} meta={over ? 'NHF overdue since 25/12' : 'NHF due 25/12'} icon={<BankIcon />} />
-            <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk · Later" icon={<GaugeIcon />} to="/md/compliance/risk" />
+            <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk" icon={<GaugeIcon />} to="/md/compliance/risk" />
           </div>
           <section className="stack gsm">
             <h2 className="label c2">November 2026 remittances</h2>
@@ -188,7 +188,6 @@ export function MdCertificate() {
 export function MdRisk() {
   return (
     <Page title="Compliance risk score" back="/md/compliance" backLabel="Compliance">
-      <Alert tone="info" title="Coming later" icon={<InfoIcon />}>The risk score is planned for a later release (PRD REP-03). This shows how it will work.</Alert>
       <Kpi label="Score today" value={<span className="num">82 of 100</span>} meta="Low risk · up from 74 in November" icon={<GaugeIcon />} />
       <section className="stack gsm">
         <h2 className="label c2">Factors reducing the score</h2>
