@@ -11,7 +11,7 @@ const demo = { label: 'Book a demo', href: `${HR}/demo` }
 export const plans: Plan[] = [
   {
     name: 'Essentials', bestFor: '0–50 staff', price: 1500, button: demo,
-    included: ['Core HR and Self-Service', 'E-Memo and QR-Verified Letters', 'Attendance and Leave Management', 'Payroll with PAYE, Pension, NHF, NSITF and ITF', 'Statutory Schedule', 'Compliance Status', 'Payroll Accounting', 'Multi-Level Approval'],
+    included: ['Core HR and Self-Service', 'E-Memo and QR-Verified Letters', 'Attendance and Leave Management', 'Payroll with PAYE, Pension, NHF, NSITF and ITF', 'Statutory Schedule', 'State-Based PIT Return Filing', 'Compliance Status', 'Payroll Accounting', 'Multi-Level Approval'],
   },
   {
     name: 'Growth', bestFor: '51–200 staff', price: 2500, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
