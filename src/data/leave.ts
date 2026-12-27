@@ -15,9 +15,10 @@ export interface LeaveBase {
 
 const BASE: Record<PersonaId, LeaveBase> = {
   halima: {
-    annualTotal: 20, annualLeft: 14, sick: [12, 12], casual: [3, 5],
+    annualTotal: 20, annualLeft: 14, sick: [11, 12], casual: [3, 5],
     taken: [
       { kind: 'Annual leave', dates: '06/10 – 10/10/2026', days: '5 days' },
+      { kind: 'Casual leave', dates: '17/09 – 18/09/2026', days: '2 days' },
       { kind: 'Sick leave', dates: '14/07/2026', days: '1 day' },
       { kind: 'Annual leave', dates: '20/04/2026', days: '1 day' },
     ],

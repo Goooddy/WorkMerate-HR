@@ -110,7 +110,8 @@ export const HALIMA_OVERVIEW = {
   complete: [[true, 'BVN and NIN checked'], [true, 'Bank name matches'], [true, 'Pension PIN and PFA'], [true, 'Tax ID'], [true, '2 guarantor forms'], [false, 'Medical certificate expires 06/03/2027']] as [boolean, string][],
 }
 export const HALIMA_PAY_HISTORY = [['01/01/2026', 'Step 2 (appraisal)', 'Adebayo Okafor (MD)'], ['04/09/2023', 'Confirmed', 'Funke Adeyemi'], ['06/03/2023', 'Joined · Step 1', 'Adebayo Okafor (MD)']]
-export const HALIMA_LEAVE = [['Annual', '20', '10', '2', '8'], ['Sick', '12', '2', '0', '10'], ['Casual', '5', '1', '0', '4']]
+/** Same record as BASE.halima in leave.ts and Halima's row in BALANCES (hrWork.ts): keep the three in step. */
+export const HALIMA_LEAVE = [['Annual', '20', '6', '6', '8'], ['Sick', '12', '1', '0', '11'], ['Casual', '5', '2', '0', '3']]
 export const HALIMA_ATTENDANCE: Rows = [['This month', '3 of 3 days on time'], ['November', '19 of 21 on time · 2 late · 0 absent'], ['Overtime in 2026', '14 hours approved'], ['Site', 'Kano · Bompai Road']]
 export const HALIMA_GUARANTORS = ['Musa Bello', 'Aisha Lawal']
 export const HALIMA_DOCS = [
