@@ -1,4 +1,4 @@
-import { ANNUAL_DISCOUNT, MIN_STAFF } from '@/content/pricing'
+import { ANNUAL_DISCOUNT } from '@/content/pricing'
 
 /** Whole naira below a million, then "₦10.8 million" with at most two decimals. */
 export function naira(n: number) {
@@ -14,9 +14,9 @@ export function cost(staff: string, price: number) {
   const clean = staff.trim().replace(/,/g, '')
   const n = /^\d+$/.test(clean) ? Number(clean) : 0
   if (!Number.isSafeInteger(n) || n < 1) return null
-  const monthly = price * Math.max(n, MIN_STAFF)
+  const monthly = price * n
   const year = yearOf(monthly)
   // The annual price is what gets paid, so it stays exact until it's too long to fit.
   const annual = year.due < 1_000_000_000 ? `₦${year.due.toLocaleString('en-NG')}` : naira(year.due)
-  return { monthly: naira(monthly), yearly: naira(year.full), annual, below: n < MIN_STAFF }
+  return { monthly: naira(monthly), yearly: naira(year.full), annual }
 }

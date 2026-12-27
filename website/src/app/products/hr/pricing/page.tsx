@@ -10,7 +10,7 @@ export default function Pricing() {
     <BillingProvider>
       <Section tone="stone" lines className="text-center">
         <h1 className="t-display">Simple pricing, per employee, in naira</h1>
-        <p className="t-xl mx-auto mt-3 max-w-[860px] lg:mt-4">Pay for each active employee on your payroll, from a minimum of 30. Every plan includes payroll under the Nigeria Tax Act 2025, memos and verified letters, the compliance status page and hosting in Nigeria.</p>
+        <p className="t-xl mx-auto mt-3 max-w-[860px] lg:mt-4">Pay for each active employee on your payroll. Every plan includes payroll under the Nigeria Tax Act 2025, memos and verified letters, the compliance status page and hosting in Nigeria.</p>
         <div className="mt-6 lg:mt-10"><BillingToggle /></div>
         <p className="t-small mt-3 text-muted">Pay monthly, or pay for 12 months at once and save {ANNUAL_DISCOUNT}%.</p>
       </Section>

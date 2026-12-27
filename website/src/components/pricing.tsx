@@ -66,13 +66,13 @@ export function CostCalculator() {
   const [staff, setStaff] = useState('200')
   const [plan, setPlan] = useState('Compliance')
   const result = cost(staff, priced.find(p => p.name === plan)!.price!)
-  const note = !result ? 'Enter a whole number, like 200' : result.below ? 'Plans start at 30 employees' : ''
+  const note = result ? '' : 'Enter a whole number, like 200'
   return (
     <div className="grid gap-5 rounded-2xl border border-[#8f8c93] bg-white p-6 sm:max-lg:grid-cols-2 lg:grid-cols-[1fr_1fr_1.14fr] lg:gap-8">
       <div>
         <label htmlFor="calc-staff" className="t-h6 mb-2 block">Number of active staff on payroll</label>
         <input id="calc-staff" inputMode="numeric" autoComplete="off" value={staff} onChange={e => setStaff(e.target.value)} aria-invalid={!result || undefined} aria-describedby="calc-note" className={cx(input, !result && 'outline-1 outline-bad')} />
-        <p id="calc-note" className={cx('t-small', note && 'mt-1.5', result ? 'text-ink' : 'text-bad')}>{note}</p>
+        <p id="calc-note" className={cx('t-small text-bad', note && 'mt-1.5')}>{note}</p>
       </div>
       <div>
         <label htmlFor="calc-plan" className="t-h6 mb-2 block">Plan</label>
