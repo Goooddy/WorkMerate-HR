@@ -470,7 +470,7 @@ function ContactOnFile({ p }: { p: PersonaId }) {
   return (
     <>
       <InfoCard title="Contact and next of kin" rows={[['Phone', <span className="num">{maskPhone(now.phone)}</span>], ['Home address', homeAddress(now)], ['Next of kin', <span className="num">{now.kin} · {maskPhone(now.kinPhone)}</span>]]} />
-      {past.length > 0 && <InfoCard title="Change history"><div className="list">{past.map((r, n) => <Row key={n} title={r.what} sub={<span className="num">{r.change} · approved by {r.approved}, {r.when}</span>} />)}</div></InfoCard>}
+      {past.length > 0 && <InfoCard title="Change history" rows={past.map((r) => [`${r.what} · ${r.when}`, <span className="num">{r.change} · approved by {r.approved}</span>])} />}
     </>
   )
 }
@@ -601,7 +601,7 @@ function History() {
         <Btn v="secondary" size="sm" icon={<DownloadSimpleIcon />} onClick={() => download('staff-history')}>Export</Btn>
       </div>
       {mobile ? (
-        <div className="list">{rows.map((r, n) => <div key={n} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
+        <div className="list long">{rows.map((r, n) => <div key={n} className="lrow"><span className="t"><span className="n">{r.what} · <span className="num">{r.when}</span></span><span className="s num">{r.change === 'Hidden · Show' ? 'Hidden' : r.change}</span><span className="s">By {r.by}{r.how ? ` (${r.how})` : ''} · approved by {r.approved}</span></span></div>)}</div>
       ) : (
         <div className="table-card"><table className="table"><colgroup><col style={{ width: '11%' }} /><col style={{ width: '13%' }} /><col style={{ width: '32%' }} /><col style={{ width: '17%' }} /><col /></colgroup>
           <thead><tr><th>When</th><th>Description</th><th>Change</th><th>Done by</th><th>Approved by</th></tr></thead>
