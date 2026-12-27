@@ -11,6 +11,7 @@ import {
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, CodeInput, CodeTimers, Details, Field, Row, Select, TextLink, useLoading, Skeleton } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { beneficiariesNow, isBeneficiaries, storyBeneficiaries, type Ben } from '../../data/beneficiaries'
 import { dateOfBirth, detailsNow, homeAddress, maskPhone as maskNumber } from '../../data/details'
 import { JOB } from './MyFile'
 import type { Req } from '../../data/requests'
@@ -223,49 +224,25 @@ export function MePage() {
 }
 
 /* ---------------- Beneficiaries ---------------- */
-interface Ben { name: string; rel: string; phone: string; share: string }
-const BENS: Record<PersonaId, Ben[]> = {
-  halima: [{ name: 'Abdullahi Bello', rel: 'Spouse', phone: '+234 806 221 1190', share: '60' }, { name: 'Hauwa Bello', rel: 'Mother', phone: '+234 803 445 7712', share: '40' }],
-  kunle: [{ name: 'Bisi Adebisi', rel: 'Spouse', phone: '+234 802 114 7731', share: '70' }, { name: 'Tolu Adebisi', rel: 'Son', phone: '', share: '30' }],
-  tunde: [{ name: 'Kemi Bakare', rel: 'Sister', phone: '+234 805 330 2290', share: '100' }],
-  zainab: [{ name: 'Ibrahim Sani', rel: 'Brother', phone: '+234 809 772 5521', share: '100' }],
-  aisha: [{ name: 'Musa Lawal', rel: 'Father', phone: '+234 803 440 6612', share: '100' }],
-  peace: [{ name: 'Grace Uche', rel: 'Mother', phone: '+234 803 551 2290', share: '100' }],
-  ngozi: [{ name: 'Chinedu Eze', rel: 'Spouse', phone: '+234 803 118 9054', share: '100' }],
-  bala: [{ name: 'Amina Usman', rel: 'Spouse', phone: '+234 806 551 4410', share: '100' }],
-  funke: [{ name: 'Tayo Adeyemi', rel: 'Spouse', phone: '+234 803 118 2290', share: '100' }],
-  tolulope: [{ name: 'Bisi Ade', rel: 'Mother', phone: '+234 802 650 4471', share: '100' }],
-  ibrahim: [{ name: 'Amina Musa', rel: 'Spouse', phone: '+234 803 441 2290', share: '100' }],
-  chidi: [{ name: 'Ngozi Nwosu', rel: 'Spouse', phone: '+234 809 310 6612', share: '100' }],
-  adebayo: [{ name: 'Folake Okafor', rel: 'Spouse', phone: '+234 802 555 1180', share: '100' }],
-  olumide: [{ name: 'Titi Bankole', rel: 'Spouse', phone: '+234 802 555 3307', share: '100' }],
-  yetunde: [{ name: 'Segun Bakare', rel: 'Spouse', phone: '+234 803 118 7140', share: '100' }],
-  chiamaka: [{ name: 'Obinna Okeke', rel: 'Brother', phone: '+234 806 240 3315', share: '100' }],
-  amaka: [{ name: 'Uche Obi', rel: 'Spouse', phone: '+234 805 772 8821', share: '100' }],
-  oluwaseun: [],
-  platform: [],
-  emekan: [],
-}
 const RELS = ['Spouse', 'Mother', 'Father', 'Daughter', 'Son', 'Sister', 'Brother', 'Other'].map((x) => ({ value: x, label: x }))
 const maskPhone = (p: string) => (p ? p.replace(/(\+234 \d{3}) \d{3} (\d{4})/, '$1 ••• $2') : '')
 const CHILD = ['Daughter', 'Son']
 
 function useBens() {
   const { s } = useApp()
-  const req = s.requests.find((r) => r.persona === s.persona && r.type === 'details' && r.data?.kind === 'beneficiaries' && r.status !== 'cancelled')
-  const approved = req?.status === 'approved' ? (req.data?.list as Ben[]) : undefined
-  return { list: approved ?? BENS[s.persona], req }
+  const req = s.requests.find((r) => r.persona === s.persona && isBeneficiaries(r) && r.status !== 'cancelled')
+  return { list: beneficiariesNow(s, s.persona), req, last: req ?? storyBeneficiaries(s, s.persona) }
 }
 
 export function Beneficiaries() {
   const { s } = useApp()
-  const { list, req } = useBens()
+  const { list, req, last } = useBens()
   const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your annual pay'
   return (
     <Page title="Beneficiaries" back="/me" backLabel="Me" width="narrow">
       {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
-      {req?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
-      {req?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{req.rejectReason}” Your list has not changed.</Alert>}
+      {last?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
+      {last?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{last.rejectReason}” Your list has not changed.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">Group life cover</h2>
         <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your annual pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
@@ -278,8 +255,8 @@ export function Beneficiaries() {
       </div>
       {!req || req.status !== 'waiting' ? (
         <>
-          {!req && <Alert tone="info">If you die in service, the insurer pays these people. Keep the list up to date.</Alert>}
-          <Btn block v={req?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/beneficiaries/change">{req?.status === 'rejected' ? 'Amend and resubmit' : 'Request a change'}</Btn>
+          {!last && <Alert tone="info">If you die in service, the insurer pays these people. Keep the list up to date.</Alert>}
+          <Btn block v={req?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/beneficiaries/change">{last?.status === 'rejected' ? 'Amend and resubmit' : 'Request a change'}</Btn>
         </>
       ) : null}
     </Page>
@@ -297,8 +274,8 @@ export function ChangeBeneficiaries() {
   const send = () => {
     setTried(true)
     if (total !== 100 || rows.some((b) => !b.name.trim() || !b.rel || !Number(b.share))) return
-    const data = { kind: 'beneficiaries', list: rows, autoDecide: outcomeFor(s.persona) }
-    if (req) updateRequest(req.id, { status: 'cancelled' })
+    const data = { kind: 'beneficiaries', before: list, list: rows, autoDecide: outcomeFor(s.persona) }
+    if (req && req.status !== 'approved') updateRequest(req.id, { status: 'cancelled' })
     addRequest({
       id: 'BEN-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Beneficiary change', sub: `${rows.length} people · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/beneficiaries',
       rejectReason: rows.some((b) => CHILD.includes(b.rel)) ? `${rows.find((b) => CHILD.includes(b.rel))!.name.split(' ')[0]} is under 18. Name an adult trustee to receive their share.` : 'Please add a phone number for each adult beneficiary.',

@@ -2,6 +2,7 @@
 import { contractOf, contractsOf, grossOf, newStaff, noticeText } from '../../data/contracts'
 import { MEMO_087, TEAM } from '../../data/hod'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
+import { beneficiariesNow, beneficiaryText } from '../../data/beneficiaries'
 import { detailsNow, homeAddress, recordHistory } from '../../data/details'
 import { HALIMA_HISTORY, STAFF } from '../../data/hrStaff'
 import { ATT_LOOK, BALANCES, LEAVE_REQS, OUTCOMES, RATING_WORDS, SALES_BALANCES, SALES_SICK_BALANCES, SICK_BALANCES, SKILLS, SKILLS_COLS, SURVEY, TIMESHEET } from '../../data/hrWork'
@@ -38,7 +39,7 @@ const staffRecord: Make = (a, id): PdfDoc => {
     kind: 'pdf', look: 'report', file: `Staff_record_${slug(c.name)}.pdf`, title: 'Staff record', sub: c.name, mark: 'Confidential · HR',
     blocks: [
       h('Job'), facts([['Name', c.name], ['Staff ID', c.staffId], ['Job', c.title], ['Department', c.dept], ['Branch', c.branch], ['Grade', c.grade], ['Joined', c.start], ['Contract', `${c.type} · ${noticeText(c.notice)}`]], 2),
-      ...(hal ? [h('Personal'), facts([['Home address', homeAddress(detailsNow(a.s, 'halima'))], ['Next of kin', detailsNow(a.s, 'halima').kin], ['Beneficiaries', 'Abdullahi Bello 60%, Hauwa Bello 40%'], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
+      ...(hal ? [h('Personal'), facts([['Home address', homeAddress(detailsNow(a.s, 'halima'))], ['Next of kin', detailsNow(a.s, 'halima').kin], ['Beneficiaries', beneficiaryText(beneficiariesNow(a.s, 'halima'))], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
       h('Pay and IDs'), facts([['Monthly gross', 'Hidden'], ['Bank account', 'Hidden'], ['Bank Verification Number (BVN)', 'Hidden'], ['National Identification Number (NIN)', 'Hidden'], ['Tax ID', 'Hidden'], ['Retirement Savings Account (RSA) PIN', 'Hidden']], 2),
       h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'Activity', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
       ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'Description', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: [...recordHistory(a.s, 'halima'), ...HALIMA_HISTORY].map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),

@@ -7,6 +7,8 @@ import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
 import { addMonths, parseDate, stampOn } from '../../data/dates'
+import { beneficiariesNow, beneficiaryText, isBeneficiaries } from '../../data/beneficiaries'
+import { replaced } from '../../data/live'
 import { detailsNow, homeAddress, maskPhone, recordHistory, withApproved } from '../../data/details'
 import { STATE_OPTIONS } from '../../data/places'
 import { ContractCard } from './Contracts'
@@ -469,7 +471,7 @@ function ContactOnFile({ p }: { p: PersonaId }) {
   const now = detailsNow(s, p), past = recordHistory(s, p)
   return (
     <>
-      <InfoCard title="Contact and next of kin" rows={[['Phone', <span className="num">{maskPhone(now.phone)}</span>], ['Home address', homeAddress(now)], ['Next of kin', <span className="num">{now.kin} · {maskPhone(now.kinPhone)}</span>]]} />
+      <InfoCard title="Contact and next of kin" rows={[['Phone', <span className="num">{maskPhone(now.phone)}</span>], ['Home address', homeAddress(now)], ['Next of kin', <span className="num">{now.kin} · {maskPhone(now.kinPhone)}</span>], ['Beneficiaries', <span className="num">{beneficiaryText(beneficiariesNow(s, p))}</span>]]} />
       {past.length > 0 && <InfoCard title="Change history" rows={past.map((r) => [`${r.what} · ${r.when}`, <span className="num">{r.change} · approved by {r.approved}</span>])} />}
     </>
   )
@@ -497,6 +499,8 @@ function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
   const cards = HALIMA_PROFILE[tab]
   const plain = cards?.map((c) => <InfoCard key={c.title} title={c.title} end={c.change ? change : undefined} rows={rowsOf(withApproved(s, 'halima', c.rows ?? []))} />)
   const now = detailsNow(s, 'halima')
+  const benReq = s.requests.find((r) => r.persona === 'halima' && isBeneficiaries(r) && r.status === 'waiting')
+  const benWaiting = benReq || (!s.flags['hr:dec:ben-halima'] && !replaced(s, 'ben-halima'))
   switch (tab) {
     case 'job':
       return (
@@ -521,8 +525,8 @@ function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
           <InfoCard title="Guarantors">
             <div className="list flush">{HALIMA_GUARANTORS.map((g) => <div key={g} className="lrow"><span className="t"><span className="n">{g}</span><span className="s">Form signed · checked by HR</span></span><Badge tone="success">Checked</Badge></div>)}</div>
           </InfoCard>
-          <InfoCard title="Beneficiaries · group life" rows={[['Cover', '₦11,160,000 · Leadway Assurance · policy MCG-GL-2026'], ['Who receives it', 'Abdullahi Bello (spouse) 60% · Hauwa Bello (mother) 40%']]}>
-            <Alert tone="info" action={<TextLink to="/hr/approvals/ben-halima">Open in Approvals</TextLink>}>Halima asked to change this list on 04/12/2026. It is awaiting your action in Approvals.</Alert>
+          <InfoCard title="Beneficiaries · group life" rows={[['Cover', '₦11,160,000 · Leadway Assurance · policy MCG-GL-2026'], ['Who receives it', beneficiaryText(beneficiariesNow(s, 'halima'))]]}>
+            {benWaiting && <Alert tone="info" action={<TextLink to={`/hr/approvals/${benReq?.id ?? 'ben-halima'}`}>Open in Approvals</TextLink>}>Halima asked to change this list{benReq ? '' : ' on 04/12/2026'}. It is awaiting your action in Approvals.</Alert>}
           </InfoCard>
         </>
       )

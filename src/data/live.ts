@@ -6,6 +6,7 @@ import { APPROVALS, type ApItem, type Block, type HodId } from './hod'
 import { HR_APPROVALS, type HrBlock, type HrGroup, type HrItem } from './hr'
 import type { MdItem } from './md'
 import { actingData, actingTotal, aMonth, isActing, period } from './acting'
+import { beneficiaryText, type Ben } from './beneficiaries'
 import { changesOf } from './details'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from './requests'
 
@@ -186,7 +187,7 @@ function said(r: Req): Said {
     case 'details':
       if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...changesOf(r).map((x) => [x.label, `${x.before} → ${x.after}`] as [string, string]), ['Requested', sent]) }
       return { what: d.kind === 'hmo' ? 'HMO family request' : r.title, line: `${r.title} · ${r.sub.split(' · ')[0]}`, head: [r.title, d.kind === 'hmo' ? String(d.name) : r.sub.split(' · ')[0], d.kind === 'hmo' ? `${d.who} · Hygeia HMO Silver` : 'Staff record'],
-        rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
+        rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ['Current list', d.kind === 'beneficiaries' && d.before ? beneficiaryText(d.before as Ben[]) : undefined], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
     case 'acting': {
       const x = actingData(r)
       return { what: 'Acting appointment', line: `${x.name} · ${x.title} · ${short(x.from)} – ${x.to}`, head: ['Acting appointment', `${x.name} to act as ${x.title}`, `${x.where} · ${period(x)}`], rows: row(['Person to act', `${x.name} · ${x.staffId} · ${x.job}`], ['Position holder', x.since ? `${x.holder} · ${x.why.toLowerCase()} on ${x.since}` : `${x.holder} · ${x.why.toLowerCase()}`], ['Acting allowance', `${aMonth(x)} · ${naira(actingTotal(x))} in total, taxed`], ['Company rule', x.rule], ['Reason', x.reason], ['Memo', x.memo], ['Requested', sent]) }

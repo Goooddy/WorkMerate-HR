@@ -1,4 +1,5 @@
 // Personal details on each person's record, and what a change request changes: what was there before and what HR approved.
+import { beneficiaryChanges, beneficiaryText } from './beneficiaries'
 import { PEOPLE, type PersonaId } from './people'
 import type { Req } from './requests'
 
@@ -97,10 +98,13 @@ export const DECIDED_ON = '07/12/2026'
 export function recordHistory(s: State, p: PersonaId) {
   const row = (at: string | undefined) => (x: DetailsChange) => ({ when: at?.slice(0, 10) ?? DECIDED_ON, what: x.label, change: `${x.before} → ${x.after}`, by: `${PEOPLE[p].first} ${PEOPLE[p].last}`, how: 'request', approved: 'Funke Adeyemi', kind: 'personal' })
   const story = storyPhone(s, p), first = firstRecord(p)
-  return [
+  const rows = [
+    ...beneficiaryChanges(s, p).reverse().map((x) => row(x.at ?? '08/12/2026')({ label: 'Beneficiaries', before: beneficiaryText(x.before), after: beneficiaryText(x.after) })),
     ...s.requests.filter((r) => r.persona === p && isPersonal(r) && r.status === 'approved').flatMap((r) => changesOf(r).map(row((r.data?.hr as { at?: string } | undefined)?.at))),
     ...(story?.status === 'approved' ? changesBetween(first, { ...first, phone: STORY_PHONE }).map(row(story.at)) : []),
   ]
+  const day = (d: string) => d.split('/').reverse().join('')
+  return rows.sort((a, b) => day(b.when).localeCompare(day(a.when)))
 }
 /** Rows of a staff file with the approved details in place of the sample ones; anything unchanged keeps its designed wording. */
 export function withApproved(s: State, p: PersonaId, rows: [string, string][]): [string, string][] {
