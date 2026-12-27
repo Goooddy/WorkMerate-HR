@@ -20,7 +20,7 @@ export const taxAt = (a: A) => { const f = (a.app.s.flags['platform:at:/platform
 export const supportAt = visit
 const VISITS: RowData[] = MD_VISITS.map(([t, s]) => ({ t, s, icon: 'ClockCounterClockwise' }))
 const TICKET = 'WM-SUP-20418'
-const BENUE = { 'McGeorge Consulting Ltd': 'Benue Grains Cooperative', 'RC 1184207 · client since 03/2024': 'Makurdi · Essentials plan', 'Compliance · ₦4,500 per active employee a month': 'Essentials · ₦1,850 per active employee a month', 'Lagos HQ and Kano (12 Bompai Road)': 'Makurdi', 'Adebayo Okafor (MD) and Olumide Bankole (Executive Director)': 'One so far · a second is being added (WM-SUP-20411)', '₦931,500.00': '₦75,850.00', McGeorge: 'Benue Grains', '207': '41' }
+const BENUE = { 'McGeorge Consulting Ltd': 'Benue Grains Cooperative', 'RC 1184207 · client since 03/2024': 'Makurdi · Essentials plan', 'Compliance · ₦4,500 per active employee a month': 'Essentials · ₦1,500 per active employee a month', 'Lagos HQ and Kano (12 Bompai Road)': 'Makurdi', 'Adebayo Okafor (MD) and Olumide Bankole (Executive Director)': 'One so far · a second is being added (WM-SUP-20411)', '₦931,500.00': '₦61,500.00', McGeorge: 'Benue Grains', '207': '41' }
 
 export const platform: PortalDef = {
   id: 'platform', base: '/platform', load: () => import('../data/platform.json'),
@@ -60,7 +60,7 @@ export const platform: PortalDef = {
     'P1.09|Request access': '~/support/ask', 'P1.11|Settings': '~/settings', '*|Sign out': signOutAct, 'P-SET|Password': '/me/security', 'P-SET|Two-step sign-in': '/me/security', 'P-SET|Devices': '/me/security',
     'P2.01|McGeorge Consulting Ltd': '~/clients/mcgeorge', 'P2.01|Zaria Agro Processing Ltd': '~/clients/new', 'P2.01|Benue Grains Cooperative': '~/clients/benue', 'P2.01|Set up a client': (api) => { api.reset('/clients/new'); api.nav('/platform/clients/new') },
     'P2.03|Staff records, pay and documents': '~/clients/mcgeorge/data',
-    'P2.05|Set up and send the invitation': (api) => { const p = (api.vals.Plan ?? 'Growth').split(' · ')[0], price: Record<string, string> = { Essentials: '₦1,850 per active employee a month', Growth: '₦2,850 per active employee a month', Compliance: '₦4,500 per active employee a month', Enterprise: 'quoted price' }, admin = api.vals['First super admin’s name'], st = api.vals['State edition']; api.put('newPlan', p); api.show('P2.11', { 'Growth · ₦2,850 per active employee a month': `${p} · ${price[p]}`, ...(admin ? { 'Maryam Sule': admin.trim() } : {}), ...(st ? { 'Kaduna State edition': st.split(' · ')[0] + ' edition' } : {}) }) },
+    'P2.05|Set up and send the invitation': (api) => { const p = (api.vals.Plan ?? 'Growth').split(' · ')[0], price: Record<string, string> = { Essentials: '₦1,500 per active employee a month', Growth: '₦2,500 per active employee a month', Compliance: '₦4,500 per active employee a month', Enterprise: 'quoted price' }, admin = api.vals['First super admin’s name'], st = api.vals['State edition']; api.put('newPlan', p); api.show('P2.11', { 'Growth · ₦2,500 per active employee a month': `${p} · ${price[p]}`, ...(admin ? { 'Maryam Sule': admin.trim() } : {}), ...(st ? { 'Kaduna State edition': st.split(' · ')[0] + ' edition' } : {}) }) },
     'P2.11|Back to clients': '~/clients',
     'P2.13|What clients see when a feature is not in their plan': '~/plans/locked', 'P2.15|View plans': '~/plans', 'P2.15|Contact WorkMerate': 'toast:In the client’s portal, this opens a message to WorkMerate support.',
     '*|New version': '~/tax-tables/versions',

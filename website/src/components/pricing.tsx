@@ -64,7 +64,7 @@ const input = 'h-[54px] w-full rounded-lg bg-stone px-4 text-base'
 export function CostCalculator() {
   const { annual } = use(Billing)
   const [staff, setStaff] = useState('200')
-  const [plan, setPlan] = useState('Compliance')
+  const [plan, setPlan] = useState('Growth')
   const result = cost(staff, priced.find(p => p.name === plan)!.price!)
   const note = result ? '' : 'Enter a whole number, like 200'
   return (

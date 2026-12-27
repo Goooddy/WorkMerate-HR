@@ -29,7 +29,7 @@ function Locked({ title }: { title: string }) {
   return (
     <Page title={title} tab section="Payroll">
       <div className="card"><Empty icon={<LockIcon />} title="Loans and salary advances are on the Growth plan">
-        McGeorge is on Essentials. Loans, salary advances and the cooperative come with Growth (₦2,850 per staff member a month). Approved loans cannot be paid out or deducted until then.
+        McGeorge is on Essentials. Loans, salary advances and the cooperative come with Growth (₦2,500 per staff member a month). Approved loans cannot be paid out or deducted until then.
       </Empty></div>
       <Details variant="stacked-boxed" rows={[['Staff loans and salary advances', 'Limits checked, memo approvals, payout with second approval'], ['Cooperative deductions', 'Savings and society loans taken in payroll']]} />
       <p className="small c2">Only a super admin can change the plan: Adebayo Okafor or Funke Adeyemi.</p>
