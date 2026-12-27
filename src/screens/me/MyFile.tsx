@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MegaphoneIcon, FileTextIcon, CertificateIcon, UsersIcon, IdentificationCardIcon, CheckCircleIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { actingData, appointments, period } from '../../data/acting'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Details, Empty, FilterChip, DateFilterChip, inDateFilter, Row, Tabs, Upload, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -84,12 +85,14 @@ export function JobPage() {
   const { s, person } = useApp()
   const j = JOB[s.persona]
   const c = contractOf(s.flags, s.persona)
+  const acting = appointments(s.requests, s.persona)
   return (
     <Page title="Job" back="/me" backLabel="Me" width="narrow">
       <Details variant="stacked-boxed" rows={[
         ['Job title', person.title], ['Department and branch', j.branch], ['State of work', j.state], ['Line manager', person.manager],
         ['Grade', j.grade], ['Started', <span className="num">{j.started}</span>], ['Staff ID', <span className="num">{person.staffId}</span>], ['Contract', c ? termsText(c) : j.contract],
       ]} />
+      {acting.length > 0 && <div className="list card flush">{acting.map((r) => <Row key={r.id} lead={<CertificateIcon />} title={`Acting ${actingData(r).title}`} sub={<span className="num">{period(actingData(r))}</span>} to={`/letters/acting-${r.id}`} />)}</div>}
       {c && <div className="list card flush"><ContractRow c={c} /></div>}
       <Alert tone="info">Only HR can change your job details. If anything is incorrect, contact HR.</Alert>
       <Btn block v="secondary" to="/me/ask">Contact HR</Btn>

@@ -8,6 +8,7 @@ import { HodHome, HodMe } from './Home'
 import { TeamPage, MemberPage, TeamLeave, TeamLeaveCalendar, Attendance, ImprovementPlan, PlanNote, ProbationReview, ProbationSent, ProbationOutcome, Leaving } from './Team'
 import { HiringPage, Requisition, RequisitionOutcome, Scorecard, ScorecardSent } from './Hiring'
 import { PerformancePage, Appraisal, AppraisalOutcome, Transfer, TransferOutcome } from './Performance'
+import { ActingStatus, AppointActing } from './Acting'
 import { HodMemos, HodMemo } from './Memos'
 
 function HodOnly({ children }: { children: ReactNode }) {
@@ -47,6 +48,8 @@ export const hodRoutes = [
   R('/hod/performance', <PerformancePage />),
   R('/hod/performance/halima', <Appraisal />),
   R('/hod/performance/outcome', <AppraisalOutcome />),
+  R('/hod/performance/acting', <AppointActing />),
+  R('/hod/performance/acting/:id', <ActingStatus />),
   R('/hod/performance/transfer', <Transfer />),
   R('/hod/performance/transfer/outcome', <TransferOutcome />),
   R('/hod/me', <HodMe />),

@@ -190,7 +190,7 @@ export function OneOffApproval() {
         ['From', <span className="num">Ibrahim Musa · {p.sent('oneoff')?.at ?? '08/12/2026, 15:40'}</span>],
         ['Staff', 'Musa Danjuma · MCG-0207 · Operations, Kano'],
         ['Description', 'Arrears · acting allowance, ₦40,000.00 × October and November'],
-        ['Reason', 'Acting supervisor while Grace Adamu was on leave, approved by Bala Usman (memo MCG/HRM/2026/398).'],
+        ['Reason', 'Acting supervisor in Operations, Kano, until Grace Adamu was promoted to the vacant position. Approved by HR and the MD (memo MCG/HRM/2026/398).'],
       ]} />
       <section className="stack gsm">
         <h2 className="label c2">Into Zenith Bank ••••3318</h2>

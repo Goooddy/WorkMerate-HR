@@ -7,6 +7,8 @@ import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Select, Skeleton, T
 import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
 import type { Req } from '../../data/requests'
+import { actingData, actingMonths, aMonth, appointments, letterDate, payMonth, period } from '../../data/acting'
+import { letterCode } from '../../docs/catalog/base'
 import { ResultHead } from '../common'
 import { review } from '../../docs'
 
@@ -31,11 +33,12 @@ export function LettersPage() {
   const nav = useNavigate()
   const loading = useLoading()
   const mine = s.requests.filter((r) => r.persona === s.persona && r.type === 'letter' && r.data?.kind)
+  const acting = appointments(s.requests, s.persona).map((r) => ({ id: `acting-${r.id}`, title: 'Acting appointment', ref: actingData(r).letter, date: letterDate(actingData(r)), status: 'Valid' }))
   const sub = 'Every letter McGeorge has issued to you. Each has a QR code anyone can scan to check it.'
   if (!mobile) {
     const rows = [
       ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '20/11/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Returned' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
-      ...ISSUED.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
+      ...[...acting, ...ISSUED].map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
       ...WITHDRAWN.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
     ].sort((a, b) => (a.key === '0061' && b.key === '0311' ? -1 : 0))
     const order = ['0098', '0061', '0311', '0172']
@@ -77,7 +80,7 @@ export function LettersPage() {
           <div className="stack gsm">
             <h2 className="h4">Issued</h2>
             <div className="list card flush">
-              {ISSUED.map((l) => <Row key={l.id} to={`/letters/${l.id}`} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.date}</span>} end={<Badge tone="success">{l.status}</Badge>} />)}
+              {[...acting, ...ISSUED].map((l) => <Row key={l.id} to={`/letters/${l.id}`} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.date}</span>} end={<Badge tone="success">{l.status}</Badge>} />)}
             </div>
           </div>
           <div className="stack gsm">
@@ -94,25 +97,33 @@ export function LettersPage() {
 
 export function IssuedLetter() {
   const { id } = useParams()
+  const { s } = useApp()
+  const act = appointments(s.requests, s.persona).find((r) => `acting-${r.id}` === id)
+  if (act) {
+    const d = actingData(act)
+    return <LetterView title="Acting appointment" file={`${d.letter.replace(/\//g, '-')}.pdf`} doc={['acting-letter', act.id]} rows={[['Position', `${d.title} · ${d.where}`], ['Period', <span className="num">{period(d)}</span>], ['Acting allowance', <span className="num">{aMonth(d)} on top of your normal pay, from {payMonth(actingMonths(d)[0].pay)} pay. It is taxed.</span>], ['After the period', 'You return to your own position and pay.'], ['Registry number', <span className="num">{d.letter}</span>], ['Issued', <span className="num">{letterDate(d)}</span>]]} />
+  }
   const l = ISSUED.find((x) => x.id === id)
   if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We could not find this letter.</Alert></Page>
   return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
 }
 
-function LetterView({ title, file, rows, head }: { title: string; file: string; rows: [React.ReactNode, React.ReactNode][]; head?: React.ReactNode }) {
+function LetterView({ title, file, rows, head, doc }: { doc?: ['acting-letter', string]; title: string; file: string; rows: [React.ReactNode, React.ReactNode][]; head?: React.ReactNode }) {
   const { toast } = useApp()
+  const open = () => (doc ? review(...doc) : review('letter', file.match(/\d{4}/)?.[0]))
+  const code = doc ? letterCode(String(file.replace('.pdf', '').replace(/-/g, '/'))) : 'K7Q4PX'
   const share = async () => {
-    try { if (navigator.share) { await navigator.share({ title, text: `${title} · check it at verify.workmerate.com with code K7Q4PX` }); return } } catch { return }
+    try { if (navigator.share) { await navigator.share({ title, text: `${title} · check it at verify.workmerate.com with code ${code}` }); return } } catch { return }
     toast('Link copied. Anyone with it can check the letter.')
   }
   return (
     <Page title={title} back="/letters" backLabel="Letters" width="narrow" noHeading>
       {head ?? <div className="stack gsm"><Badge tone="success">Valid</Badge><h1 className="h2">{title}</h1></div>}
-      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span><button className="icon-btn" aria-label={`Download ${file}`} onClick={() => review('letter', file.match(/\d{4}/)?.[0])}><DownloadSimpleIcon /></button></div>
+      <div className="file-row"><FileTextIcon /><span className="grow stack g2xs" style={{ minWidth: 0 }}><span className="label ellipsis">{file}</span><span className="small c2">PDF · 1 page</span></span><button className="icon-btn" aria-label={`Download ${file}`} onClick={open}><DownloadSimpleIcon /></button></div>
       <Details variant="stacked-boxed" rows={rows} />
-      <div className="qr-box"><QrCodeIcon aria-hidden /><p className="small c2">The bank can scan the QR, or enter code K7Q4PX at verify.workmerate.com.</p></div>
+      <div className="qr-box"><QrCodeIcon aria-hidden /><p className="small c2">{doc ? 'Anyone' : 'The bank'} can scan the QR, or enter code {code} at verify.workmerate.com.</p></div>
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('letter', file.match(/\d{4}/)?.[0])}>Download PDF</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={open}>Download PDF</Btn>
         <Btn block v="secondary" icon={<ShareNetworkIcon />} onClick={share}>Share</Btn>
         <Btn block v="tertiary" to="/letters">Back to My letters</Btn>
       </div>

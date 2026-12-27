@@ -15,6 +15,7 @@ import { payNotes } from '../pay/state'
 import { mdNotes } from '../md/state'
 import { portalAt, portalOf, type PortalRole } from '../../portal/registry'
 import { decideStep, hodFind, hodItem, hodLive, hodLiveNotes, replaced, stageOf, toldNotes, transferItem } from '../../data/live'
+import { actingData, actingPath, isActing } from '../../data/acting'
 import { portalNotes } from '../../portal/notes'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
@@ -130,6 +131,10 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
     push('hod-tr-' + outcome, outcome === 'rejected'
       ? { icon: 'XCircle', title: 'Transfer not approved', sub: `${who} · Adebayo Okafor (MD) gave a reason`, time: 'Just now', to: '/hod/performance/transfer/outcome' }
       : { icon: 'CheckCircle', title: 'Transfer approved', sub: `${who} moves on ${d.from ?? ''}`, time: 'Just now', to: '/hod/performance/transfer/outcome' })
+  }
+  for (const r of s.requests) if (isActing(r) && r.persona === me && ['approved', 'rejected'].includes(r.status)) {
+    const d = actingData(r), ok = r.status === 'approved'
+    push(`hod-act-${r.id}-${r.status}`, { icon: ok ? 'CheckCircle' : 'XCircle', title: ok ? 'Acting appointment approved' : 'Acting appointment not approved', sub: ok ? `${d.name} acts as ${d.title} from ${d.from}` : `${d.name} · ${r.data?.decidedBy === 'hr' ? 'Funke Adeyemi (HR)' : 'Adebayo Okafor (MD)'} gave a reason`, time: 'Just now', to: actingPath(r.id) })
   }
   const base = HOD_NOTES[me]
     .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])

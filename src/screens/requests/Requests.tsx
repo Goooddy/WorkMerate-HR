@@ -80,7 +80,7 @@ export function RequestsPage() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   const m = useManager()
-  const mine = s.requests.filter((r) => r.persona === s.persona && r.status !== 'draft')
+  const mine = s.requests.filter((r) => r.persona === s.persona && r.type !== 'acting' && r.status !== 'draft')
   const isOpen = (r: Req) => ['waiting', 'returned'].includes(r.status)
   const open = mine.filter(isOpen)
   const done = mine.filter((r) => !isOpen(r))

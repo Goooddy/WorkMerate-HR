@@ -5,6 +5,7 @@ import { PEOPLE, type PersonaId } from './people'
 import { APPROVALS, type ApItem, type Block, type HodId } from './hod'
 import { HR_APPROVALS, type HrBlock, type HrGroup, type HrItem } from './hr'
 import type { MdItem } from './md'
+import { actingData, actingTotal, aMonth, isActing, period } from './acting'
 import { DECIDE_AFTER, initialRequests, type Req, type ReqStatus } from './requests'
 
 type State = { requests: Req[]; flags: Record<string, unknown> }
@@ -36,6 +37,7 @@ const ORDER = (r: Req): Step[] => {
     case 'rent': case 'relief': return ['payroll']
     case 'cooperative': return d.kind === 'loan' ? ['guarantor', 'coop'] : ['coop']
     case 'withdrawal': return ['coop']
+    case 'acting': return ['hr', 'md']
     case 'other': return d.kind === 'appeal' ? ['hr', 'md'] : d.kind === 'resign' || r.id === 'PIP-CHECKIN' ? ['manager'] : []
     default: return []
   }
@@ -150,6 +152,10 @@ function said(r: Req): Said {
       if (d.kind === 'personal') return { what: 'Change request', line: String(d.summary), head: ['Change request', String(d.summary), 'Personal details'], rows: row(...((d.changes as [string, string][] | undefined) ?? []), ['Requested', sent]) }
       return { what: d.kind === 'hmo' ? 'HMO family request' : r.title, line: `${r.title} · ${r.sub.split(' · ')[0]}`, head: [r.title, d.kind === 'hmo' ? String(d.name) : r.sub.split(' · ')[0], d.kind === 'hmo' ? `${d.who} · Hygeia HMO Silver` : 'Staff record'],
         rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
+    case 'acting': {
+      const x = actingData(r)
+      return { what: 'Acting appointment', line: `${x.name} · ${x.title} · ${short(x.from)} – ${x.to}`, head: ['Acting appointment', `${x.name} to act as ${x.title}`, `${x.where} · ${period(x)}`], rows: row(['Person to act', `${x.name} · ${x.staffId} · ${x.job}`], ['Position holder', x.since ? `${x.holder} · ${x.why.toLowerCase()} on ${x.since}` : `${x.holder} · ${x.why.toLowerCase()}`], ['Acting allowance', `${aMonth(x)} · ${naira(actingTotal(x))} in total, taxed`], ['Reason', x.reason], ['Memo', x.memo], ['Requested', sent]) }
+    }
     case 'question':
       return { what: 'Question for HR', line: 'Question for HR', head: ['Question', `From ${fullName(p)}`, roleOf(p)], rows: row([`${His(p)} question`, d.q]) }
     case 'concern':
@@ -168,7 +174,7 @@ function words(r: Req, step: Step) {
   const p = r.persona, first = PEOPLE[p].first, s = said(r)
   const chain = chainOf(r), next = chain[chain.indexOf(step) + 1]
   const after = next === 'hr' ? 'Funke Adeyemi (HR)' : next === 'md' ? 'Adebayo Okafor (MD)' : next === 'finance' ? 'Chidi Nwosu (Finance)' : undefined
-  const what = `${first}’s ${s.what.replace(/^HMO/, 'HMO').replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}`
+  const what = isActing(r) ? `${actingData(r).name}’s acting appointment` : `${first}’s ${s.what.replace(/^HMO/, 'HMO').replace(/^([A-Z])(?![A-Z])/, (c) => c.toLowerCase())}`
   const ask = r.type === 'question' || r.type === 'concern'
   const yes = r.type === 'question' ? 'Send reply' : r.type === 'concern' ? 'Reply and close' : r.type === 'letter' ? 'Issue letter' : r.data?.kind === 'resign' ? 'Accept' : r.id === 'PIP-CHECKIN' ? 'Finish the plan' : r.data?.kind === 'appeal' ? (step === 'hr' ? 'Send to the MD' : 'Uphold the appeal') : 'Approve'
   const no = r.type === 'letter' ? 'Return' : r.id === 'PIP-CHECKIN' ? 'Extend the plan' : r.data?.kind === 'appeal' ? 'Keep the decision' : 'Reject'
@@ -291,11 +297,11 @@ export function mdItem(r: Req, at?: Step): MdItem {
   const appeal = r.data?.kind === 'appeal'
   const doneHead = ask ? 'Reply sent' : appeal ? 'Appeal upheld' : `${s.what} approved`
   return {
-    key: 'lv-' + r.id, group: s.money || r.type === 'bank' ? 'Finance' : 'People', section: 'Approvals', title: `${s.what} · ${fullName(p)}`, line: s.line, since: 'New',
+    key: 'lv-' + r.id, group: s.money || r.type === 'bank' ? 'Finance' : 'People', section: 'Approvals', title: `${s.what} · ${isActing(r) ? actingData(r).name : fullName(p)}`, line: s.line, since: 'New',
     sub: step === 'manager' ? `${first} reports to you, so this comes to you first` : trailRows(r).length ? `Second approval · ${trailRows(r).map(([a]) => a.replace('Approved by ', '')).join(', then ')} approved it first` : 'This comes straight to you',
-    head: { label: s.head[0], rows: [['Name', `${fullName(p)} · ${roleOf(p)}`], [s.money ? 'Amount' : 'Request', s.head[1]], ...(s.head[2] ? [['Details', s.head[2]] as [string, string]] : [])] },
+    head: { label: s.head[0], rows: [[isActing(r) ? 'From' : 'Name', `${fullName(p)} · ${roleOf(p)}`], [s.money ? 'Amount' : 'Request', s.head[1]], ...(s.head[2] ? [['Details', s.head[2]] as [string, string]] : [])] },
     rows: [...s.rows, ...trailRows(r)].length ? [...s.rows, ...trailRows(r)] : undefined,
-    note: after ? `After you approve, it goes to ${after}.` : s.money ? 'After you approve, Ibrahim Musa (payroll) pays it.' : undefined,
+    note: after ? `After you approve, it goes to ${after}.` : s.money ? 'After you approve, Ibrahim Musa (payroll) pays it.' : isActing(r) ? `After you approve, ${actingData(r).name} receives the letter and Ibrahim Musa (payroll) adds the allowance to pay.` : undefined,
     approve: { button: yes, title: ask ? `${yes} · ${fullName(p)}` : `${yes} · ${what}`, text: `${first} is notified.`, label: ask ? 'Your reply (needed)' : 'Your minute (optional)', required: ask, value: ask ? '' : 'Approved.', head: doneHead, result: `${fullName(p)} has been notified.${after ? ` It goes to ${after} next.` : ''}`, rows: [[s.head[0], s.head[1]], [ask ? 'Your reply' : 'Your minute', '{text}'], ['Decided', '{at}']] },
     reject: { button: noReject ? 'Close without action' : no, title: `${noReject ? 'Close without action' : no} · ${what}`, text: `${first} sees your reason.`, label: 'Reason (needed)', required: true, value: ask ? '' : r.rejectReason && !/second approval/.test(r.rejectReason) ? r.rejectReason : '', head: appeal ? 'Decision kept' : noReject ? 'Closed' : `${s.what} not approved`, result: `${fullName(p)} has been notified.`, rows: [['Your reason', '{text}'], ['Decided', '{at}']], tone: 'error' },
     at: '22/12/2026, 10:40', done: s.line,
@@ -347,6 +353,7 @@ export function toldNotes(s: State, me: PersonaId): LiveNote[] {
     }
   }
   if (me === 'ibrahim') for (const r of s.requests) {
+    if (isActing(r) && r.status === 'approved') { const x = actingData(r); push(`act-${r.id}`, 'CurrencyNgn', `Acting allowance for ${x.name}`, `${aMonth(x)} · ${period(x)}`, `/payroll/runs/acting/${r.id}`); continue }
     if (!r.data?.trail || r.status !== 'approved') continue
     const x = said(r)
     if (r.type === 'loan' || r.type === 'advance') push(`pay-${r.id}`, 'HandCoins', `Adebayo Okafor approved ${fullName(r.persona)}’s ${lower(x.what)}`, `${x.line} · ready to pay out`, r.id === 'LN-0311' ? '/payroll/loans/halima' : '/payroll/loans')

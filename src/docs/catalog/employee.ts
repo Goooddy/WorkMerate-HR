@@ -9,6 +9,8 @@ import { months2026, sumOf } from '../../data/myPay'
 import { NHF_NUMBER } from '../../data/nhf'
 import { slipFor, type Slip } from '../../screens/pay/Payslips'
 import { TRANSFER_LETTER } from '../../data/hrStaff'
+import { actingData, actingMonths, aMonth, isActing, letterDate, payMonth } from '../../data/acting'
+import { fullName } from '../../data/live'
 import { OUTCOMES } from '../../screens/notes/ComesToHer'
 import { coopFor } from '../../screens/coop/Cooperative'
 import type { Block, SheetDoc } from '../types'
@@ -235,6 +237,17 @@ export const probationLetter: Make = (_a, id) => {
   })
 }
 
+export const actingLetter: Make = (a, id) => {
+  const r = a.s.requests.find((x) => x.id === id && isActing(x))!
+  const d = actingData(r), ms = actingMonths(d), first = d.name.split(' ')[0]
+  return letter({
+    ref: d.letter, date: letterDate(d), title: 'Acting appointment', to: [d.name, d.staffId],
+    body: [p(`Dear ${first},`), p(`We are pleased to appoint you to act as ${d.title}, ${d.where.replace(' · ', ', ')}, from ${d.from} to ${d.to}. You will report to ${fullName(r.persona)}, ${PEOPLE[r.persona].title}.`),
+      facts([['Position', d.title], ['Department and branch', d.where], ['Start date', d.from], ['End date', d.to], ['Acting allowance', `${aMonth(d)}, taxed`], ['First paid with', `${payMonth(ms[0].pay)} pay`]]),
+      p('The allowance is paid on top of your normal pay for the acting period only. A part month is paid by the day. Your own position, grade and other terms stay the same, and you return to them after the end date unless we write to you again.'), p('Thank you for taking on this responsibility.')],
+  })
+}
+
 /* ---------------- Contract ---------------- */
 export function contractDoc(c: Contract): PdfDoc {
   const file = `Contract_${c.name.replace(/ /g, '_')}_${c.ref}.pdf`
@@ -362,6 +375,6 @@ const myData: Make = (a) => {
 
 export const EMPLOYEE = {
   payslip, 'tax-2025': tax2025, contributions, 'pension-statement': pensionStatement, 'pension-notice': pensionNotice, 'loan-past': loanPast, coop, 'coop-rules': coopRules,
-  'training-cert': trainingCert, letter: issuedLetter, outcome: outcomeLetter, attendance: attendanceRecord, 'step-letter': stepLetter, 'transfer-letter': transferLetter, 'transfer-fatima': transferFatima,
+  'training-cert': trainingCert, letter: issuedLetter, outcome: outcomeLetter, attendance: attendanceRecord, 'step-letter': stepLetter, 'transfer-letter': transferLetter, 'transfer-fatima': transferFatima, 'acting-letter': actingLetter,
   'probation-letter': probationLetter, contract, settlement, 'own-file': ownFile, 'guarantor-form': guarantorForm, privacy, 'my-data': myData,
 } satisfies Record<string, Make>

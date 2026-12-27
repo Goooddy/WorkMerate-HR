@@ -136,6 +136,7 @@ export function LiveSync({ children }: { children: ReactNode }) {
         if (!o || n.persona !== me || !before.accountEmail) continue
         const open = () => navRef.current(n.to ?? '/requests/' + n.id)
         if (o.status !== n.status && n.status !== 'waiting') {
+          if (n.type === 'acting') continue // the bell note has its own pop-up
           const word = n.type === 'question' && n.status === 'done' ? 'HR replied' : n.id === 'PIP-CHECKIN' && n.status === 'rejected' ? 'extended to 30/04/2027' : n.status === 'rejected' ? 'not approved' : n.status === 'returned' ? 'returned to you' : n.status === 'cancelled' ? 'cancelled' : n.status === 'done' ? (n.type === 'concern' ? 'you have a reply' : 'ready') : 'approved'
           toastRef.current({ text: `${n.title}: ${word}.`, action: { label: 'View', onClick: open } })
         } else if (!o.data?.managerApproved && n.data?.managerApproved) {

@@ -141,7 +141,7 @@ export function MySpaceHome() {
   const m = MY[h.me]
   const go = useSwitchSpace()
   // Requests open: what this login has actually sent from My space (Figma shows a loan with HR; this demo starts with none).
-  const open = h.s.requests.filter((r) => r.persona === h.s.persona && r.status === 'waiting')
+  const open = h.s.requests.filter((r) => r.persona === h.s.persona && r.type !== 'acting' && r.status === 'waiting')
   return (
     <Page title="Home" tab noHeading>
       <div className="stack g2xs">

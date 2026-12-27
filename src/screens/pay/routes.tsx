@@ -1,5 +1,6 @@
 // Payroll and finance routes (Ibrahim Musa, Chidi Nwosu and the MD sign in to the /payroll workspace).
 import type { ReactNode } from 'react'
+import { ActingAllowance, ActingAllowances } from './Acting'
 import { LiveApproval, NewRule, RulePage, SalaryRules } from './Rules'
 import { NewSlip, SinglePayslips, SlipPage } from './Slips'
 import { ReliefCheck, ReliefDone, ReliefNo } from './Reliefs'
@@ -66,6 +67,8 @@ export const payRoutes = [
   R('/payroll/runs/payslips', <SinglePayslips />),
   R('/payroll/runs/payslips/new', <NewSlip />),
   R('/payroll/runs/payslips/:id', <SlipPage />),
+  R('/payroll/runs/acting', <ActingAllowances />),
+  R('/payroll/runs/acting/:id', <ActingAllowance />),
   R('/payroll/runs/oneoff', <OneOffs />),
   R('/payroll/runs/oneoff/new', <NewOneOff />),
   R('/payroll/runs/oneoff/sent', <OneOffSent />),

@@ -1,6 +1,7 @@
 // Bell notifications. Figma S3 · 04 (Home › Bell). Items with `to` open the matching flow.
 import type { AppState } from '../store/app'
 import { PEOPLE, type PersonaId } from './people'
+import { actingData, appointments, isActing, period } from './acting'
 import { guaranteesFor } from './live'
 import { contractOf } from './contracts'
 import { months2026 } from './myPay'
@@ -9,7 +10,7 @@ import { naira } from './dates'
 
 export interface Note {
   id: string
-  icon: 'Stamp' | 'ChatText' | 'PaperPlaneTilt' | 'Receipt' | 'Warning' | 'CheckCircle' | 'XCircle' | 'ArrowUUpLeft' | 'Megaphone' | 'Star' | 'GraduationCap' | 'HandCoins' | 'FileText' | 'MapPin' | 'Gavel' | 'Briefcase' | 'Bank' | 'UserMinus' | 'UserFocus' | 'UserList' | 'FilePlus' | 'Certificate' | 'Exam' | 'Tray' | 'HourglassMedium' | 'Package' | 'Headset' | 'Percent'
+  icon: 'Stamp' | 'ChatText' | 'PaperPlaneTilt' | 'Receipt' | 'Warning' | 'CheckCircle' | 'XCircle' | 'ArrowUUpLeft' | 'Megaphone' | 'Star' | 'GraduationCap' | 'HandCoins' | 'FileText' | 'MapPin' | 'Gavel' | 'Briefcase' | 'Bank' | 'UserMinus' | 'UserFocus' | 'UserList' | 'FilePlus' | 'Certificate' | 'Exam' | 'Tray' | 'HourglassMedium' | 'Package' | 'Headset' | 'Percent' | 'CurrencyNgn'
   title: string
   sub: string
   time: string
@@ -44,7 +45,7 @@ export const NOTES: Note[] = [
 
 export function notesFor(s: AppState): (Note & { unread: boolean })[] {
   const decided = s.requests
-    .filter((r) => r.persona === s.persona && r.decidedAt && ['approved', 'rejected', 'returned'].includes(r.status))
+    .filter((r) => r.persona === s.persona && !isActing(r) && r.decidedAt && ['approved', 'rejected', 'returned'].includes(r.status))
     .map<Note & { unread: boolean }>((r) => ({
       id: 'req-' + r.id + '-' + r.status,
       icon: r.status === 'approved' ? 'CheckCircle' : r.status === 'rejected' ? 'XCircle' : 'ArrowUUpLeft',
@@ -66,6 +67,7 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
   // A contract to sign, and payslips payroll paid outside the monthly run.
   const live: (Note & { unread: boolean })[] = [...guar]
   const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })
+  for (const r of appointments(s.requests, s.persona)) { const d = actingData(r); push({ id: `acting-${r.id}`, icon: 'Certificate', title: `You are appointed to act as ${d.title}`, sub: `${period(d)} · your letter is ready`, time: 'Just now', to: `/letters/acting-${r.id}` }) }
   const c = contractOf(s.flags, s.persona)
   if (c?.pending) push({ id: `ct-${c.id}-${c.pending.t}`, icon: 'FileText', title: 'Your contract is ready to sign', sub: `From Funke Adeyemi (HR) · ${c.pending.type}, from ${c.pending.start}`, time: 'Today', to: '/me/contract' })
   for (const x of paidSlips(s.flags, s.persona)) {

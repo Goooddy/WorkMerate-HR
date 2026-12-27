@@ -18,9 +18,9 @@ import { CORR_ROWS, SettleRows } from './Approvals'
 import { download, review } from '../../docs'
 
 /* ---------------- Tabs shared by the three lists ---------------- */
-export function RunTabs({ value }: { value: 'runs' | 'payslips' | 'oneoff' | 'leavers' }) {
+export function RunTabs({ value }: { value: 'runs' | 'payslips' | 'oneoff' | 'acting' | 'leavers' }) {
   const nav = useNavigate()
-  return <Tabs value={value} onChange={(v) => nav(v === 'runs' ? '/payroll/runs' : `/payroll/runs/${v}`)} tabs={[{ value: 'runs', label: 'Pay runs' }, { value: 'payslips', label: 'Single payslips' }, { value: 'oneoff', label: 'One-off payments' }, { value: 'leavers', label: 'Leavers' }]} />
+  return <Tabs value={value} onChange={(v) => nav(v === 'runs' ? '/payroll/runs' : `/payroll/runs/${v}`)} tabs={[{ value: 'runs', label: 'Pay runs' }, { value: 'payslips', label: 'Single payslips' }, { value: 'oneoff', label: 'One-off payments' }, { value: 'acting', label: 'Acting allowances' }, { value: 'leavers', label: 'Leavers' }]} />
 }
 
 const STATUS: Record<string, [string, string]> = {
@@ -552,7 +552,7 @@ export function NewOneOff() {
   const [staff, setStaff] = useState('musa')
   const [amount, setAmount] = useState(again ? '61,333.33' : '80,000.00')
   const [date, setDate] = useState('09/12/2026')
-  const [why, setWhy] = useState('Acting supervisor while Grace Adamu was on leave, approved by Bala Usman (memo MCG/HRM/2026/398).')
+  const [why, setWhy] = useState('Acting supervisor in Operations, Kano, until Grace Adamu was promoted to the vacant position. Approved by HR and the MD (memo MCG/HRM/2026/398).')
   const [tried, setTried] = useState(false)
   const n = Number(amount.replace(/[^\d.]/g, '')) || 0
   const tax = Math.round(n * 0.18 * 100) / 100

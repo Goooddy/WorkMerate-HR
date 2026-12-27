@@ -61,7 +61,7 @@ export function TeamPage() {
             <Row lead={<CalendarBlankIcon />} title="Team Leave" sub="5 upcoming · 1 awaiting your action" to="/hod/team-leave" />
             <Row lead={<ClockIcon />} title="Attendance" sub="2 late and 3 not in yet today" to="/hod/attendance" />
             <Row lead={<BriefcaseIcon />} title="Hiring" sub="4 requisitions · 1 with HR, 1 with the MD" to="/hod/hiring" />
-            <Row lead={<StarIcon />} title="Performance" sub="2026 appraisals, transfers and acting roles" to="/hod/performance" />
+            <Row lead={<StarIcon />} title="Performance" sub="2026 appraisals, transfers and acting appointments" to="/hod/performance" />
           </div>
         </section>
       </Page>

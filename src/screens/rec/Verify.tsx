@@ -7,6 +7,8 @@ import { COMPANY } from '../../data/people'
 import { TENDER } from '../../data/md'
 import { maskEmail, withVisit, type ShareVisit } from '../../data/shares'
 import { useApp } from '../../store/app'
+import { actingData, appointments, letterDate } from '../../data/acting'
+import { letterCode } from '../../docs/catalog/base'
 import { CareersShell, VerifyShell } from './Careers'
 import { download, review } from '../../docs'
 
@@ -33,10 +35,12 @@ export function VerifyStart() {
     </VerifyShell>
   )
 }
-/** Halima's employment letter, the version of it that was withdrawn, or a code nobody issued. */
+/** Halima's employment letter, the version of it that was withdrawn, an acting appointment letter, or a code nobody issued. */
 export function LetterResult({ code }: { code: string }) {
-  const res = code === 'K7Q4PX' ? 'ok' : code === 'H2W9LD' ? 'withdrawn' : 'no'
-  const rows: [string, string][] = res === 'no' ? [['Code you entered', code || '—'], ['Issuer', 'No record']] : [['Document', 'Employment letter'], ['Issued to', 'Halima B••• (name partly hidden)'], ['Issued by', 'McGeorge Consulting Ltd, Lagos'], ['Date issued', '20/11/2026'], ['Reference', 'MCG/HR/2026/0145']]
+  const { s } = useApp()
+  const act = appointments(s.requests).map(actingData).find((d) => letterCode(d.letter) === code)
+  const res = code === 'K7Q4PX' || act ? 'ok' : code === 'H2W9LD' ? 'withdrawn' : 'no'
+  const rows: [string, string][] = res === 'no' ? [['Code you entered', code || '—'], ['Issuer', 'No record']] : act ? [['Document', 'Acting appointment letter'], ['Issued to', `${act.name.split(' ')[0]} ${act.name.split(' ')[1][0]}••• (name partly hidden)`], ['Issued by', 'McGeorge Consulting Ltd, Lagos'], ['Date issued', letterDate(act)], ['Reference', act.letter]] : [['Document', 'Employment letter'], ['Issued to', 'Halima B••• (name partly hidden)'], ['Issued by', 'McGeorge Consulting Ltd, Lagos'], ['Date issued', '20/11/2026'], ['Reference', 'MCG/HR/2026/0145']]
   const [icon, title, text] = res === 'ok' ? [<ShieldCheckIcon weight="fill" />, 'This document is genuine', 'It matches the record WorkMerate HR holds for McGeorge Consulting Ltd.']
     : res === 'withdrawn' ? [<WarningIcon />, 'This document has been withdrawn', 'McGeorge Consulting Ltd withdrew this letter on 21/11/2026 and issued a new one. Ask the holder for the current version.']
       : [<XCircleIcon weight="fill" />, 'We could not verify this document', 'The code does not match any document we issued. It may have been changed or copied. Contact the issuer before you rely on it.']

@@ -9,6 +9,7 @@ import { contractOf, grossOf, type Contract, type Pay } from './contracts'
 import { LOAN_BOOK, earlyPays, earlyTotal, loanFlag, schedule, type LoanId } from './loans'
 import { naira, parseDate } from './dates'
 import type { Req } from './requests'
+import { actingDue } from './acting'
 import { flowState, sentOf } from '../screens/pay/state'
 
 type Flags = AppState['flags']
@@ -93,6 +94,8 @@ export function workOut(f: Flags, { contract: c, month, days = MONTH_DAYS, extra
     post(r.debit, n, 0)
   }
   if (extra?.amount && extra.kind !== 'deduct') { earnings.push({ k: extra.name, n: r2(extra.amount), note: extra.kind === 'refund' ? 'Not taxed: it refunds a cost.' : undefined }); if (extra.kind === 'refund') untaxed += r2(extra.amount) }
+  const acting = actingDue(reqs, c.id, month)
+  if (acting) earnings.push({ k: 'Acting allowance', n: acting })
   const gross = r2(earnings.reduce((a, x) => a + x.n, 0))
   const bht = pieces.basic + pieces.housing + pieces.transport
   const pension = r2(bht * 0.08), employerPension = r2(bht * 0.1)

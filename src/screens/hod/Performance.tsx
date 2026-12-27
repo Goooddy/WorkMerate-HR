@@ -1,13 +1,14 @@
 // Head of department · Performance (D5 · 17), Halima's appraisal (D5 · 01, 04, 15, 16) and
-// Request a transfer or acting role (D5 · 02, 05, 07 – 12). Shown for Bala Usman, Head of Operations.
+// Request a transfer or secondment (D5 · 02, 05, 07 – 12). Shown for Bala Usman, Head of Operations.
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, HourglassMediumIcon, ArrowsLeftRightIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, XCircleIcon, UserSwitchIcon, ArrowUUpLeftIcon, HourglassMediumIcon, ArrowsLeftRightIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Field, RadioCards, Row, Select, Skeleton, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { APPRAISALS, HALIMA_GOALS, MOVE_TO, MOVE_TO_SALES, NEW_MANAGER, NEW_MANAGER_SALES, NGOZI_APPRAISALS, RATING_WORDS, TRANSFER_STAFF, TRANSFER_STAFF_SALES } from '../../data/hod'
 import { ResultHead } from '../common'
+import { ActingRows } from './Acting'
 import { Checks, Scale } from './parts'
 import { useHod } from './state'
 
@@ -24,10 +25,11 @@ export function PerformancePage() {
   const tr = h.stateOf('transfer')
   const trData = h.sent('transfer')?.data as { staff?: string; from?: string } | undefined
   const trWho = [...TRANSFER_STAFF, ...TRANSFER_STAFF_SALES].find((x) => x.value === trData?.staff)?.label ?? 'Fatima Bako'
-  const action = <Btn v="secondary" icon={<ArrowsLeftRightIcon />} onClick={() => nav('/hod/performance/transfer')}>Request a transfer or acting role</Btn>
+  const action = <><Btn v="secondary" block={mobile} icon={<UserSwitchIcon />} onClick={() => nav('/hod/performance/acting')}>Appoint someone to act</Btn><Btn v="secondary" block={mobile} icon={<ArrowsLeftRightIcon />} onClick={() => nav('/hod/performance/transfer')}>Request a transfer or secondment</Btn></>
   return (
     <Page title="Performance" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub={`2026 appraisals and moves for ${ngozi ? 'Sales, Lagos HQ and Kano' : 'Operations, Kano'}. HR balances ratings across departments before anything is final.`} actions={mobile ? undefined : action}>
-      {mobile && action}
+      {mobile && <div className="stack gsm">{action}</div>}
+      <ActingRows />
       {tr !== 'none' && (
         <div className="list">
           <Row lead={<ArrowsLeftRightIcon />} title={`Transfer · ${trWho}`} sub={tr === 'waiting' ? 'With Funke Adeyemi (HR)' : tr === 'rejected' ? 'Not approved by the MD' : `Approved · moves ${trData?.from ?? ''}`}
@@ -180,14 +182,14 @@ export function AppraisalOutcome() {
   )
 }
 
-/* ---------------- Request a transfer or acting role ---------------- */
+/* ---------------- Request a transfer or secondment ---------------- */
 interface TrData { kind: string; staff: string; to: string; manager: string; from: string; allowance: string; why: string }
 export function Transfer() {
   const h = useHod()
   const nav = useNavigate()
   const mobile = useIsMobile()
   const prev = h.get<TrData>('trDraft')
-  const [kind, setKind] = useState(prev?.kind ?? 'transfer')
+  const [kind, setKind] = useState(prev?.kind === 'secondment' ? 'secondment' : 'transfer')
   const [staff, setStaff] = useState(prev?.staff ?? '')
   const [to, setTo] = useState(prev?.to ?? '')
   const [manager, setManager] = useState(prev?.manager ?? '')
@@ -232,7 +234,7 @@ export function Transfer() {
     <>
       <fieldset className="plain stack gsm">
         <legend className="label">Request type</legend>
-        <RadioCards name="kind" value={kind} onChange={setKind} options={[{ value: 'transfer', label: 'Transfer' }, { value: 'acting', label: 'Acting appointment' }, { value: 'secondment', label: 'Secondment' }]} />
+        <RadioCards name="kind" value={kind} onChange={setKind} options={[{ value: 'transfer', label: 'Transfer' }, { value: 'secondment', label: 'Secondment' }]} />
       </fieldset>
       <div className="form-grid">
         <Select className="full" label="Staff" required value={staff} onChange={setStaff} options={STAFF} placeholder="Select a person" title="Staff" error={tried && !staff ? 'Select a person.' : undefined}
@@ -248,14 +250,14 @@ export function Transfer() {
   const sub = 'It goes to HR and the MD as a memo. Nothing changes for the person until the date you set.'
   if (mobile) {
     return (
-      <Page title="Request a transfer or acting role" back="/hod/performance" backLabel="Performance" sub={sub} bar={<Btn block onClick={send}>Send for approval</Btn>}>
+      <Page title="Request a transfer or secondment" back="/hod/performance" backLabel="Performance" sub={sub} bar={<Btn block onClick={send}>Send for approval</Btn>}>
         {form}
         {checks}
       </Page>
     )
   }
   return (
-    <Page title="Request a transfer or acting role" back="/hod/performance" backLabel="Performance" bare sub={sub}>
+    <Page title="Request a transfer or secondment" back="/hod/performance" backLabel="Performance" bare sub={sub}>
       <div className="cols-main-side">
         <div className="card pad-xl stack glg">
           {form}

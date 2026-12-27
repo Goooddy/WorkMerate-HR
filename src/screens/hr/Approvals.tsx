@@ -289,6 +289,7 @@ export function HrApprovalDone() {
       {m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. {it.who.split(' ')[0]} has been notified.</Alert>}
       <div className="stack gsm">
         {it.id === 'tf-fatima' && m === 'approved' && <Btn block to="/hr/letters/transfer-fatima">Issue the transfer letter</Btn>}
+        {m === 'approved' && h.s.requests.some((x) => x.id === it.id && x.type === 'acting') && <Btn block v="secondary" onClick={() => review('acting-letter', it.id)}>View the letter</Btn>}
         <Btn block v={it.id === 'tf-fatima' && m === 'approved' ? 'secondary' : 'primary'} to="/hr/approvals">Back to approvals</Btn>
         {r.more && (r.more.to ? <Btn block v="secondary" to={r.more.to}>{r.more.label}</Btn> : <Btn block v="tertiary" onClick={() => (r.more!.doc ? review(r.more!.doc) : h.toast(r.more!.toast ?? ''))}>{r.more.label}</Btn>)}
       </div>
