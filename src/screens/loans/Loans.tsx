@@ -485,7 +485,7 @@ export function EarlyRepaid() {
   const after: [string, ReactNode][] = [['Left after', <span className="num">{naira(left)}</span>], ['Monthly from January', <span className="num">{left > 0 ? `${naira(monthly)}${sooner > 0 ? ` · ends ${sooner} month${sooner === 1 ? '' : 's'} sooner` : ''}` : 'Fully repaid'}</span>]]
   if (transfer) {
     return (
-      <Page title="Done" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
+      <Page title="Early repayment" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
         <ResultHead tone="info" icon={<HourglassMediumIcon />} title="Complete your bank transfer">Send {naira(x.amount)} from your own bank account. Your balance changes when payroll receives it.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{naira(x.amount)}</span>], ['Account', <span className="num">Zenith Bank · 1010045520</span>], ['Account name', 'McGeorge Consulting Ltd'], ['Reference', <span className="num">{x.ref}</span>], ...after]} />
         <Btn block to="/loans/statement">Back to my loan</Btn>
@@ -493,7 +493,7 @@ export function EarlyRepaid() {
     )
   }
   return (
-    <Page title="Done" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
+    <Page title="Early repayment" back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Early repayment set up">{naira(x.amount)} is applied to your loan from December’s pay. Your new balance shows after 24/12.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Paying now', <span className="num">{naira(x.amount)}</span>], ...after]} />
       <Btn block to="/loans">Back to Loans</Btn>

@@ -152,3 +152,5 @@
 .co-pop .menu-item.on { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); }
 @media (max-width: 959px) { .co-btn { min-height: 48px; max-width: none; } }
 @media (min-width: 960px) { .grp-filters { align-items: flex-end; } .grp-filters > .field { width: 320px; } }
+/* The result card carries its own heading ("Request sent"), so only the back link stays above it (Goodness, 27/12). */
+.own-heading:has(.hero) .page-h,.own-heading:has(.hero) .only-h{display:none}

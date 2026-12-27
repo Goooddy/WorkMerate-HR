@@ -226,7 +226,7 @@ function BankStatus({ r }: { r: Req }) {
   const from = String(d.from), to = String(d.to), toBank = to.split(' ••••')[0]
   if (r.status === 'approved') {
     return (
-      <Page title="Done" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
+      <Page title="Bank account change" back="/me" backLabel="My profile" dTitle="My profile" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Bank account changed">From the December pay run, your salary will be paid to {to}.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Approved by', 'Funke Adeyemi (HR) and Adebayo Okafor (MD)'], ['First pay to the new account', <span className="num">24/12/2026</span>]]} />
         <Btn block to="/me">Back to Me</Btn>

@@ -5,17 +5,18 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
   CheckCircleIcon, StarIcon, HourglassMediumIcon, GraduationCapIcon, ListChecksIcon, ChatTextIcon, TrendUpIcon, BellIcon, ScalesIcon, DownloadSimpleIcon,
-  PaperPlaneTiltIcon, PlusIcon, CalendarCheckIcon, UsersThreeIcon, ArrowRightIcon,
+  PaperPlaneTiltIcon, PlusIcon, MagnifyingGlassIcon, CalendarCheckIcon, UsersThreeIcon, ArrowRightIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Details, Field, Kpi, RadioCards, Select, Skeleton, cx, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, Check, Details, Field, Kpi, RadioCards, Select, Skeleton, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { naira } from '../../data/dates'
 import { ResultHead } from '../common'
 import { HR_MEMO_ITEM } from '../../data/hr'
 import {
-  APR_DEPTS, APR_KPIS, BALANCE_ROWS, KUNLE_CHECKINS, KUNLE_TARGETS, NEW_COURSE, OUTCOMES, PROBATION, RATING_WORDS, SKILLS, SKILLS_COLS, SPREAD, SURVEY, TRAINING_PLAN,
+  APR_DEPTS, APR_KPIS, BALANCE_ROWS, KUNLE_CHECKINS, KUNLE_TARGETS, NEW_COURSE, OUTCOMES, PROBATION, RATING_WORDS, SKILLS, SKILLS_COLS, SPREAD, SURVEY,
 } from '../../data/hrWork'
+import { CHOSEN, DEPTS, KANO_ALL, LAGOS_ALL, ONE_DEPT, PLAN_BUDGET, PLAN_MONTHS, namesText, planOf, plannedTotal, trainees, type AddedCourse, type Audience } from '../../data/training'
 import { InfoCard, ReasonSheet, Who } from './parts'
 import { mdState, useHr } from './state'
 import { download } from '../../docs'
@@ -33,7 +34,7 @@ export function PerformanceHub() {
     { icon: <StarIcon />, title: '2026 annual appraisal', sub: memo === 'none' ? (h.dec('apr-memo') ? 'Outcomes memo with the MD' : 'In progress · 131 of 198 self-reviews sent') : memo === 'waiting' ? 'Outcomes memo with the MD' : memo === 'approved' ? 'The MD signed the outcomes' : 'The MD did not sign the outcomes', to: `${P}/appraisal` },
     { icon: <TrendUpIcon />, title: 'Improvement plans', sub: plan ? (plan.status === 'closed' ? 'Kunle Adebisi · closed' : 'Kunle Adebisi · extended to 30/04/2027') : 'Kunle Adebisi · final review due 31/03/2027', to: `${P}/plan/kunle` },
     { icon: <ListChecksIcon />, title: 'Skills matrix', sub: 'Operations, Kano · 5 gaps', to: `${P}/skills` },
-    { icon: <GraduationCapIcon />, title: 'Training plan 2027', sub: `Approved by the MD · ${h.get('course:fire') ? '₦1,475,000' : '₦1,265,000'} of ₦4,800,000 planned`, to: `${P}/training` },
+    { icon: <GraduationCapIcon />, title: 'Training plan 2027', sub: `Approved by the MD · ${naira(plannedTotal(h.s.flags), 0)} of ${naira(PLAN_BUDGET, 0)} planned`, to: `${P}/training` },
     { icon: <ChatTextIcon />, title: 'Staff engagement survey · December 2026', sub: '138 of 205 answered · closes 11/12/2026', to: `${P}/survey` },
   ]
   return (
@@ -305,20 +306,19 @@ export function TrainingPlan() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const added = h.get<typeof NEW_COURSE>('course:fire')
-  const rows = [...TRAINING_PLAN, ...(added ? [[added.course, added.provider, added.who.split(' · ')[0], added.when, Number(added.cost), added.evidence] as (typeof TRAINING_PLAN)[number]] : [])]
-  const planned = rows.reduce((a, r) => a + r[4], 0)
+  const rows = planOf(h.s.flags)
+  const newest = rows.filter((r) => r.added).at(-1)?.id
   const add = <Btn icon={<PlusIcon />} onClick={() => nav(`${P}/training/add`)}>Add a course</Btn>
   return (
-    <Page title="Training plan 2027" back={P} backLabel="Performance and learning" sub={`Approved by the MD on 03/12/2026 · budget ₦4,800,000 · ${naira(planned, 0)} planned so far`} actions={!mobile ? add : undefined}>
+    <Page title="Training plan 2027" back={P} backLabel="Performance and learning" sub={`Approved by the MD on 03/12/2026 · budget ${naira(PLAN_BUDGET, 0)} · ${naira(plannedTotal(h.s.flags), 0)} planned so far`} actions={!mobile ? add : undefined}>
       {mobile ? (
-        <div className="list">{rows.map((r) => <div key={r[0]} className="lrow"><span className="t"><span className="n">{r[0]}</span><span className="s num">{r[1]} · {r[2]} · {r[3]} · {naira(r[4])}</span><span className="s">{r[5]}</span></span></div>)}</div>
+        <div className="list">{rows.map((r) => <div key={r.id} className="lrow"><span className="t"><span className="n">{r.course}</span><span className="s num">{r.provider} · {r.who} · {r.when} · {naira(r.cost)}</span><span className="s">{r.evidence}</span></span></div>)}</div>
       ) : (
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '26%' }} /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
             <thead><tr><th>Course</th><th>Participants</th><th>When</th><th>Cost</th><th>ITF evidence</th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r[0]} className={cx(added && r[0] === added.course && 'sel')}><td><div className="stack"><span>{r[0]}</span><span className="small c2">{r[1]}</span></div></td><td>{r[2]}</td><td className="num">{r[3]}</td><td className="num">{naira(r[4])}</td><td>{r[5]}</td></tr>)}</tbody>
+            <tbody>{rows.map((r) => <tr key={r.id} className={cx(r.id === newest && 'sel')}><td><div className="stack"><span>{r.course}</span><span className="small c2">{r.provider}</span></div></td><td>{r.who}</td><td className="num">{r.when}</td><td className="num">{naira(r.cost)}</td><td>{r.evidence}</td></tr>)}</tbody>
           </table>
         </div>
       )}
@@ -332,17 +332,28 @@ export function AddCourse() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [f, setF] = useState(NEW_COURSE)
+  const plan = planOf(h.s.flags)
+  // The form opens with the design's example. Once that course is in the plan, it opens empty.
+  const [f, setF] = useState(() => (plan.some((c) => c.course === NEW_COURSE.course) ? { course: '', provider: '', who: '', when: '', cost: '', evidence: '' } : NEW_COURSE))
+  const [dept, setDept] = useState('')
+  const [people, setPeople] = useState<string[]>([])
+  const [q, setQ] = useState('')
   const [tried, setTried] = useState(false)
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v })
-  const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
+  const req = (v: string) => (tried && !v.trim() ? 'This field is required.' : undefined)
+  const cost = Number(f.cost.replace(/[^\d.]/g, ''))
+  // No cost is fine for an in-house course, but it has to be entered as 0.
+  const noCost = !/\d/.test(f.cost) || Number.isNaN(cost)
+  const same = plan.find((c) => c.course.toLowerCase() === f.course.trim().toLowerCase() && c.month === f.when)
+  const found = f.who === CHOSEN ? trainees(h.s.flags).filter((x) => `${x.name} ${x.sub}`.toLowerCase().includes(q.trim().toLowerCase())) : []
   const save = () => {
     setTried(true)
-    if (Object.values(f).some((v) => !String(v).trim()) || !Number(f.cost.replace(/[^\d.]/g, ''))) return
-    const cost = String(Number(f.cost.replace(/[^\d.]/g, '')))
-    h.put('course:fire', { ...f, cost })
-    const total = TRAINING_PLAN.reduce((a, r) => a + r[4], 0) + Number(cost)
-    h.toast(`${f.course} added. Planned so far: ${naira(total, 0)} of ₦4,800,000.`)
+    if (Object.values(f).some((v) => !v.trim()) || noCost || same || (f.who === ONE_DEPT && !dept) || (f.who === CHOSEN && !people.length)) return
+    const aud: Audience = f.who === LAGOS_ALL ? { branch: 'Lagos' } : f.who === KANO_ALL ? { branch: 'Kano' } : f.who === ONE_DEPT ? { dept } : { people }
+    const t = Date.now(), key = `course:c${t.toString(36)}`
+    const c: AddedCourse = { ...f, course: f.course.trim(), provider: f.provider.trim(), who: f.who === ONE_DEPT ? `All ${dept} staff` : f.who === CHOSEN ? namesText(people) : f.who, cost: String(cost), aud, t }
+    h.put(key, c)
+    h.toast({ text: `${c.course} added. Planned so far: ${naira(plannedTotal(h.s.flags) + cost, 0)} of ${naira(PLAN_BUDGET, 0)}.`, undo: () => h.put(key, undefined) })
     nav(`${P}/training`, { replace: true })
   }
   const buttons = <><Btn v="secondary" onClick={() => nav(`${P}/training`)}>Cancel</Btn><Btn onClick={save}>Add to plan</Btn></>
@@ -350,15 +361,27 @@ export function AddCourse() {
     <Page title="Add a course" back={`${P}/training`} backLabel="Training plan 2027" width="form" sub="Courses in the plan collect attendance lists and certificates for the Industrial Training Fund (ITF) refund claim."
       actions={!mobile ? <div className="row gsm">{buttons}</div> : undefined} bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
       <div className="form-grid">
-        <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course)} />
+        <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course) ?? (tried && same ? `${same.course} is already in the plan for ${f.when}.` : undefined)} />
         <Field label="Provider" required value={f.provider} onChange={set('provider')} error={req(f.provider)} />
-        <Select label="Participants" required value={f.who} onChange={set('who')} options={[
-          { value: 'All Lagos HQ staff · 148', label: 'All Lagos HQ staff', sub: '148 people' }, { value: 'All Kano branch staff · 57', label: 'All Kano branch staff', sub: '57 people' },
-          { value: 'One department', label: 'One department', sub: 'Choose next' }, { value: 'Chosen people', label: 'Choose people', sub: 'Search by name' },
+        <Select className={f.who === CHOSEN ? 'full' : undefined} label="Participants" required value={f.who} onChange={set('who')} error={req(f.who)} help="They can request this course from their own account" options={[
+          { value: LAGOS_ALL, label: 'All Lagos HQ staff', sub: '148 people' }, { value: KANO_ALL, label: 'All Kano branch staff', sub: '57 people' },
+          { value: ONE_DEPT, label: 'One department', sub: 'Choose next' }, { value: CHOSEN, label: 'Choose people', sub: 'Search by name' },
         ]} />
-        <Select label="When" required value={f.when} onChange={set('when')} options={['January 2027', 'February 2027', 'March 2027', 'April 2027', 'May 2027', 'June 2027'].map((x) => ({ value: x, label: x }))} />
-        <Field label="Cost" required prefix="₦" inputMode="decimal" value={f.cost} onChange={set('cost')} error={tried && !Number(f.cost.replace(/[^\d.]/g, '')) ? 'Enter the cost.' : undefined} />
-        <Select label="ITF evidence" required value={f.evidence} onChange={set('evidence')} options={['Attendance list after', 'Certificate after', 'Attendance from the app'].map((x) => ({ value: x, label: x }))} />
+        {f.who === ONE_DEPT && <Select label="Department" required value={dept} onChange={setDept} error={req(dept)} options={DEPTS.map((x) => ({ value: x, label: x }))} />}
+        {f.who === CHOSEN && (
+          <div className={cx('full field', tried && !people.length && 'error')} role="group" aria-label="People">
+            <span className="field-label">People<span className="req" aria-hidden>*</span></span>
+            <label className="filter-search" style={{ width: '100%' }}><MagnifyingGlassIcon size={16} /><input placeholder="Search by name or job title" aria-label="Search people" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            <div className="card pick-list">
+              {found.map((x) => <Check key={x.name} checked={people.includes(x.name)} sub={x.sub} onChange={(v) => setPeople(v ? [...people, x.name] : people.filter((n) => n !== x.name))}>{x.name}</Check>)}
+              {!found.length && <p className="body c2">No one matches “{q}”.</p>}
+            </div>
+            <span className="field-help num">{people.length ? `${people.length} selected: ${people.join(', ')}` : tried ? 'Select at least one person.' : 'No one selected'}</span>
+          </div>
+        )}
+        <Select label="When" required value={f.when} onChange={set('when')} error={req(f.when)} options={PLAN_MONTHS.map((x) => ({ value: x, label: x }))} />
+        <Field label="Cost" required prefix="₦" inputMode="decimal" value={f.cost} onChange={set('cost')} error={tried && noCost ? 'Enter the cost.' : undefined} />
+        <Select label="ITF evidence" required value={f.evidence} onChange={set('evidence')} error={req(f.evidence)} options={['Attendance list after', 'Certificate after', 'Attendance from the app'].map((x) => ({ value: x, label: x }))} />
       </div>
     </Page>
   )

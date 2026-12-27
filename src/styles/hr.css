@@ -91,3 +91,5 @@ button.org-node:hover { border-color: var(--color-border-brand, var(--color-bord
 .table tr.total td { background: var(--color-bg-surface-hover); }
 .bal-row { align-items: center; gap: var(--gap-md); }
 .warn-txt { color: var(--color-text-error); font-weight: 600; }
+/* Add a course › Choose people */
+.pick-list{display:flex;flex-direction:column;gap:var(--gap-xs);max-height:320px;overflow-y:auto;padding:var(--inset-md)}

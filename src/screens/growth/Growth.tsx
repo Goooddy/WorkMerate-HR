@@ -116,7 +116,7 @@ export function SelfReviewSent() {
   const { pflag } = useApp()
   const m = useManager()
   return (
-    <Page title="Done" back="/appraisals" backLabel="Appraisals" width="narrow" noHeading>
+    <Page title="2026 self-review" back="/appraisals" backLabel="Appraisals" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Self-review sent">{m.name} can see it now. You will receive your result after HR and the MD sign off.</ResultHead>
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{pflag<string>('selfReview') ?? fmtDate(TODAY)}</span>], ['Manager review due', <span className="num">11/12/2026</span>]]} />
       <div className="stack gsm">
@@ -316,7 +316,7 @@ export function TrainingPage() {
             <div className="stack gsm">
               <h2 className="h4">Booked</h2>
               <div className="list card flush">
-                {booked.map((r) => <Row key={r.id} lead={<GraduationCapIcon />} title={r.title.replace('Training: ', '')} sub={r.status === 'approved' ? 'McTechy · February 2027' : r.sub}
+                {booked.map((r) => <Row key={r.id} lead={<GraduationCapIcon />} title={r.title.replace('Training: ', '')} sub={r.status === 'approved' ? [r.data?.short ?? (r.data?.course === 'crm' ? 'McTechy' : ''), r.data?.when ?? 'February 2027'].filter(Boolean).join(' · ') : r.sub}
                   to={`/requests/${r.id}`} end={<Badge tone={r.status === 'approved' ? 'success' : 'warning'}>{r.status === 'approved' ? 'Booked' : 'Waiting'}</Badge>} />)}
               </div>
             </div>

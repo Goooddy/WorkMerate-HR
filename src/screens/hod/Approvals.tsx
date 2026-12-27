@@ -418,7 +418,7 @@ export function DelegateDone() {
   const first = d.who.split(' ')[0]
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
   return (
-    <Page title="Done" dTitle="Delegation set up" back={base + '/approvals'} backLabel="Approvals" width="narrow" noHeading>
+    <Page title="Delegation" back={base + '/approvals'} backLabel="Approvals" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Delegation set up"><span className="num">{d.who} acts for you from {d.from} to {d.to}. {first === 'Zainab' ? 'She is' : `${first}’s`} been notified.</span></ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Acting officer', `${d.who}, ${(hrm ? ACTING_HR : ACTING[h.me]).find((x) => x.value === d.who)?.sub.split(' · ')[0] ?? ''}`],
