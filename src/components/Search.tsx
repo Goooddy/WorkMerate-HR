@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MagnifyingGlassIcon, XIcon, ClockCounterClockwiseIcon, ArrowRightIcon, FileTextIcon, ReceiptIcon, ClipboardTextIcon, MegaphoneIcon } from '@phosphor-icons/react'
 import { useApp, type AppState } from '../store/app'
-import { SLIPS, paidIn2026 } from '../screens/pay/Payslips'
+import { paidIn2026, previews } from '../screens/pay/Payslips'
 import { earlierSlips } from '../data/earlierPay'
 import { CIRCULAR } from '../screens/memos/Circular'
 import { STATUS_LABEL, STATUS_TONE } from '../data/requests'
@@ -188,7 +188,7 @@ function allHits(s: AppState, q: string): Hit[] {
     { title: 'Overtime policy', sub: 'Memo · MCG/HR/2026/188', to: '/memos/old/overtime-policy', icon: <FileTextIcon /> },
   ]
   memos.forEach((m) => { if (has(`${m.title} ${m.sub} memo circular`)) out.push({ group: 'Memos', ...m }) })
-  if (s.persona !== 'aisha') [...SLIPS.filter((p) => p.preview && (s.persona === 'kunle' ? p.persona === 'kunle' : !p.persona)), ...paidIn2026(s), ...earlierSlips(s)].forEach((p) => { if (has(`${p.name} ${p.year} payslip pay ${p.net}`)) out.push({ group: 'Payslips', title: `${p.name} ${p.year}`, sub: `${p.preview ? 'Preview · ' : ''}Net pay ${p.net}`, to: `/payslips/${p.id}`, icon: <ReceiptIcon /> }) })
+  if (s.persona !== 'aisha') [...previews(s), ...paidIn2026(s), ...earlierSlips(s)].forEach((p) => { if (has(`${p.name} ${p.year} payslip pay ${p.net}`)) out.push({ group: 'Payslips', title: `${p.name} ${p.year}`, sub: `${p.preview ? 'Preview · ' : ''}Net pay ${p.net}`, to: `/payslips/${p.id}`, icon: <ReceiptIcon /> }) })
   s.requests.filter((r) => r.persona === s.persona && r.status !== 'cancelled').forEach((r) => {
     if (has(`${r.title} ${r.sub} ${r.id} ${r.type} request ${STATUS_LABEL[r.status]}`)) out.push({ group: 'Requests', title: r.title, sub: `${STATUS_LABEL[r.status]} · ${r.id}`, to: r.to ?? `/requests/${r.id}`, icon: <ClipboardTextIcon />, status: STATUS_LABEL[r.status], tone: STATUS_TONE[r.status], date: r.created })
   })

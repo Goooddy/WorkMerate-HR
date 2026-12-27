@@ -58,7 +58,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     email: 'tunde.bakare@mcgeorgeconsulting.com', personalEmail: 'tunde.bakare@gmail.com',
     phone: '+234 805 221 0918', phoneMasked: '+234 805 ••• 0918',
     story: 'Resigned · leaving on 31/12 · final settlement and pension',
-    coopMember: false, newStarter: false, leaving: true,
+    coopMember: true, newStarter: false, leaving: true,
   },
   aisha: {
     id: 'aisha', first: 'Aisha', last: 'Lawal', initials: 'AL', staffId: 'MCG-0231',

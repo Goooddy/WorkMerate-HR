@@ -2,6 +2,7 @@
 // story keep their own figures; the rest are made-up names whose pay is shared out so every total matches the screens to the kobo.
 import { contractsOf, grossOf, splitPay, type Contract } from '../../data/contracts'
 import { REGISTER } from '../../data/pay'
+import { NHF_NUMBER, NO_NHF } from '../../data/nhf'
 import { workOut } from '../../data/payroll'
 import { num } from './base'
 
@@ -26,15 +27,11 @@ const LAST = 'Abdullahi,Abiola,Adamu,Adeleke,Adeniyi,Afolabi,Agbaje,Akande,Akpan
 const BANKS = ['Access Bank', 'First Bank', 'GTBank', 'Stanbic IBTC Bank', 'UBA', 'Zenith Bank']
 const PFAS: [string, number][] = [['Stanbic IBTC Pension Managers', 74], ['ARM Pension Managers', 41], ['Leadway Pensure', 33], ['Premium Pension', 28], ['Access-ARM Pensions', 19], ['Crusader Sterling Pensions', 12]]
 const TITLE: Record<Group, string[]> = { sl: ['Sales officer', 'Sales officer', 'Sales executive', 'Merchandiser', 'Sales supervisor'], sk: ['Sales officer', 'Sales officer', 'Merchandiser', 'Van sales officer'], ok: ['Customer service officer', 'Store assistant', 'Driver', 'Warehouse officer', 'Operations supervisor'], ot: ['Operations officer', 'Driver', 'Administrative officer', 'Accountant', 'Technician'] }
-const KNOWN_BANK: Record<string, [string, string]> = { halima: ['Access Bank', '7781'], kunle: ['Zenith Bank', '2045'], tunde: ['Zenith Bank', '6620'], aisha: ['GTBank', '4412'], musa: ['Access Bank', '6630'], fatima: ['UBA', '1147'], ibrahim: ['GTBank', '3307'], 'MCG-0266': ['First Bank', '5521'] }
+const KNOWN_BANK: Record<string, [string, string]> = { halima: ['Access Bank', '7781'], kunle: ['Zenith Bank', '2045'], tunde: ['Zenith Bank', '6620'], aisha: ['GTBank', '4412'], zainab: ['UBA', '6620'], peace: ['GTBank', '5517'], musa: ['Access Bank', '6630'], fatima: ['UBA', '1147'], ibrahim: ['GTBank', '3307'], 'MCG-0266': ['First Bank', '5521'] }
 /** Emeka Obi has no contract page, but his pay is known: Grade 4 · Step 1. */
 const KNOWN_PAY: Record<string, number> = { 'MCG-0266': 20000000 }
 const KNOWN_TAX: Record<string, string> = { bala: '2210', halima: '8830', fatima: '4419', musa: '6603' }
-const KNOWN_NHF: Record<string, string> = { halima: '2207', fatima: '6130', ngozi: '0841', bala: '5512' }
 const KNOWN_PFA: Record<string, string> = { halima: 'Stanbic IBTC Pension Managers', tunde: 'ARM Pension Managers' }
-
-/** Seven people chose not to pay into the National Housing Fund, and Bello Sule hasn't joined it yet. */
-const NO_NHF = new Set(['kunle', 'tunde', 'aisha', 'peace', 'ibrahim', 'tolulope', 'amaka', 'bello'])
 
 let seed = 1
 const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
@@ -154,7 +151,7 @@ export function roster(m: RunMonth): Line[] {
     const gross = g0(x), [bank, last4] = KNOWN_BANK[x.id] ?? [BANKS[Math.floor(rnd() * 6)], dig(4)]
     const t = dig(4), h = dig(4)
     return {
-      name: x.name, staffId: x.staffId, dept: x.dept, group: x.group, title: x.title, bank: x.id === 'halima' && m === 'nov' ? 'GTBank' : bank, last4: x.id === 'halima' && m === 'nov' ? '4412' : last4, pfa: KNOWN_PFA[x.id] ?? pfas[(i * 37) % pfas.length], taxId: `••••${KNOWN_TAX[x.id] ?? t}`, nhfNo: l.nhf ? `••••${KNOWN_NHF[x.id] ?? h}` : '',
+      name: x.name, staffId: x.staffId, dept: x.dept, group: x.group, title: x.title, bank: x.id === 'halima' && m === 'nov' ? 'GTBank' : bank, last4: x.id === 'halima' && m === 'nov' ? '4412' : last4, pfa: KNOWN_PFA[x.id] ?? pfas[(i * 37) % pfas.length], taxId: `••••${KNOWN_TAX[x.id] ?? t}`, nhfNo: l.nhf ? `••••${NHF_NUMBER[x.id] ?? h}` : '',
       basic: part[0] / 100, housing: part[1] / 100, transport: part[2] / 100, other: (reg - sum(part)) / 100, leaveAllowance: (leave.get(x.id) ?? 0) / 100, overtime: (ot.get(x.id) ?? 0) / 100, unpaid: -(unpaid.get(x.id) ?? 0) / 100,
       gross: gross / 100, paye: l.paye / 100, pension: l.pension / 100, employer: empl.get(x.id)! / 100, nhf: l.nhf / 100, loan: l.loan / 100, coop: l.coop / 100, net: (gross - l.paye - l.pension - l.nhf - l.loan - l.coop) / 100,
     }

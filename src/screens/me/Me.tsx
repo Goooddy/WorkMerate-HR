@@ -19,6 +19,10 @@ import { outcomeFor } from '../../data/requests'
 import { BANKS, currentBank } from '../../data/bank'
 import { groupDigits, naira, parseNaira } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
+import { contractOf } from '../../data/contracts'
+import { months2026, taxSaved } from '../../data/myPay'
+import { NHF_LAST, NHF_NUMBER, NO_NHF } from '../../data/nhf'
+import { r2 } from '../../data/payroll'
 import { ResultHead, Timeline } from '../common'
 import { useCoop } from '../coop/Cooperative'
 import { download } from '../../docs'
@@ -45,12 +49,22 @@ export const PENSION: Record<PersonaId, { pfa: string; pin: string; since: strin
   platform: { pfa: '—', pin: '—', since: '—', grade: '—' },
   emekan: { pfa: '—', pin: '—', since: '—', grade: '—' },
 }
+/** Whole naira where there are no kobo, as on the design. */
+const short = (n: number) => naira(n, Number.isInteger(n) ? 0 : 2)
 const maskPin = (p: string) => `PEN••••••${p.slice(-4)}`
 
+/** 'stopped' is a choice made in the app, from January 2027. 'out' is someone who does not pay into NHF today. */
 export function useNhf() {
-  const { pflag } = useApp()
-  return (pflag<string>('nhf') ?? 'in') as 'in' | 'stopped'
+  const { s, pflag } = useApp()
+  return (pflag<string>('nhf') ?? (NO_NHF.has(s.persona) ? 'out' : 'in')) as 'in' | 'stopped' | 'out'
 }
+/** 2.5% of basic pay, for people whose pay is in the story. */
+function useNhfAmount() {
+  const { s } = useApp()
+  const c = contractOf(s.flags, s.persona)
+  return c?.pay ? r2(c.pay.basic * 0.025) : undefined
+}
+const nhfText = (nhf: string, amount?: number) => nhf === 'in' ? `Contributing · ${amount ? `${naira(amount)} a month` : '2.5% of your basic pay'}` : nhf === 'out' ? 'Not contributing · join at any time' : 'Stops from January 2027 · join again at any time'
 
 /** The bank change in progress, beside My profile on the computer (E8 · 05). */
 function BankProgressCard({ r }: { r: Req }) {
@@ -77,7 +91,7 @@ export function MePage() {
   const nav = useNavigate()
   const loading = useLoading()
   const coop = useCoop()
-  const nhf = useNhf()
+  const nhf = useNhf(), nhfAmount = useNhfAmount()
   const bankReq = s.requests.find((r) => r.persona === s.persona && r.type === 'bank' && r.status === 'waiting')
   const bank = currentBank(s)
   const openExp = s.requests.filter((r) => r.persona === s.persona && r.type === 'expense' && r.status === 'waiting').length
@@ -138,7 +152,7 @@ export function MePage() {
                 {kv('Privacy and consent', 'What you have agreed to', '/me/privacy')}
                 {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Submit your resignation', '/me/resign')}
                 {kv('Tax reliefs', 'Rent, life insurance and home loan interest lower your tax', '/me/tax-reliefs')}
-                {kv('National Housing Fund (NHF)', nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again at any time', '/me/nhf')}
+                {kv('National Housing Fund (NHF)', nhfText(nhf, nhfAmount), '/me/nhf')}
                 {kv('Ask a question', 'Leave, pay and policies', '/me/ask')}
               </>)}
             </div>
@@ -182,7 +196,7 @@ export function MePage() {
             <Row lead={<CurrencyNgnIcon />} title="Expenses" sub={openExp ? `${openExp} open claim${openExp > 1 ? 's' : ''}` : 'No open claims'} to="/expenses" />
             <Row lead={<ListChecksIcon />} title="Contribution Passport" sub="Pension, National Housing Fund (NHF) and PAYE (income tax), month by month" to="/passport" />
             <Row lead={<PercentIcon />} title="Tax Reliefs" sub="Rent, life insurance, home loan interest" to="/me/tax-reliefs" />
-            <Row lead={<HouseLineIcon />} title="NHF" sub={nhf === 'in' ? 'Contributing · ₦3,875.00 a month' : 'Stops from January 2027 · join again at any time'} to="/me/nhf" />
+            <Row lead={<HouseLineIcon />} title="NHF" sub={nhfText(nhf, nhfAmount)} to="/me/nhf" />
             <Row lead={<ShieldCheckIcon />} title="My Insurance" sub="Group life and HMO (health insurance)" to="/me/insurance" />
             <Row lead={<UserPlusIcon />} title="Refer Someone for a Job" sub="₦50,000 if they pass probation" to="/me/refer" />
             {s.persona === 'tunde' || s.requests.some((r) => r.persona === s.persona && r.data?.kind === 'resign' && r.status !== 'cancelled')
@@ -369,6 +383,7 @@ export function PensionPage() {
   const P = PENSION[s.persona]
   const [show, setShow] = useState(false)
   const extra = pflag<number>('pensionExtra')
+  const last = months2026(s)[0]
   return (
     <Page title="Pension" back="/me" backLabel="Me" width="narrow">
       <Details variant="stacked-boxed" rows={[
@@ -376,16 +391,16 @@ export function PensionPage() {
         ['RSA PIN (Retirement Savings Account number)', <span className="row gsm"><span className="num">{show ? P.pin : maskPin(P.pin)}</span><button className="link" onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button></span>],
         ['Each month', `You 8% · McGeorge 10%${extra ? ` · extra ${naira(extra, 0)} from January 2027` : ''}`],
       ]} />
-      <div className="stack gsm">
+      {s.persona !== 'aisha' && <div className="stack gsm">
         <h2 className="h4">Last remittance</h2>
         <div className="card stack gxs">
           <div className="row gsm flexwrap"><span className="label grow">November 2026</span><Badge tone="info">Paid, waiting for pension fund administrator (PFA)</Badge></div>
-          <span className="small c2 num">₦41,850.00 sent to {P.pfa} on 02/12/2026 (you ₦18,600 + McGeorge ₦23,250).</span>
+          <span className="small c2 num">{last ? naira(last.pension + last.employer) : 'Your contributions were'} sent to {P.pfa} on 02/12/2026 (you {last ? short(last.pension) : '8%'} + McGeorge {last ? short(last.employer) : '10%'}).</span>
         </div>
-      </div>
+      </div>}
       <Alert tone="info">To change your PFA, contact HR. PenCom allows a transfer once a year, and your new PFA starts the move.</Alert>
       <div className="stack gsm">
-        <Btn block v="secondary" onClick={() => download('pension-statement')}>Download pension statement</Btn>
+        {last && <Btn block v="secondary" onClick={() => download('pension-statement')}>Download pension statement</Btn>}
         <Btn block to="/me/pension/extra">{extra ? 'Change additional contribution' : 'Make additional pension contributions'}</Btn>
       </div>
     </Page>
@@ -394,13 +409,16 @@ export function PensionPage() {
 
 export function ExtraPension() {
   const { s, pflag, setPflag } = useApp()
+  const nhf = useNhf()
   const nav = useNavigate()
   const P = PENSION[s.persona]
   const [amount, setAmount] = useState(pflag<number>('pensionExtra') ? groupDigits(String(pflag<number>('pensionExtra'))) : '')
   const [done, setDone] = useState(false)
   const [err, setErr] = useState('')
   const a = parseNaira(amount)
-  const tax = a * 0.18
+  const c = contractOf(s.flags, s.persona), pay = c?.pay
+  const tax = pay ? taxSaved(c!, a, nhf === 'in') : a * 0.18
+  const bht = pay ? pay.basic + pay.housing + pay.transport : 0
   if (done) {
     return (
       <Page title="Make additional pension contributions" back="/me/pension" backLabel="Pension" width="narrow" noHeading>
@@ -421,7 +439,7 @@ export function ExtraPension() {
       <Field label="Additional monthly amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="10,000" help="On top of your 8%. It is deducted before tax." error={err} />
       {a > 0 && (
         <Details variant="stacked-boxed" rows={[
-          ['To your Retirement Savings Account (RSA) each month', <span className="num">{naira(41850 + a, 0)} · you {naira(18600 + a, 0)} + McGeorge ₦23,250</span>],
+          ['To your Retirement Savings Account (RSA) each month', <span className="num">{pay ? `${naira(bht * 0.18 + a, 0)} · you ${naira(bht * 0.08 + a, 0)} + McGeorge ${naira(bht * 0.1, 0)}` : `${naira(a, 0)} on top of your 8% and McGeorge’s 10%`}</span>],
           ['Your tax', <span className="num">{naira(tax, 0)} less a month</span>],
           ['Take-home pay', <span className="num">{naira(a - tax, 0)} less a month</span>],
           ['Starts', 'Your January 2027 pay'],
@@ -435,19 +453,23 @@ export function ExtraPension() {
 
 /* ---------------- NHF ---------------- */
 export function NhfPage() {
-  const { person, setPflag, toast } = useApp()
-  const nhf = useNhf()
+  const { s, person, pflag, setPflag, toast } = useApp()
+  const nhf = useNhf(), nhfAmount = useNhfAmount()
   const nav = useNavigate()
   const [step, setStep] = useState<'view' | 'stop' | 'stopped'>('view')
   const [agree, setAgree] = useState(false)
   const [sign, setSign] = useState('')
   const [tried, setTried] = useState(false)
   const full = `${person.first} ${person.last}`
+  const c = contractOf(s.flags, s.persona)
+  const joined = pflag<string>('nhf') === 'in' && NO_NHF.has(s.persona)
+  const taxMore = nhfAmount ? taxSaved(c!, nhfAmount, false) : 0
+  const gain = nhfAmount ? `About ${naira(nhfAmount - taxMore)} more per month` : 'A little more each month'
   if (step === 'stopped') {
     return (
       <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="NHF stops from January 2027">Your choice is saved in your file. Your December pay still includes NHF.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 18:55</span>], ['Take-home from January', <span className="num">About ₦3,177.50 more per month</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Recorded', <span className="num">05/12/2026, 18:55</span>], ['Take-home from January', <span className="num">{gain}</span>]]} />
         <Btn block to="/me">Back to Me</Btn>
       </Page>
     )
@@ -458,7 +480,7 @@ export function NhfPage() {
         <h2 className="h4">If you stop</h2>
         <Details variant="stacked-boxed" rows={[
           ['From', 'Your January 2027 pay'],
-          ['Take-home pay', <span className="num">About ₦3,177.50 more per month: ₦3,875 less NHF, but ₦697.50 more tax</span>],
+          ['Take-home pay', <span className="num">{gain}{nhfAmount ? `: ${short(nhfAmount)} less NHF, but ${short(taxMore)} more tax` : ''}</span>],
           ['What you have paid', 'Stays in your NHF account. Contact the Federal Mortgage Bank about getting it back.'],
         ]} />
         <div className="card subtle stack gsm">
@@ -473,18 +495,18 @@ export function NhfPage() {
       </Page>
     )
   }
-  if (nhf === 'stopped') {
+  if (nhf !== 'in') {
     const join = () => {
       setTried(true)
       if (!agree || sign.trim().toLowerCase() !== full.toLowerCase()) return
-      setPflag('nhf', 'in'); toast({ text: 'You are back in NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
+      setPflag('nhf', 'in'); toast({ text: nhf === 'stopped' || NHF_LAST[s.persona] ? 'You are back in NHF from your next pay.' : 'You join NHF from your next pay.', tone: 'success' }); setAgree(false); setSign(''); nav('/me/nhf')
     }
     return (
       <Page title="Join National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow" bar={<Btn block onClick={join} disabled={!agree}>Join NHF</Btn>}>
-        <Details variant="stacked-boxed" rows={[['You are not in NHF', 'Since your January 2027 pay']]} />
+        <Details variant="stacked-boxed" rows={[['You are not in NHF', nhf === 'stopped' ? 'Since your January 2027 pay' : NHF_LAST[s.persona] ? 'Since your September 2026 pay' : 'You have not joined']]} />
         <div className="card subtle stack gsm">
           <h2 className="h4">Join NHF</h2>
-          <p className="body">I agree that McGeorge Consulting Ltd can deduct 2.5% of my basic pay (₦3,875 a month) and pay it into my NHF account at the Federal Mortgage Bank of Nigeria.</p>
+          <p className="body">I agree that McGeorge Consulting Ltd can deduct 2.5% of my basic pay{nhfAmount ? ` (${short(nhfAmount)} a month)` : ''} and pay it into my NHF account at the Federal Mortgage Bank of Nigeria.</p>
           <Check checked={agree} onChange={setAgree}>I agree to this deduction and to McGeorge paying it to my NHF account</Check>
         </div>
         <Field label="Enter your full name to sign" required value={sign} onChange={setSign} placeholder={full}
@@ -496,8 +518,9 @@ export function NhfPage() {
   return (
     <Page title="National Housing Fund (NHF)" back="/me" backLabel="Me" width="narrow">
       <Details variant="stacked-boxed" rows={[
-        ['Contributing', <span className="num">Since 06/03/2023 · you signed your consent</span>],
-        ['Each month', <span className="num">₦3,875.00 · 2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'], ['NHF number', <span className="num">••••2207</span>],
+        ['Contributing', <span className="num">{joined ? 'From your January 2027 pay' : `Since ${PENSION[s.persona].since}`} · you signed your consent</span>],
+        ['Each month', <span className="num">{nhfAmount ? `${naira(nhfAmount)} · ` : ''}2.5% of your basic pay</span>], ['Paid to', 'Federal Mortgage Bank of Nigeria'],
+        ...(NHF_NUMBER[s.persona] ? [['NHF number', <span className="num">••••{NHF_NUMBER[s.persona]}</span>] as [string, React.ReactNode]] : []),
       ]} />
       <Alert tone="info">NHF is your choice. It is a savings fund that can help you receive a home loan later, and it lowers your tax a little.</Alert>
       <Btn block v="secondary" onClick={() => { setAgree(false); setStep('stop') }}>Stop paying into NHF</Btn>

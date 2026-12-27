@@ -89,7 +89,7 @@ export function CooperativePage() {
     ['November 2026', 'From your pay', `+${n0(c.monthly)}`],
     ['October 2026', 'From your pay', `+${n0(c.monthly)}`],
     ['September 2026', 'From your pay', `+${n0(c.monthly)}`],
-    ['August 2026', 'Dividend for 2025', `+${n0(c.dividend)}`],
+    c.dividend ? ['August 2026', 'Dividend for 2025', `+${n0(c.dividend)}`] : ['August 2026', 'From your pay', `+${n0(c.monthly)}`],
   ]
   const withdrawSheet = (
         <Sheet title="Withdraw" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={send}>{mode === 'leave' ? 'Ask to leave' : 'Send request'}</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
@@ -109,6 +109,7 @@ export function CooperativePage() {
   )
   const alerts = (
     <>
+      {s.persona === 'tunde' && !leaving && <Alert tone="info">You leave McGeorge on 31/12/2026. The society pays your savings of {n0(c.balance)} into {currentBank(s)} on 05/01/2027.</Alert>}
       {saving?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Sent to Yetunde Bakare. Your saving stays {n0(c.monthly)} until she approves.</Alert>}
       {saving?.status === 'approved' && <Alert tone="success">Approved by Yetunde Bakare. {n0(Number(saving.data?.amount))} from your January pay.</Alert>}
       {saving?.status === 'rejected' && <Alert tone="error" title="Saving change not approved" action={<button className="link" onClick={() => nav(`/requests/${saving.id}`)}>View why</button>}>Your saving stays {n0(c.monthly)} a month.</Alert>}
@@ -126,7 +127,7 @@ export function CooperativePage() {
       ['August 2026', 'Saving from your pay', c.monthly], ['August 2026', `Dividend for 2025`, c.dividend], ['July 2026', 'Saving from your pay', c.monthly], ['June 2026', 'Saving from your pay', c.monthly],
     ]
     let bal = c.balance
-    const tRows = hist.map(([mth, what, amt]) => { const row = { mth, what, amt, bal }; bal -= amt; return row })
+    const tRows = hist.filter((x) => x[2]).map(([mth, what, amt]) => { const row = { mth, what, amt, bal }; bal -= amt; return row })
     return (
       <Page title="Cooperative" back="/loans" backLabel="Loans & Cooperative" bare dTitle="Loans & Cooperative" dSub={<span className="num">McGeorge Staff Cooperative · member since {c.since}</span>}
         actions={<div className="row gsm">

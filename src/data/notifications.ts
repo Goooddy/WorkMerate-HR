@@ -3,6 +3,7 @@ import type { AppState } from '../store/app'
 import { PEOPLE, type PersonaId } from './people'
 import { guaranteesFor } from './live'
 import { contractOf } from './contracts'
+import { months2026 } from './myPay'
 import { MONTHS, paidSlips, slipState } from './payroll'
 import { naira } from './dates'
 
@@ -21,7 +22,7 @@ export const NOTES: Note[] = [
   { id: 'n1', icon: 'Stamp', title: 'Pay run waiting for your approval', sub: 'November 2026 · ₦54,427,550.00 for 205 staff', time: '2 min ago', unread: true, personas: [] },  // approver notification from the shared design; employees never get it
   { id: 'n2', icon: 'ChatText', title: 'Ibrahim Musa added a minute', sub: '“Request to approve November 2026 payroll”', time: '1 h ago', unread: true, personas: [] },
   { id: 'n3', icon: 'PaperPlaneTilt', title: 'Your leave request was sent', sub: '14/12/2026 – 18/12/2026 · waiting for your HOD', time: '3 h ago', unread: true, to: '/requests' },
-  { id: 'n4', icon: 'Receipt', title: 'November payslip is ready', sub: 'Net pay ₦265,000.00', time: '25/11/2026', to: '/payslips' },
+  { id: 'n4', icon: 'Receipt', title: 'November payslip is ready', sub: 'View it in Payslips', time: '25/11/2026', to: '/payslips' },
   // Page 5 · things that come to her
   { id: 'z-car', icon: 'HandCoins', title: 'Guarantee Halima Bello’s car loan', sub: '₦2,400,000 over 36 months · accept or decline', time: '1 h ago', unread: true, to: '/guarantee/car', personas: ['zainab'] },
   { id: 'z-coop', icon: 'HandCoins', title: 'Guarantee Halima Bello’s cooperative loan', sub: '₦200,000 over 10 months · accept or decline', time: '05/12/2026', unread: true, to: '/guarantee/coop', personas: ['zainab'] },
@@ -60,7 +61,8 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
     return { id, icon: 'HandCoins', title: `Guarantee ${p.first} ${p.last}’s ${r.title.toLowerCase()}`, sub: `₦${Number(r.data?.amount).toLocaleString('en-NG')} over ${r.data?.months} months · accept or decline`, time: 'Just now', to: `/guarantee/${car ? 'car' : 'coop'}?req=${r.id}`, unread: !s.readNotes.includes(id) }
   })
   const has = (car: boolean) => asked.some((r) => (r.type === 'loan') === car)
-  const base = NOTES.filter((n) => (!n.personas || n.personas.includes(s.persona)) && !(n.id === 'z-car' && has(true)) && !(n.id === 'z-coop' && has(false))).map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  const nov = months2026(s)[0]
+  const base = NOTES.filter((n) => (!n.personas || n.personas.includes(s.persona)) && !(n.id === 'z-car' && has(true)) && !(n.id === 'z-coop' && has(false)) && !(n.id === 'n4' && s.persona === 'aisha')).map((n) => ({ ...n, sub: n.id === 'n4' && nov ? `Net pay ${naira(nov.net)}` : n.sub, unread: !!n.unread && !s.readNotes.includes(n.id) }))
   // A contract to sign, and payslips payroll paid outside the monthly run.
   const live: (Note & { unread: boolean })[] = [...guar]
   const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })

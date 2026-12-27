@@ -8,7 +8,7 @@ import { Page } from '../../components/Shell'
 import { useIsMobile } from '../../components/useIsMobile'
 import { Alert, Badge, Btn, cx, Check, Details, Empty, Field, RadioCards, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp, type AppState } from '../../store/app'
-import { ROW_WORD, earlyPays, earlyTotal, loanFlag, schedule, type EarlyPay } from '../../data/loans'
+import { LOAN_BOOK, ROW_WORD, earlyPays, earlyTotal, loanFlag, schedule, type EarlyPay } from '../../data/loans'
 import { flowState } from '../pay/state'
 import { outcomeFor, type Req } from '../../data/requests'
 import { stageOf } from '../../data/live'
@@ -21,8 +21,8 @@ import { download } from '../../docs'
 const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; bank: string; since: string }> = {
   halima: { pay: 310000, other: 20000, otherLabel: 'cooperative savings', bank: 'GTBank ••••4412', since: '06/03/2023' },
   kunle: { pay: 280000, other: 0, bank: 'Zenith ••••2045', since: '14/01/2022' },
-  tunde: { pay: 290000, other: 0, bank: 'First Bank ••••3318', since: '02/05/2021' },
-  zainab: { pay: 300000, other: 15000, otherLabel: 'cooperative savings', bank: 'UBA ••••6620', since: '11/09/2022' },
+  tunde: { pay: 260000, other: 30000, otherLabel: 'cooperative savings and loan repayment', bank: 'Zenith Bank ••••6620', since: '05/12/2022' },
+  zainab: { pay: 295000, other: 15000, otherLabel: 'cooperative savings', bank: 'UBA ••••6620', since: '11/09/2022' },
   aisha: { pay: 220000, other: 0, bank: 'Access Bank ••••9034', since: '04/05/2026' },
   peace: { pay: 200000, other: 0, bank: 'GTBank ••••5517', since: '18/06/2026' },
   ngozi: { pay: 620000, other: 20000, otherLabel: 'cooperative savings', bank: 'Zenith Bank ••••5120', since: '11/02/2016' },
@@ -64,6 +64,8 @@ export function LoansPage() {
   // Only the newest loan has a statement, so that is the one that can be finished.
   const finished = paid[0] && myLoan(s, paid[0]).l.status === 'Completed' ? paid[0] : undefined
   const active = paid.filter((r) => r !== finished)
+  /** Tunde's loan, which was running before the story began (payroll's loan book). */
+  const running = s.persona === 'tunde' ? LOAN_BOOK.tunde : undefined
   const open = loans.filter((r) => r.status === 'waiting' || r.status === 'rejected' || (r.type === 'partner' && r.status === 'approved'))
   if (!full) return <Page title="Loans and advances" back="/" backLabel="Home"><div className="card"><Empty icon={<HandCoinsIcon />} title="Not on your company’s plan">Loans and the cooperative are not part of McGeorge’s WorkMerate plan.</Empty></div></Page>
   return (
@@ -87,10 +89,11 @@ export function LoansPage() {
             <Row className="card" lead={<WalletIcon />} title="Salary advance" sub={`Up to ${n0(L.pay)} · repaid over 3 months or more`} to="/loans/advance" />
             {s.persona !== 'aisha' && <Row className="card" lead={<HandshakeIcon />} title="From a partner lender" sub="Amana Finance or Bloom MFB · they decide · interest applies" to="/loans/partners" />}
           </div>
-          {active.length > 0 && (
+          {(active.length > 0 || running) && (
             <div className="stack gsm">
               <h2 className="label c2">Current</h2>
               <div className="list card flush">
+                {running && <Row title={`${running.kind} · ${n0(running.amount)}`} sub={<span className="num">{n0(running.amount - running.monthly * running.taken)} outstanding · from your final settlement</span>} end={<Badge tone="info">{`${running.taken} of ${running.months} paid`}</Badge>} />}
                 {active.map((r) => <Row key={r.id} to="/loans/statement" title={`${r.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(r.data?.amount))}`} sub={<span className="num">{n0(Number(r.data?.monthly))} a month from January 2027</span>} end={myLoan(s, r).waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid out</Badge>} />)}
               </div>
             </div>
@@ -104,12 +107,12 @@ export function LoansPage() {
               </div>
             </div>
           )}
-          <div className="stack gsm">
+          {!running && <div className="stack gsm">
             <h2 className="label c2">Past</h2>
             {s.persona === 'halima' ? (
               <div className="list card flush">{finished && <Row to="/loans/statement" title={`${finished.type === 'advance' ? 'Salary advance' : 'Staff loan'} · ${n0(Number(finished.data?.amount))}`} sub="Repaid early" end={<Badge tone="success">Completed</Badge>} />}<Row to="/loans/past" title="Staff loan · ₦240,000" sub={<span className="num">Fully repaid 30/06/2025</span>} end={<Badge>Closed</Badge>} /></div>
             ) : <Empty icon={<HandCoinsIcon />} title="No loans yet">Your loans and their statements will be shown here.</Empty>}
-          </div>
+          </div>}
         </>
       )}
     </Page>

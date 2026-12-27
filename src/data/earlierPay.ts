@@ -7,6 +7,7 @@ import { START_BANK } from './bank'
 import { contractOf, grossOf, payFor, type Contract, type Pay } from './contracts'
 import { COOP_MEMBERS } from './coop'
 import { fmtDate, naira } from './dates'
+import { paidNhf } from './nhf'
 import { pitaTax, r2 } from './payroll'
 
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -26,12 +27,12 @@ export function pastYear(c: Contract, months = 12) {
   const sum = grossOf(pay) * months
   const allowance = months === 12 ? pay.basic * 12 * 0.1 : 0
   const pension = (pay.basic + pay.housing + pay.transport) * 0.08 * months
-  const nhf = c.nhf ? pay.basic * 0.025 * months : 0
+  const nhf = paidNhf(c.id, '2025-12') ? pay.basic * 0.025 * months : 0
   return { pay: sum, allowance, pension, nhf, ...pitaTax(sum + allowance, pension, nhf) }
 }
 
 /** Pay day is the 25th, or the Friday before when that falls on a weekend. December is paid on 24/12. */
-function payDay(year: number, month: number) {
+export function payDay(year: number, month: number) {
   const d = new Date(year, month, month === 11 ? 24 : 25)
   while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1)
   return fmtDate(d)
@@ -51,7 +52,7 @@ export function earlierSlips(s: AppState): Slip[] {
   const coop = COOP_MEMBERS[s.persona], loan = PAST_LOAN[c.id]
   const state = c.branch === 'Kano' ? 'Kano' : 'Lagos'
   const bht = pay.basic + pay.housing + pay.transport
-  const pension = r2(bht * 0.08), nhf = c.nhf ? r2(pay.basic * 0.025) : 0
+  const pension = r2(bht * 0.08), nhf = paidNhf(c.id, '2025-12') ? r2(pay.basic * 0.025) : 0
   const total = pastYear(c), usual = pitaTax(total.pay, total.pension, total.nhf)
   const monthTax = r2(usual.tax / 12)
   const out: Slip[] = []

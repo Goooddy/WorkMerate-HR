@@ -4,10 +4,12 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { LaptopIcon, IdentificationCardIcon, HeadsetIcon, TShirtIcon, CheckCircleIcon, DownloadSimpleIcon, CurrencyNgnIcon, HourglassMediumIcon, ListChecksIcon, UserPlusIcon, UserMinusIcon, BankIcon, CertificateIcon, XCircleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Skeleton, Upload, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, RadioCards, Row, Select, Skeleton, Upload, useLoading } from '../../components/ui'
 import { useApp } from '../../store/app'
 import { naira, fmtDate, parseDate, TODAY, isWorkingDay } from '../../data/dates'
 import { leaveFor } from '../../data/leave'
+import { taxOffice } from '../../data/ids'
+import { months2026, sumOf } from '../../data/myPay'
 import { outcomeFor, type Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { PENSION } from './Me'
@@ -239,32 +241,34 @@ export function ExpensesPage() {
 }
 
 /* ---------------- Contribution passport ---------------- */
-const MONTHS = ['November', 'October', 'September', 'August', 'July', 'June', 'May', 'April', 'March', 'February', 'January']
+/** Whole naira where there are no kobo, as on the design. */
+const short = (n: number) => naira(n, Number.isInteger(n) ? 0 : 2)
 export function PassportPage() {
   const { s, toast } = useApp()
   const loading = useLoading()
   const nav = useNavigate()
-  const tax = s.persona === 'halima' || s.persona === 'zainab' || s.persona === 'aisha' ? 'Kano State Internal Revenue Service' : 'Lagos State Internal Revenue Service'
-  const months = s.persona === 'aisha' ? MONTHS.slice(0, 7) : MONTHS
+  const tax = taxOffice(s.persona)
+  const months = months2026(s)
+  const nhf = sumOf(months, 'nhf')
   const mobile = useIsMobile()
   return (
     <Page title="Contribution passport" back="/me" backLabel="Me" section="Contribution passport" width="narrow" boxed dTitle="Contribution passport">
-      {loading ? <Skeleton lines={6} /> : (
+      {loading ? <Skeleton lines={6} /> : !months.length ? <div className="card"><Empty icon={<ListChecksIcon />} title="No contributions yet">Your pension and tax payments will appear here after your first pay day.</Empty></div> : (
         <>
           <div className="stack gsm">
             <h2 className="h4">2026 so far</h2>
             <Details variant="stacked-boxed" rows={[
-              ['Pension', <span className="num">₦460,350.00 · you 8%, McGeorge 10%</span>],
-              ['National Housing Fund (NHF)', <span className="num">₦42,625.00</span>],
-              ['PAYE (income tax)', <span className="num">₦376,799.50 · {tax}</span>],
+              ['Pension', <span className="num">{naira(sumOf(months, 'pension') + sumOf(months, 'employer'))} · you 8%, McGeorge 10%</span>],
+              ['National Housing Fund (NHF)', <span className="num">{nhf ? naira(nhf) : 'You do not pay into it'}</span>],
+              ['PAYE (income tax)', <span className="num">{naira(sumOf(months, 'paye'))} · {tax}</span>],
             ]} />
           </div>
           <div className="stack gsm">
             <h2 className="h4">Month by month</h2>
             <div className="list card flush">
               {months.map((m, i) => (
-                <Row key={m} lead={mobile ? <ListChecksIcon /> : undefined} title={`${m} 2026`} sub={<span className="num">Pension ₦41,850 · NHF ₦3,875 · PAYE ₦34,254.50</span>}
-                  onClick={() => nav(`/passport/${m.toLowerCase()}`)} end={<Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge>} />
+                <Row key={m.id} lead={mobile ? <ListChecksIcon /> : undefined} title={`${m.name} 2026`} sub={<span className="num">Pension {short(m.pension + m.employer)}{m.nhf ? ` · NHF ${short(m.nhf)}` : ''} · PAYE {short(m.paye)}</span>}
+                  onClick={() => nav(`/passport/${m.name.toLowerCase()}`)} end={<Badge tone={i === 0 ? 'warning' : 'success'}>{i === 0 ? 'Not confirmed' : 'Confirmed'}</Badge>} />
               ))}
             </div>
           </div>
@@ -280,28 +284,29 @@ export function PassportMonth({ month }: { month: string }) {
   const { s } = useApp()
   const P = PENSION[s.persona]
   const m = month.charAt(0).toUpperCase() + month.slice(1)
-  if (!MONTHS.includes(m)) return <Navigate to="/passport" replace />
+  const pay = months2026(s).find((x) => x.name === m)
+  if (!pay) return <Navigate to="/passport" replace />
   const nov = m === 'November'
-  const tax = s.persona === 'halima' || s.persona === 'zainab' || s.persona === 'aisha' ? 'Kano State Internal Revenue Service' : 'Lagos State Internal Revenue Service'
-  const mi = 11 - MONTHS.indexOf(m) // 1..11
+  const tax = taxOffice(s.persona)
+  const mi = Number(pay.id.slice(5)) // 1..11
   const next = (d: number) => `${String(d).padStart(2, '0')}/${String(mi + 1).padStart(2, '0')}/2026`
   return (
     <Page title={`${m} 2026`} back="/passport" backLabel="Contribution passport" section="Contribution passport" width="narrow">
       <div className="stack gsm">
         <h2 className="h4">Pension</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Paid in', <span className="num">You ₦18,600.00 + McGeorge ₦23,250.00 = ₦41,850.00</span>],
-          ['Sent', <span className="num">{next(2)} to {P.pfa} Pension Managers</span>],
+          ['Paid in', <span className="num">You {naira(pay.pension)} + McGeorge {naira(pay.employer)} = {naira(pay.pension + pay.employer)}</span>],
+          ['Sent', <span className="num">{next(2)} to {`${P.pfa} Pension Managers`.replace('Pension Pension', 'Pension')}</span>],
           ['Status', nov ? <Badge tone="warning">Waiting for {P.pfa} to confirm</Badge> : <span className="num">Confirmed by {P.pfa} · {next(6)}</span>],
         ]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">National Housing Fund (NHF)</h2>
-        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦3,875.00</span>], ['Status', nov ? <Badge tone="warning">Due 25/12/2026 · not paid yet</Badge> : <span className="num">Confirmed by the Federal Mortgage Bank · {next(3)}</span>]]} />
+        <Details variant="stacked-boxed" rows={!pay.nhf ? [['Paid in', 'Nothing this month. You do not pay into it.']] : [['Paid in', <span className="num">{naira(pay.nhf)}</span>], ['Status', nov ? <Badge tone="warning">Due 25/12/2026 · not paid yet</Badge> : <span className="num">Confirmed by the Federal Mortgage Bank · {next(3)}</span>]]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">PAYE (income tax)</h2>
-        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">₦34,254.50</span>], ['Status', <span className="num">Paid to {tax} · receipt {tax.startsWith('Kano') && nov ? 'KIRS/PAYE/1126/88210' : `${tax.startsWith('Kano') ? 'KIRS' : 'LIRS'}/PAYE/${String(mi).padStart(2, '0')}26/${88210 - (11 - mi) * 371}`} · confirmed</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Paid in', <span className="num">{naira(pay.paye)}</span>], ['Status', <span className="num">Paid to {tax} · receipt {tax.startsWith('Kano') && nov ? 'KIRS/PAYE/1126/88210' : `${tax.startsWith('Kano') ? 'KIRS' : 'LIRS'}/PAYE/${String(mi).padStart(2, '0')}26/${88210 - (11 - mi) * 371}`} · confirmed</span>]]} />
       </div>
       <Btn block v="secondary" to="/passport">Back to Contribution passport</Btn>
     </Page>

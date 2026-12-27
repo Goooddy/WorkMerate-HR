@@ -5,7 +5,7 @@ import type { PersonaId } from './people'
 export const START_BANK: Record<PersonaId, string> = {
   halima: 'GTBank ••••4412',
   kunle: 'Zenith Bank ••••2045',
-  tunde: 'First Bank ••••3318',
+  tunde: 'Zenith Bank ••••6620',
   zainab: 'UBA ••••6620',
   aisha: 'Access Bank ••••9034',
   peace: 'GTBank ••••5517',

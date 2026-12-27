@@ -1,11 +1,13 @@
 // What an employee can download: payslips, statements, letters, certificates and their own file.
 import { currentBank } from '../../data/bank'
 import { contractOf, grossOf, noticeText, type Contract } from '../../data/contracts'
-import { earlierSlips, pastYear } from '../../data/earlierPay'
+import { pastYear } from '../../data/earlierPay'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { PENSION } from '../../screens/me/Me'
-import { IDS } from '../../screens/me/MyFile'
-import { SLIPS, singlesFor, type Slip } from '../../screens/pay/Payslips'
+import { maskedTaxId as taxId, taxOffice } from '../../data/ids'
+import { months2026, sumOf } from '../../data/myPay'
+import { NHF_NUMBER } from '../../data/nhf'
+import { slipFor, type Slip } from '../../screens/pay/Payslips'
 import { TRANSFER_LETTER } from '../../data/hrStaff'
 import { OUTCOMES } from '../../screens/notes/ComesToHer'
 import { coopFor } from '../../screens/coop/Cooperative'
@@ -16,8 +18,6 @@ const name = (a: DocCtx) => `${a.person.first} ${a.person.last}`
 const who = (a: DocCtx): Pair[] => [['Name', name(a)], ['Staff ID', a.person.staffId], ['Job', a.person.title], ['Department', `${a.person.dept} · ${a.person.location}`]]
 const text = (x: unknown) => String(x)
 const pfaName = (id: PersonaId) => `${PENSION[id].pfa} Pension Managers`.replace('Pension Pension', 'Pension').replace('Pensure Pension Managers', 'Pensure')
-const taxOffice = (id: PersonaId) => (PEOPLE[id].location.startsWith('Kano') ? 'Kano State Internal Revenue Service' : 'Lagos State Internal Revenue Service')
-const taxId = (id: PersonaId) => `••••••${IDS[id].tin.slice(-4)}`
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /* ---------------- Payslip ---------------- */
@@ -39,8 +39,7 @@ export function payslipDoc(m: Slip, id: PersonaId): PdfDoc {
   }
 }
 const payslip: Make = (a, id) => {
-  const m = singlesFor(a.s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? earlierSlips(a.s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
-  return payslipDoc(m, (m.persona as PersonaId | undefined) ?? a.s.persona)
+  return payslipDoc(slipFor(a.s, id)!, a.s.persona)
 }
 
 /* ---------------- Tax summary for 2025 (the Personal Income Tax Act still applied) ---------------- */
@@ -67,15 +66,15 @@ const tax2025: Make = (a) => {
 
 /* ---------------- Contributions and pension ---------------- */
 const contributions: Make = (a) => {
-  const from = a.s.persona === 'aisha' ? 4 : 0
-  const ms = MONTHS.slice(from, 11)
-  const t = (n: number) => n2(n * ms.length)
+  const ms = months2026(a.s).reverse()
+  const t = (k: 'pension' | 'employer' | 'nhf' | 'paye') => n2(sumOf(ms, k))
+  const no = NHF_NUMBER[a.s.persona]
   return {
-    kind: 'pdf', look: 'report', file: `Contribution_statement_${ms[0]}-November_2026.pdf`, title: 'Contribution statement', sub: `${ms[0]} to November 2026`, mark: 'Private and confidential',
+    kind: 'pdf', look: 'report', file: `Contribution_statement_${ms[0]?.name ?? 'No'}-November_2026.pdf`, title: 'Contribution statement', sub: `${ms[0]?.name ?? 'January'} to November 2026`, mark: 'Private and confidential',
     blocks: [
-      facts([...who(a), ['Pension company', pfaName(a.s.persona)], ['RSA PIN', mask(PENSION[a.s.persona].pin)], ['NHF number', '••••2290'], ['Tax office', taxOffice(a.s.persona)]], 2),
+      facts([...who(a), ['Pension company', pfaName(a.s.persona)], ['RSA PIN', mask(PENSION[a.s.persona].pin)], ...(no && sumOf(ms, 'nhf') ? [['NHF number', `••••${no}`]] as Pair[] : []), ['Tax office', taxOffice(a.s.persona)]], 2),
       { k: 'table', small: true, cols: [{ t: 'Month', w: 1.3 }, { t: 'Pension, you 8%', r: true, w: 1.3 }, { t: 'Pension, McGeorge 10%', r: true, w: 1.5 }, { t: 'National Housing Fund (NHF)', r: true, w: 1.4 }, { t: 'PAYE (income tax)', r: true, w: 1.3 }, { t: 'Status', w: 1.2 }],
-        rows: ms.map((m) => [`${m} 2026`, n2(18600), n2(23250), n2(3875), n2(34254.5), m === 'November' ? 'Not confirmed' : 'Confirmed']), total: ['Total', t(18600), t(23250), t(3875), t(34254.5), ''] },
+        rows: ms.map((m) => [`${m.name} 2026`, n2(m.pension), n2(m.employer), n2(m.nhf), n2(m.paye), m.name === 'November' ? 'Not confirmed' : 'Confirmed']), total: ['Total', t('pension'), t('employer'), t('nhf'), t('paye'), ''] },
       { k: 'note', title: 'What “confirmed” means', t: 'The pension fund administrator (PFA), the Federal Mortgage Bank or the tax office has confirmed receiving the money. If a month stays unconfirmed for long, inform HR.' },
       { k: 'p', muted: true, t: 'Made by WorkMerate HR on 04/12/2026 from McGeorge’s payment receipts.' },
     ],
@@ -83,14 +82,15 @@ const contributions: Make = (a) => {
 }
 const pensionStatement: Make = (a) => {
   const P = PENSION[a.s.persona]
-  const ms = MONTHS.slice(a.s.persona === 'aisha' ? 4 : 0, 11)
+  const ms = months2026(a.s).reverse()
+  const you = sumOf(ms, 'pension'), co = sumOf(ms, 'employer')
   const sent = (i: number) => `0${i % 2 ? 4 : 2}/${String(i + 2).padStart(2, '0')}/2026`
   return {
-    kind: 'pdf', look: 'report', file: `Pension_statement_2026_${name(a).replace(' ', '_')}.pdf`, title: 'Pension statement', sub: `${ms[0]} to November 2026`, mark: 'Private and confidential',
+    kind: 'pdf', look: 'report', file: `Pension_statement_2026_${name(a).replace(' ', '_')}.pdf`, title: 'Pension statement', sub: `${ms[0]?.name ?? 'January'} to November 2026`, mark: 'Private and confidential',
     blocks: [
       facts([...who(a), ['Pension company', pfaName(a.s.persona)], ['RSA PIN', mask(P.pin)]], 2),
-      { k: 'figure', label: 'Paid into your pension in 2026', value: n2(41850 * ms.length), sub: `You ${n2(18600 * ms.length)} · McGeorge ${n2(23250 * ms.length)}` },
-      { k: 'table', cols: [{ t: 'Month', w: 1.4 }, { t: 'You (8%)', r: true }, { t: 'McGeorge (10%)', r: true, w: 1.2 }, { t: 'Total', r: true }, { t: 'Sent on', w: 1 }], rows: ms.map((m) => [`${m} 2026`, n2(18600), n2(23250), n2(41850), sent(MONTHS.indexOf(m))]), total: ['Total', n2(18600 * ms.length), n2(23250 * ms.length), n2(41850 * ms.length), ''] },
+      { k: 'figure', label: 'Paid into your pension in 2026', value: n2(you + co), sub: `You ${n2(you)} · McGeorge ${n2(co)}` },
+      { k: 'table', cols: [{ t: 'Month', w: 1.4 }, { t: 'You (8%)', r: true }, { t: 'McGeorge (10%)', r: true, w: 1.2 }, { t: 'Total', r: true }, { t: 'Sent on', w: 1 }], rows: ms.map((m) => [`${m.name} 2026`, n2(m.pension), n2(m.employer), n2(m.pension + m.employer), sent(MONTHS.indexOf(m.name))]), total: ['Total', n2(you), n2(co), n2(you + co), ''] },
       { k: 'p', muted: true, t: 'This shows what McGeorge sent. It is not your account balance: your pension company sends you that, with any growth and charges.' },
     ],
   }
@@ -355,8 +355,9 @@ const myData: Make = (a) => {
   const mine = a.s.requests.filter((r) => r.persona === a.s.persona)
   const record: PdfDoc = { kind: 'pdf', look: 'report', file: '1_My_record.pdf', title: 'My record', sub: name(a), mark: 'Private and confidential', blocks: [facts([...who(a), ['Work email', a.person.email], ['Personal email', a.person.personalEmail || '—'], ['Phone', a.person.phone], ['Manager', `${a.person.manager}, ${a.person.managerTitle}`], ...(c ? [['Joined', c.start], ['Contract', c.type], ['Grade', c.grade]] as Pair[] : []), ['Pension', `${pfaName(a.s.persona)} · ${mask(PENSION[a.s.persona].pin)}`]]), { k: 'note', title: 'Pack contents', t: 'Your record, your requests, your contributions, your privacy notice and, once you have been paid, your latest payslip. Numbers such as your BVN and NIN stay partly hidden, in case someone else opens the file.' }] }
   const requests: SheetDoc = { kind: 'sheet', file: '2_My_requests.xlsx', title: 'My requests', sheets: [{ name: 'Requests', cols: [{ t: 'Number' }, { t: 'Request' }, { t: 'Details' }, { t: 'Status' }, { t: 'Sent' }], rows: mine.map((r) => [r.id, r.title, r.sub, r.status, r.created]) }] }
+  const paid = months2026(a.s).length > 0
   const plain = (d: ReturnType<Make>, file: string) => ({ ...d, file }) as PdfDoc
-  return { kind: 'zip', file: `My_data_${name(a).replace(' ', '_')}.zip`, title: 'My data', files: [{ path: '', doc: record }, { path: '', doc: requests }, { path: '', doc: plain(contributions(a, ''), '3_My_contributions.pdf') }, { path: '', doc: plain(privacy(a, ''), '4_Privacy_notice.pdf') }, ...(a.s.persona === 'aisha' ? [] : [{ path: '', doc: plain(payslip(a, a.s.persona === 'kunle' ? 'kunle-2026-12' : '2026-11'), '5_Latest_payslip.pdf') }])] }
+  return { kind: 'zip', file: `My_data_${name(a).replace(' ', '_')}.zip`, title: 'My data', files: [{ path: '', doc: record }, { path: '', doc: requests }, ...(paid ? [{ path: '', doc: plain(contributions(a, ''), '3_My_contributions.pdf') }] : []), { path: '', doc: plain(privacy(a, ''), '4_Privacy_notice.pdf') }, ...(paid ? [{ path: '', doc: plain(payslip(a, a.s.persona === 'kunle' ? 'kunle-2026-12' : '2026-11'), '5_Latest_payslip.pdf') }] : [])] }
 }
 
 export const EMPLOYEE = {

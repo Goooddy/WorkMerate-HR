@@ -1,7 +1,7 @@
 // Payslips (E2): list, payslips for Nov / Dec (leave allowance) / Jan (rent relief, NHF stopped, loan),
 // tax summary and the rent relief claim, empty state for new staff, offline saved payslips (S8 · 07, S8 · 08).
 import { useState, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ReceiptIcon, DownloadSimpleIcon, InfoIcon, PercentIcon, CaretRightIcon, CheckCircleIcon, XCircleIcon, HourglassMediumIcon, WifiSlashIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -12,7 +12,9 @@ import { outcomeFor, type Req } from '../../data/requests'
 import { groupDigits, naira, parseNaira, stampOn } from '../../data/dates'
 import { MONTHS, paidSlips, slipState, type SlipRec } from '../../data/payroll'
 import { contractOf } from '../../data/contracts'
-import { earlierSlips, FIRST_MONTH, workedAll } from '../../data/earlierPay'
+import { earlierSlips, FIRST_MONTH } from '../../data/earlierPay'
+import { maskedTaxId, taxOffice } from '../../data/ids'
+import { months2026, slips2026, sumOf } from '../../data/myPay'
 import { payeWith } from './Reliefs'
 import { ResultHead } from '../common'
 import { download } from '../../docs'
@@ -72,10 +74,14 @@ export const SLIPS: Slip[] = [
   regular('2026-02', 'February', '25/02', ''),
   regular('2026-01', 'January', '23/01', ''),
 ]
-/** The paid months of 2026, from the first whole month someone worked. */
-export function paidIn2026(s: State) {
-  const start = contractOf(s.flags, s.persona)?.start
-  return s.persona === 'aisha' ? [] : SLIPS.filter((m) => !m.preview && !m.persona && (!start || workedAll(start, m.id)))
+/** The paid months of 2026: the designed payslips for Halima, and each other person's own pay. */
+export const paidIn2026 = (s: State) => (s.persona === 'halima' ? SLIPS.filter((m) => !m.preview && !m.persona) : slips2026(s))
+/** What comes next, before it is paid: Halima's December and January, and Kunle's December. */
+export const previews = (s: State) => SLIPS.filter((m) => m.preview && (m.persona ?? 'halima') === s.persona)
+/** The payslip with this id, or the latest one paid. */
+export const slipFor = (s: State, id: string): Slip | undefined => {
+  const paid = paidIn2026(s)
+  return [...singlesFor(s), ...previews(s), ...paid, ...earlierSlips(s)].find((x) => x.id === id) ?? paid[0]
 }
 /** A single payslip payroll paid outside the monthly run, shown like the others. */
 const singleSlip = (x: SlipRec, reversed: boolean, bank: string): Slip => {
@@ -135,6 +141,7 @@ export function PayslipsPage() {
     )
   }
   const offline = !s.online
+  const year = months2026(s)
   const earlier = earlierSlips(s).length > 0
   const row = (m: Slip) => {
     const unavailable = offline && !SAVED.includes(m.id)
@@ -145,12 +152,12 @@ export function PayslipsPage() {
     // E2 · 04 (desktop): months on the left, the chosen payslip beside them.
     const months = [
       ...(offline ? [] : singles),
-      ...(s.persona === 'halima' && !offline ? SLIPS.filter((m) => m.preview && !m.persona && !hidden(m)) : []),
+      ...(s.persona === 'halima' && !offline ? previews(s).filter((m) => !hidden(m)) : []),
       ...paidIn2026(s),
     ]
     const m = months.find((x) => x.id === sel) ?? months.find((x) => x.id === '2026-11') ?? months[0]
     return (
-      <Page title="Payslips" tab sub={<span className="num">Tax in 2026 so far: ₦376,799.50 · December pay on 24/12</span>}
+      <Page title="Payslips" tab sub={<span className="num">Tax in 2026 so far: {naira(sumOf(year, 'paye'))} · December pay on 24/12</span>}
         actions={<Btn v="secondary" icon={<PercentIcon />} to="/tax">Tax summary</Btn>}>
         {offline && <Alert tone="warning" icon={<WifiSlashIcon />}>You are offline. Showing the 3 payslips saved on this computer. Downloads work when you are back online.</Alert>}
         {loading ? <Skeleton lines={6} /> : (
@@ -181,8 +188,8 @@ export function PayslipsPage() {
         <>
           <div className="card stack gxs">
             <div className="row gsm"><span className="label c2 grow">Tax in 2026 so far</span><TextLink to="/tax" caret>View summary</TextLink></div>
-            <span className="kv-big">₦376,799.50</span>
-            <span className="small c2">PAYE (income tax) for January to November, paid to Kano State Internal Revenue Service</span>
+            <span className="kv-big">{naira(sumOf(year, 'paye'))}</span>
+            <span className="small c2">PAYE (income tax) for {year.length ? `${year[year.length - 1].name} to November` : '2026'}, paid to {taxOffice(s.persona)}</span>
           </div>
           <Alert tone="info" icon={<InfoIcon />}>December pay comes early, on 24/12, because of Christmas.</Alert>
           {singles.length > 0 && !offline && (
@@ -194,7 +201,7 @@ export function PayslipsPage() {
           {s.persona === 'halima' && !offline && (
             <div className="stack gsm">
               <h2 className="h4">Coming next · preview</h2>
-              <div className="list card flush">{SLIPS.filter((m) => m.preview && (s.persona === 'kunle' ? m.persona === 'kunle' : !m.persona) && !hidden(m)).map(row)}</div>
+              <div className="list card flush">{previews(s).filter((m) => !hidden(m)).map(row)}</div>
             </div>
           )}
           {s.persona !== 'aisha' && <div className="stack gsm">
@@ -268,8 +275,8 @@ export function PayslipPage() {
   const { id = '2026-11' } = useParams()
   const { toast, s } = useApp()
   const loading = useLoading()
-  const singles = useSingles()
-  const m = singles.find((x) => x.id === id) ?? SLIPS.find((x) => x.id === id) ?? earlierSlips(s).find((x) => x.id === id) ?? SLIPS.find((x) => x.id === '2026-11')!
+  const m = slipFor(s, id)
+  if (!m) return <Navigate to="/payslips" replace />
   const dl = () => download('payslip', m.id)
   const lineRow = (l: Line, i: number) => (
     <div key={i} className="pslip-line">
@@ -300,7 +307,6 @@ export function PayslipPage() {
           </section>
           <p className="small c2">{m.foot}</p>
           <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={dl}>Download PDF</Btn>
-          {s.persona !== 'halima' && !m.persona && !m.single && !m.earlier && <p className="small c2">Every demo person sees Halima’s payslip figures for now.</p>}
         </>
       )}
     </Page>
@@ -309,25 +315,28 @@ export function PayslipPage() {
 
 /** E2 · 03 Tax summary */
 export function TaxSummary() {
-  const { s, toast } = useApp()
+  const { s } = useApp()
   const mobile = useIsMobile()
+  const year = months2026(s)
+  if (!year.length) return <Navigate to="/payslips" replace />
+  const gross = sumOf(year, 'gross'), pension = sumOf(year, 'pension'), nhf = sumOf(year, 'nhf')
   const rent = s.requests.find((r) => r.persona === s.persona && r.type === 'rent' && r.status !== 'cancelled')
   const line = (k: string, v: string) => <div className="pslip-line"><div className="row gsm" style={{ alignItems: 'flex-start' }}><span className="body grow">{k}</span><Amount v={v} /></div></div>
   return (
     <Page title="Tax summary" back="/payslips" backLabel="Payslips" width="narrow">
-      <p className="small c2 num">2026 so far · January to November. The final summary is ready after December’s pay and McGeorge’s annual return (by 31/01/2027).</p>
+      <p className="small c2 num">2026 so far · {year[year.length - 1].name} to November. The final summary is ready after December’s pay and McGeorge’s annual return (by 31/01/2027).</p>
       <section className="card pslip" aria-label="2026 so far">
         <span className="body c2">2026 so far</span>
-        {line('Gross pay', '₦3,410,000.00')}
-        {line('Pension (8%)', '−₦204,600.00')}
-        {line('National Housing Fund (NHF)', '−₦42,625.00')}
+        {line('Gross pay', naira(gross))}
+        {line('Pension (8%)', `−${naira(pension)}`)}
+        {nhf > 0 && line('National Housing Fund (NHF)', `−${naira(nhf)}`)}
         {line('Rent relief', rent?.status === 'approved' ? '₦180,000.00 a year · from January 2027' : rent?.status === 'waiting' ? 'Claimed · payroll is checking it' : '₦0.00 · not claimed')}
-        {line('Taxable pay', '₦3,162,775.00')}
-        <div className="pslip-line total"><div className="row gsm"><span className="label grow">PAYE (income tax) paid</span><Amount v="₦376,799.50" /></div></div>
+        {line('Taxable pay', naira(gross - pension - nhf))}
+        <div className="pslip-line total"><div className="row gsm"><span className="label grow">PAYE (income tax) paid</span><Amount v={naira(sumOf(year, 'paye'))} /></div></div>
       </section>
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
-        ['Tax office (where you live)', 'Kano State Internal Revenue Service'],
-        ['Your tax ID', <span className="num">••••••8830</span>],
+        ['Tax office (where you live)', taxOffice(s.persona)],
+        ['Your tax ID', <span className="num">{maskedTaxId(s.persona)}</span>],
         ['Rules used', 'Nigeria Tax Act 2025'],
       ]} />
       {rent ? (

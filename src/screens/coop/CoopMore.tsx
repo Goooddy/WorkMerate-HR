@@ -18,7 +18,7 @@ const n0 = (n: number) => naira(n, 0)
 const SEC = 'Yetunde Bakare'
 /** One-third of pay and the other non-statutory deductions already on her pay (the staff loan from January). */
 const PAY: Record<string, { third: number; other: number }> = {
-  halima: { third: 103333, other: 50000 }, zainab: { third: 93333, other: 0 }, kunle: { third: 93333, other: 85000 }, tunde: { third: 96667, other: 0 }, aisha: { third: 80000, other: 0 },
+  halima: { third: 103333, other: 50000 }, zainab: { third: 98333, other: 0 }, kunle: { third: 93333, other: 85000 }, tunde: { third: 86667, other: 20000 }, aisha: { third: 80000, other: 0 },
 }
 const ok = (b: boolean) => (b ? ' ✓' : '')
 

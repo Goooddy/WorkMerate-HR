@@ -66,7 +66,7 @@ const auditCsv: Make = (_a, json): TextDoc => {
 
 /* ---------------- Cooperative ---------------- */
 const remittance: Make = (): SheetDoc => {
-  const story: [string, string, number, number][] = [['Halima Bello', 'MCG-0187', 20000, 0], ['Musa Lawal', 'MCG-0098', 25000, 17500], ['Grace Adamu', 'MCG-0163', 15000, 12500], ['Fatima Bako', 'MCG-0203', 10000, 8750], ['Emeka Obi', 'MCG-0266', 15000, 0], ['Bala Usman', 'MCG-0044', 50000, 0], ['Tunde Bakare', 'MCG-0166', 5000, 0], ['Zainab Ibrahim', 'MCG-0158', 15000, 0]]
+  const story: [string, string, number, number][] = [['Halima Bello', 'MCG-0187', 20000, 0], ['Musa Lawal', 'MCG-0098', 25000, 17500], ['Grace Adamu', 'MCG-0163', 15000, 12500], ['Fatima Bako', 'MCG-0203', 10000, 8750], ['Emeka Obi', 'MCG-0266', 15000, 0], ['Bala Usman', 'MCG-0044', 50000, 0], ['Tunde Bakare', 'MCG-0166', 10000, 0], ['Zainab Ibrahim', 'MCG-0158', 15000, 0]]
   const names = new Set(story.map((x) => x[0])), rest = roster('nov').filter((l) => !names.has(l.name)).filter((_, i) => i % 2 === 0).slice(0, 102 - story.length)
   const even = (total: number, n: number, i: number, unit: number) => { const base = Math.floor(total / n / unit) * unit; return base + (i < Math.floor((total - base * n) / unit) ? unit : 0) }
   const s0 = 1015000 - story.reduce((a, x) => a + x[2], 0), l0 = 320000 - story.reduce((a, x) => a + x[3], 0)

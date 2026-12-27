@@ -96,7 +96,8 @@ export function workOut(f: Flags, { contract: c, month, days = MONTH_DAYS, extra
   const gross = r2(earnings.reduce((a, x) => a + x.n, 0))
   const bht = pieces.basic + pieces.housing + pieces.transport
   const pension = r2(bht * 0.08), employerPension = r2(bht * 0.1)
-  const nhfOn = !!c.nhf && !(jan && f[`${c.id}:nhf`] === 'stopped')
+  const choice = jan ? f[`${c.id}:nhf`] : undefined
+  const nhfOn = choice === 'in' || (!!c.nhf && choice !== 'stopped')
   const nhf = nhfOn ? r2(pieces.basic * 0.025) : 0
   const more = jan ? r2(Number(f[`${c.id}:pensionExtra`]) || 0) : 0
   const reliefs = jan ? acceptedReliefs(reqs, c.id) : []

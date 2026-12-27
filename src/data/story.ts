@@ -4,6 +4,9 @@ import { docsFor, readOn } from './memos'
 import type { AppState } from '../store/app'
 import type { PersonaId } from './people'
 import { leaveFor } from './leave'
+import { COOP_MEMBERS } from './coop'
+import { naira } from './dates'
+import { months2026 } from './myPay'
 
 export interface TodoItem { title: string; sub: string; to: string; titleDesktop?: string; subDesktop?: string; badge?: string; action?: string; key?: string }
 export interface HomeData {
@@ -20,6 +23,15 @@ export interface HomeData {
 }
 
 const DATE = 'Friday, 04/12/2026'
+
+/** The last payslip and the cooperative savings, as on the Payslips and Cooperative pages. */
+function moneyCards(s: AppState) {
+  const last = months2026(s)[0], coop = COOP_MEMBERS[s.persona]
+  return {
+    lastPay: last ? naira(last.net) : 'No pay yet', lastPayMeta: last ? `${last.name} · paid ${last.paid.slice(0, 5)}` : '', lastPayTo: '/payslips',
+    ...(coop ? { coop: naira(coop.balance), coopMeta: `${naira(coop.monthly, 0)} a month` } : {}),
+  }
+}
 
 /** The leave card follows the Leave page: the person's balance, less what they have booked in the demo (Figma shows 8 days for Halima once 22/12 – 31/12 is booked). */
 function leaveCard(s: AppState, idle = 'no leave booked yet') {
@@ -56,11 +68,13 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
       return { date: DATE, ...leaveCard(s), lastPay: 'No pay yet', lastPayMeta: 'First pay on 25/05', lastPayTo: '/payslips', todo: [...todo, ...mine] }
     }
     case 'kunle':
-      return { date: DATE, clockIn: '08:02', ...leaveCard(s, 'nothing booked'), lastPay: '₦206,153.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', todo }
+      return { date: DATE, clockIn: '08:02', ...leaveCard(s, 'nothing booked'), ...moneyCards(s), todo }
     case 'tunde':
-      return { date: DATE, clockIn: '07:48', ...leaveCard(s, 'paid out when you leave'), lastPay: '₦219,402.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', todo }
+      return { date: DATE, clockIn: '07:48', ...leaveCard(s, 'paid out when you leave'), ...moneyCards(s), todo }
     case 'zainab':
-      return { date: DATE, clockIn: '07:59', ...leaveCard(s, 'nothing booked'), lastPay: '₦251,880.00', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips', coop: '₦180,000.00', coopMeta: '₦15,000 a month', todo }
+      return { date: DATE, clockIn: '07:59', ...leaveCard(s, 'nothing booked'), ...moneyCards(s), todo }
+    case 'peace':
+      return { date: DATE, ...leaveCard(s), ...moneyCards(s), todo }
     default:
       return {
         date: DATE, ...leaveCard(s),
