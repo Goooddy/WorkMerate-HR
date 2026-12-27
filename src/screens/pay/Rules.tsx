@@ -133,7 +133,7 @@ export function NewRule() {
   )
 }
 
-const ruleRows = (r: Rule): [string, string][] => [['Description', r.kind], ['Amount', ruleText(r)], ['Applies to', whoText(r.who)], ['Starts', r.from], ['Tax', taxText(r)], ['Account', r.kind === 'Allowance' ? r.debit : r.credit], ['Reason', r.why]]
+const ruleRows = (r: Rule): [string, string][] => [['Rule type', r.kind], ['Amount', ruleText(r)], ['Applies to', whoText(r.who)], ['Starts', r.from], ['Tax', taxText(r)], ['Account', r.kind === 'Allowance' ? r.debit : r.credit], ['Reason', r.why]]
 export function RulePage() {
   const { id = '' } = useParams()
   const p = usePay()

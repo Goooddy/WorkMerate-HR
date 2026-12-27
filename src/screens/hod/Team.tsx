@@ -282,7 +282,7 @@ export function Attendance() {
             <div className="table-card">
               <table className="table">
                 <colgroup><col style={{ width: '26%' }} /><col style={{ width: '13%' }} /><col style={{ width: '12%' }} /><col style={{ width: '29%' }} /><col /></colgroup>
-                <thead><tr><th>Name</th><th>Branch</th><th>Clock-in</th><th>Description of the incident</th><th>Status</th></tr></thead>
+                <thead><tr><th>Name</th><th>Branch</th><th>Clock-in</th><th>Details</th><th>Status</th></tr></thead>
                 <tbody>
                   {list.map((r) => {
                     const click = ('to' in r && r.to) || r.kind === 'missing'

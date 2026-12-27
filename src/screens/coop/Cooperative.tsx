@@ -103,7 +103,7 @@ export function CooperativePage() {
           ]} />
           {mode === 'part' && (
             <>
-              <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="100,000"
+              <Field label="Withdrawal amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} placeholder="100,000"
                 error={err} help={`Up to ${n0(maxOut)}. You must keep at least ${n0(MIN_KEEP)} in.`} />
               <p className="small c2">The secretary approves it, then the society pays it into your {currentBank(s).split(' ')[0]} account within 14 days.</p>
             </>

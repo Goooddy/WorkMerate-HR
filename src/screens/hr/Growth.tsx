@@ -317,7 +317,7 @@ export function TrainingPlan() {
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '26%' }} /><col style={{ width: '20%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
-            <thead><tr><th>Course</th><th>Name</th><th>When</th><th>Cost</th><th>ITF evidence</th></tr></thead>
+            <thead><tr><th>Course</th><th>Participants</th><th>When</th><th>Cost</th><th>ITF evidence</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r[0]} className={cx(added && r[0] === added.course && 'sel')}><td><div className="stack"><span>{r[0]}</span><span className="small c2">{r[1]}</span></div></td><td>{r[2]}</td><td className="num">{r[3]}</td><td className="num">{naira(r[4])}</td><td>{r[5]}</td></tr>)}</tbody>
           </table>
         </div>
@@ -352,7 +352,7 @@ export function AddCourse() {
       <div className="form-grid">
         <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course)} />
         <Field label="Provider" required value={f.provider} onChange={set('provider')} error={req(f.provider)} />
-        <Select label="Name" required value={f.who} onChange={set('who')} options={[
+        <Select label="Participants" required value={f.who} onChange={set('who')} options={[
           { value: 'All Lagos HQ staff · 148', label: 'All Lagos HQ staff', sub: '148 people' }, { value: 'All Kano branch staff · 57', label: 'All Kano branch staff', sub: '57 people' },
           { value: 'One department', label: 'One department', sub: 'Choose next' }, { value: 'Chosen people', label: 'Choose people', sub: 'Search by name' },
         ]} />

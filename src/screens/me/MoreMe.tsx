@@ -152,7 +152,7 @@ export function AddFamily() {
     <Page title="Add family" back="/me/insurance" backLabel="My insurance" width="form" bar={<Btn block onClick={send}>Send to HR</Btn>}>
       <Alert tone="info">Enrolment is open until 31/01/2027. McGeorge pays for you, your spouse and up to 4 children under 18 on the Silver plan.</Alert>
       <div className="form-grid">
-        <Select label="Name" required value={who} onChange={setWho} options={WHO} title="Name" />
+        <Select label="Relationship" required value={who} onChange={setWho} options={WHO} title="Relationship" />
         <Field label="Full name" required value={name} onChange={setName} placeholder="Abdullahi Bello" error={tried && !name.trim() ? 'Enter their full name.' : undefined} />
         <DateField label="Date of birth" required value={dob} onChange={setDob} dob max={TODAY} title="Date of birth"
           error={tried && !d ? 'Enter their date of birth.' : tooOld ? 'Children must be under 18.' : undefined} />

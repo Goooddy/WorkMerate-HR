@@ -136,7 +136,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
     ) : (
       <div className="table-card">
         <table className="table">
-          <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Method</th><th>Last day</th><th>Status</th></tr></thead>
+          <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Type of exit</th><th>Last day</th><th>Status</th></tr></thead>
           <tbody>{STAFF_LEAVING.map((m) => (
             <tr key={m.id} className="click" tabIndex={0} onClick={() => nav(m.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(m.to) }}>
               <td><Who initials={m.initials} name={m.name} sub={m.title} /></td><td className="num">{m.staffId}</td><td>{m.dept}</td><td>{m.how}</td><td className="num">{m.last}</td><td><Badge tone={m.tone}>{m.status}</Badge></td>
