@@ -10,8 +10,8 @@ const demo = { label: 'Book a demo', href: `${HR}/demo` }
 /** Move a line between plans by moving it between these lists. The layout follows. */
 export const plans: Plan[] = [
   {
-    name: 'Essentials', bestFor: '30 to 80 staff in one state', price: 1850, button: demo,
-    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory schedules for one state', 'The compliance status page', 'Payroll Accounting', 'Multi-Level Approval (up to 2 levels)'],
+    name: 'Essentials', bestFor: '30 to 80 staff in one state', price: 1500, button: demo,
+    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory schedules for one state', 'The compliance status page', 'Payroll Accounting', 'Multi-Level Approval'],
   },
   {
     name: 'Growth', bestFor: '50 to 300 staff across several branches', price: 2850, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
@@ -27,6 +27,8 @@ export const plans: Plan[] = [
     included: ['Custom workflows'], soon: ['Multiple companies', 'The state edition', 'On-premise hosting'],
   },
 ]
+/** The lowest plan price, for "Plans start at" sentences. */
+export const startingPrice = `₦${Math.min(...plans.flatMap(p => p.price ?? [])).toLocaleString('en-NG')}`
 export const extras = [
   { icon: Plug, title: 'Implementation', text: 'A one-time fee for setup and data migration, quoted after a short review of your size and data.' },
   { icon: Plus, title: 'Add-ons', text: 'Fleet, visitor front desk and staff ID cards. Talk to sales.' },

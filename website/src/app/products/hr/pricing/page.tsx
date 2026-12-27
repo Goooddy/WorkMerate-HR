@@ -16,10 +16,9 @@ export default function Pricing() {
       </Section>
       <Section>
         <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">{plans.map(p => <li key={p.name}><PlanCard plan={p} /></li>)}</ul>
-        <p className="t-l mt-5 text-center text-muted">Every plan has a 30-employee minimum.</p>
       </Section>
       <Section tone="cream">
-        <SectionHeading title="Work out your cost" />
+        <SectionHeading title="Estimate your cost" />
         <CostCalculator />
         <p className="t-small mt-6 text-center text-muted lg:mt-8">Excludes the one-time implementation fee.</p>
       </Section>

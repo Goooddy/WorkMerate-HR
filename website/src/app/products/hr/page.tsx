@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { HR, STAT_SOURCES } from '@/config'
 import { heroStatus, preRun } from '@/content/demo-data'
 import { closing, differences, integrations, lifecycle, payrollChecks, problem, roles, sectors, security } from '@/content/overview'
+import { startingPrice } from '@/content/pricing'
 import { seo } from '@/content/seo'
 import { ApprovePhone } from '@/components/phones'
 import { Groups, ProductShot, Rows } from '@/components/shots'
@@ -111,7 +112,7 @@ export default function Overview() {
       </Section>
 
       <Section tone="cream" className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="t-h2">Priced per employee, in naira</h2><p className="t-xl mt-1.5 text-muted">Plans start at ₦1,850 per employee per month.</p></div>
+        <div><h2 className="t-h2">Priced per employee, in naira</h2><p className="t-xl mt-1.5 text-muted">Plans start at {startingPrice} per employee per month.</p></div>
         <ArrowLink href={`${HR}/pricing`}>See pricing</ArrowLink>
       </Section>
 
