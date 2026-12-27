@@ -601,9 +601,8 @@ fieldset.plain > legend:not(.sr-only) { margin-bottom: var(--gap-sm); }
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   }
   /* room so focus rings aren't cut off by the scroll edge */
-  .ap-grid > * { padding: 4px; margin: -4px; }
-  .cols-list-detail > * { padding: 4px; margin: -4px; }
-  .cols-list-detail > .card { padding: 0; margin: 0; }
+  /* cards keep their own padding: they already have room inside */
+  .ap-grid > :not(.card), .cols-list-detail > :not(.card) { padding: 4px; margin: -4px; }
   .cols-list-detail > .card .lrow:focus-visible { outline-offset: -3px; }
   /* the list keeps its tabs in view while it scrolls */
   .ap-grid > :first-child > .tabs { position: sticky; top: -4px; z-index: 2; background: var(--color-bg-canvas); }
