@@ -35,7 +35,7 @@ export function Notifications() {
   const notes = useNotes()
   const space = useSpace()
   const hod = space !== 'me'
-  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : space === 'rec' ? '/rec' : space === 'payroll' ? '/payroll' : space === 'md' ? '/md' : '/'
+  const home = space === 'hod' ? '/hod' : space === 'hr' ? '/hr' : space === 'rec' ? '/rec' : space === 'payroll' ? '/payroll' : space === 'md' ? '/md' : space === 'group' ? '/group' : space === 'company' ? `/company/${String(s.flags.space).slice(3)}` : '/'
   const switchTo = useSwitchSpace()
   const unread = notes.filter((n) => n.unread)
   const [tab, setTab] = useState<'all' | 'unread' | Cat>('all')

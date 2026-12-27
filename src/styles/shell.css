@@ -141,3 +141,14 @@
 /* A part of the app is still downloading (src/pages/load.tsx) */
 .page-loading { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-md); padding: var(--inset-xl); text-align: center; background: var(--color-bg-canvas, var(--color-bg-surface)); }
 .page-loading-bar { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--color-border-default); border-top-color: var(--color-text-brand); animation: spin .8s linear infinite, fade .3s ease-out .2s backwards; }
+
+/* Company menu, for accounts that manage several companies: top bar on the computer, top of the tab pages on the phone */
+.co-switch { position: relative; min-width: 0; }
+.co-btn { display: flex; align-items: center; gap: var(--gap-sm); width: 100%; min-height: 40px; max-width: 320px; padding: 0 var(--inset-md); border: 1px solid var(--color-border-input); border-radius: var(--radius-md); background: var(--color-bg-surface); color: var(--color-text-primary); text-align: left; }
+.co-btn:hover { background: var(--color-bg-surface-hover); }
+.co-btn svg { flex: none; color: var(--color-icon-secondary); }
+.co-btn .flip { transform: rotate(180deg); }
+.co-pop { left: 0; top: 100%; margin-top: var(--gap-sm); width: 360px; max-height: min(480px, calc(100vh - 120px)); }
+.co-pop .menu-item.on { background: var(--color-bg-brand-subtle); color: var(--color-text-brand); }
+@media (max-width: 959px) { .co-btn { min-height: 48px; max-width: none; } }
+@media (min-width: 960px) { .grp-filters { align-items: flex-end; } .grp-filters > .field { width: 320px; } }

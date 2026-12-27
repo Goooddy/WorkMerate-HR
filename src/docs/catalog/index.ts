@@ -6,7 +6,8 @@ import { EMPLOYEE } from './employee'
 import { HR } from './hr'
 import { PAY } from './pay'
 import { COMPANY_DOCS } from './company'
+import { GROUP_DOCS } from './group'
 
-export const DOCS = { ...EMPLOYEE, ...HR, ...PAY, ...COMPANY_DOCS }
+export const DOCS = { ...EMPLOYEE, ...HR, ...PAY, ...COMPANY_DOCS, ...GROUP_DOCS }
 export type DocKey = keyof typeof DOCS
 export const buildDoc = (key: DocKey, app: DocCtx, arg = ''): Doc => (DOCS[key] as Make)(app, arg)

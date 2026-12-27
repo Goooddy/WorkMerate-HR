@@ -47,12 +47,13 @@ const Hod = staff(async () => {
   const [hod, rec] = await Promise.all([import('../screens/hod/routes'), import('../screens/rec/routes')])
   return [...hod.hodRoutes, ...rec.recHodRoutes]
 })
+const Group = staff(() => import('../screens/group/routes').then((m) => m.groupRoutes))
 const Careers = visitors(() => import('../screens/rec/careersRoutes').then((m) => m.careersRoutes))
 const Activate = visitors(() => import('./activate').then((m) => m.activateRoutes))
 
 /** The first part of the address decides the group. Anything else is My Space. */
 const GROUPS = {
-  hr: Hr, hod: Hod, rec: Rec, payroll: Pay, md: Md,
+  hr: Hr, hod: Hod, rec: Rec, payroll: Pay, md: Md, group: Group, company: Group,
   'coop-officer': Portals, 'my-cooperative': Portals, compliance: Portals, 'my-compliance': Portals, auditor: Portals, platform: Portals,
   careers: Careers, verify: Careers, shared: Careers,
   invite: Activate, activate: Activate,
@@ -63,8 +64,8 @@ const groupFor = (pathname: string) =>
   /^\/hr\/settings(\/|$)/.test(pathname) ? Portals : GROUPS[pathname.split('/')[1] as keyof typeof GROUPS] ?? MySpace
 
 export function Pages() {
-  const Group = groupFor(useLocation().pathname)
-  return <PageFailed><Suspense fallback={<PageLoading />}><Group /></Suspense></PageFailed>
+  const Part = groupFor(useLocation().pathname)
+  return <PageFailed><Suspense fallback={<PageLoading />}><Part /></Suspense></PageFailed>
 }
 
 /** Pages that are in the first download. */

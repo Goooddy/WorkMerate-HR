@@ -252,6 +252,8 @@ export interface Account {
   payOut?: { chidi?: 'approved' | 'rejected'; md?: 'approved' | 'rejected' }
   /** Payroll: a client with no pay runs yet (F7 · 22) */
   payNew?: boolean
+  /** The account manages several companies (Enterprise and State plan, data/group.ts) */
+  group?: boolean
   /** MD: how Olumide Bankole decides the MD's own leave, and the story day (26/12: NHF overdue) */
   mdOut?: { leave?: 'approved' | 'rejected' }
   mdDay?: '22/12' | '26/12'
@@ -326,6 +328,7 @@ export const ACCOUNTS: Account[] = [
   { email: 'md.backlog@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', seed: { ...PAY_SEED_MD, 'pay:sent:grade': { round: 1, t: 0, at: '28/12/2026, 11:30', data: { from: '01/04/2027' } }, ...MD_OPEN(['sup', 'halima-tf', 'loan', 'emeka', 'bank', 'req029', 'offer', 'fatima', 'memo087', 'apr', 'ngozi-leave', 'funke-leave', 'appeal', 'hauwa', 'yetunde', 'oluwaseun', 'tender', 'support', 'wb']) }, label: 'Every MD decision still open, so you can try each one (approve, reject or return), plus the 3 admin accounts', start: '/md/approvals' },
   { email: 'md.overdue@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', mdDay: '26/12', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Saturday 26/12: NHF for November was not paid by Christmas, so Compliance shows it overdue', start: '/md/compliance' },
   { email: 'md.leaveno@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', mdOut: { leave: 'rejected' }, seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Managing Director whose own leave Olumide Bankole does not approve (My Space)', start: '/md' },
+  { email: 'md.group@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'md', persona: 'adebayo', group: true, seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Managing Director of a group: McGeorge Consulting Ltd and McGeorge EPC Ltd in one account, each with its own staff, pay and tax state, plus group reports', start: '/group' },
   { email: PEOPLE.olumide.email, password: DEMO_PASSWORD, role: 'md', persona: 'olumide', seed: { ...PAY_SEED_MD, ...MD_OPEN(['sup', 'halima-tf', 'tender', 'support', 'wb']) }, label: 'Executive Director, the second super admin: the same second approvals, and the MD’s own leave', start: '/md' },
   { email: 'hod.hiring@mcgeorgeconsulting.com', password: DEMO_PASSWORD, role: 'hod', persona: 'ngozi', recDay: '02/12s', recForce: true, label: 'Head of Sales as hiring manager: agree the shortlist, score Khadija, agree the hire choice and approve the offer memo', start: '/hod/approvals' },
   // Cooperative officers (Figma: Role · Cooperative officer). Story day Monday 07/12/2026. A texted code on every new device.

@@ -1,5 +1,6 @@
 // Head of department state: what this login has decided and sent. Kept per sign-in account, so two demo
 // logins for the same person (e.g. ngozi.eze@ and hod.sentback@) don't share their story.
+import { companyIn, epcRun } from '../../data/group'
 import { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApp, type AppState } from '../../store/app'
@@ -143,7 +144,7 @@ const SHARED = ['/notifications', '/search', '/me/settings', '/me/notifications'
 export const isShared = (p: string) => SHARED.some((x) => p === x || p.startsWith(x + '/'))
 
 /** Which workspace the page belongs to: Head of department, HR manager or My space (S6 · 01). */
-export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'me' | PortalRole {
+export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'group' | 'company' | 'me' | PortalRole {
   const { account, s } = useApp()
   const here = useLocation().pathname
   const role = account?.role
@@ -151,12 +152,27 @@ export function useSpace(): 'hod' | 'hr' | 'rec' | 'payroll' | 'md' | 'me' | Por
   if (portal) return portalAt(here) === portal || !portal.mySpace || (isShared(here) && s.flags.space !== 'me') ? portal.id : 'me'
   if (role !== 'hod' && role !== 'hr' && role !== 'rec' && role !== 'payroll' && role !== 'md') return 'me'
   if (role === 'md' && here.startsWith('/md')) return 'md'
+  if (account?.group) {
+    if (/^\/group(\/|$)/.test(here)) return 'group'
+    if (/^\/company\//.test(here)) return 'company'
+    if (isShared(here) && s.flags.space === 'group') return 'group'
+    if (isShared(here) && String(s.flags.space).startsWith('co:')) return 'company'
+  }
   if (role === 'payroll' && here.startsWith('/payroll')) return 'payroll'
   if (role === 'hod' && here.startsWith('/hod')) return 'hod'
   if (role === 'hr' && here.startsWith('/hr')) return 'hr'
   if (role === 'rec' && here.startsWith('/rec')) return 'rec'
   if (isShared(here)) return s.flags.space === 'me' ? 'me' : role
   return 'me'
+}
+
+/** McGeorge EPC's notifications for the MD. They stay in that company and in the group view. */
+function epcNotes(s: AppState): (Note & { unread: boolean })[] {
+  const base: Note[] = [
+    ...(epcRun(s.flags) ? [] : [{ id: 'epc-run', icon: 'Stamp', title: 'McGeorge EPC Ltd: December pay run is awaiting your action', sub: 'From Boma Hart · reviewed by Ibiso Amachree', time: 'Today', unread: true, to: '/company/epc/payroll/dec' } as Note]),
+    { id: 'epc-paye', icon: 'CheckCircle', title: 'McGeorge EPC Ltd: PAYE for November paid', sub: 'Rivers State IRS', time: '08/12/2026', to: '/company/epc/remittances' } as Note,
+  ]
+  return base.map((n) => ({ ...n, unread: !!n.unread && !s.readNotes.includes(n.id) }))
 }
 
 /** Everything new for this person at work, whichever workspace is open: their role's notifications and their own. */
@@ -171,8 +187,9 @@ export function useWorkNotes() {
 export function useNotes() {
   const { s } = useApp()
   const space = useSpace()
-  return notesIn(s, space)
+  const here = useLocation().pathname
+  return notesIn(s, space, here)
 }
-function notesIn(s: AppState, space: string): (Note & { unread: boolean })[] {
-  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
+function notesIn(s: AppState, space: string, here = ''): (Note & { unread: boolean })[] {
+  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : space === 'group' ? [...epcNotes(s), ...mdNotes(s)] : space === 'company' ? (companyIn(here, s.flags) === 'epc' ? epcNotes(s) : []) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
 }

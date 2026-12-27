@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import {
   ShieldCheckIcon, GaugeIcon, CertificateIcon, BankIcon, PercentIcon, DownloadSimpleIcon, LockIcon, InfoIcon, UsersThreeIcon,
-  ChatTextIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon,
+  ChatTextIcon, GlobeIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Empty, Field, FilterChip, Kpi, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
@@ -17,6 +17,7 @@ import {
 } from '../../data/md'
 import { shareVisits, visitRow } from '../../data/shares'
 import { useApp } from '../../store/app'
+import { companies } from '../../data/group'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
 import { download, review } from '../../docs'
@@ -414,24 +415,32 @@ export function MdAuditor() {
 export function MdPlan() {
   const md = useMd()
   const mobile = useIsMobile()
+  const group = !!md.account?.group
   const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>View invoices</Btn><Btn block={mobile} onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn></>
   return (
-    <Page title="Plan and billing" sub="McGeorge Consulting Ltd" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      <section className="card"><Details variant="stacked" rows={[
+    <Page title="Plan and billing" sub={group ? 'McGeorge Consulting Ltd and its subsidiaries' : 'McGeorge Consulting Ltd'} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+      <section className="card"><Details variant="stacked" rows={group ? [
+        ['Plan', 'Enterprise and State'], ['Price', 'Agreed with WorkMerate for the whole group'], ['Companies', <span className="num">{companies(md.f).length}</span>],
+        ['Next invoice', <span className="num">01/01/2027 · one invoice for every company, by bank transfer</span>], ['Includes', 'Everything in Compliance, plus multiple companies and custom workflows'],
+      ] : [
         ['Plan', 'Compliance'], ['Price', <span className="num">₦4,500 per active employee a month</span>], ['Active employees in December', <span className="num">207</span>],
         ['This month', <span className="num">₦931,500.00</span>], ['Next invoice', <span className="num">01/01/2027 · by bank transfer</span>],
         ['Includes', 'Everything in Growth, plus compliance vault, tender packs and delegation'],
       ]} /></section>
-      <section className="stack gsm">
+      {group ? <section className="stack gsm">
+        <h2 className="label c2">Included in your plan</h2>
+        <div className="list card flush"><Row lead={<GlobeIcon />} leadPlain title="Group Companies" sub="Every company in your account" to="/group/companies" /></div>
+      </section> : <section className="stack gsm">
         <h2 className="label c2">Not included</h2>
         <div className="list card flush"><Row lead={<LockIcon />} leadPlain title="More than one company" sub="Enterprise plan" to="/md/plan/companies" /></div>
-      </section>
+      </section>}
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
 }
 export function MdLocked() {
   const md = useMd()
+  if (md.account?.group) return <Navigate to="/group/companies" replace />
   return (
     <Page title="Companies" back="/md/plan" backLabel="Plan and billing" width="narrow">
       <div className="card"><Empty icon={<LockIcon />} title="Run more than one company" action={<Btn onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn>}>

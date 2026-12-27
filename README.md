@@ -45,6 +45,7 @@ Built from the six **Role · MD** pages in Figma. The MD and the Executive Direc
 | MD, everything open | md.backlog@mcgeorgeconsulting.com | Every MD decision still open (loan, advance, bank change, requisitions, offer, transfers, memos, leave, appeal, 3 admin accounts) to try each outcome |
 | MD, NHF overdue | md.overdue@mcgeorgeconsulting.com | Saturday 26/12: NHF for November wasn't paid, so Compliance shows it overdue and he reminds Chidi |
 | MD, own leave turned down | md.leaveno@mcgeorgeconsulting.com | His own leave (My space) is not approved by Olumide Bankole |
+| MD of a group of companies | md.group@mcgeorgeconsulting.com | Enterprise and State plan: McGeorge Consulting Ltd and McGeorge EPC Ltd in one account. Company menu, group home and reports, add a company; each company has its own staff, pay, tax state and settings (`src/screens/group`) |
 | Olumide Bankole, Executive Director | olumide.bankole@mcgeorgeconsulting.com | The second super admin: the same second approvals, and the MD's own leave |
 
 - With an MD login signed in on another device in the same demo room, HR's, payroll's and recruitment's second approvals and heads of department's own leave wait for the real decision instead of the 20-second stand-in.

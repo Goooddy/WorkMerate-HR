@@ -15,10 +15,12 @@ import { Badge, Row } from './ui'
 import { addedRow, addedStaff } from '../data/contracts'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
 import { hrDecision } from '../screens/hr/state'
-import { UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon, StampIcon } from '@phosphor-icons/react'
+import { GlobeIcon, UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon, StampIcon } from '@phosphor-icons/react'
 import { CANDS, REC_JOBS_SEARCH, STAGE_TONE, STAGE_WORD } from '../data/rec'
 import { offerOf, stageOf, timeOf } from '../screens/rec/state'
 import { waitingList } from '../screens/md/state'
+import { companies, companyHome, companyOf } from '../data/group'
+import { EPC_STAFF, GROUP_REPORTS } from '../data/epc'
 
 export interface Hit { group: string; title: string; sub: string; to: string; icon: ReactNode; status?: string; tone?: string; date?: string }
 
@@ -165,6 +167,20 @@ function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
   return out
 }
 
+/** The group view and a subsidiary's own workspace: a company's search never shows another company's staff. */
+export const isGroup = (space: unknown) => space === 'group' || String(space).startsWith('co:')
+function groupHits(s: AppState, has: (h: string) => boolean): Hit[] {
+  const all = s.flags.space === 'group', id = String(s.flags.space).slice(3)
+  const out: Hit[] = []
+  if (all) companies(s.flags).forEach((c) => { if (has(`${c.name} ${c.rc} ${c.state} company`)) out.push({ group: 'Companies', title: c.name, sub: `${c.rc} · ${c.state}`, to: companyHome(c.id), icon: <GlobeIcon /> }) })
+  if (all || id === 'epc') EPC_STAFF.forEach((p) => { if (has(`${p.name} ${p.title} ${p.id}`)) out.push({ group: 'Staff', title: p.name, sub: `${p.title} · McGeorge EPC Ltd · ${p.id}`, to: '/company/epc/staff', icon: <UserIcon /> }) })
+  const pages: [string, string, string][] = all
+    ? [['Group Home', '/group', 'all companies'], ['Group Companies', '/group/companies', 'add a company subsidiary'], ...(Object.entries(GROUP_REPORTS).map(([k, r]) => [r.title, `/group/reports/${k}`, 'group report ' + r.sub] as [string, string, string]))]
+    : [['Staff', `/company/${id}/staff`, 'people'], ['Payroll', `/company/${id}/payroll`, 'pay run grades salary'], ['Remittances', `/company/${id}/remittances`, 'PAYE pension NSITF tax'], ['Company Settings', `/company/${id}/settings`, 'salary account approver']]
+  pages.forEach(([title, to, k]) => { if (has(`${title} ${k}`)) out.push({ group: 'Pages', title, sub: all ? 'Group' : companyOf(s.flags, id)?.name ?? '', to, icon: <ArrowRightIcon /> }) })
+  return out
+}
+
 /** Pages are listed by their menu names. */
 export const hitsFor = (s: AppState, q: string): Hit[] => allHits(s, q).map((h) => h.group === 'Pages' ? { ...h, title: menuName(h.title), sub: menuName(h.sub) } : h)
 
@@ -177,6 +193,7 @@ function allHits(s: AppState, q: string): Hit[] {
   if (s.flags.space === 'rec') return recHits(s, has)
   if (s.flags.space === 'payroll') return payHits(has)
   if (s.flags.space === 'md') return mdHits(s, has)
+  if (isGroup(s.flags.space)) return groupHits(s, has)
   const portal = portalOf(s.flags.space as string)
   if (portal) return portalHits(portal.id, has).map((h) => ({ ...h, icon: <ArrowRightIcon /> }))
   const full = s.plan === 'full'
@@ -209,8 +226,8 @@ export function Results({ q, onPick, recent, onRecent, onClear, cards }: { cards
   }
   const hr = s.flags.space === 'hr'
   const rec = s.flags.space === 'rec'
-  const pay = s.flags.space === 'payroll' || s.flags.space === 'md'
-  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records are not open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as MCG-0187.' : 'Try another search term, such as “leave”, “payslip” or “loan”. Staff names are not searchable from the employee portal.'}</span></div>
+  const pay = s.flags.space === 'payroll' || s.flags.space === 'md' || isGroup(s.flags.space)
+  if (!hits.length) return <div className="search-note stack g2xs"><span className="label">No results for “{q.trim()}”</span><span className="small c2">{rec ? 'You can search candidates, jobs, requisitions and offers. Staff records are not open to recruiters.' : hr || pay ? 'Try a first name, a surname or a staff ID such as ' + (isGroup(s.flags.space) ? 'EPC-0004.' : 'MCG-0187.') : 'Try another search term, such as “leave”, “payslip” or “loan”. Staff names are not searchable from the employee portal.'}</span></div>
   const groups = [...new Set(hits.map((h) => h.group))]
   if (cards) return (
     <div className="stack glg" aria-label="Search results">
