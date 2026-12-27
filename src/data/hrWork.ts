@@ -29,6 +29,15 @@ export const SICK_BALANCES = [
   ['HB', 'Halima Bello', 12, 1, 0, 11, 'On track'], ['AY', 'Aminat Yusuf', 12, 2, 0, 10, 'On track'], ['ML', 'Musa Lawal', 12, 0, 0, 12, 'On track'],
   ['JE', 'Joy Eke', 12, 3, 0, 9, 'On track'], ['KA', 'Grace Adamu', 12, 0, 0, 12, 'On track'], ['FB', 'Fatima Bako', 12, 1, 0, 11, 'On track'], ['MD', 'Musa Danjuma', 12, 2, 0, 10, 'On track'],
 ] as const
+/** Sales · Kano. Aisha and Tunde follow leave.ts; Yusuf follows his team page (TEAM in hod.ts) and is on day 3 of 5 on 07/12. */
+export const SALES_BALANCES = [
+  ['AL', 'Aisha Lawal', 13, 0, 0, 13, '13 days unused'], ['CU', 'Chioma Udeh', 20, 14, 0, 6, 'On track'], ['MB', 'Musa Bello', 20, 16, 0, 4, 'On track'],
+  ['TB', 'Tunde Bakare', 20, 15, 0, 5, 'Leaving 31/12'], ['YG', 'Yusuf Garba', 20, 3, 2, 15, 'On leave today'],
+] as const
+export const SALES_SICK_BALANCES = [
+  ['AL', 'Aisha Lawal', 12, 0, 0, 12, 'On track'], ['CU', 'Chioma Udeh', 12, 0, 0, 12, '1 waiting'], ['MB', 'Musa Bello', 12, 1, 0, 11, 'On track'],
+  ['TB', 'Tunde Bakare', 12, 1, 0, 11, 'Leaving 31/12'], ['YG', 'Yusuf Garba', 12, 0, 0, 12, 'On track'],
+] as const
 
 /* ---------------- Attendance (H5 · 01 – 10) ---------------- */
 export const ATT_KPIS = [['Clocked in', '176 of 205', 'Expected today'], ['Late', '14', '+5 on last Monday'], ['Not in yet', '6', 'No leave booked'], ['On leave', '9', 'Approved']]

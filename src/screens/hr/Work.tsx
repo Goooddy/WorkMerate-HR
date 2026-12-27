@@ -9,7 +9,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Field, Kpi, RadioCards, Select, Sheet, Skeleton, Toggle, Upload, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import {
-  ATT_KPIS, ATT_LOOK, BALANCES, CAL_TEAM, DEC_HOLIDAYS, IMPORTS, IMPORT_ROWS, LEAVE_REQS, ROSTER, ROSTER_DAYS, SHIFTS, SICK_BALANCES, TIMESHEET,
+  ATT_KPIS, ATT_LOOK, BALANCES, CAL_TEAM, DEC_HOLIDAYS, IMPORTS, IMPORT_ROWS, LEAVE_REQS, ROSTER, ROSTER_DAYS, SALES_BALANCES, SALES_SICK_BALANCES, SHIFTS, SICK_BALANCES, TIMESHEET,
 } from '../../data/hrWork'
 import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
 import { useHr } from './state'
@@ -157,8 +157,8 @@ function LeaveBalances({ holiday }: { holiday: boolean }) {
   const [team, setTeam] = useState('cs')
   const [type, setType] = useState('annual')
   const sick = type === 'sick'
-  const rows = (sick ? SICK_BALANCES : BALANCES).filter((b) => !q.trim() || b[1].toLowerCase().includes(q.trim().toLowerCase())).map((b) => (holiday && !sick && ['HB', 'ML', 'JE'].includes(b[0]) ? [...b.slice(0, 4), Number(b[4]) - 1, Number(b[5]) + 1, b[6]] : [...b]))
-  const tone = (s: string) => (s.includes('unused') ? 'warning' : s.includes('waiting') ? 'info' : 'success')
+  const rows = (team === 'sales' ? (sick ? SALES_SICK_BALANCES : SALES_BALANCES) : sick ? SICK_BALANCES : BALANCES).filter((b) => !q.trim() || b[1].toLowerCase().includes(q.trim().toLowerCase())).map((b) => (holiday && !sick && ['HB', 'ML', 'JE'].includes(b[0]) ? [...b.slice(0, 4), Number(b[4]) - 1, Number(b[5]) + 1, b[6]] : [...b]))
+  const tone = (s: string) => (s.includes('unused') ? 'warning' : s.includes('waiting') || s.startsWith('On leave') ? 'info' : s.startsWith('Leaving') ? 'neutral' : 'success')
   return (
     <>
       <div className="filter-bar">
@@ -176,7 +176,7 @@ function LeaveBalances({ holiday }: { holiday: boolean }) {
             <colgroup><col style={{ width: '30%' }} /><col /><col /><col /><col /><col style={{ width: '20%' }} /></colgroup>
             <thead><tr><th>Staff</th><th>Entitled</th><th>Taken</th><th>Booked</th><th>Left</th><th>Status</th></tr></thead>
             <tbody>{rows.map((b) => (
-              <tr key={String(b[1])}><td><Who initials={String(b[0])} name={b[1]} sub="Customer service officer" /></td><td className="num">{b[2]}</td><td className="num">{b[3]}</td><td className="num">{b[4]}</td><td className="num label">{b[5]}</td><td><Badge tone={tone(String(b[6]))}>{b[6]}</Badge></td></tr>
+              <tr key={String(b[1])}><td><Who initials={String(b[0])} name={b[1]} sub={team === 'sales' ? 'Sales officer' : 'Customer service officer'} /></td><td className="num">{b[2]}</td><td className="num">{b[3]}</td><td className="num">{b[4]}</td><td className="num label">{b[5]}</td><td><Badge tone={tone(String(b[6]))}>{b[6]}</Badge></td></tr>
             ))}</tbody>
           </table>
           <TableFoot left={`${rows.length} staff · Booked = approved but not yet taken`} />
