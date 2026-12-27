@@ -154,7 +154,7 @@ function said(r: Req): Said {
         rows: row(['Date of birth', d.dob], ['Hospital', d.clinic], ...((d.list as { name: string; rel: string; share: unknown }[] | undefined) ?? []).map((b) => [b.name, `${b.rel} · ${b.share}%`] as [string, string]), ['What changes', d.summary], ['New phone number', d.phone], ['Requested', sent]) }
     case 'acting': {
       const x = actingData(r)
-      return { what: 'Acting appointment', line: `${x.name} · ${x.title} · ${short(x.from)} – ${x.to}`, head: ['Acting appointment', `${x.name} to act as ${x.title}`, `${x.where} · ${period(x)}`], rows: row(['Person to act', `${x.name} · ${x.staffId} · ${x.job}`], ['Position holder', x.since ? `${x.holder} · ${x.why.toLowerCase()} on ${x.since}` : `${x.holder} · ${x.why.toLowerCase()}`], ['Acting allowance', `${aMonth(x)} · ${naira(actingTotal(x))} in total, taxed`], ['Reason', x.reason], ['Memo', x.memo], ['Requested', sent]) }
+      return { what: 'Acting appointment', line: `${x.name} · ${x.title} · ${short(x.from)} – ${x.to}`, head: ['Acting appointment', `${x.name} to act as ${x.title}`, `${x.where} · ${period(x)}`], rows: row(['Person to act', `${x.name} · ${x.staffId} · ${x.job}`], ['Position holder', x.since ? `${x.holder} · ${x.why.toLowerCase()} on ${x.since}` : `${x.holder} · ${x.why.toLowerCase()}`], ['Acting allowance', `${aMonth(x)} · ${naira(actingTotal(x))} in total, taxed`], ['Company rule', x.rule], ['Reason', x.reason], ['Memo', x.memo], ['Requested', sent]) }
     }
     case 'question':
       return { what: 'Question for HR', line: 'Question for HR', head: ['Question', `From ${fullName(p)}`, roleOf(p)], rows: row([`${His(p)} question`, d.q]) }

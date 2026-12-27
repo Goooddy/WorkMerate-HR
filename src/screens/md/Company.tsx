@@ -18,6 +18,8 @@ import {
 import { shareVisits, visitRow } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { companies } from '../../data/group'
+import { ACTING_ROLES, actingRules } from '../../data/acting'
+import { ActingRulesCard, ActingRulesEdit } from './ActingRules'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
 import { download, review } from '../../docs'
@@ -323,9 +325,11 @@ export function MdRules() {
         <h2 className="label">Limits by amount</h2>
         <Details variant="stacked" rows={MD_LIMITS(r?.oneOff ?? '250,000', r?.to ?? 'Adebayo Okafor (MD)').map(([a, b]) => [<span className="num">{a}</span>, b])} />
       </section>
+      <ActingRulesCard company="mcg" to="/md/rules/acting" />
     </Page>
   )
 }
+export const MdActingRules = () => <ActingRulesEdit company="mcg" name="McGeorge Consulting Ltd" roles={ACTING_ROLES} back="/md/rules" backLabel="Company rules" notified="Funke Adeyemi, Bala Usman, Ngozi Eze" />
 export function MdRuleChange() {
   const md = useMd()
   const nav = useNavigate()
@@ -560,7 +564,9 @@ export function MdAudit() {
   const decided = (a: { title: string }) => (/Emeka/.test(a.title) && md.dec('emeka')) || (/appeal/.test(a.title) && md.dec('appeal')) || (/Hauwa/.test(a.title) && md.dec('hauwa'))
   const base = MD_AUDIT.filter((a) => !decided(a)).filter((a) => (a.key === 'rule' ? rule?.by === who : a.key === 'support' ? sp?.status === 'allowed' && who === 'adebayo' : a.key === 'run' ? runMd?.status === 'approved' && who === 'adebayo' : who === 'adebayo'))
     .map((a) => ({ title: a.key === 'rule' && rule ? you(`You changed the one-off payment limit to ₦${rule.oneOff}`) : you(a.title), sub: a.key === 'run' && runMd ? `${runMd.at} · MCG/FIN/2026/471` : a.key === 'rule' && rule ? `${rule.at} · signed` : a.sub }))
-  const list = who === 'support' ? MD_VISITS.map(([a, b]) => ({ title: a, sub: b })) : [...live, ...base]
+  const act = actingRules(md.f)
+  const acting = act.at && act.by === (who === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor') ? [{ title: you('You changed the rules for acting appointments'), sub: `${act.at} · signed` }] : []
+  const list = who === 'support' ? MD_VISITS.map(([a, b]) => ({ title: a, sub: b })) : [...acting, ...live, ...base]
   return (
     <Page title="Audit log" sub="Everything a super admin signed, newest first. Nothing here can be changed or deleted.">
       <div className="row gsm wrap-row">

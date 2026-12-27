@@ -6,7 +6,7 @@ import { CheckCircleIcon, HourglassMediumIcon, UserSwitchIcon, XCircleIcon } fro
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Field, Row, Select } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { ACTING_ALLOWANCE, CANDIDATES, GONE_WHY, MAX_MONTHS, POSITIONS, aMonth, actingData, actingMonths, actingPath, actingSentBy, actingTotal, clash, isActing, payMonth, period, type ActingData } from '../../data/acting'
+import { CANDIDATES, GONE_WHY, POSITIONS, aMonth, actingData, actingMonths, actingPath, actingRules, actingSentBy, actingTotal, clash, isActing, monthsText, payMonth, period, ruleFor, ruleText, type ActingData } from '../../data/acting'
 import { addMonths, naira, parseDate, parseNaira, stampOn } from '../../data/dates'
 import { DECIDE_AFTER, type Req } from '../../data/requests'
 import { stageOf } from '../../data/live'
@@ -43,7 +43,8 @@ export function AppointActing() {
   const [staff, setStaff] = useState(prev?.staff ?? '')
   const [from, setFrom] = useState(prev?.from ?? '')
   const [to, setTo] = useState(prev?.to ?? '')
-  const [allowance, setAllowance] = useState(naira(prev?.allowance ?? ACTING_ALLOWANCE).slice(1))
+  // Follows the company's rule for the position until the manager enters another amount.
+  const [typed, setTyped] = useState(prev && naira(prev.allowance).slice(1))
   const [reason, setReason] = useState(prev?.reason ?? '')
   const [tried, setTried] = useState(false)
 
@@ -51,13 +52,15 @@ export function AppointActing() {
   const position = positions.find((p) => p.id === pos)
   const people = CANDIDATES[h.me].filter((c) => c.label !== position?.holder)
   const person = people.find((c) => c.value === staff)
+  const limits = ruleFor(actingRules(h.s.flags), position?.title), max = monthsText(limits.months)
+  const allowance = typed ?? (position ? naira(limits.allowance).slice(1) : '')
   const whyNow = position?.gone?.why ?? why
   const a = parseDate(from), b = parseDate(to)
   const amount = parseNaira(allowance)
-  const latest = a ? addMonths(from, MAX_MONTHS) : ''
+  const latest = a ? addMonths(from, limits.months) : ''
   const both = a && b && position && person ? clash(h.s.requests, pos, staff, from, to) : undefined
   const taken = both && actingData(both)
-  const toErr = !to ? 'Enter the end date.' : a && b && b < a ? 'The end date must be after the start date.' : a && b && b > parseDate(latest)! ? `An acting appointment can last up to ${MAX_MONTHS} months. The latest end date is ${latest}.` : undefined
+  const toErr = !to ? 'Enter the end date.' : a && b && b < a ? 'The end date must be after the start date.' : a && b && b > parseDate(latest)! ? `An acting appointment can last up to ${max}${position ? ` for ${position.title}` : ''}. The latest end date is ${latest}.` : undefined
   const bad = !position || !whyNow || !person || !from || !!toErr || !!both || !amount || !reason.trim()
   const months = !toErr && a && b && amount ? actingMonths({ from, to, allowance: amount }) : []
   const onLeave = position?.leave && a && b && a <= parseDate(position.leave[1])! && b >= parseDate(position.leave[0])!
@@ -69,7 +72,7 @@ export function AppointActing() {
     const n = Date.now(), id = `ACT-${String(n).slice(-5)}`, no = h.s.requests.filter(isActing).length
     const data: ActingData = {
       position: pos, title: position!.title, where: position!.where, holder: position!.holder, why: whyNow, since: position!.gone?.since ?? '', staff, name: person!.label, staffId: person!.staffId, job: person!.title,
-      from, to, allowance: amount, reason: reason.trim(), sentAt: stampOn('07/12/2026'), memo: `MCG/HRM/2026/${450 + no}`, letter: `MCG/HR/2026/${String(200 + no).padStart(4, '0')}`,
+      from, to, allowance: amount, reason: reason.trim(), rule: ruleText(limits), sentAt: stampOn('07/12/2026'), memo: `MCG/HRM/2026/${450 + no}`, letter: `MCG/HR/2026/${String(200 + no).padStart(4, '0')}`,
     }
     h.addRequest({
       id, persona: h.me, type: 'acting', title: 'Acting appointment', sub: `${data.name} · ${data.title} · with HR`, status: 'waiting', waitingOn: 'With HR', to: actingPath(id),
@@ -88,8 +91,8 @@ export function AppointActing() {
       <Select className="full" label="Person to act" required value={staff} onChange={setStaff} title="Person to act" placeholder="Select a team member" error={tried && !staff ? 'Select a team member.' : undefined}
         options={people.map((c) => ({ value: c.value, label: c.label, sub: `${c.staffId} · ${c.title} · ${c.branch}${c.no ? ` · ${c.no}` : ''}`, disabled: !!c.no }))} />
       <DateField label="Start date" required value={from} onChange={setFrom} min={new Date(2026, 11, 7)} title="Start date" error={tried && !from ? 'Enter the start date.' : undefined} />
-      <DateField label="End date" required value={to} onChange={setTo} min={a ?? new Date(2026, 11, 7)} max={a ? parseDate(latest) : undefined} title="End date" help={a ? `Up to ${latest} (${MAX_MONTHS} months)` : `Up to ${MAX_MONTHS} months`} error={(tried || to) && toErr ? toErr : undefined} />
-      <Field className="full" label="Acting allowance a month" required prefix="₦" inputMode="decimal" value={allowance} onChange={setAllowance} help="Paid on top of normal pay, and taxed. A part month is paid by the day." error={tried && !amount ? 'Enter the monthly allowance.' : undefined} />
+      <DateField label="End date" required value={to} onChange={setTo} min={a ?? new Date(2026, 11, 7)} max={a ? parseDate(latest) : undefined} title="End date" help={a ? `Up to ${latest} (${max})` : `Up to ${max}`} error={(tried || to) && toErr ? toErr : undefined} />
+      <Field className="full" label="Acting allowance a month" required prefix="₦" inputMode="decimal" value={allowance} onChange={setTyped} help={<span className="num">{position ? `Company rule for ${position.title}: ${naira(limits.allowance)}. ` : 'Select a position to see the company rule. '}Paid on top of normal pay, and taxed. A part month is paid by the day.</span>} error={tried && !amount ? 'Enter the monthly allowance.' : undefined} />
       <Field className="full" label="Reason for the appointment" multiline required value={reason} onChange={setReason} maxLength={500} count error={tried && !reason.trim() ? 'Enter a reason.' : undefined} />
     </div>
   )

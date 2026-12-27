@@ -10,7 +10,7 @@ import { naira } from './dates'
 
 export interface Note {
   id: string
-  icon: 'Stamp' | 'ChatText' | 'PaperPlaneTilt' | 'Receipt' | 'Warning' | 'CheckCircle' | 'XCircle' | 'ArrowUUpLeft' | 'Megaphone' | 'Star' | 'GraduationCap' | 'HandCoins' | 'FileText' | 'MapPin' | 'Gavel' | 'Briefcase' | 'Bank' | 'UserMinus' | 'UserFocus' | 'UserList' | 'FilePlus' | 'Certificate' | 'Exam' | 'Tray' | 'HourglassMedium' | 'Package' | 'Headset' | 'Percent' | 'CurrencyNgn'
+  icon: 'Stamp' | 'ChatText' | 'PaperPlaneTilt' | 'Receipt' | 'Warning' | 'CheckCircle' | 'XCircle' | 'ArrowUUpLeft' | 'Megaphone' | 'Star' | 'GraduationCap' | 'HandCoins' | 'FileText' | 'MapPin' | 'Gavel' | 'Briefcase' | 'Bank' | 'UserMinus' | 'UserFocus' | 'UserList' | 'FilePlus' | 'Certificate' | 'Exam' | 'Tray' | 'HourglassMedium' | 'Package' | 'Headset' | 'Percent' | 'CurrencyNgn' | 'Flag'
   title: string
   sub: string
   time: string

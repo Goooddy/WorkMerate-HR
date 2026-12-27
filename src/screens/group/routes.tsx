@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { AddCompany, GroupCompanies, GroupHome, GroupReport, GroupReports } from './Group'
-import { CompanyHome, CompanyPayroll, CompanyRemittances, CompanyRun, CompanySettingsEdit, CompanySettingsPage, CompanyStaff } from './Company'
+import { CompanyActingRules, CompanyHome, CompanyPayroll, CompanyRemittances, CompanyRun, CompanySettingsEdit, CompanySettingsPage, CompanyStaff } from './Company'
 
 function GroupOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
@@ -23,4 +23,5 @@ export const groupRoutes = [
   R('/company/:id/remittances', <CompanyRemittances />),
   R('/company/:id/settings', <CompanySettingsPage />),
   R('/company/:id/settings/edit', <CompanySettingsEdit />),
+  R('/company/:id/settings/acting', <CompanyActingRules />),
 ]

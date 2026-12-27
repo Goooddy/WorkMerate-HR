@@ -34,11 +34,23 @@ export const CANDIDATES: Record<HodId, { value: string; label: string; staffId: 
   ],
 }
 
-/** The usual allowance for acting as a supervisor (sample figure, from Musa Danjuma's earlier appointment). */
-export const ACTING_ALLOWANCE = 40000
-export const MAX_MONTHS = 6
+/* ---------------- Rules: each company sets its own, for every role or for one role ---------------- */
+export interface ActingRule { /** suggested allowance a month */ allowance: number; /** longest period, in months */ months: number }
+export interface ActingRules extends ActingRule { roles: (ActingRule & { role: string })[]; at?: string; by?: string; t?: number }
+/** What every company starts with (sample figures; the allowance is from Musa Danjuma's earlier appointment). */
+const START: ActingRules = { allowance: 40000, months: 6, roles: [] }
+export const MONTH_LIMITS = Array.from({ length: 24 }, (_, i) => i + 1)
+export const actingRulesKey = (company: string) => 'grp:acting:' + company
+export const actingRules = (f: Record<string, unknown>, company = 'mcg') => (f[actingRulesKey(company)] as ActingRules | undefined) ?? START
+/** The rule for a role: its own if it has one, or the one for every role. */
+export const ruleFor = (r: ActingRules, role?: string): ActingRule => r.roles.find((x) => x.role === role) ?? r
+export const monthsText = (n: number) => `${n} month${n === 1 ? '' : 's'}`
+export const ruleText = (r: ActingRule) => `${naira(r.allowance)} a month · up to ${monthsText(r.months)}`
+export const ruleRows = (r: ActingRules): [string, string][] => [[r.roles.length ? 'All other roles' : 'All roles', ruleText(r)], ...r.roles.map((x): [string, string] => [x.role, ruleText(x)])]
+/** Roles someone can be appointed to act in at McGeorge Consulting. */
+export const ACTING_ROLES = [...new Set(POSITIONS.map((p) => p.title))]
 
-export interface ActingData { position: string; title: string; where: string; holder: string; why: string; since: string; staff: string; name: string; staffId: string; job: string; from: string; to: string; allowance: number; reason: string; sentAt: string; memo: string; letter: string }
+export interface ActingData { position: string; title: string; where: string; holder: string; why: string; since: string; staff: string; name: string; staffId: string; job: string; from: string; to: string; allowance: number; reason: string; /** the company rule when it was sent */ rule?: string; sentAt: string; memo: string; letter: string }
 export const isActing = (r: Req) => r.type === 'acting'
 export const actingData = (r: Req) => r.data as unknown as ActingData
 export const actingPath = (id: string) => `/hod/performance/acting/${id}`

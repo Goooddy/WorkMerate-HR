@@ -8,6 +8,7 @@ import { Alert, Badge, Btn, Details, Empty, Field, FilterChip, Kpi, Row, Select,
 import { useIsMobile } from '../../components/useIsMobile'
 import { PayTable, Two } from '../pay/parts'
 import { DecideSheet } from '../md/parts'
+import { ActingRulesCard, ActingRulesEdit } from '../md/ActingRules'
 import { useApp } from '../../store/app'
 import { naira } from '../../data/dates'
 import { APPROVERS, PAY_DAYS, SALARY_ACCOUNTS, companies, companyOf, epcRun, grades, type Company, type CompanySettings, type RunDecision } from '../../data/group'
@@ -222,6 +223,7 @@ export const CompanySettingsPage = withCompany(({ c }) => {
           <Details rows={[['Salary account', <span className="num">{c.bank}</span>], ['Payroll', <span className="num">{c.payDay}</span>], ['Second approver', c.approver], ['Grades and pay bands', c.id === 'epc' ? 'Its own · 7 grades' : grades(s.flags, c.id) ? 'Copied from McGeorge Consulting Ltd' : 'Not set up yet'], ['Cooperative', copied.includes('Cooperative') ? 'Copied from McGeorge Consulting Ltd' : 'None']]} />
         </section>
       </div>
+      <ActingRulesCard company={c.id} to={`/company/${c.id}/settings/acting`} />
       <section className="stack gsm">
         <h2 className="label c2">Copied from McGeorge Consulting Ltd when it was created</h2>
         <div className="card"><p className="body">{copied.length ? copied.join(', ') : 'Nothing was copied.'}</p></div>
@@ -230,6 +232,10 @@ export const CompanySettingsPage = withCompany(({ c }) => {
     </Page>
   )
 })
+
+/** Roles that lead a team: engineers and supervisors upwards. */
+const EPC_ROLES = [...new Set(EPC_STAFF.filter((x) => x.grade >= 4).map((x) => x.title))]
+export const CompanyActingRules = withCompany(({ c }) => <ActingRulesEdit company={c.id} name={c.name} roles={c.id === 'epc' ? EPC_ROLES : []} back={`/company/${c.id}/settings`} backLabel="Company Settings" />)
 
 export const CompanySettingsEdit = withCompany(({ c }) => {
   const { s, setFlag, toast } = useApp()

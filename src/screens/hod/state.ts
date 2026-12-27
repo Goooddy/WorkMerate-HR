@@ -15,7 +15,7 @@ import { payNotes } from '../pay/state'
 import { mdNotes } from '../md/state'
 import { portalAt, portalOf, type PortalRole } from '../../portal/registry'
 import { decideStep, hodFind, hodItem, hodLive, hodLiveNotes, replaced, stageOf, toldNotes, transferItem } from '../../data/live'
-import { actingData, actingPath, isActing } from '../../data/acting'
+import { actingData, actingPath, actingRules, isActing, ruleText } from '../../data/acting'
 import { portalNotes } from '../../portal/notes'
 
 export type Decision = { status: 'approved' | 'rejected' | 'returned' | 'forwarded'; text?: string; at: string }
@@ -136,6 +136,8 @@ export function hodNotes(s: AppState): (Note & { unread: boolean })[] {
     const d = actingData(r), ok = r.status === 'approved'
     push(`hod-act-${r.id}-${r.status}`, { icon: ok ? 'CheckCircle' : 'XCircle', title: ok ? 'Acting appointment approved' : 'Acting appointment not approved', sub: ok ? `${d.name} acts as ${d.title} from ${d.from}` : `${d.name} · ${r.data?.decidedBy === 'hr' ? 'Funke Adeyemi (HR)' : 'Adebayo Okafor (MD)'} gave a reason`, time: 'Just now', to: actingPath(r.id) })
   }
+  const rules = actingRules(s.flags)
+  if (rules.t) push('hod-acting-rules-' + rules.t, { icon: 'Flag', title: 'Rules for acting appointments changed', sub: `${rules.roles.length ? 'Other roles' : 'All roles'}: ${ruleText(rules)}`, time: 'Just now', to: '/hod/performance/acting' })
   const base = HOD_NOTES[me]
     .filter((n) => !('ap' in n) || !decided[(n as { ap: string }).ap])
     .map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))

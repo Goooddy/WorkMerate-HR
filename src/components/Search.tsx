@@ -149,6 +149,7 @@ const MD_PAGES: [string, string, string, string][] = [
   ['Tender packs', '/md/tender-packs', 'Company', 'FCT water board'],
   ['Reports', '/md/reports', 'Company', 'payroll cost'],
   ['Company rules', '/md/rules', 'Admin', 'limit second approver'],
+  ['Acting rules', '/md/rules/acting', 'Admin', 'acting appointment allowance longest period role'],
   ['Admin users', '/md/admin-users', 'Admin', 'auditor accounts'],
   ['Plan and billing', '/md/plan', 'Admin', 'invoice'],
   ['Support access', '/md/support', 'Admin', 'workmerate'],

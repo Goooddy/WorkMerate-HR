@@ -6,6 +6,7 @@ import { ACCOUNTS } from '../../data/people'
 import { decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
 import type { Req } from '../../data/requests'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
+import { actingRules } from '../../data/acting'
 import type { Note } from '../../data/notifications'
 import { memoLog, nameOf, roundOf, stepOf, hrDocs, peopleOf, questionOf } from '../../data/memos'
 import { FUNKE_BACK } from '../../data/rec'
@@ -132,6 +133,8 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
         sub: m === 'approved' ? 'Second approval given · MD' : 'Second approval refused · MD' })
     }
   }
+  const rules = actingRules(s.flags)
+  if (rules.t) { const id = 'hr-acting-rules-' + rules.t; out.push({ id, icon: 'Flag', title: 'Rules for acting appointments changed', sub: `Signed by ${rules.by}`, time: 'Just now', to: '/hr/settings/company-rules', unread: !s.readNotes.includes(id) }) }
   // Super admins' answers on admin accounts.
   for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor']]) {
     const d = s.flags['md:dec:' + w] as { status: string; text?: string; t: number } | undefined

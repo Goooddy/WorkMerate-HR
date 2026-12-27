@@ -1,4 +1,5 @@
 // Company settings (Figma: Role · HR admin, A0–A9). Funke Adeyemi opens them from her HR workspace; there is no separate login.
+import { actingRules, ruleRows } from '../../data/acting'
 import { mapBlocks, norm, setCounts, setRows } from '../lib'
 import type { Api, Block, Cell, PortalDef, Side } from '../types'
 
@@ -183,6 +184,7 @@ export const admin: PortalDef = {
     }
     if (f === 'A1.38' && dec(api, 'yetunde')) body((b) => b.k === 'alert' ? { ...b, x: dec(api, 'yetunde')!.status === 'approved' ? `Adebayo Okafor (MD) renewed her secretary access for 2027 on ${dec(api, 'yetunde')!.at}.` : 'The MD did not renew her secretary access. It stops on 31/12/2026 and she keeps her employee access.' } : b)
     if (f === 'A1.26') body((b) => b.k === 'buttons' ? { ...b, items: [{ l: 'Reactivate account', v: 'primary' }, ...b.items] } : b)
+    if (f === 'A3.14') body((b) => b.k === 'details' ? { ...b, rows: [...b.rows, ...ruleRows(actingRules(api.app.s.flags)).map(([k, v]): [string, string] => [`Acting appointment · ${k.toLowerCase().startsWith('all ') ? k.toLowerCase() : k}`, v])] } : b)
     if (f === 'A1.27') side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Suspend account', v: 'danger' }] }] }
     if (f === 'A2.11') {
       if (here.endsWith('/roles/new')) side = rename(blank(side, ['Role name']), 'Create a role')
