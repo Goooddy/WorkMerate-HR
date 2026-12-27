@@ -12,7 +12,7 @@ import { LOAN_BOOK, ROW_WORD, STORY_LOAN, allEarlyPays, approvedLoans, bookEarly
 import { flowState } from '../pay/state'
 import { outcomeFor, type Req } from '../../data/requests'
 import { stageOf } from '../../data/live'
-import { naira, parseNaira, groupDigits } from '../../data/dates'
+import { naira, parseNaira, groupDigits, monthsText } from '../../data/dates'
 import type { PersonaId } from '../../data/people'
 import { ResultHead, Timeline, useManager } from '../common'
 import { download } from '../../docs'
@@ -86,18 +86,18 @@ export function LoansPage() {
   return (
     <Page title="Loans and advances" back="/" backLabel="Home" section="Loans & Cooperative" dTitle="Loans & Cooperative">
       {loading ? <Skeleton lines={5} /> : !s.online ? (
-        <Empty icon={<WarningCircleIcon />} title="Your limit could not be calculated"
+        <Empty icon={<WarningCircleIcon />} title="Your monthly loan deduction limit could not be calculated"
           action={<Btn v="secondary" icon={<ArrowClockwiseIcon />} onClick={() => setRetry(retry + 1)}>Try again</Btn>}>
-          Your limit comes from this month’s pay and deductions. Check your connection and try again. Your previous loans are not affected.
+          The limit comes from this month’s pay and deductions. Check your connection and try again. Your previous loans are not affected.
         </Empty>
       ) : (
         <>
           <div className="card brand stack gxs">
-            <span className="label c2">Maximum monthly repayment</span>
+            <span className="label c2">Monthly loan deduction limit</span>
             <span className="kv-big">{n0(L.max)}</span>
-            <span className="small c2">{L.bothRule
-              ? `One-third of your ${n0(L.pay)} pay, minus your ${n0(L.other)} ${L.otherLabel}. Rules set by your company.`
-              : `30% of your ${n0(L.pay)} pay. Rules set by your company.`}</span>
+            <span className="small c2">The highest amount that can be deducted from your salary each month for loans. {L.bothRule
+              ? `It is one-third of your ${n0(L.pay)} pay, less your ${n0(L.other)} ${L.otherLabel}.`
+              : `It is 30% of your ${n0(L.pay)} pay.`}</span>
           </div>
           <div className="stack gsm">
             <Row className="card" lead={<HandCoinsIcon />} title="Staff loan" sub={account?.interest ? 'Up to 12 months · 5% a year, reducing' : 'Up to 12 months · no interest'} to="/loans/staff" />
@@ -139,7 +139,7 @@ const PURPOSES = ['Rent', 'School fees', 'Medical bills', 'Wedding or family eve
 
 type LoanKind = 'personal' | 'car' | 'housing'
 const KINDS: Record<LoanKind, { label: string; title: string; sub: string; cap: number; months: number[]; guarantors: number }> = {
-  personal: { label: 'Personal loan', title: 'Staff loan', sub: 'Up to ₦1,000,000 · up to 12 months · no guarantor', cap: 1000000, months: [3, 6, 9, 12], guarantors: 0 },
+  personal: { label: 'Personal loan', title: 'Staff loan', sub: 'Up to ₦1,000,000 · up to 12 months · no guarantor', cap: 1000000, months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], guarantors: 0 },
   car: { label: 'Car loan', title: 'Car loan', sub: 'Up to ₦3,000,000 · up to 48 months · 1 guarantor', cap: 3000000, months: [12, 24, 36, 48], guarantors: 1 },
   housing: { label: 'Housing loan', title: 'Housing loan', sub: 'Up to ₦5,000,000 · up to 60 months · 2 guarantors', cap: 5000000, months: [12, 24, 36, 48, 60], guarantors: 2 },
 }
@@ -185,7 +185,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
   const ok = amt > 0 && !overLimit && !overCap && guarOk && (advance || (purpose && (purpose !== 'Something else' || other.trim())))
   const monthsOpts = (advance ? [3, 4, 5, 6] : K.months).map((x) => {
     const per = amt ? (interest ? pmt(amt, x) : amt / x) : 0
-    return { value: String(x), label: `${x} months`, sub: amt ? `${naira(per)} a month · ${per > L.max ? 'above your limit' : 'within your limit'}` : undefined }
+    return { value: String(x), label: monthsText(x), sub: amt ? `${naira(per)} a month · ${per > L.max ? 'above your limit' : 'within your limit'}` : undefined }
   })
   const send = () => {
     setTried(true)
@@ -194,7 +194,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     const g = guar.filter(Boolean)
     if (g.length) {
       addRequest({
-        id, persona: s.persona, type: 'loan', title: K.title, sub: `${n0(amt)} over ${mo} months · waiting for ${g.join(' and ')}`, status: 'waiting', waitingOn: 'Guarantor', to: `/requests/${id}`,
+        id, persona: s.persona, type: 'loan', title: K.title, sub: `${n0(amt)} over ${monthsText(mo)} · waiting for ${g.join(' and ')}`, status: 'waiting', waitingOn: 'Guarantor', to: `/requests/${id}`,
         rejectReason: 'I am already a guarantor for another staff loan this year.',
         data: { amount: amt, months: mo, monthly, purpose: purpose === 'Something else' ? other : purpose, guarantors: g, stage: 'guarantor', kind, sentAt: '04/12/2026, 09:40', ...(s.persona === 'kunle' ? { autoDecide: 'rejected' } : g.includes('Zainab Ibrahim') ? {} : { autoDecide: 'approved' }) },
       })
@@ -203,13 +203,13 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     }
     addRequest({
       id, persona: s.persona, type: advance ? 'advance' : 'loan', title: advance ? 'Salary advance' : 'Staff loan',
-      sub: `${n0(amt)} over ${mo} months · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
+      sub: `${n0(amt)} over ${monthsText(mo)} · waiting for ${m.name}`, status: 'waiting', waitingOn: m.name, to: `/requests/${id}`,
       rejectReason: 'This year’s loan budget has been fully allocated. You may reapply from 05/01/2027.',
       data: { amount: amt, months: mo, monthly, purpose: advance ? 'Salary advance' : purpose === 'Something else' ? other : purpose, sentAt: '04/12/2026, 09:40', autoDecide: outcomeFor(s.persona), ...(interest ? { interest: totalInterest } : {}) },
     })
     nav(`/requests/${id}`, { replace: true })
   }
-  const err = tried && !amt ? 'Enter an amount.' : overCap ? `Up to ${n0(cap)}` : overLimit ? `The maximum you can borrow over ${mo} months is ${n0(maxBorrow)}` : undefined
+  const err = tried && !amt ? 'Enter an amount.' : overCap ? `Up to ${n0(cap)}` : overLimit ? `The maximum you can borrow over ${monthsText(mo)} is ${n0(maxBorrow)}` : undefined
   const totalDed = monthly + L.other
   const fields = (
     <>
@@ -233,7 +233,7 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
     <div className="card brand stack gxs">
       <span className="label c2">{overLimit ? 'You would repay' : 'You will repay'}</span>
       <span className="kv-big">{Number.isInteger(Math.round(monthly * 100) / 100) ? n0(monthly) : naira(monthly)} a month</span>
-      <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : interest ? `For ${mo} months from your January 2027 pay · ${naira(totalInterest)} interest in total` : `For ${mo} months from your January 2027 pay.${overLimit || !mobile ? '' : ' No interest.'}`}</span>
+      <span className="small c2 num">{advance ? 'From your January 2027 pay. No interest.' : interest ? `For ${monthsText(mo)} from your January 2027 pay · ${naira(totalInterest)} interest in total` : `For ${monthsText(mo)} from your January 2027 pay.${overLimit || !mobile ? '' : ' No interest.'}`}</span>
     </div>
   )
   const checks = amt > 0 && (
@@ -344,8 +344,8 @@ export function LoanStatus({ r }: { r: Req }) {
     <Page title={isTop ? 'Top-up' : r.type === 'advance' ? 'Salary advance' : 'Staff loan'} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
       <div className="stack gsm">
         <Badge tone="warning">{mdStage ? 'With the MD' : hrStage ? 'With HR' : `Waiting for ${m.name}`}</Badge>
-        <h1 className="h2">{isTop ? `Top-up · ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} over ${d.months} months`}</h1>
-        <p className="body c2 num">{isTop ? `New loan ${n0(Number(d.amount))} over ${d.months} months · ` : ''}{n0(Math.round(Number(d.monthly)))} a month · sent {String(d.sentAt)}</p>
+        <h1 className="h2">{isTop ? `Top-up · ${n0(Number(d.more))} more` : `${n0(Number(d.amount))} over ${monthsText(d.months)}`}</h1>
+        <p className="body c2 num">{isTop ? `New loan ${n0(Number(d.amount))} over ${monthsText(d.months)} · ` : ''}{n0(Math.round(Number(d.monthly)))} a month · sent {String(d.sentAt)}</p>
       </div>
       <Timeline items={[
         { title: 'You sent it', sub: String(d.sentAt), state: 'done' },
@@ -561,7 +561,7 @@ export function TopUp() {
   const newInterest = interest ? Math.round((monthly * mo - newTotal) * 100) / 100 : 0
   const maxMore = Math.max(0, Math.floor(Math.min(KINDS.personal.cap, interest ? principalFor(L.max, mo) : L.max * mo) - leftNow))
   const over = add > maxMore
-  const upTo = maxMore ? `Up to ${n0(maxMore)} more, based on your limits` : `No additional amount is available over ${mo} months, based on your limits`
+  const upTo = maxMore ? `Up to ${n0(maxMore)} more, based on your limits` : `No additional amount is available over ${monthsText(mo)}, based on your limits`
   const send = () => {
     setTried(true)
     if (!add || over) return
@@ -579,7 +579,7 @@ export function TopUp() {
       <div className="form-grid">
         <Field label="Additional amount" required prefix="₦" inputMode="numeric" value={more} onChange={(v) => setMore(groupDigits(v))} placeholder="150,000"
           help={upTo} error={tried && !add ? 'Enter the additional amount.' : over ? upTo : undefined} />
-        <Select label="Repayment period for the new total" required value={months} onChange={setMonths} options={[6, 9, 12].map((x) => ({ value: String(x), label: `${x} months` }))} title="Repayment period" />
+        <Select label="Repayment period for the new total" required value={months} onChange={setMonths} options={KINDS.personal.months.map((x) => ({ value: String(x), label: monthsText(x) }))} title="Repayment period" />
       </div>
       {add > 0 && (
         <>
@@ -663,7 +663,7 @@ export function PartnerApply() {
     if (!amt || amt > l.max || !within) return
     const rid = 'PL-' + Date.now().toString().slice(-4)
     addRequest({
-      id: rid, persona: s.persona, type: 'partner', title: `${l.name} loan`, sub: `${n0(amt)} over ${mo} months · waiting for ${l.name.split(' ')[0]}`,
+      id: rid, persona: s.persona, type: 'partner', title: `${l.name} loan`, sub: `${n0(amt)} over ${monthsText(mo)} · waiting for ${l.name.split(' ')[0]}`,
       status: 'waiting', waitingOn: l.name, to: `/requests/${rid}`,
       rejectReason: 'Your other loan applications this month are still pending. Try again once they are decided.',
       data: { lender: lid, amount: amt, months: mo, monthly: calc.monthly, sentAt: '05/12/2026, 13:40', autoDecide: outcomeFor(s.persona) },
@@ -725,7 +725,7 @@ export function PartnerStatus({ r }: { r: Req }) {
   }
   return (
     <Page title={l.name} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
-      <ResultHead tone="info" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
+      <ResultHead tone="info" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${monthsText(d.months)}`} />
       <Details variant="stacked-boxed" rows={[['Sent', <span className="num">{String(d.sentAt)}</span>], ['Status', `Waiting for ${l.name} · ${l.wait}`]]} />
       <div className="stack gsm">
         <Btn block to="/loans">Back to Loans</Btn>
@@ -759,7 +759,7 @@ function GuarantorStatus({ r }: { r: Req }) {
   }
   return (
     <Page title={r.title} back="/loans" backLabel="Loans & Cooperative" width="narrow" noHeading>
-      <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${d.months} months`} />
+      <ResultHead tone="warning" icon={<HourglassMediumIcon />} title={`${n0(Number(d.amount))} over ${monthsText(d.months)}`} />
       <Timeline items={[
         ...g.map((x) => ({ title: x, sub: 'Waiting to accept as guarantor', state: 'now' as const })),
         { title: 'Then', sub: `${m.name}, HR, then the MD`, state: 'todo' },

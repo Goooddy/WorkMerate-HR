@@ -6,7 +6,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Field, Select, TextLink, Upload } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { naira } from '../../data/dates'
+import { monthsText, naira } from '../../data/dates'
 import { LOAN_BOOK, LOAN_TONE, ROW_WORD, STORY_LOAN, allEarlyPays, bookEarly, bookOwner, earlyTotal, isClosed, ledgerOf, loanFlag, loanRequest, nextJournal, recOf, replacedBy, requestLoans, schedule, type Ledger, type LoanFlag, type LoanId, type LoanRec, type LoanRow } from '../../data/loans'
 import type { AppState } from '../../store/app'
 import { flowState, pget, usePay } from './state'
@@ -70,7 +70,7 @@ export function RunningLoan({ id }: { id: string }) {
   }
   return (
     <Page title={`${r.kind} · ${r.name}`} back={`/payroll/loans?tab=${isClosed(l) ? 'closed' : l.status === 'Overdue' || l.status === 'Refund due' ? 'overdue' : 'running'}`} backLabel="Loans and advances"
-      sub={<span className="num">{mobile && `${r.name} · `}{naira(r.amount)} · {r.months} months · {naira(r.monthly)} a month · {r.interest ? `includes ${naira(r.interest)} interest` : 'no interest'}</span>} bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
+      sub={<span className="num">{mobile && `${r.name} · `}{naira(r.amount)} · {monthsText(r.months)} · {naira(r.monthly)} a month · {r.interest ? `includes ${naira(r.interest)} interest` : 'no interest'}</span>} bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       <div className="row gsm wrap-row"><Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge></div>
       {next && <Alert tone="info" title="Closed and replaced by a top-up" action={<TextLink to={`/payroll/loans/${next.id}`}>Open the new loan</TextLink>}>{naira(Number(next.data?.owed))} still outstanding moved to {r.first}’s new loan of {naira(Number(next.data?.amount))}. No more deductions are taken for this one.</Alert>}
       {l.status === 'Overdue' && r.missed && (

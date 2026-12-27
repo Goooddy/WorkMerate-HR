@@ -31,6 +31,9 @@ export function holidaysBetween(a?: Date, b?: Date) {
   return HOLIDAYS.filter((h) => h.date >= a && h.date <= b)
 }
 
+/** "1 month", "12 months" */
+export const monthsText = (n: unknown) => `${n} month${Number(n) === 1 ? '' : 's'}`
+
 export const naira = (n: number, dp = 2) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: dp, maximumFractionDigits: dp })
 export const parseNaira = (s: string) => Number(String(s).replace(/[^\d.]/g, '')) || 0
 export const groupDigits = (s: string) => { const n = s.replace(/[^\d]/g, ''); return n ? Number(n).toLocaleString('en-NG') : '' }
