@@ -12,6 +12,7 @@ import { OfferLetter } from './Candidate'
 import { JobAbout, JobClosed, JobPosted, JobsPage, PostJob, Requisition029, RequisitionSupervisor, Requisitions } from './Jobs'
 import { CandidatesPage, PoolPerson, RecordCheck, ReferralsPage, TalentPool } from './Candidates'
 import { HireChoice, HireSent, InterviewsPage, InvitesSent, MoveRequest, SchedulePage, ScorecardsPage, ScoresPage, ShortlistPage, ShortlistSent } from './Interviews'
+import { InvitedPool, InvitePool, Recommended, RecommendedPerson } from './Recommend'
 import { StartOnboarding } from './Onboarding'
 import { AiOrder, AiPage, AiSetup, AiSummary, TestResult } from './Ai'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
@@ -39,6 +40,10 @@ export const recRoutes = [
   R('/rec/jobs/093/closed', <JobClosed />),
   R('/rec/jobs/:job', <PipelinePage />),
   R('/rec/jobs/:job/rejected', <RejectedPage />),
+  R('/rec/jobs/:job/recommended', <Recommended />),
+  R('/rec/jobs/:job/recommended/:id', <RecommendedPerson />),
+  R('/rec/jobs/:job/invite', <InvitePool />),
+  R('/rec/jobs/:job/invited', <InvitedPool />),
   R('/rec/candidates', <CandidatesPage />),
   R('/rec/candidates/:id/check', <RecordCheck />),
   R('/rec/referrals', <ReferralsPage />),

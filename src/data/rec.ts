@@ -99,6 +99,8 @@ export interface Cand {
   /** interview time on 09/12 */
   time?: string
   initials?: string
+  /** profile rows and CV for someone who applied from a talent pool invitation */
+  rows?: [string, string][]; cv?: string
 }
 const ini = (n: string) => n.split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase()
 
@@ -249,6 +251,9 @@ export const POOL = [
   { id: 'ibrahim', name: 'Ibrahim Yakubu', sub: 'Sales officer, Kano · reached interview', until: 'Kept until 10/06/2027', ending: false, match: 'Sales officer, Kano · interviewed 09/12/2026 · 3.7' },
   { id: 'zainab-y', name: 'Zainab Yusuf', sub: 'Sales officer, Kano · reached interview', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · interview · 12/08/2026' },
   { id: 'femi', name: 'Femi Lawal', sub: 'Sales officer, Kano · reached screening', until: 'Ends 12/02/2027', ending: true, match: 'Sales officer, Kano · screened · 12/08/2026' },
+  { id: 'hafsat', name: 'Hafsat Idris', sub: 'Merchandiser, Kano · reached screening', until: 'Kept until 22/03/2027', ending: false },
+  { id: 'rakiya', name: 'Rakiya Usman', sub: 'Store assistant, Kano · reached interview', until: 'Ends 14/01/2027', ending: true },
+  { id: 'suleiman', name: 'Suleiman Audu', sub: 'Store assistant, Kano · reached screening', until: 'Ends 14/01/2027', ending: true },
   { id: 'obinna', name: 'Obinna Eke', sub: 'Accountant, Lagos HQ · offer declined', until: 'Kept until 20/04/2027', ending: false },
   { id: 'amina', name: 'Amina Garba', sub: 'HR officer, Kano · reached interview', until: 'Kept until 01/06/2027', ending: false },
 ]

@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { CANDS, CHECKS, DAY_LABEL, MOVES, REC_NOTES, type Cand, type Mover, type RecDay, type Stage, type Check } from '../../data/rec'
 import type { Note } from '../../data/notifications'
+import { invitedApplicants, invitesFor, JOB_IDS } from './pool'
 import { DEFAULT_OUT, catchUp, sampleOffer, type Hire, type HireDec, type Invites, type Offer, type RecOut, type Shortlist, type ShortlistDec } from './story'
 
 type Flags = AppState['flags']
@@ -72,7 +73,8 @@ export function candsFor(f: Flags, job: Cand['job']) {
   const extra: Cand[] = []
   // A walk-in (R7 · 12) joins only once he uploads his CV and agrees, so he isn't listed here.
   if (rget<{ job: string }>(f, 'pool:ibrahim')?.job === job) extra.push({ ...CANDS.find((c) => c.id === 'ibrahim')!, id: 'ibrahim-029', job, stage: 'applied', meta: 'From the talent pool · today' })
-  let list = [...CANDS.filter((c) => c.job === job), ...extra]
+  extra.push(...invitedApplicants(f, job).filter((c) => !extra.some((x) => x.id === c.id)))
+  let list = [...extra, ...CANDS.filter((c) => c.job === job)]
   if (job === '029' && !show029Apps(f)) list = extra
   return list.map((c) => ({ ...c, live: stageOf(f, c) }))
 }
@@ -151,6 +153,12 @@ export function recNotes(s: AppState): N[] {
     const o = offerOf(f, who)
     const t = o && OFFER_NOTE[o.stage]
     if (o && t) push(`rn-offer-${who}-${o.stage}-${o.round}`, { icon: t[0], title: t[1].replace('{n}', FULL[who]), sub: t[2].replace('{f}', FULL[who].split(' ')[0]), time: 'Just now', to: `/rec/offers/${who}` })
+  }
+  // People invited from the talent pool who have answered.
+  for (const job of JOB_IDS) for (const { id, name, inv } of invitesFor(f, job)) {
+    const title = job === '029' ? 'Sales officer · Kano' : 'Store keeper · Kano'
+    if (inv.status === 'applied') push(`rn-pinv-${job}-${id}-applied`, { icon: 'UserList', title: `${name} applied from your invitation`, sub: `${title} · now in Applied`, time: (inv.on ?? '').slice(0, 5), to: `/rec/candidates/${id}-${job}` })
+    if (inv.status === 'declined') push(`rn-pinv-${job}-${id}-declined`, { icon: 'UserList', title: `${name} declined your invitation`, sub: title, time: (inv.on ?? '').slice(0, 5), to: `/rec/jobs/${job}/invited` })
   }
   const hd = rget<HireDec>(f, 'hireDec')
   if (hd && rget<Hire>(f, 'hire')) push('rn-hire-' + hd.status + (rget<Hire>(f, 'hire')?.round ?? 1), hd.status === 'agreed'

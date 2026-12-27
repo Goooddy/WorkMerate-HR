@@ -69,6 +69,7 @@ export function CareersHub() {
             <Hub to="/careers/track" title="Track your application" sub="Khadija requests a sign-in link by email" />
             <Hub to="/careers/status/khadija" title="Khadija Umar’s application" sub="Where it is now, and what she can do at that step" />
             <Hub to="/careers/status/ibrahim" title="Ibrahim Yakubu: not hired" sub="He says yes or no to the talent pool" />
+            <Hub to="/careers/invite/029/zainab-y" title="Zainab Yusuf’s invitation to apply" sub="From the talent pool: she applies for Sales officer · Kano, or declines" />
             <Hub to="/careers/status/joy" title="Joy Eke’s application" sub="Her interview is booked; she requests another time" />
             <Hub to="/careers/offer/khadija" title="Khadija Umar’s offer" sub={hint('khadija', 'Accept the offer')} />
             <Hub to="/careers/offer/aminu" title="Aminu Bello’s offer" sub={hint('aminu', 'Decline the offer')} />

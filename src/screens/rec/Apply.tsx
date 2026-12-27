@@ -8,15 +8,20 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { STATE_OPTIONS, lgaOptions } from '../../data/places'
 import { download } from '../../docs'
+import { POOL_JOBS } from '../../data/pool'
 import { CareersShell, Head } from './Careers'
+import type { Answers } from './pool'
 
-export type JobId = '021' | '029'
+export type JobId = '021' | '029' | '093'
 export const JOBS: Record<JobId, { closes: string; sent: string; ai: boolean }> = {
   '021': { closes: '30/11/2026', sent: '18/11/2026, 20:14', ai: false },
   '029': { closes: '23/12/2026', sent: '10/12/2026, 21:02', ai: true },
+  // Reached only from a talent pool invitation: the store keeper job has no public page in the designs.
+  '093': { closes: '31/12/2026', sent: '09/12/2026, 18:20', ai: false },
 }
+const titleOf = (job: JobId) => (job === '093' ? 'Store keeper' : 'Sales officer')
 export const jobFacts = (job: JobId): [string, ReactNode][] => [
-  ['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">₦200,000 – ₦280,000 a month</span>], ['Closes', <span className="num">{JOBS[job].closes}</span>],
+  ['Location', 'Kano'], ['Type', 'Full time'], ['Pay', <span className="num">{job === '093' ? POOL_JOBS['093'].pay : '₦200,000 – ₦280,000 a month'}</span>], ['Closes', <span className="num">{JOBS[job].closes}</span>],
 ]
 
 /** `file` is only there for a file picked on this device; the others are the story's samples. */
@@ -25,7 +30,7 @@ const KB = 1024, MB = 1024 * KB, MAX = 5 * MB
 const SAMPLE = {
   '021': { name: 'Khadija Umar', email: 'khadija.umar@gmail.com', phone: '806 412 3318', lga: 'Tarauni', cv: { id: 1, name: 'Khadija Umar CV.pdf', bytes: 180 * KB, pct: 100 }, certs: [{ id: 2, name: 'BSc certificate.jpg', bytes: 2 * MB, pct: 60 }] },
   '029': { name: 'Hadiza Bello', email: 'hadiza.bello@gmail.com', phone: '805 117 2290', lga: 'Nassarawa', cv: { id: 1, name: 'Hadiza Bello CV.pdf', bytes: 260 * KB, pct: 100 }, certs: [] },
-} satisfies Record<JobId, { name: string; email: string; phone: string; lga: string; cv: Doc; certs: Doc[] }>
+} satisfies Record<'021' | '029', { name: string; email: string; phone: string; lga: string; cv: Doc; certs: Doc[] }>
 
 const okType = (n: string) => /\.(pdf|jpe?g|png)$/i.test(n)
 const isImage = (n: string) => /\.(jpe?g|png)$/i.test(n)
@@ -78,11 +83,14 @@ const problem = (f: File) => (!okType(f.name) ? `${f.name} is not a PDF, JPG or 
   : f.size > MAX ? `${f.name} is ${(f.size / MB).toFixed(1)} MB. Files must be under 5 MB. Try a smaller scan, or take photos of each page.` : '')
 
 /* ---------------- X4 · 02 and 14 Apply ---------------- */
-export function CareersApply({ job = '021' }: { job?: JobId }) {
+/** Someone invited from the talent pool: the form opens with the details we hold, and their answers go back to the invitation. */
+export interface Invited { name: string; email: string; phone: string; lga: string; back: string; closes: string; onSend: (a: Answers) => void }
+export function CareersApply({ job = '021', invited }: { job?: JobId; invited?: Invited }) {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const { s: { online } } = useApp()
-  const sample = SAMPLE[job], { ai: aiOn } = JOBS[job]
+  const { ai: aiOn } = JOBS[job]
+  const sample = invited ? { ...invited, cv: { id: 1, name: `${invited.name} CV.pdf`, bytes: 200 * KB, pct: 100 }, certs: [] } : SAMPLE[job === '093' ? '021' : job]
   const [name, setName] = useState<string>(sample.name)
   const [email, setEmail] = useState<string>(sample.email)
   const [phone, setPhone] = useState<string>(sample.phone)
@@ -130,7 +138,7 @@ export function CareersApply({ job = '021' }: { job?: JobId }) {
   }
 
   const bad = { name: !name.trim(), email: !/^\S+@\S+\.\S+$/.test(email), phone: phone.replace(/\D/g, '').length !== 10, lga: !lga, cv: !cv }
-  const go = () => nav(`/careers/jobs/${job}/sent`, { state: { first: name.trim().split(' ')[0], keep, ai: aiOn ? ai : undefined } })
+  const go = () => invited ? invited.onSend({ phone, email: email.trim(), start, keep, ai: aiOn ? ai : undefined, cv: cv?.name ?? '' }) : nav(`/careers/jobs/${job}/sent`, { state: { first: name.trim().split(' ')[0], keep, ai: aiOn ? ai : undefined } })
   const send = () => {
     setTried(true)
     if (Object.values(bad).some(Boolean)) {
@@ -203,15 +211,17 @@ export function CareersApply({ job = '021' }: { job?: JobId }) {
       <div className="careers-send"><Btn block={mobile} onClick={send} disabled={waiting}>{online ? 'Submit application' : waiting ? 'Waiting for a connection' : 'Send when online'}</Btn></div>
     </div>
   )
-  const back = <TextLink to={`/careers/jobs/${job}`}>← Back to the job</TextLink>
+  const back = <TextLink to={invited?.back ?? `/careers/jobs/${job}`}>{invited ? '← Back to the invitation' : '← Back to the job'}</TextLink>
+  const facts = invited ? jobFacts(job).map(([k, v]): [string, ReactNode] => [k, k === 'Closes' ? <span className="num">{invited.closes}</span> : v]) : jobFacts(job)
   return (
     <CareersShell wide>
-      <div className="stack gsm">{back}<Head title="Apply for Sales officer" sub="McGeorge Consulting Ltd · Kano" /></div>
+      <div className="stack gsm">{back}<Head title={`Apply for ${titleOf(job)}`} sub="McGeorge Consulting Ltd · Kano" /></div>
+      {invited && <Alert>We have filled in the details from your earlier application. Please check them and replace anything that has changed.</Alert>}
       {!online && <Alert tone="warning" title="You are offline">Your answers are saved on this device. {waiting ? 'We will send your application as soon as you are back online.' : 'Send your application when you are back online.'}</Alert>}
       {mobile ? form : (
         <div className="careers-job">
           {form}
-          <aside className="card stack gmd careers-side"><h2 className="h4">Sales officer</h2><Details variant="stacked" rows={jobFacts(job)} /></aside>
+          <aside className="card stack gmd careers-side"><h2 className="h4">{titleOf(job)}</h2><Details variant="stacked" rows={facts} /></aside>
         </div>
       )}
     </CareersShell>
@@ -226,7 +236,7 @@ export function CareersSent({ job = '021' }: { job?: JobId }) {
     <CareersShell>
       <div className="stack gsm center careers-done">
         <span className="ring success"><CheckCircleIcon weight="fill" /></span>
-        <Head title={`Thank you, ${said.first ?? SAMPLE[job].name.split(' ')[0]}`} sub="Sales officer · McGeorge Consulting Ltd, Kano" />
+        <Head title={`Thank you, ${said.first ?? SAMPLE[job === '029' ? '029' : '021'].name.split(' ')[0]}`} sub="Sales officer · McGeorge Consulting Ltd, Kano" />
       </div>
       <Alert tone="success">Application sent. We have emailed and texted you a link to check where it is.</Alert>
       <Details variant="stacked-boxed" rows={[

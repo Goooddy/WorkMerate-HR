@@ -11,6 +11,7 @@ import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import { Who } from '../hr/parts'
 import { CAREERS, CLOSE_WHY, JOB_LINK_029, JOB_TYPES, POST_029, REQ_029, REQ_SUPERVISOR, REQUISITIONS, SHARE_TO, type Requisition } from '../../data/rec'
+import { PoolPreview, PoolStrip } from './Recommend'
 import { useRec } from './state'
 
 export interface JobInfo { id: '021' | '093' | '029'; title: string; ref: string; line: string; places: string; hm: string; hmFull: string }
@@ -219,6 +220,7 @@ export function JobPosted() {
         ['Closes', <span className="num">{closes}</span>],
       ]} />
       {!mobile && <div className="row gsm">{btns}</div>}
+      <PoolPreview job="029" />
       {share && <ShareSheet link={JOB_LINK_029} onClose={() => setShare(false)} />}
     </Page>
   )
@@ -236,14 +238,14 @@ export function JobsPage() {
     if (r.s.online && !loading) { const d = new Date(); jobsSeenAt = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
   }, [r.s.online, loading])
   if (r.locked) return <RecLocked title="Jobs" />
-  const apps029 = r.cands('029').length
+  const apps029 = r.cands('029').length, apps093 = r.cands('093').length
   const rows: { key: string; title: string; sub: string; status: string; tone: string; to: string }[] = [
     { key: '021', title: 'Sales officer · Kano · 2 places', sub: `MCG/SAL/2026/021 · 38 applicants · closed 30/11${r.invited && r.day === '09/12' ? ' · interviews today' : ''}`, status: 'Interviewing', tone: 'info', to: '/rec/jobs/021' },
     r.get('closed093')
-      ? { key: '093', title: 'Store keeper · Kano · 1 place', sub: 'MCG/OPS/2026/093 · 9 applicants · closed 09/12/2026', status: 'Closed', tone: '', to: '/rec/jobs/093/about' }
-      : { key: '093', title: 'Store keeper · Kano · 1 place', sub: 'MCG/OPS/2026/093 · 9 applicants · closes 31/12/2026', status: 'Live', tone: 'success', to: '/rec/jobs/093/about' },
+      ? { key: '093', title: 'Store keeper · Kano · 1 place', sub: `MCG/OPS/2026/093 · ${apps093} applicants · closed 09/12/2026`, status: 'Closed', tone: '', to: '/rec/jobs/093/about' }
+      : { key: '093', title: 'Store keeper · Kano · 1 place', sub: `MCG/OPS/2026/093 · ${apps093} applicants · closes 31/12/2026`, status: 'Live', tone: 'success', to: '/rec/jobs/093/about' },
     r.posted029
-      ? { key: '029', title: 'Sales officer · Kano · 1 place', sub: `MCG/SAL/2026/029 · ${apps029 ? `${apps029} applicants` : 'no applicants yet'} · closes ${close029(r)}`, status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
+      ? { key: '029', title: 'Sales officer · Kano · 1 place', sub: `MCG/SAL/2026/029 · ${apps029 ? `${apps029} ${apps029 === 1 ? 'applicant' : 'applicants'}` : 'no applicants yet'} · closes ${close029(r)}`, status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
       : { key: '029', title: 'Sales officer · Kano · 1 place', sub: 'MCG/SAL/2026/029 · approved 08/12 · not posted yet', status: 'Ready to post', tone: 'warning', to: '/rec/requisitions/029' },
     { key: '318', title: 'Accountant · Lagos HQ · 1 place', sub: 'MCG/FIN/2026/318 · filled 30/11/2026', status: 'Filled', tone: '', to: '' },
   ]
@@ -263,7 +265,7 @@ export function JobsPage() {
         {!r.s.online && <Alert tone="warning"><span className="num">You are offline. You are seeing jobs as they were at {jobsSeenAt ?? '08:52'}. Changes will wait until you are back online.</span></Alert>}
         <div className="kpi-grid two">
           <Kpi label="Open jobs" value={<span className="num">{2 + (r.posted029 ? 1 : 0)}</span>} icon={<BriefcaseIcon />} />
-          <Kpi label="Applicants since 01/11" value={<span className="num">{47 + apps029}</span>} icon={<UserListIcon />} />
+          <Kpi label="Applicants since 01/11" value={<span className="num">{38 + apps093 + apps029}</span>} icon={<UserListIcon />} />
         </div>
         <section className="stack gsm">
           <h2 className="label c2 only-desktop">Jobs</h2>
@@ -306,9 +308,10 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
   let rows: [ReactNode, ReactNode][] = []
   let btns: ReactNode
   if (job === '093') {
+    const all = r.cands('093'), at = (st: string) => all.filter((c) => c.live === st).length
     rows = [
       ['Status', closed093 ? `Closed ${closed093.at} · was due 31/12/2026` : 'Live since 01/12/2026 · closes 31/12/2026'],
-      ['Applicants', '9 · Applied 6 · Screened 3'],
+      ['Applicants', `${all.length} · Applied ${at('applied')} · Screened ${at('screened')}${at('rejected') ? ` · Rejected ${at('rejected')}` : ''}`],
       ['Hiring manager', j.hmFull],
       ['Referrals', 'Ibrahim Danladi, referred by Halima Bello on 04/12/2026'],
     ]
@@ -334,6 +337,7 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="form" sub={<span className="num">{j.line} · {j.places} · {j.ref}</span>} bar={mobile ? btns : undefined}>
       {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been notified.</span></Alert>}
       <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
+      <PoolStrip job={job} />
       {!mobile && <div className="row gsm">{btns}</div>}
       {closing && <CloseSheet onClose={() => setClosing(false)} onDone={(why) => { r.put('closed093', { at: '09/12/2026, 11:40', why }); nav('/rec/jobs/093/closed', { replace: true }) }} />}
       {dating && <DateSheet onClose={() => setDating(false)} onDone={(d) => { r.put('date029', d); setDating(false); setChanged(true); r.toast(`Closes on ${d} now. Ngozi has been notified.`) }} />}

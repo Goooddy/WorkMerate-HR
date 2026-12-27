@@ -2,6 +2,7 @@
 import { AcceptOffer, CandidateOffer, CareersHub, CareersJob, DeclineOffer, VerifyDoc } from './Careers'
 import { CareersApply, CareersSent } from './Apply'
 import { AccountInvite, OfferLetter, PoolQuestion, TrackSent, TrackStart } from './Candidate'
+import { InviteApply, InvitePage } from './Invite'
 import { MovePage, StatusPage } from './Status'
 import { SharedPack, VerifyStart } from './Verify'
 
@@ -14,6 +15,8 @@ export const careersRoutes = [
   { path: '/careers/jobs/029', element: <CareersJob job="029" /> },
   { path: '/careers/jobs/029/apply', element: <CareersApply job="029" /> },
   { path: '/careers/jobs/029/sent', element: <CareersSent job="029" /> },
+  { path: '/careers/invite/:job/:id', element: <InvitePage /> },
+  { path: '/careers/invite/:job/:id/apply', element: <InviteApply /> },
   { path: '/careers/status/joy', element: <StatusPage key="joy" who="joy" /> },
   { path: '/careers/status/joy/move', element: <MovePage key="joy" who="joy" /> },
   { path: '/careers/offer/:who', element: <CandidateOffer /> },

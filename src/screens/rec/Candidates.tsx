@@ -6,8 +6,11 @@ import { MagnifyingGlassIcon, PlusIcon, UserListIcon } from '@phosphor-icons/rea
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Sheet, Skeleton, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { CHECK_OPTS, NEW_THIS_WEEK, OPEN_JOBS, POOL, POOL_DECLINED, REFERRALS, RESULT_OPTS, STAGE_TONE, STAGE_WORD, type Cand, type Stage } from '../../data/rec'
+import { CHECK_OPTS, NEW_THIS_WEEK, OPEN_JOBS, POOL, REFERRALS, RESULT_OPTS, STAGE_TONE, STAGE_WORD, type Cand, type Stage } from '../../data/rec'
 import { RecLocked } from './Jobs'
+import { MatchingJobs } from './Recommend'
+import { JOB_IDS, inviteOf, poolPeople } from './pool'
+import { POOL_FACTS } from '../../data/pool'
 import { useRec } from './state'
 
 const JOB_NAME: Record<string, string> = { '021': 'Sales officer · Kano', '093': 'Store keeper · Kano', '029': 'Sales officer · Kano' }
@@ -148,13 +151,13 @@ export function TalentPool() {
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   if (r.locked) return <RecLocked title="Talent pool" />
-  const removed = (id: string) => r.get(`pool:${id}`) === 'removed'
-  const people = [...POOL_DECLINED.filter((p) => r.kept(p.id as 'aminu' | 'khadija')), ...POOL.filter((p) => !removed(p.id))]
+  const people = poolPeople(r.s.flags)
   const term = q.trim().toLowerCase()
   const words = term.split(/\s+/).filter(Boolean)
   const hits = term ? people.filter((p) => words.every((w) => p.sub.toLowerCase().includes(w) || p.name.toLowerCase().includes(w))) : people
   const added = r.get<{ job: string }>('pool:ibrahim')
-  const tap = (id: string) => (id === 'ibrahim' ? (added ? r.toast(`Ibrahim Yakubu is already in ${added.job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}.`) : setAdding(true)) : nav(`/rec/talent-pool/${id}`))
+  const invited = (id: string) => { const st = JOB_IDS.map((j) => inviteOf(r.s.flags, j, id)?.status); return st.includes('applied') ? 'Applied for a job' : st.includes('sent') ? 'Invited to apply' : undefined }
+  const tap = (id: string) => (id === 'ibrahim' ? (added ? r.toast(`Ibrahim Yakubu is already in ${added.job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}.`) : invited(id) ? nav(`/rec/jobs/${JOB_IDS.find((j) => inviteOf(r.s.flags, j, id))}/invited`) : setAdding(true)) : nav(`/rec/talent-pool/${id}`))
   return (
     <Page title="Talent pool" back="/rec/jobs" backLabel="Jobs" top boxed width="form">
       <label className="filter-search search-field"><MagnifyingGlassIcon size={20} /><input type="text" placeholder="Search the talent pool" aria-label="Search the talent pool" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -165,13 +168,13 @@ export function TalentPool() {
             <div className="list">
               {hits.map((p) => (
                 <Row key={p.id} title={p.name} sub={<span className="num">{term && p.match ? p.match : p.sub} · <span className={p.ending ? 'cw' : undefined}>{p.until}</span></span>} onClick={() => tap(p.id)}
-                  end={p.id === 'ibrahim' && added ? <Badge tone="success">Added to a job</Badge> : r.get(`pool:${p.id}`) === 'asked' ? <Badge tone="info">Consent requested again</Badge> : undefined} />
+                  end={p.id === 'ibrahim' && added ? <Badge tone="success">Added to a job</Badge> : invited(p.id) ? <Badge tone="info">{invited(p.id)}</Badge> : r.get(`pool:${p.id}`) === 'asked' ? <Badge tone="info">Consent requested again</Badge> : undefined} />
               ))}
             </div>
           )}
         </>
       )}
-      {adding && <AddToJob onClose={() => setAdding(false)} onDone={(job) => { r.put('pool:ibrahim', { job }); setAdding(false); r.toast(`Ibrahim Yakubu added to ${job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}. Hehas been notified by text message.`) }} />}
+      {adding && <AddToJob onClose={() => setAdding(false)} onDone={(job) => { r.put('pool:ibrahim', { job }); setAdding(false); r.toast(`Ibrahim Yakubu added to ${job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}. He has been notified by text message.`) }} />}
     </Page>
   )
 }
@@ -199,17 +202,24 @@ const POOL_INFO: Record<string, { line: string; phone: string; given: string; en
   obinna: { line: 'Accountant, Lagos HQ · applied 20/10/2026 · offer declined', phone: '+234 802 ••• 5531', given: '20/10/2026, on the application form', ends: '20/04/2027', months: '6 months', again: '20/10/2027', she: 'his' },
   aminu: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 4418', given: '12/12/2026, when he declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'his' },
   khadija: { line: 'Sales officer, Kano · offer declined 12/12/2026', phone: '+234 803 ••• 5527', given: '12/12/2026, when she declined the offer', ends: '12/06/2027', months: '6 months', again: '12/12/2027', she: 'her' },
+  hafsat: { line: 'Merchandiser, Kano · applied 22/09/2026 · reached screening', phone: '+234 809 ••• 3057', given: '22/09/2026, on the application form', ends: '22/03/2027', months: '6 months', again: '22/09/2027', she: 'her' },
+  rakiya: { line: 'Store assistant, Kano · applied 14/07/2026 · reached interview', phone: '+234 807 ••• 6640', given: '14/07/2026, on the application form', ends: '14/01/2027', months: '6 months', again: '14/07/2027', she: 'her' },
+  suleiman: { line: 'Store assistant, Kano · applied 14/07/2026 · reached screening', phone: '+234 802 ••• 1183', given: '14/07/2026, on the application form', ends: '14/01/2027', months: '6 months', again: '14/07/2027', she: 'his' },
   amina: { line: 'HR officer, Kano · applied 01/12/2026 · reached interview', phone: '+234 807 ••• 9012', given: '01/12/2026, on the application form', ends: '01/06/2027', months: '6 months', again: '01/12/2027', she: 'her' },
 }
+/** Someone rejected with "keep in the talent pool": the same page, from what they gave in that application. */
+const rejectedInfo = (id: string) => POOL_FACTS[id] && ({ line: 'Sales officer, Kano · not selected', phone: `+234 ${POOL_FACTS[id].phone.replace(/ \d{3} /, ' ••• ')}`, given: 'On the application form for Sales officer · Kano', ends: '09/06/2027', months: '6 months', again: '09/12/2027', she: /^(grace|joy|khadija)$/.test(id) ? 'her' : 'his' })
 export function PoolPerson() {
   const { id = '' } = useParams()
   const r = useRec()
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [removing, setRemoving] = useState(false)
-  const p = [...POOL, ...POOL_DECLINED].find((x) => x.id === id)
-  const info = POOL_INFO[id]
-  if (!p || !info || r.get(`pool:${id}`) === 'removed' || ((id === 'aminu' || id === 'khadija') && !r.kept(id))) return <Navigate to="/rec/talent-pool" replace />
+  const p = poolPeople(r.s.flags).find((x) => x.id === id)
+  const base = p?.from ? rejectedInfo(id) : POOL_INFO[id]
+  // Their consent may have been renewed by applying again.
+  const info = base && p && { ...base, ends: p.untilDate }
+  if (!p || !info) return <Navigate to="/rec/talent-pool" replace />
   const first = p.name.split(' ')[0]
   const asked = r.get(`pool:${id}`) === 'asked'
   const she = info.she === 'her' ? 'she' : 'he'
@@ -220,6 +230,7 @@ export function PoolPerson() {
         ? <Alert tone="success"><span className="num">{first} has been texted. If {she} agrees, {she}’s kept until {info.again}.</span></Alert>
         : <Alert tone={p.ending ? 'warning' : 'info'}><span className="num">{first} agreed to be kept for {info.months}. That ends on {info.ends}, and {info.she} details are then deleted unless {she} agrees again.</span></Alert>}
       <Details variant="stacked-boxed" rows={[['Phone', <span className="num">{info.phone}</span>], ['Consent given', <span className="num">{info.given}</span>], ['Ends', <span className="num">{info.ends}</span>]]} />
+      <MatchingJobs id={id} />
       {!mobile && btns && <div className="row gsm">{btns}</div>}
       {removing && (
         <Sheet title={`Remove ${p.name}?`} onClose={() => setRemoving(false)}>

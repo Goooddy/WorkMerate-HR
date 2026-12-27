@@ -65,14 +65,14 @@ export function RecHome() {
             <h2 className="label c2">Today</h2>
             <div className="list">
               {today && <Row lead={<UserFocusIcon />} leadPlain title="Kano interviews · 5 candidates" sub={<span className="num">09:00 – 15:00 · Kano office, Bompai Road · panel: Ngozi Eze, Musa Bello and you</span>} to="/rec/interviews" />}
-              <Row lead={<BriefcaseIcon />} leadPlain title="Store keeper · Kano" sub={<span className="num">{r.get('closed093') ? '9 applicants · closed 09/12/2026' : '9 applicants so far · closes 31/12/2026'}</span>} to="/rec/jobs/093/about" />
+              <Row lead={<BriefcaseIcon />} leadPlain title="Store keeper · Kano" sub={<span className="num">{r.get('closed093') ? `${r.cands('093').length} applicants · closed 09/12/2026` : `${r.cands('093').length} applicants so far · closes 31/12/2026`}</span>} to="/rec/jobs/093/about" />
             </div>
           </section>
           <section className="stack gsm">
             <h2 className="label c2">Coming up</h2>
             <div className="list">
               <Row lead={<FilePlusIcon />} leadPlain title="Sales supervisor · Lagos HQ" sub={<span className="num">Requisition with the MD since 02/12 · cannot be posted yet</span>} to="/rec/requisitions/supervisor" />
-              <Row lead={<BookmarkSimpleIcon />} leadPlain title="Talent Pool" sub="2 people’s consent ends in February 2027" to="/rec/talent-pool" />
+              <Row lead={<BookmarkSimpleIcon />} leadPlain title="Talent Pool" sub="4 people’s consent ends by February 2027" to="/rec/talent-pool" />
             </div>
           </section>
         </div>

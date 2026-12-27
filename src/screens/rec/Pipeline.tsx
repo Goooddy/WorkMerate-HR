@@ -12,6 +12,7 @@ import {
   MOVES,
 } from '../../data/rec'
 import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
+import { PoolStrip } from './Recommend'
 import { AiCandidate, AiStrip, AiSummaryRow } from './Ai'
 import { useRec } from './state'
 import { download } from '../../docs'
@@ -78,7 +79,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
     && (loc === 'all' || (loc === 'kano' ? !/Jos|Abuja|Zaria|Kaduna/.test(c.now) : /Jos|Abuja|Zaria|Kaduna/.test(c.now)))
     && (score === 'all' || SCORES.some((x) => x.id === c.id))
     && (src === 'all' || c.source.toLowerCase().includes(src)))
-  const sub = job === '021' ? '38 applicants · closed 30/11/2026 · 2 places' : job === '093' ? `9 applicants · ${r.get('closed093') ? 'closed 09/12/2026' : 'closes 31/12/2026'} · 1 place` : `${all.length} applicants · closes ${r.get<string>('date029') ?? '23/12/2026'} · 1 place`
+  const sub = job === '021' ? '38 applicants · closed 30/11/2026 · 2 places' : job === '093' ? `${all.length} applicants · ${r.get('closed093') ? 'closed 09/12/2026' : 'closes 31/12/2026'} · 1 place` : `${all.length} ${all.length === 1 ? 'applicant' : 'applicants'} · closes ${r.get<string>('date029') ?? '23/12/2026'} · 1 place`
   const dSub = job === '021' ? `MCG/SAL/2026/021 · 2 places · closed to applications on 30/11/2026 · 38 applicants${r.invited && r.day === '09/12' ? ' · interviews today' : ''}` : `${j.ref} · ${sub}`
   const link = job === '029' ? JOB_LINK_029 : job === '021' ? JOB_LINK_021 : `${CAREERS}/store-keeper-kano`
 
@@ -111,6 +112,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
         <div className="card"><Empty icon={<UserListIcon />} title="No applicants yet" action={<div className="row gsm wrap-row"><Btn onClick={() => setShare(true)}>Share the link</Btn><Btn v="secondary" icon={<PlusIcon />} to="/rec/candidates/add">Add candidate</Btn></div>}>
           The job went live at 09:30. Share the link to reach more people, or add someone who walked in.
         </Empty></div>
+        <PoolStrip job="029" />
         {share && <ShareSheet link={JOB_LINK_029} onClose={() => setShare(false)} />}
       </Page>
     )
@@ -134,6 +136,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
           <Tabs value={tab} onChange={(v) => { setTab(v); setSel([]) }} tabs={STAGES.map((st) => ({ value: st.value, label: <span className="row gsm">{st.label}{countPill(count(st.value))}</span> }))} />
         )}
         {!selecting && <AiStrip job={j.id} />}
+        {!selecting && <PoolStrip job={j.id} />}
         {loading ? <Skeleton lines={5} kind="list" card={false} /> : (
           <>
             {!selecting && (
@@ -173,6 +176,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
   return (
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="full" actions={actions} dSub={<span className="num">{dSub}</span>}>
       <AiStrip job={j.id} />
+      <PoolStrip job={j.id} />
       <div className="row gsm wrap-row">
         <div className="filter-bar grow">
           <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search candidates" aria-label="Search candidates" value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -181,7 +185,7 @@ function Pipeline({ job }: { job: '021' | '093' | '029' }) {
           <FilterChip label="Source" value={src} onChange={setSrc} options={[{ value: 'all', label: 'All sources' }, { value: 'careers', label: 'Careers page' }, { value: 'jobberman', label: 'Jobberman' }, { value: 'linkedin', label: 'LinkedIn' }, { value: 'whatsapp', label: 'WhatsApp link' }, { value: 'referred', label: 'Referred by staff' }, { value: 'walked', label: 'Walked in' }]} />
           {rejected.length > 0 && <Btn v="tertiary" size="sm" to={`/rec/jobs/${job}/rejected`}>{`Show rejected (${rejected.length})`}</Btn>}
         </div>
-        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('candidates', `${job}|${live.map((c) => c.id).join(',')}`)}>Export</Btn>
+        <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('candidates', `${job}|${live.map((c) => c.id).join(',')}|${JSON.stringify(live.filter((c) => c.rows).map((c) => [c.name, c.now, STAGE_WORD[c.live], c.source, c.meta]))}`)}>Export</Btn>
         <Btn icon={<PlusIcon />} to="/rec/candidates/add">Add candidate</Btn>
       </div>
       {sel.length > 0 && selCol && (
@@ -248,7 +252,7 @@ export function RejectSheet({ who, many, onClose, onDone }: { who: string; many?
   const [reason, setReason] = useState('Does not meet a must-have')
   const [note, setNote] = useState('')
   const [pool, setPool] = useState(true)
-  const he = many ? 'Candidate message' : 'Net payment'
+  const he = many ? 'They receive' : 'The candidate receives'
   return (
     <Sheet title={`Reject ${who}?`} onClose={onClose}>
       <Select label="Reason" required value={reason} onChange={setReason} options={REJECT_REASONS} help="Only HR and Ngozi see the reason" />
@@ -280,12 +284,12 @@ export function CandidatePage() {
   const j = JOBS[c.job]
   const p = PROFILES[c.id]
   const rejFlag = r.get<Rej>('rej:' + c.id)
-  const rows: [ReactNode, ReactNode][] = p ? p.rows.map(([k, v]) => [k, <span className="num">{v}</span>]) : [
+  const rows: [ReactNode, ReactNode][] = c.rows ? c.rows.map(([k, v]) => [k, <span className="num">{v}</span>]) : p ? p.rows.map(([k, v]) => [k, <span className="num">{v}</span>]) : [
     ['Now', c.now.replace(' · ', ', ')],
     ['Source', c.source.charAt(0).toUpperCase() + c.source.slice(1)],
     ['Can you start within 4 weeks?', 'Yes'],
   ]
-  const cv = p?.cv ?? [`${c.name} CV.pdf`, 'PDF · 200 KB']
+  const cv = p?.cv ?? [c.cv || `${c.name} CV.pdf`, 'PDF · 200 KB']
   const checks = r.checks(c.id)
   const t = r.time(c.id)
   const stageLine = c.live === 'interview' && c.job === '021' && t ? (r.day === '09/12' ? `Interview today at ${t}` : 'Interviewed 09/12/2026') : STAGE_WORD[c.live]

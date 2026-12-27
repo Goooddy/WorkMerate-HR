@@ -77,3 +77,19 @@ button.careers-file { cursor: pointer; }
   .careers-side { position: sticky; top: 76px; }
   .careers-yesno .radio-list { flex-direction: row; gap: var(--gap-xl); }
 }
+
+/* Talent pool recommendations: a ranked card per person, with the reasons on it. */
+.pool-recs, .pool-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pool-recs { gap: var(--gap-md); }
+.pool-why { gap: var(--gap-xs); }
+.pool-rec { display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+.pool-rec > .check .t { flex: 1; min-width: 0; }
+.pool-rec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-xs) var(--gap-sm); }
+.pool-why li { display: flex; align-items: flex-start; gap: var(--gap-sm); min-width: 0; }
+.pool-why li svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.pool-why li > span { min-width: 0; overflow-wrap: anywhere; }
+.pool-text { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 959px) { .pool-rec > .link { min-height: 48px; display: inline-flex; align-items: center; } }
+/* A long link in a details row ends in an ellipsis instead of running out of its box. */
+.details .drow .v { min-width: 0; }
+.details .drow .v > .ellipsis { display: block; }

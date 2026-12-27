@@ -161,9 +161,10 @@ const memo031: Make = (): PdfDoc => ({
 
 /* ---------------- Recruitment ---------------- */
 const candidates: Make = (_a, arg): TextDoc => {
-  const [job, only] = arg.split('|'), ids = only ? new Set(only.split(',')) : undefined
+  // The third part holds people who joined from the talent pool, who are not in the sample list.
+  const [job, only, more] = arg.split('|'), ids = only ? new Set(only.split(',')) : undefined
   const role = job === '093' ? 'Store_keeper' : 'Sales_officer'
-  return csv(`Candidates_${role}_Kano_${job}.csv`, 'Candidates', ['Name', 'Now', 'Stage', 'Source', 'Last update'], CANDS.filter((c) => c.job === job && c.stage !== 'rejected' && (!ids || ids.has(c.id))).map((c) => [c.name, c.now, STAGE_WORD[c.stage], c.source, c.meta]))
+  return csv(`Candidates_${role}_Kano_${job}.csv`, 'Candidates', ['Name', 'Now', 'Stage', 'Source', 'Last update'], CANDS.filter((c) => c.job === job && c.stage !== 'rejected' && (!ids || ids.has(c.id))).map((c) => [c.name, c.now, STAGE_WORD[c.stage], c.source, c.meta]).concat(more ? JSON.parse(more) as string[][] : []))
 }
 const cv: Make = (_a, arg): PdfDoc => {
   const [id, file] = arg.split('|')
