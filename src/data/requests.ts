@@ -56,6 +56,8 @@ export function initialRequests(): Req[] {
       data: { type: 'Hotel', amount: 120000, date: '02/12/2026', purpose: 'Client visit · FCT Water Board pitch', sentAt: '03/12/2026, 18:20', big: true, receipt: 'SS-0041287' },
       rejectReason: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.',
     },
+    // Kunle's casual leave, as Ngozi sees it on her team pages (TEAM_LEAVE in hod.ts)
+    { id: 'LV-1127', persona: 'kunle', type: 'leave', title: 'Casual leave · 1 day', sub: '11/12 · approved', status: 'approved', created: '27/11/2026', to: '/requests/LV-1127', data: { kind: 'casual', from: '11/12/2026', to: '11/12/2026', days: 1, cover: 'Chiamaka Okeke', phone: '+234 803 412 7781', sentAt: '27/11/2026, 11:15' } },
     { id: 'EX-0125', persona: 'halima', type: 'expense', title: 'Transport · Kaduna branch', sub: '₦12,500.00 · paid 25/11', status: 'approved', created: '20/11/2026', to: '/requests/EX-0125', data: { type: 'Transport and fuel', amount: 12500, date: '19/11/2026', purpose: 'Kaduna branch visit', paid: '25/11/2026' } },
     { id: 'EX-1014', persona: 'halima', type: 'expense', title: 'Lunch · team training', sub: '₦8,000.00 · 14/10', status: 'rejected', created: '14/10/2026', to: '/requests/EX-1014', data: { type: 'Meals with clients', amount: 8000, date: '14/10/2026', purpose: 'Team training' }, rejectReason: 'Lunch during in-house training is already provided, so it cannot be claimed.' },
     { id: 'LT-0145', persona: 'halima', type: 'letter', title: 'Employment letter', sub: 'Issued 20/11 · MCG/HR/2026/0145', status: 'done', created: '18/11/2026', to: '/requests/LT-0145' },

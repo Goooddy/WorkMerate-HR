@@ -378,17 +378,17 @@ export interface Member { id: string; name: string; initials: string; title: str
 export const TEAM: Member[] = [
   { id: 'bisi', name: 'Bisi Alade', initials: 'BA', title: 'Sales supervisor', branch: 'Lagos HQ', joined: '11/02/2019', left: '12 days', status: 'Active' },
   { id: 'chiamaka', name: 'Chiamaka Okeke', initials: 'CO', title: 'Sales officer', branch: 'Lagos HQ', joined: '07/07/2022', left: '9 days', status: 'Active' },
-  { id: 'kunle', name: 'Kunle Adebisi', initials: 'KA', title: 'Sales officer', branch: 'Lagos HQ', joined: '15/03/2021', left: '6 days', status: 'Active' },
-  { id: 'peace', name: 'Peace Uche', initials: 'PU', title: 'Sales officer', branch: 'Lagos HQ', joined: '18/06/2026', left: '4 days', status: 'On probation' },
+  { id: 'kunle', name: 'Kunle Adebisi', initials: 'KA', title: 'Sales officer', branch: 'Lagos HQ', joined: '15/03/2021', left: '11 days', status: 'Active' },
+  { id: 'peace', name: 'Peace Uche', initials: 'PU', title: 'Sales officer', branch: 'Lagos HQ', joined: '18/06/2026', left: '8 days', status: 'On probation' },
   { id: 'aisha', name: 'Aisha Lawal', initials: 'AL', title: 'Sales officer', branch: 'Kano', joined: '04/05/2026', left: '13 days', status: 'Active' },
   { id: 'yusuf', name: 'Yusuf Garba', initials: 'YG', title: 'Sales officer', branch: 'Kano', joined: '21/09/2020', left: '15 days', status: 'On leave today' },
-  { id: 'tunde', name: 'Tunde Bakare', initials: 'TB', title: 'Sales officer', branch: 'Kano', joined: '08/01/2022', left: '4 days', status: 'Leaving 31/12' },
+  { id: 'tunde', name: 'Tunde Bakare', initials: 'TB', title: 'Sales officer', branch: 'Kano', joined: '08/01/2022', left: '5 days', status: 'Leaving 31/12' },
 ]
 export const STATUS_TONE: Record<string, string> = { Active: 'success', 'On probation': 'warning', 'On leave today': 'info', 'Leaving 31/12': 'neutral', Leaving: 'neutral' }
 
 /** D1 · 79 Team member: Kunle in full; others built from the same pattern. */
 export const MEMBER_DETAIL: Record<string, { manager: string; grade: string; email: string; phone: string; leave: string; time: string; expenses: string; appraisal: string; plan?: boolean }> = {
-  kunle: { manager: 'Bisi Alade, Sales supervisor', grade: 'Grade 5', email: 'kunle.adebisi@mcgeorgeconsulting.com', phone: '+234 803 412 7781', leave: '6 days of annual leave left · casual leave on 11/12 approved', time: 'On time 18 of 20 days · late twice', expenses: '1 awaiting your action · ₦120,000.00 hotel', appraisal: 'Self-review sent 30/11 · your review due 18/12', plan: true },
+  kunle: { manager: 'Bisi Alade, Sales supervisor', grade: 'Grade 5', email: 'kunle.adebisi@mcgeorgeconsulting.com', phone: '+234 803 412 7781', leave: '11 days of annual leave left · casual leave on 11/12 approved', time: 'On time 18 of 20 days · late twice', expenses: '1 awaiting your action · ₦120,000.00 hotel', appraisal: 'Self-review sent 30/11 · your review due 18/12', plan: true },
 }
 
 /* ---------------- Team leave (D1 · 06 / D1 · 82) ---------------- */
@@ -401,7 +401,7 @@ export const TEAM_LEAVE = [
 ]
 export const TEAM_LEAVE_TAKEN = [
   { who: 'Peace Uche', role: 'Sales officer · Lagos', kind: 'Annual leave', dates: '02/11 – 04/11/2026', days: '3', daysLong: '3 days', branch: 'Lagos', status: 'Taken', tone: '', when: 'taken' },
-  { who: 'Tunde Bakare', role: 'Sales officer · Kano', kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '14', daysLong: '14 days', branch: 'Kano', status: 'Taken', tone: '', when: 'taken' },
+  { who: 'Tunde Bakare', role: 'Sales officer · Kano', kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '15', daysLong: '15 days', branch: 'Kano', status: 'Taken', tone: '', when: 'taken' },
 ]
 export const LEAVE_CALENDAR = [
   { when: 'Thu 03/12 – Wed 09/12', what: 'Yusuf Garba · annual leave · Kano', status: 'Currently on leave', tone: 'info' },

@@ -3,7 +3,7 @@ import { contractOf, contractsOf, grossOf, newStaff, noticeText } from '../../da
 import { MEMO_087, TEAM } from '../../data/hod'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
 import { HALIMA_HISTORY, STAFF } from '../../data/hrStaff'
-import { ATT_LOOK, BALANCES, LEAVE_REQS, OUTCOMES, RATING_WORDS, SKILLS, SKILLS_COLS, SURVEY, TIMESHEET } from '../../data/hrWork'
+import { ATT_LOOK, BALANCES, LEAVE_REQS, OUTCOMES, RATING_WORDS, SICK_BALANCES, SKILLS, SKILLS_COLS, SURVEY, TIMESHEET } from '../../data/hrWork'
 import { audienceLabel, fullLog, hrDocs, memoLog, stepOf } from '../../data/memos'
 import { AI_CV, CANDS, OFFER_REF, PROFILES, STAGE_WORD, payFor } from '../../data/rec'
 import { letterFor } from '../../screens/hr/Letters'
@@ -75,7 +75,7 @@ const survey: Make = (): SheetDoc => ({ kind: 'sheet', file: 'Survey_How_is_work
 
 /* ---------------- Leave and attendance ---------------- */
 const leaveCsv: Make = (_a, tab): TextDoc => tab === 'balances'
-  ? csv('Leave_balances_2026.csv', 'Leave balances 2026', ['Name', 'Days a year', 'Taken', 'Booked', 'Left', 'Note'], BALANCES.map((b) => [b[1], b[2], b[3], b[4], b[5], b[6]]))
+  ? csv('Leave_balances_2026.csv', 'Leave balances 2026', ['Leave type', 'Name', 'Days a year', 'Taken', 'Booked', 'Left', 'Note'], [...BALANCES.map((b) => ['Annual', ...b.slice(1)]), ...SICK_BALANCES.map((b) => ['Sick', ...b.slice(1)])])
   : csv('Leave_December_2026.csv', 'Leave · December 2026', ['Name', 'Where', 'Leave', 'Dates', 'Working days', 'With', 'Status'], [...LEAVE_REQS.map((r) => [r.who, r.where, r.kind, r.dates, r.days, r.by ? r.by[1] : '—', r.status]), ['Musa Lawal', 'Operations · Kano', 'Annual leave', '28/12 – 31/12/2026', '3', '—', 'Approved'], ['Joy Eke', 'Customer service · Kano', 'Annual leave', '28/12 – 31/12/2026', '3', '—', 'Approved'], ['Grace Adamu', 'Operations · Kano', 'Annual leave', '07/12 – 11/12/2026', '5', '—', 'Approved']])
 /** Today's clock-ins: 176 in, of whom 14 late, 6 not in yet, 9 on leave, and 14 who weren't expected yet. */
 const clockins: Make = (): TextDoc => {

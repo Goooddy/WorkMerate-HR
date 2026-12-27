@@ -9,7 +9,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Field, Kpi, RadioCards, Select, Sheet, Skeleton, Toggle, Upload, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import {
-  ATT_KPIS, ATT_LOOK, BALANCES, CAL_TEAM, DEC_HOLIDAYS, IMPORTS, IMPORT_ROWS, LEAVE_REQS, ROSTER, ROSTER_DAYS, SHIFTS, TIMESHEET,
+  ATT_KPIS, ATT_LOOK, BALANCES, CAL_TEAM, DEC_HOLIDAYS, IMPORTS, IMPORT_ROWS, LEAVE_REQS, ROSTER, ROSTER_DAYS, SHIFTS, SICK_BALANCES, TIMESHEET,
 } from '../../data/hrWork'
 import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
 import { useHr } from './state'
@@ -156,7 +156,8 @@ function LeaveBalances({ holiday }: { holiday: boolean }) {
   const [q, setQ] = useState('')
   const [team, setTeam] = useState('cs')
   const [type, setType] = useState('annual')
-  const rows = BALANCES.filter((b) => !q.trim() || b[1].toLowerCase().includes(q.trim().toLowerCase())).map((b) => (holiday && ['HB', 'ML', 'JE'].includes(b[0]) ? [...b.slice(0, 4), Number(b[4]) - 1, Number(b[5]) + 1, b[6]] : [...b]))
+  const sick = type === 'sick'
+  const rows = (sick ? SICK_BALANCES : BALANCES).filter((b) => !q.trim() || b[1].toLowerCase().includes(q.trim().toLowerCase())).map((b) => (holiday && !sick && ['HB', 'ML', 'JE'].includes(b[0]) ? [...b.slice(0, 4), Number(b[4]) - 1, Number(b[5]) + 1, b[6]] : [...b]))
   const tone = (s: string) => (s.includes('unused') ? 'warning' : s.includes('waiting') ? 'info' : 'success')
   return (
     <>
@@ -166,7 +167,7 @@ function LeaveBalances({ holiday }: { holiday: boolean }) {
         <SelectChip value={type} onChange={setType} options={[['annual', 'Annual leave'], ['sick', 'Sick leave']]} />
         <span className="chip-static">2026</span>
       </div>
-      <Alert tone="info">Annual leave builds up at 1.67 days a month (20 a year). Up to 5 unused days carry into 2027 and must be used by 31/03/2027. Leave allowance (10% of annual basic) is paid with December pay.</Alert>
+      <Alert tone="info">{sick ? 'Sick leave is 12 paid working days a year. A doctor’s note is needed after 2 days.' : 'Annual leave builds up at 1.67 days a month (20 a year). Up to 5 unused days carry into 2027 and must be used by 31/03/2027. Leave allowance (10% of annual basic) is paid with December pay.'}</Alert>
       {loading ? <Skeleton lines={6} kind="table" /> : mobile ? (
         <div className="list">{rows.map((b) => <div key={String(b[1])} className="lrow"><Avatar initials={String(b[0])} size="sm" /><span className="t"><span className="n">{b[1]}</span><span className="s num">{b[5]} left · taken {b[3]} · booked {b[4]} of {b[2]}</span></span><Badge tone={tone(String(b[6]))}>{b[6]}</Badge></div>)}</div>
       ) : (

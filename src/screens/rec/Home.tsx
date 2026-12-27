@@ -89,7 +89,7 @@ export function RecMe() {
   const work: { icon: ReactNode; title: string; sub: string; to: string }[] = [
     { icon: <UserCircleIcon />, title: 'My Profile', sub: 'Details, bank, next of kin', to: '/me' },
     { icon: <ReceiptIcon />, title: 'Payslips', sub: 'November paid 25/11', to: '/payslips' },
-    { icon: <CalendarBlankIcon />, title: 'Leave', sub: '14 days of annual leave left', to: '/leave' },
+    { icon: <CalendarBlankIcon />, title: 'Leave', sub: `${REC_MY.leave} of annual leave left`, to: '/leave' },
     { icon: <CertificateIcon />, title: 'Letters', sub: 'Request or download', to: '/letters' },
   ]
   return (

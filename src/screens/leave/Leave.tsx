@@ -12,6 +12,10 @@ import { fmtDate, holidaysBetween, isWorkingDay, parseDate, TODAY, workingDays }
 import { ResultHead, Timeline, useManager } from '../common'
 
 const short = (d: string) => d.slice(0, 5)
+/** "1 day", "5 working days" */
+const dayCount = (n: unknown, unit = 'day') => `${String(n)} ${unit}${Number(n) === 1 ? '' : 's'}`
+/** "22/12 – 31/12/2026", or the one date when leave is a single day */
+const span = (from: unknown, to: unknown, full = true) => { const t = full ? String(to) : short(String(to)); return from === to ? t : `${short(String(from))} – ${t}` }
 
 export function LeavePage() {
   const { s } = useApp()
@@ -28,8 +32,8 @@ export function LeavePage() {
   const upcomingRows = upcoming.map((r) => (
     <Row key={r.id} to={`/requests/${r.id}`} lead={r.status === 'approved' ? <CalendarCheckIcon /> : <CalendarBlankIcon />}
       title={kindLabel(String(r.data?.kind))}
-      sub={<span className="num">{short(String(r.data?.from))} – {r.status === 'approved' ? String(r.data?.to) : short(String(r.data?.to))} · {r.status === 'approved' ? `${r.data?.days} days` : `waiting for ${r.waitingOn}`}</span>}
-      end={r.status === 'approved' ? <Badge tone="success">Approved</Badge> : <span className="label num">{String(r.data?.days)} days</span>} />
+      sub={<span className="num">{span(r.data?.from, r.data?.to, r.status === 'approved')} · {r.status === 'approved' ? dayCount(r.data?.days) : `waiting for ${r.waitingOn}`}</span>}
+      end={r.status === 'approved' ? <Badge tone="success">Approved</Badge> : <span className="label num">{dayCount(r.data?.days)}</span>} />
   ))
   const balanceLink = L.note ? <Alert tone="info">{L.note}</Alert> : <TextLink to="/leave/balance" caret>View how your annual leave is calculated</TextLink>
   const allowance = approved && <Alert tone="success">Your leave allowance of ₦186,000 (10% of your annual basic) comes with your December pay.</Alert>
@@ -55,7 +59,7 @@ export function LeavePage() {
                   <h2 className="h3">Coming up</h2>
                   {upcoming.length === 0 ? <p className="body c2">No leave booked yet. Requests show here until they are approved and taken.</p>
                     : <div className="stack gsm">{upcoming.map((r) => (
-                        <p key={r.id} className="body c2 num">{kindLabel(String(r.data?.kind))} · {short(String(r.data?.from))} – {short(String(r.data?.to))} · {String(r.data?.days)} working days — {r.status === 'approved' ? 'approved' : `waiting for ${r.waitingOn} to approve`}.</p>
+                        <p key={r.id} className="body c2 num">{kindLabel(String(r.data?.kind))} · {span(r.data?.from, r.data?.to, false)} · {dayCount(r.data?.days, 'working day')} — {r.status === 'approved' ? 'approved' : `waiting for ${r.waitingOn} to approve`}.</p>
                       ))}</div>}
                 </section>
                 <section className="card pad-xl stack gmd">
@@ -355,7 +359,7 @@ export function LeaveStatus({ r }: { r: Req }) {
       <Page title="Leave request" back="/leave" backLabel="Leave" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Leave approved">{m.name} approved your leave. We wish you a pleasant leave.</ResultHead>
         <Details variant="stacked-boxed" rows={[
-          ['Leave', `${kindLabel(String(d.kind))} · ${d.days} working days`], ['Dates', <span className="num">{String(d.from)} – {String(d.to)}</span>],
+          ['Leave', `${kindLabel(String(d.kind))} · ${dayCount(d.days, 'working day')}`], [d.from === d.to ? 'Date' : 'Dates', <span className="num">{d.from === d.to ? String(d.to) : `${d.from} – ${d.to}`}</span>],
           ['Covering', String(d.cover)], ['Phone while away', <span className="num">{String(d.phone)}</span>],
         ]} />
         {d.kind === 'annual' && <Alert tone="success">Your leave allowance of ₦186,000 (10% of your annual basic) comes with your December pay.</Alert>}

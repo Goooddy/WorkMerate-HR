@@ -24,7 +24,7 @@ const BASE: Record<PersonaId, LeaveBase> = {
     ],
   },
   aisha: { annualTotal: 13, annualLeft: 13, sick: [12, 12], casual: [5, 5], taken: [], note: 'Annual leave is counted from your start date, 04/05/2026.' },
-  peace: { annualTotal: 11, annualLeft: 11, sick: [12, 12], casual: [5, 5], taken: [], note: 'Annual leave is counted from your start date, 18/06/2026.' },
+  peace: { annualTotal: 11, annualLeft: 8, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '02/11 – 04/11/2026', days: '3 days' }], note: 'Annual leave is counted from your start date, 18/06/2026.' },
   kunle: {
     annualTotal: 20, annualLeft: 11, sick: [12, 12], casual: [5, 5],
     taken: [
@@ -32,19 +32,21 @@ const BASE: Record<PersonaId, LeaveBase> = {
       { kind: 'Annual leave', dates: '02/03 – 05/03/2026', days: '4 days' },
     ],
   },
+  // The 5 days left are the 5 unused days paid in his final settlement (TUNDE_SETTLE in pay.ts)
   tunde: {
-    annualTotal: 20, annualLeft: 6, sick: [11, 12], casual: [5, 5],
+    annualTotal: 20, annualLeft: 5, sick: [11, 12], casual: [5, 5],
     taken: [
-      { kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '14 days' },
+      { kind: 'Annual leave', dates: '13/07 – 31/07/2026', days: '15 days' },
       { kind: 'Sick leave', dates: '02/02/2026', days: '1 day' },
     ],
   },
-  // D8 · 02: Ngozi has 12 of 20 annual, 12 of 12 sick, 3 of 5 casual
+  // D8 · 02: Ngozi has 12 of 20 annual and 3 of 5 casual; sick is 11 of 12 because 1 day is in her history
   ngozi: {
-    annualTotal: 20, annualLeft: 12, sick: [12, 12], casual: [3, 5],
+    annualTotal: 20, annualLeft: 12, sick: [11, 12], casual: [3, 5],
     taken: [
       { kind: 'Annual leave', dates: '06/10 – 10/10/2026', days: '5 days' },
       { kind: 'Sick leave', dates: '14/07/2026', days: '1 day' },
+      { kind: 'Casual leave', dates: '21/05 – 22/05/2026', days: '2 days' },
       { kind: 'Annual leave', dates: '13/04 – 15/04/2026', days: '3 days' },
     ],
   },
@@ -72,13 +74,13 @@ const BASE: Record<PersonaId, LeaveBase> = {
   },
   // Payroll and finance (F13 · 15): Ibrahim's own leave goes to Chidi Nwosu
   ibrahim: {
-    annualTotal: 20, annualLeft: 9, sick: [12, 12], casual: [5, 5],
+    annualTotal: 20, annualLeft: 9, sick: [12, 12], casual: [4, 5],
     taken: [
-      { kind: 'Annual leave', dates: '13/07 – 24/07/2026', days: '10 days' },
+      { kind: 'Annual leave', dates: '13/07 – 27/07/2026', days: '11 days' },
       { kind: 'Casual leave', dates: '02/03/2026', days: '1 day' },
     ],
   },
-  chidi: { annualTotal: 24, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 21/08/2026', days: '14 days' }] },
+  chidi: { annualTotal: 24, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 20/08/2026', days: '14 days' }] },
   adebayo: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
   olumide: { annualTotal: 30, annualLeft: 24, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '06/07 – 13/07/2026', days: '6 days' }] },
   yetunde: { annualTotal: 20, annualLeft: 10, sick: [12, 12], casual: [5, 5], taken: [{ kind: 'Annual leave', dates: '03/08 – 14/08/2026', days: '10 days' }] },

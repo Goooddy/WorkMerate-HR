@@ -22,7 +22,12 @@ export const LEAVE_REQS = [
 ]
 export const BALANCES = [
   ['HB', 'Halima Bello', 20, 6, 6, 8, 'On track'], ['AY', 'Aminat Yusuf', 20, 4, 0, 16, '16 days unused'], ['ML', 'Musa Lawal', 20, 12, 4, 4, 'On track'],
-  ['JE', 'Joy Eke', 16, 10, 4, 2, 'On track'], ['KA', 'Grace Adamu', 20, 15, 0, 5, 'On track'], ['FB', 'Fatima Bako', 20, 8, 5, 7, '1 waiting'], ['MD', 'Musa Danjuma', 20, 2, 0, 18, '18 days unused'],
+  ['JE', 'Joy Eke', 16, 10, 4, 2, 'On track'], ['KA', 'Grace Adamu', 20, 15, 0, 5, 'On track'], ['FB', 'Fatima Bako', 20, 9, 5, 6, '1 waiting'], ['MD', 'Musa Danjuma', 20, 2, 0, 18, '18 days unused'],
+] as const
+/** Sick leave for the same staff: 12 working days a year, a doctor's note after 2 days. */
+export const SICK_BALANCES = [
+  ['HB', 'Halima Bello', 12, 1, 0, 11, 'On track'], ['AY', 'Aminat Yusuf', 12, 2, 0, 10, 'On track'], ['ML', 'Musa Lawal', 12, 0, 0, 12, 'On track'],
+  ['JE', 'Joy Eke', 12, 3, 0, 9, 'On track'], ['KA', 'Grace Adamu', 12, 0, 0, 12, 'On track'], ['FB', 'Fatima Bako', 12, 1, 0, 11, 'On track'], ['MD', 'Musa Danjuma', 12, 2, 0, 10, 'On track'],
 ] as const
 
 /* ---------------- Attendance (H5 · 01 – 10) ---------------- */
