@@ -7,7 +7,7 @@ import { useIsMobile } from '../components/useIsMobile'
 import { useApp } from '../store/app'
 import { usePresence, usePresenceKnown } from '../store/sync'
 import { Blocks, BlocksProvider, Buttons, match as matches, isSearch, type BlockCtx } from './Blocks'
-import { activeTab, allText, isEmail, isLeaf, mapBlocks, norm, rowKeys, swap, toPhone, walk, wire, type Wiring } from './lib'
+import { activeTab, allText, isEmail, isLeaf, mapBlocks, norm, rowKeys, statusFirst, swap, toPhone, walk, wire, type Wiring } from './lib'
 import { download, review } from '../docs'
 import type { DocKey } from '../docs/catalog'
 import type { PageIn } from '../docs/catalog/company'
@@ -118,6 +118,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [F, mobile, view, at, frame, item?.key])
   if (def.tweak) side = def.tweak(side, api)
+  side = statusFirst(side, frame)
   if (view && !tabFrame) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'tabs' ? { ...b, on: b.items.find((x) => norm(x) === norm(view)) ?? b.on } : b) }
   // A phone page with a "Show" field that lists its tabs follows the tab, too.
   if (view && mobile) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'select' && /^(show|status)$/i.test(b.l) ? { ...b, v: (opts(b.l).find((o) => norm(o.value) === norm(view))?.value) ?? view } : b) }

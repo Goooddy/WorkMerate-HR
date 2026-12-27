@@ -263,6 +263,9 @@ export function Beneficiaries() {
   const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your annual pay'
   return (
     <Page title="Beneficiaries" back="/me" backLabel="Me" width="narrow">
+      {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
+      {req?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
+      {req?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{req.rejectReason}” Your list has not changed.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">Group life cover</h2>
         <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your annual pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
@@ -273,9 +276,6 @@ export function Beneficiaries() {
           {list.map((b) => <Row key={b.name} title={b.name} sub={<span className="num">{b.rel}{CHILD.includes(b.rel) && !b.phone ? ' · paid through their trustee' : b.phone ? ' · ' + maskPhone(b.phone) : ''}</span>} end={<span className="label num">{b.share}%</span>} />)}
         </div>
       </div>
-      {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
-      {req?.status === 'approved' && <Alert tone="success">HR approved your change on 08/12/2026 and sent the new list to Leadway Assurance.</Alert>}
-      {req?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{req.rejectReason}” Your list has not changed.</Alert>}
       {!req || req.status !== 'waiting' ? (
         <>
           {!req && <Alert tone="info">If you die in service, the insurer pays these people. Keep the list up to date.</Alert>}

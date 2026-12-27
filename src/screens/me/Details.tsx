@@ -60,6 +60,10 @@ export function PersonalDetails() {
   const pending = req?.status === 'waiting' ? { summary: String(req.data?.summary) } : undefined
   return (
     <Page title="Personal details" back="/me" backLabel="Me" width="narrow">
+      {phoneDec && (phoneDec.status === 'approved'
+        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
+      {pending && <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} {pending.summary.includes(' and ') ? 'are' : 'is'} waiting for HR. Your record stays the same until they approve {pending.summary.includes(' and ') ? 'them' : 'it'}.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">You</h2>
         <Details variant="stacked-boxed" rows={[
@@ -75,12 +79,7 @@ export function PersonalDetails() {
         <h2 className="h4">Next of kin</h2>
         <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{i.kinPhone}</span>]]} />
       </div>
-      {phoneDec && (phoneDec.status === 'approved'
-        ? <Alert tone="success" title={phoneDec.isPhone ? 'Phone number updated' : 'Details updated'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title={phoneDec.isPhone ? 'Phone number not changed' : 'Details not changed'} action={<Btn v="secondary" size="sm" to="/me/details/phone">View why</Btn>}>Funke Adeyemi (HR) gave a reason.</Alert>)}
-      {pending
-        ? <Alert tone="info" icon={<HourglassMediumIcon />}>{pending.summary} is waiting for HR. Your record stays the same until they approve it.</Alert>
-        : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
+      {!pending && <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
       <Btn block v={pending ? 'secondary' : 'primary'} to="/me/details/change">Request a change</Btn>
     </Page>
   )
@@ -152,7 +151,7 @@ export function ChangeDetails() {
       (kin !== i.kin || kinPhone !== i.kinPhoneFull) && 'Next of kin change',
     ].filter(Boolean) as string[]
     if (!changed.length) { toast('No changes have been made.'); return }
-    const summary = changed.join(' and ')
+    const summary = changed.map((x, n) => (n ? x[0].toLowerCase() + x.slice(1) : x)).join(', ').replace(/, ([^,]*)$/, ' and $1')
     addRequest({
       id: 'DC-' + Date.now().toString().slice(-4), persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: '/me/details',
       rejectReason: 'We could not reach you on the new number. Call HR on +234 700 626 4367, then resubmit it.',

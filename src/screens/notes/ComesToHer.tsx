@@ -185,11 +185,12 @@ export function AppealPage() {
   }
   return (
     <Page title="Appeal" back={`/memos/outcome/${kind}`} backLabel="Outcome" width="form" bar={appeal ? undefined : <Btn block onClick={send}>Send appeal</Btn>}>
+      {appeal && <Alert tone="info" icon={<HourglassMediumIcon />}>Appeal sent to Adebayo Okafor. You will receive a decision by 24/12/2026.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">What you are appealing</h2>
         <Details variant="stacked-boxed" rows={[['Outcome', <span className="num">{o.title} · {o.ref}</span>], ['Appeal by', <span className="num">{o.by}</span>], ['Decided by', 'Adebayo Okafor (MD)']]} />
       </div>
-      {appeal ? <Alert tone="info" icon={<HourglassMediumIcon />}>Appeal sent to Adebayo Okafor. You will receive a decision by 24/12/2026.</Alert> : (
+      {!appeal && (
         <>
           <Field label="Grounds for appeal" required multiline maxLength={200} count value={why} onChange={setWhy}
             placeholder="I was absent on 24/11 and 25/11 because my mother was admitted to hospital in Ibadan. I called Ngozi on 24/11 and have the hospital note." error={tried && !why.trim() ? 'State the grounds for your appeal.' : undefined} />

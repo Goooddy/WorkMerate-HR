@@ -108,6 +108,16 @@ export const setCounts = (side: Side, n: Record<string, number>): Side => {
 }
 export const dropBlock = (side: Side, test: (b: Block) => boolean): Side => ({ ...side, body: mapBlocks(side.body, (b) => (test(b) ? null : b)) })
 
+/** Pages whose notice says what was just sent, decided or closed: it goes to the top, under any tab or month picker. */
+const STATUS_FRAMES = ['A1.38', 'C2.47b', 'C3.01', 'C3.09', 'C3.15', 'K2.17']
+export const statusFirst = (side: Side, frame: string): Side => {
+  if (!STATUS_FRAMES.includes(frame)) return side
+  const notes = side.body.filter((b) => b.k === 'alert')
+  const rest = side.body.filter((b) => b.k !== 'alert')
+  const at = rest.findIndex((b) => b.k !== 'tabs' && b.k !== 'select')
+  return { ...side, body: at < 0 ? [...rest, ...notes] : [...rest.slice(0, at), ...notes, ...rest.slice(at)] }
+}
+
 export const activeTab = (f: Frame) => { const t = f.d && [...walk(f.d.body)].find((b) => b.k === 'tabs'); return t?.k === 'tabs' ? norm(t.on) : undefined }
 
 export interface Wiring {

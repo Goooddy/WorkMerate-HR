@@ -289,6 +289,11 @@ function ChangeDetail({ c }: { c: ChangeReq }) {
         <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{c.title}</span><span className="small c2 num">{c.sent}</span>{mobile && <span><Badge tone={tone}>{status}</Badge></span>}</div>
         {!mobile && <Badge tone={tone}>{status}</Badge>}
       </div>
+      {d?.status === 'approved' && m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) gives the second approval. You will be notified when he decides.</Alert>}
+      {d?.status === 'approved' && m === 'approved' && <Alert tone="success" title="The MD approved it">Salary will be paid to {c.table[0][2]} from the December pay run (24/12). {first} has been notified by SMS.</Alert>}
+      {d?.status === 'approved' && m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. Salary will continue to be paid to GTBank ••••4412. {first} has been notified.</Alert>}
+      {d?.status === 'approved' && !bank && <Alert tone="success">Approved and on {first}’s record.</Alert>}
+      {d && d.status !== 'approved' && <Alert tone={d.status === 'rejected' ? 'error' : 'warning'} title={d.status === 'rejected' ? 'You did not approve it' : 'You returned it'}>{d.text}</Alert>}
       <div className="table-card">
         <table className="table">
           <thead><tr><th>Detail</th><th>Now</th><th>Change to</th></tr></thead>
@@ -297,11 +302,6 @@ function ChangeDetail({ c }: { c: ChangeReq }) {
       </div>
       <Checks items={checks} />
       {c.note && !d && <Alert tone="info">{c.note}</Alert>}
-      {d?.status === 'approved' && m === 'waiting' && <Alert tone="info" title="With the MD">Adebayo Okafor (MD) gives the second approval. You will be notified when he decides.</Alert>}
-      {d?.status === 'approved' && m === 'approved' && <Alert tone="success" title="The MD approved it">Salary will be paid to {c.table[0][2]} from the December pay run (24/12). {first} has been notified by SMS.</Alert>}
-      {d?.status === 'approved' && m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. Salary will continue to be paid to GTBank ••••4412. {first} has been notified.</Alert>}
-      {d?.status === 'approved' && !bank && <Alert tone="success">Approved and on {first}’s record.</Alert>}
-      {d && d.status !== 'approved' && <Alert tone={d.status === 'rejected' ? 'error' : 'warning'} title={d.status === 'rejected' ? 'You did not approve it' : 'You returned it'}>{d.text}</Alert>}
       {!d && (
         <>
           <Field label="Minute" optional multiline value={minute} onChange={setMinute} maxLength={500} count />

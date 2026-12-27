@@ -100,6 +100,9 @@ export function InsurancePage() {
   const fam = s.requests.find((r) => r.persona === s.persona && r.data?.kind === 'hmo' && r.status !== 'cancelled') ?? (dec ? { status: dec.status, data: { name: 'Abdullahi Bello' } } : undefined)
   return (
     <Page title="My insurance" back="/me" backLabel="Me" width="narrow">
+      {dec && (dec.status === 'approved'
+        ? <Alert tone="success" title={`${dec.name} is added`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
+        : <Alert tone="error" title={`${dec.name} not added yet`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View why</Btn>}>Funke Adeyemi (HR) requires one correction.</Alert>)}
       <div className="stack gsm">
         <h2 className="h4">Group life</h2>
         <Details variant="stacked-boxed" rows={[['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', <span className="num">₦11,160,000 · 3 × your annual pay</span>], ['Renews', <span className="num">31/12/2026</span>]]} />
@@ -111,9 +114,6 @@ export function InsurancePage() {
           fam ? ['Family', <span className="row gsm">{String(fam.data?.name)} <Badge tone={fam.status === 'approved' ? 'success' : fam.status === 'rejected' ? 'error' : 'warning'}>{fam.status === 'approved' ? 'Added' : fam.status === 'rejected' ? 'Not added yet' : 'With HR'}</Badge></span>] : false,
         ]} />
       </div>
-      {dec && (dec.status === 'approved'
-        ? <Alert tone="success" title={`${dec.name} is added`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View details</Btn>}>Funke Adeyemi (HR) approved it on 07/12/2026.</Alert>
-        : <Alert tone="error" title={`${dec.name} not added yet`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View why</Btn>}>Funke Adeyemi (HR) requires one correction.</Alert>)}
       <Alert tone="info">To change your hospital, contact HR. Beneficiaries for group life are under Me › Beneficiaries.</Alert>
       <div className="stack gsm">
         <Btn block to="/me/insurance/family">Add family to your HMO</Btn>
@@ -471,6 +471,7 @@ export function LeavingPage() {
   const doneN = clearance.filter((c) => c[2]).length
   return (
     <Page title="Leaving McGeorge" back="/me" backLabel="Me" width="narrow" sub={`Last working day: ${last}`}>
+      {!!survey && <Alert tone="success" icon={<CheckCircleIcon />}>Exit survey sent. Thank you.</Alert>}
       <Alert tone="success" title="Resignation accepted">Accepted by {m.name} on {accepted}.</Alert>
       <Timeline items={[
         { title: 'Resignation accepted', sub: `${m.name} · ${accepted}`, state: 'done' },
@@ -494,7 +495,6 @@ export function LeavingPage() {
       </div>
       <Alert tone="info">Your WorkMerate HR account closes at 18:00 on {last}. You can still download your payslips and letters until then.</Alert>
       {!survey && <Btn block to="/me/leaving/survey">Take the exit survey</Btn>}
-      {!!survey && <Alert tone="success" icon={<CheckCircleIcon />}>Exit survey sent. Thank you.</Alert>}
     </Page>
   )
 }

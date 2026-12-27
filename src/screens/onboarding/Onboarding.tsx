@@ -448,6 +448,7 @@ export function OnboardingSent() {
         <h1 className="h1">Sent to HR</h1>
         <p className="body c2">Funke Adeyemi in HR checks your details within 2 working days. We will email and text you when they are done.</p>
       </div>
+      {accepted && <Alert tone="success">Funke Adeyemi in HR has accepted all your details.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">Your first day</h2>
         <Details variant="stacked-boxed" rows={[['Date', 'Mon 04/05/2026, 08:00'], ['Where', 'McGeorge office, 12 Bompai Road, Kano'], ['Report to', 'HR at reception'], ['Bring', 'Your original certificates and a valid ID']]} />
@@ -460,7 +461,6 @@ export function OnboardingSent() {
         </div>
       )}
       <Btn v="tertiary" block to="/">Go to my portal</Btn>
-      {accepted && <Alert tone="success">Funke Adeyemi in HR has accepted all your details.</Alert>}
       {o.sent === 'sent' && !accepted && !present.some((p) => p.persona === 'funke') && <Alert tone="info" icon={<InfoIcon />}>Prototype: in about 20 seconds HR returns one item, so you can see that screen.</Alert>}
     </CareersLayout>
   )
