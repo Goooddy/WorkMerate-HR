@@ -1,7 +1,8 @@
+import { parent } from '@/config'
 import { ANNUAL_DISCOUNT, extras, plans } from '@/content/pricing'
 import { seo } from '@/content/seo'
 import { Accordion, BillingProvider, BillingToggle, CostCalculator, PlanCard } from '@/components/pricing'
-import { ClosingBand, IconCard, Section, SectionHeading } from '@/components/ui'
+import { A, ClosingBand, IconCard, Section, SectionHeading } from '@/components/ui'
 
 export const metadata = seo.pricing
 
@@ -16,6 +17,7 @@ export default function Pricing() {
       </Section>
       <Section>
         <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">{plans.map(p => <li key={p.name}><PlanCard plan={p} /></li>)}</ul>
+        <p className="t-l mt-5 text-center text-muted"><A href={parent('/terms-and-condition')} className="underline underline-offset-4">Terms and conditions</A> apply.</p>
       </Section>
       <Section tone="cream">
         <SectionHeading title="Estimate your cost" />

@@ -10,14 +10,14 @@ const demo = { label: 'Book a demo', href: `${HR}/demo` }
 export const plans: Plan[] = [
   {
     name: 'Essentials', bestFor: '0–50 staff', price: 1500, button: demo,
-    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory Schedule', 'The compliance status page', 'Payroll Accounting', 'Multi-Level Approval'],
+    included: ['Core HR and self-service', 'E-Memo and QR-verified letters', 'Attendance and Leave Management', 'Payroll with PAYE under the Nigeria Tax Act 2025, pension, NHF, NSITF and ITF', 'Statutory Schedule', 'Compliance Status', 'Payroll Accounting', 'Multi-Level Approval'],
   },
   {
-    name: 'Growth', bestFor: '51–200 staff', price: 2850, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
+    name: 'Growth', bestFor: '51–200 staff', price: 2500, button: demo, recommended: true, plus: 'Everything in Essentials, plus',
     included: ['Salary advances and loans', 'The staff cooperative', 'Phone clock-in inside a set location and biometric attendance', 'Full recruitment', 'Employee relations and exit', 'Schedules for every state', 'Journals by cost centre', 'Unlimited approval levels', 'The audit pack and auditor access'],
   },
   {
-    name: 'Compliance', bestFor: '200+ staff and groups that must prove compliance', price: 4500, button: demo, plus: 'Everything in Growth, plus',
+    name: 'Compliance', bestFor: '201+ staff', price: 4500, button: demo, plus: 'Everything in Growth, plus',
     included: ['Delegation and escalation when approvals wait too long'],
     soon: ['Compliance vault', 'Tender pack', 'Shareable compliance link', 'Contribution passport', 'Compliance risk score'],
   },
