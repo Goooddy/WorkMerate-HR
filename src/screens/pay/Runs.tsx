@@ -564,7 +564,7 @@ export function NewOneOff() {
   return (
     <Page title="New one-off payment" back="/payroll/runs/oneoff" backLabel="One-off payments" width="form" sub="Paid outside the monthly run. Tax works the same way." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <div className="form-grid">
-        <Select label="Rule type" required value={type} onChange={setType} options={[
+        <Select label="Payment type" required value={type} onChange={setType} options={[
           { value: 'arrears', label: 'Arrears · pay owed for past months', sub: 'Pay owed for past months' },
           { value: 'correction', label: 'Correction', sub: 'Correct a past payslip (more or less) · reversal and correction run' },
           { value: 'allowance', label: 'One-off allowance or bonus', sub: 'Taxed in the month it is paid' },

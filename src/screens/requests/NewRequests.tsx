@@ -1,9 +1,10 @@
 // New request flows from the Requests tab: training (E12), expense claim (E13) and raise a concern (E10 · 03 – 18).
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon, FileTextIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
+import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import type { WbLine } from '../../data/live'
 import { skillsFor, devNeeded } from '../../data/skills'
@@ -124,7 +125,7 @@ const EXP_FOR = [
   { value: 'Something else', label: 'Something else', sub: 'Briefly state the purpose' },
 ]
 
-function ReceiptPhoto() {
+function SampleReceipt({ guest }: { guest: string }) {
   return (
     <div className="photo-frame">
       <div className="receipt" aria-label="Photo of a receipt from Sahel Suites">
@@ -138,19 +139,75 @@ function ReceiptPhoto() {
         <div className="r"><span>Service</span><span>₦1,750.00</span></div>
         <hr />
         <div className="r" style={{ fontWeight: 700 }}><span>TOTAL</span><span>₦120,000.00</span></div>
-        <div>Guest: Kunle Adebisi · Paid by card</div>
+        <div>Guest: {guest} · Paid by card</div>
       </div>
     </div>
   )
 }
 
+const RECEIPT_MAX = 10 * 1024 * 1024
+/** The receipt chosen in the first step. `url` shows a photo; it only lives on this device and is never uploaded. */
+interface Receipt { name?: string; url?: string; sample?: boolean }
+
+/** First step of a claim: take or select the receipt. No Figma frame yet (RESERVATIONS #21). */
+function AddReceipt({ onPick }: { onPick: (r: Receipt) => void }) {
+  const mobile = useIsMobile()
+  const camera = useRef<HTMLInputElement>(null)
+  const files = useRef<HTMLInputElement>(null)
+  const [err, setErr] = useState('')
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    const image = f.type.startsWith('image/')
+    if (!image && f.type !== 'application/pdf') { setErr('Select a photo or a PDF of the receipt.'); return }
+    if (f.size > RECEIPT_MAX) { setErr('The file is larger than 10 MB. Select a smaller one.'); return }
+    onPick({ name: f.name, url: image ? URL.createObjectURL(f) : undefined })
+  }
+  return (
+    <Page title="New expense" back="/requests" backLabel="Requests" width="narrow">
+      <div className="stack g2xs">
+        <h2 className="h3">Add your receipt</h2>
+        <p className="body c2">{mobile ? 'Take a photo of the receipt, or select one saved on your phone.' : 'Upload a photo or PDF of the receipt.'} You can check it before you continue.</p>
+      </div>
+      {mobile ? (
+        <div className="stack gsm">
+          <Btn block icon={<CameraIcon />} onClick={() => camera.current?.click()}>Take a photo</Btn>
+          <Btn block v="secondary" icon={<UploadSimpleIcon />} onClick={() => files.current?.click()}>Select a photo or file</Btn>
+        </div>
+      ) : (
+        <button type="button" className="upload" onClick={() => files.current?.click()}>
+          <UploadSimpleIcon />
+          <span className="stack g2xs"><span className="label cb">Select a file</span><span className="small c2">JPG, PNG or PDF · up to 10 MB</span></span>
+        </button>
+      )}
+      {err && <span className="small ce" role="alert">{err}</span>}
+      <p className="small c2">Make sure the date, the total and the receipt number are clear.</p>
+      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pick} aria-label="Take a photo of the receipt" />
+      <input ref={files} type="file" accept="image/*,application/pdf" hidden onChange={pick} aria-label="Select a photo or PDF of the receipt" />
+      <Btn block v="tertiary" onClick={() => onPick({ sample: true })}>Use a sample receipt</Btn>
+    </Page>
+  )
+}
+
+/** The receipt that was added: the photo itself, a file row for a PDF, or the sample. */
+function ReceiptPreview({ r, guest }: { r: Receipt; guest: string }) {
+  const [failed, setFailed] = useState(false)
+  if (r.sample) return <SampleReceipt guest={guest} />
+  if (r.url && !failed) return <div className="photo-frame"><img className="receipt-img" src={r.url} alt="Your receipt" onError={() => setFailed(true)} /></div>
+  return <div className="file-row"><FileTextIcon /><span className="grow ellipsis body">{r.name}</span></div>
+}
+
 export function ClaimExpense() {
-  const { s, addRequest, updateRequest, toast } = useApp()
+  const { s, person, addRequest, updateRequest, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
   const editing = s.requests.find((r) => r.id === (useLocation().state as { edit?: string } | null)?.edit)
   const d = editing?.data ?? {}
-  const [step, setStep] = useState<'photo' | 'form'>(editing ? 'form' : 'photo')
+  const [step, setStep] = useState<'add' | 'check' | 'form'>(editing ? 'form' : 'add')
+  const [receipt, setReceipt] = useState<Receipt>({ sample: true })
+  // Release the photo when it is replaced or the page closes.
+  useEffect(() => () => { if (receipt.url) URL.revokeObjectURL(receipt.url) }, [receipt.url])
   const [type, setType] = useState(String(d.type ?? 'Hotel'))
   const [amount, setAmount] = useState(d.amount ? groupDigits(String(d.amount)) : '120,000')
   const [date, setDate] = useState(String(d.date ?? '02/12/2026'))
@@ -162,15 +219,18 @@ export function ClaimExpense() {
   const per = type === 'Hotel' ? amt / 2 : amt
   const over = t.limit > 0 && per > t.limit
   const big = amt > 100000
-  if (step === 'photo') {
+  if (step === 'add') return <AddReceipt onPick={(r) => { setReceipt(r); setStep('check') }} />
+  if (step === 'check') {
+    const photo = receipt.sample || !!receipt.url
     return (
       <Page title="New expense" back="/requests" backLabel="Requests" width="narrow" bar={
         <div className="row gsm" style={{ width: '100%' }}>
-          <Btn v="secondary" className="grow" icon={<CameraIcon />} onClick={() => toast('On a phone this opens the camera. The prototype uses a sample receipt.')}>Retake</Btn>
-          <Btn className="grow" onClick={() => setStep('form')}>Use this photo</Btn>
+          <Btn v="secondary" className="grow" icon={photo ? <CameraIcon /> : <UploadSimpleIcon />} onClick={() => setStep('add')}>{photo ? 'Retake' : 'Replace'}</Btn>
+          <Btn className="grow" onClick={() => setStep('form')}>{photo ? 'Use this photo' : 'Use this file'}</Btn>
         </div>}>
-        <ReceiptPhoto />
+        <ReceiptPreview r={receipt} guest={`${person.first} ${person.last}`} />
         <div className="card pad-md stack g2xs"><span className="label">Read from the receipt</span><span className="small c2 num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></div>
+        {!receipt.sample && <Alert tone="info">This prototype cannot read a real receipt, so these are sample details. You can change them on the next screen. Your {receipt.url ? 'photo' : 'file'} stays on this device.</Alert>}
       </Page>
     )
   }
@@ -208,7 +268,7 @@ export function ClaimExpense() {
         <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it is incorrect"
           error={tried && !amt ? 'Enter the amount.' : undefined} />
         <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Select the date.' : undefined} />
-        <Select label="Reason for the overtime" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="Reason for the overtime" error={tried && !purpose ? 'Select the purpose of the expense.' : undefined} />
+        <Select label="Purpose of the expense" required value={purpose} onChange={setPurpose} options={EXP_FOR} title="Purpose of the expense" error={tried && !purpose ? 'Select the purpose of the expense.' : undefined} />
         {purpose === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} />}
       </div>
       <div className="list flush checks">
@@ -296,6 +356,7 @@ export function RaiseConcern() {
   const [file, setFile] = useState<string>()
   const [tried, setTried] = useState(false)
   const wrong = kind === 'wrongdoing'
+  const subject = wrong ? 'Subject of the report' : 'Subject of the grievance'
   const send = () => {
     setTried(true)
     if (!about || !what.trim()) return
@@ -314,7 +375,7 @@ export function RaiseConcern() {
   return (
     <Page title="Raise a concern" back="/requests" backLabel="Requests" width="narrow" bar={<><Btn block onClick={send}>{wrong ? 'Send report' : 'Send to HR'}</Btn><Btn v="tertiary" block className="only-desktop" to="/requests/check-report">Check a report you already made</Btn></>}>
       <div className="stack gsm">
-        <h2 className="label">Rule type</h2>
+        <h2 className="label">Type of concern</h2>
         <RadioCards name="kind" value={kind} onChange={setKind} options={[
           { value: 'grievance', label: 'A grievance', sub: 'A grievance about pay, treatment or workload' },
           { value: 'wrongdoing', label: 'Report wrongdoing', sub: 'Fraud, theft, harassment or safety, even if it does not affect you' },
@@ -322,7 +383,7 @@ export function RaiseConcern() {
         {wrong && <Toggle checked={anon} onChange={setAnon} label="Report anonymously" sub="No one sees your name. You will receive a code to check for replies." />}
       </div>
       <div className="form-grid">
-        <Select className="full" label="Subject of the report" required value={about} onChange={setAbout} options={ABOUT} title="Subject of the report" error={tried && !about ? 'Select the subject.' : undefined} />
+        <Select className="full" label={subject} required value={about} onChange={setAbout} options={ABOUT} title={subject} error={tried && !about ? 'Select the subject.' : undefined} />
         <Field className="full" label="Description of what happened" required multiline maxLength={3000} count value={what} onChange={setWhat}
           placeholder="Cash from the front desk float is being moved to a personal account at the end of some days. I can share dates." error={tried && !what.trim() ? 'Describe what happened.' : undefined} />
         <div className="full"><Upload label="Evidence (optional)" hint="PDF, JPG or PNG · up to 5 MB" file={file} onFile={setFile} /></div>

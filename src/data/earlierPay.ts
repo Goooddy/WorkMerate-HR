@@ -1,4 +1,4 @@
-// Payslips from earlier years (no Figma frame, RESERVATIONS #445). They start in March 2024, when McGeorge moved to
+// Payslips from earlier years (no Figma frame, RESERVATIONS #446). They start in March 2024, when McGeorge moved to
 // WorkMerate HR, and follow each person's contract, cooperative savings and past staff loan. Tax follows the Personal
 // Income Tax Act (PITA), which applied until 31/12/2025.
 import type { AppState } from '../store/app'

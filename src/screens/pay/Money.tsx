@@ -85,7 +85,7 @@ export function PayLoans() {
   const runningN = 34 + running.length - 5
   const statusOf = (c: LoanCfg) => {
     const st = stOf(c)
-    return st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'rejected' ? <Badge tone="error">Not approved</Badge> : <Badge tone="warning">Pay</Badge>
+    return st === 'chidi' ? <Badge tone="info">With Chidi Nwosu</Badge> : st === 'rejected' ? <Badge tone="error">Not approved</Badge> : <Badge tone="warning">To be paid</Badge>
   }
   const tabs = [
     { value: 'pay', label: `To pay out · ${toPay.length}` },

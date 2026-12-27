@@ -197,10 +197,10 @@ export function ApplyLoan({ advance }: { advance?: boolean }) {
       {!advance && <Select className={mobile ? 'full' : undefined} label="Loan type" required value={kind} title="Loan type"
         onChange={(v) => { const k = v as LoanKind; setKind(k); setMonths(String(KINDS[k].months[KINDS[k].months.length - (k === 'personal' ? 1 : 2)])); setGuar([]) }}
         options={(Object.keys(KINDS) as LoanKind[]).map((k) => ({ value: k, label: KINDS[k].label, sub: kindSub(k) }))} help={kindSub(kind)} />}
-      <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
+      <Field label={advance ? 'Advance amount' : 'Loan amount'} required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} placeholder={advance ? '150,000' : '600,000'}
         error={err} help={advance ? `Up to one month’s pay: ${n0(L.pay)}` : undefined} />
       <Select label="Repayment period" required value={months} onChange={setMonths} options={monthsOpts} title="Repayment period" help={advance && months === '3' ? 'The minimum period is 3 months' : undefined} />
-      {!advance && <Select label="Purpose of the letter" required value={purpose} onChange={setPurpose} options={PURPOSES} title="Purpose of the letter" error={tried && !purpose ? 'Select the purpose.' : undefined} />}
+      {!advance && <Select label="Purpose of the loan" required value={purpose} onChange={setPurpose} options={PURPOSES} title="Purpose of the loan" error={tried && !purpose ? 'Select the purpose.' : undefined} />}
       {!advance && purpose === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} />}
       {!advance && Array.from({ length: K.guarantors }, (_, gi) => (
         <Select key={gi} label={K.guarantors > 1 ? `Guarantor ${gi + 1}` : 'Guarantor'} required value={guar[gi] ?? ''} title="Guarantor"
@@ -446,7 +446,7 @@ export function LoanStatement() {
       )}
       {sheet && (
         <Sheet title="Repay early" onClose={() => setSheet(false)} footer={<div className="stack gsm" style={{ width: '100%' }}><Btn block onClick={cont}>Continue</Btn><Btn block v="secondary" onClick={() => setSheet(false)}>Cancel</Btn></div>}>
-          <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} error={err} help={`Repay the full balance, or any amount from ${money(Math.min(monthly, l.left))}`} />
+          <Field label="Repayment amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setErr('') }} error={err} help={`Repay the full balance, or any amount from ${money(Math.min(monthly, l.left))}`} />
           <RadioCards name="how" value={how} onChange={(v) => { setHow(v); setErr('') }} options={[
             { value: 'salary', label: 'Take it from my next salary', sub: 'Must leave at least two-thirds of your pay' },
             { value: 'transfer', label: 'Pay by bank transfer', sub: 'We will show McGeorge’s account and a reference' },

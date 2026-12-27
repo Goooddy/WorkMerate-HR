@@ -39,7 +39,7 @@ const staffRecord: Make = (a, id): PdfDoc => {
       h('Job'), facts([['Name', c.name], ['Staff ID', c.staffId], ['Job', c.title], ['Department', c.dept], ['Branch', c.branch], ['Grade', c.grade], ['Joined', c.start], ['Contract', `${c.type} · ${noticeText(c.notice)}`]], 2),
       ...(hal ? [h('Personal'), facts([['Home address', '14 Zoo Road, Nassarawa LGA, Kano State'], ['Next of kin', 'Abdullahi Bello (spouse)'], ['Beneficiaries', 'Abdullahi Bello 60%, Hauwa Bello 40%'], ['Guarantors', 'Musa Bello and Aisha Lawal']], 2)] : []),
       h('Pay and IDs'), facts([['Monthly gross', 'Hidden'], ['Bank account', 'Hidden'], ['Bank Verification Number (BVN)', 'Hidden'], ['National Identification Number (NIN)', 'Hidden'], ['Tax ID', 'Hidden'], ['Retirement Savings Account (RSA) PIN', 'Hidden']], 2),
-      h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'Description of the incident', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
+      h('Contract history'), { k: 'table', cols: [{ t: 'Date', w: 0.8 }, { t: 'Activity', w: 2.6 }, { t: 'By', w: 1.2 }], rows: c.log },
       ...(hal ? [h('Changes to the record'), { k: 'table', small: true, cols: [{ t: 'When', w: 0.8 }, { t: 'Description', w: 1 }, { t: 'Change', w: 2.4 }, { t: 'Approved by', w: 1.6 }], rows: HALIMA_HISTORY.map((r) => [r.when, r.what, r.change === 'Hidden · Show' ? 'Hidden' : r.change, r.approved]) } as Block] : []),
       { k: 'note', title: 'Hidden values', t: 'Pay, bank and ID numbers stay hidden in downloads. HR can show them in the app, with a reason that goes in the audit log.' },
     ],
@@ -81,7 +81,7 @@ const leaveCsv: Make = (_a, tab): TextDoc => tab === 'balances'
 const clockins: Make = (): TextDoc => {
   const look = new Map(ATT_LOOK.map((r) => [r[1], r])), ls = roster('nov')
   let late = 0, out = 0, leave = 0, off = 0
-  return csv('Clock-ins_2026-12-07.csv', 'Clock-ins · Monday 07/12/2026', ['Staff ID', 'Name', 'Department', 'Shift', 'Clocked in', 'Method', 'Description of the incident'], ls.map((l, i) => {
+  return csv('Clock-ins_2026-12-07.csv', 'Clock-ins · Monday 07/12/2026', ['Staff ID', 'Name', 'Department', 'Shift', 'Clocked in', 'Method', 'Status'], ls.map((l, i) => {
     const own = look.get(l.name), base = [l.staffId, l.name, l.dept]
     if (own) return [...base, own[4], own[5].split(' · ')[0], own[5].split(' · ')[1] ?? '', own[6]]
     if (l.name === 'Halima Bello') return [...base, '08:00 – 17:00', '07:52', 'app', 'On time']

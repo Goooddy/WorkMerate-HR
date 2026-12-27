@@ -363,7 +363,7 @@ export function MyTimes() {
   )
 }
 
-/** Weeks before the last two, one month at a time. No Figma frame: it follows My times (RESERVATIONS #446). */
+/** Weeks before the last two, one month at a time. No Figma frame: it follows My times (RESERVATIONS #447). */
 export function EarlierTimes() {
   const { s } = useApp()
   const loading = useLoading()

@@ -208,7 +208,7 @@ export function PayslipsPage() {
   )
 }
 
-/** Payslips before 2026, one year at a time. No Figma frame: it follows the Payslips page (RESERVATIONS #445). */
+/** Payslips before 2026, one year at a time. No Figma frame: it follows the Payslips page (RESERVATIONS #446). */
 export function EarlierPayslips() {
   const { s, toast } = useApp()
   const nav = useNavigate()

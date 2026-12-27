@@ -261,7 +261,7 @@ function AttToday() {
       ) : (
         <div className="table-card">
           <table className="table">
-            <thead><tr><th>Staff</th><th>Site</th><th>Shift</th><th>Clocked in</th><th>Description of the incident</th></tr></thead>
+            <thead><tr><th>Staff</th><th>Site</th><th>Shift</th><th>Clocked in</th><th>Status</th></tr></thead>
             <tbody>{ATT_LOOK.map((r) => <tr key={r[1]}><td><Who initials={r[0]} name={r[1]} sub={r[2]} /></td><td>{r[3]}</td><td className="num">{r[4]}</td><td className="num">{r[5]}</td><td><Badge tone={r[7]}>{r[6]}</Badge></td></tr>)}</tbody>
           </table>
         </div>
@@ -401,7 +401,7 @@ function Rules() {
           <Select label="Weekday rate" required value={f.week} onChange={set('week')} options={opt(['1.25 × hourly pay', '1.5 × hourly pay', '2 × hourly pay'])} />
           <Select label="Weekends and public holidays" required value={f.wkend} onChange={set('wkend')} options={opt(['1.5 × hourly pay', '2 × hourly pay'])} />
           <Select label="Counts after the shift ends by" required value={f.after} onChange={set('after')} options={opt(['15 minutes', '30 minutes', '60 minutes'])} />
-          <Select label="Maximum monthly saving" required value={f.most} onChange={set('most')} help="Above this needs the MD" options={opt(['20 hours', '40 hours', '60 hours'])} />
+          <Select label="Maximum monthly overtime" required value={f.most} onChange={set('most')} help="Above this needs the MD" options={opt(['20 hours', '40 hours', '60 hours'])} />
           <Select label="Hourly pay is calculated from" required value={f.hourly} onChange={set('hourly')} options={opt(['Basic pay ÷ 22 days ÷ 8 hours', 'Gross pay ÷ 22 days ÷ 8 hours'])} />
           <div className="full"><Toggle checked={t.hod} onChange={(v) => setT({ ...t, hod: v })} label="Head of department must approve each claim" sub="Unapproved time is shown on the timesheet but not paid" /></div>
         </div>
