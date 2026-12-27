@@ -407,6 +407,13 @@ export function DayTimes() {
   const fixed = corr?.status === 'approved'
   return (
     <Page title={d.day} back={old ? `/clock/times/earlier?month=${d.month}` : '/clock/times'} backLabel={old ? 'Earlier weeks' : 'My times'} width="narrow">
+      {corr?.status === 'waiting' && (
+        <Alert tone="info" icon={<HourglassMediumIcon />}>
+          You requested that {m.first} change your clock-in from {d.in} to {String(corr.data?.to)}: “{String(corr.data?.why)}”{corr.data?.photo ? ' Photo of the register attached.' : ''} Waiting for {m.first}.
+        </Alert>
+      )}
+      {corr?.status === 'approved' && <Alert tone="success">{m.first} approved your correction: “Reader was down that morning, register confirms 07:58.” This day now counts as on time.</Alert>}
+      {corr?.status === 'rejected' && <Alert tone="error">{m.first} kept {d.in}: “The reader was working that morning and the register shows 08:19.” The day stays late. It is not deducted from your pay.</Alert>}
       <Details variant="stacked-boxed" rows={[
         ['Shift', <span className="num">08:00 – 17:00 · 15 minutes’ grace</span>],
         ['Clocked in', <span className="num">{fixed ? `08:00 · corrected by ${m.name} on 25/11` : `${d.in}${d.lateBy ? ' · ' + d.lateBy : ''}`}</span>],
@@ -421,18 +428,7 @@ export function DayTimes() {
           <Btn block v="secondary" to={`/clock/times/${day}/correct`}>Ask {m.first} to correct it</Btn>
         </>
       )}
-      {corr?.status === 'waiting' && (
-        <Alert tone="info" icon={<HourglassMediumIcon />}>
-          You requested that {m.first} change your clock-in from {d.in} to {String(corr.data?.to)}: “{String(corr.data?.why)}”{corr.data?.photo ? ' Photo of the register attached.' : ''} Waiting for {m.first}.
-        </Alert>
-      )}
-      {corr?.status === 'approved' && <Alert tone="success">{m.first} approved your correction: “Reader was down that morning, register confirms 07:58.” This day now counts as on time.</Alert>}
-      {corr?.status === 'rejected' && (
-        <>
-          <Alert tone="error">{m.first} kept {d.in}: “The reader was working that morning and the register shows 08:19.” The day stays late. It is not deducted from your pay.</Alert>
-          <Btn block v="secondary" to="/clock/times">Back to My times</Btn>
-        </>
-      )}
+      {corr?.status === 'rejected' && <Btn block v="secondary" to="/clock/times">Back to My times</Btn>}
     </Page>
   )
 }

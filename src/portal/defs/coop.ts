@@ -161,7 +161,7 @@ export const coop: PortalDef = {
     }
     if (f === 'C3.09' && month(api).st === 'closed') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'alert' ? { ...b, tone: 'success', x: 'Sent 26/11/2026, 16:05. Payroll paid ₦1,335,000.00 on 27/11/2026 · ZEN/TRF/27112026/4471.' } : b) }
     if (f === 'C3.15' && !api.app.account?.coopMonthEnd) side = { ...dropBlock(side, (b) => b.k === 'buttons'), body: [...dropBlock(side, (b) => b.k === 'buttons').body, { k: 'alert', tone: 'success', x: 'Closed by Yetunde Bakare on 30/11/2026, 15:12. A closed month cannot be changed.' }] }
-    if (f === 'C3.21' && month(api).st === 'asked') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'buttons' ? { k: 'alert', tone: 'info', x: 'Sent to Ibrahim Musa (payroll). You will be notified when he answers.' } : b) }
+    if (f === 'C3.21' && month(api).st === 'asked') side = { ...side, body: [{ k: 'alert', tone: 'info', x: 'Sent to Ibrahim Musa (payroll). You will be notified when he answers.' }, ...dropBlock(side, (b) => b.k === 'buttons').body] }
     if (f === 'C7.01' || f === 'C7.05') {
       const p = api.vals.Period
       if (p === 'November 2026') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => String(r[0]).includes('/11/')) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => `${r.t} ${r.s}`.includes('/11/')) } : b) }

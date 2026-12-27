@@ -43,6 +43,9 @@ export function PersonalDetails() {
   const view = (label: string) => <Btn v="secondary" size="sm" to="/me/details/phone">{label}</Btn>
   return (
     <Page title="Personal details" back="/me" backLabel="Me" width="narrow">
+      {c?.status === 'approved' && <Alert tone="success" title={`${what} updated`} action={view('View details')}>Funke Adeyemi (HR) approved it on {c.at?.slice(0, 10) ?? DECIDED_ON}.</Alert>}
+      {c?.status === 'rejected' && <Alert tone="error" title={`${what} not changed`} action={view('View why')}>Funke Adeyemi (HR) gave a reason.</Alert>}
+      {c?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />} title="Change request awaiting HR" action={view('View request')}>Your record stays the same until HR approves it.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">You</h2>
         <Details variant="stacked-boxed" rows={[
@@ -58,11 +61,7 @@ export function PersonalDetails() {
         <h2 className="h4">Next of kin</h2>
         <Details variant="stacked-boxed" rows={[['Name', i.kin], ['Phone', <span className="num">{maskPhone(i.kinPhone)}</span>]]} />
       </div>
-      {c?.status === 'approved' && <Alert tone="success" title={`${what} updated`} action={view('View details')}>Funke Adeyemi (HR) approved it on {c.at?.slice(0, 10) ?? DECIDED_ON}.</Alert>}
-      {c?.status === 'rejected' && <Alert tone="error" title={`${what} not changed`} action={view('View why')}>Funke Adeyemi (HR) gave a reason.</Alert>}
-      {c?.status === 'waiting'
-        ? <Alert tone="info" icon={<HourglassMediumIcon />} title="Change request awaiting HR" action={view('View request')}>Your record stays the same until they approve it.</Alert>
-        : <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
+      {c?.status !== 'waiting' && <Alert tone="info">Changes go to HR to approve. Your record stays the same until they do.</Alert>}
       <Btn block v={c?.status === 'waiting' ? 'secondary' : 'primary'} to="/me/details/change">Request a change</Btn>
     </Page>
   )
@@ -118,7 +117,8 @@ export function ChangeDetails() {
     const after: DetailsRecord = { phone: phone.trim(), street: street.trim(), lga, state, kin, kinPhone: kinPhone.trim() }
     const changes = changesBetween(i, after), has = (...l: string[]) => changes.some((x) => l.includes(x.label))
     if (!changes.length) { toast('No changes have been made.'); return }
-    const summary = [has('Phone') && `Phone change to ${after.phone}`, has('Home address') && 'Address change', has('Next of kin', 'Next of kin phone') && 'Next of kin change'].filter(Boolean).join(' and ')
+    const changed = [has('Phone') && `Phone change to ${after.phone}`, has('Home address') && 'Address change', has('Next of kin', 'Next of kin phone') && 'Next of kin change'].filter(Boolean) as string[]
+    const summary = changed.map((x, n) => (n ? x[0].toLowerCase() + x.slice(1) : x)).join(', ').replace(/, ([^,]*)$/, ' and $1')
     const id = 'DC-' + Date.now().toString().slice(-4)
     addRequest({
       id, persona: s.persona, type: 'details', title: 'Change my details', sub: `${summary} · with HR`, status: 'waiting', waitingOn: 'With HR', to: `/me/details/phone?req=${id}`,

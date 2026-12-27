@@ -284,9 +284,9 @@ export function HrApprovalDone() {
   return (
     <Page title={d.status === 'approved' && it.group === 'Leave' && it.topTitle === 'Leave to record' ? 'Leave recorded' : it.topTitle} back="/hr/approvals" backLabel="Approvals" width="narrow" noHeading>
       <ResultHead tone={tone} icon={icon} title={r.title}><span className="num">{r.text}</span></ResultHead>
-      {rows.length > 0 && <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />}
       {m === 'approved' && <Alert tone="success" title="The MD approved it">Adebayo Okafor gave the second approval.</Alert>}
       {m === 'rejected' && <Alert tone="error" title="The MD did not approve it">Adebayo Okafor declined the second approval. {it.who.split(' ')[0]} has been notified.</Alert>}
+      {rows.length > 0 && <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />}
       <div className="stack gsm">
         {it.id === 'tf-fatima' && m === 'approved' && <Btn block to="/hr/letters/transfer-fatima">Issue the transfer letter</Btn>}
         {m === 'approved' && h.s.requests.some((x) => x.id === it.id && x.type === 'acting') && <Btn block v="secondary" onClick={() => review('acting-letter', it.id)}>View the letter</Btn>}

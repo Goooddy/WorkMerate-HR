@@ -91,6 +91,7 @@ export function HrDocPage({ n, back }: { n: string; back: string }) {
   const word = d.kind === 'circular' ? 'circular' : 'memo'
   return (
     <Page title={d.kind === 'circular' ? 'Circular' : 'Internal Memo'} back={back} backLabel="Memos" width="narrow" noHeading>
+      {read && <Alert tone="success">HR can see that you have read this {word}. It stays in your file.</Alert>}
       <div className="stack gsm">
         {read ? <Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>Confirmed on {read}</Badge> : open ? <Badge tone="warning">Please confirm by {d.by}</Badge> : <Badge icon={d.kind === 'circular' ? <MegaphoneIcon /> : <FileTextIcon />} dot={false}>For your information</Badge>}
         <h1 className="h2 wrap-any">{d.subject}</h1>
@@ -113,7 +114,6 @@ export function HrDocPage({ n, back }: { n: string; back: string }) {
         </>
       ) : (
         <>
-          {read && <Alert tone="success">HR can see that you have read this {word}. It stays in your file.</Alert>}
           <Btn block v="secondary" to={back}>Back to Memos</Btn>
           <Btn block v="tertiary" onClick={() => setAsk(true)}>Ask HR a question</Btn>
         </>

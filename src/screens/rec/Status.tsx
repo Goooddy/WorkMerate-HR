@@ -33,16 +33,25 @@ const SUB = 'Sales officer · McGeorge Consulting Ltd, Kano · MCG/SAL/2026/021'
 /** What someone can do while the interview is ahead of them: calendar, or ask for another time. */
 function InterviewActions({ who }: { who: Mover }) {
   const r = useRec()
-  const { st, time, at, msg } = r.move(who)
+  const { st } = r.move(who)
+  return (
+    <>
+      <p className="small c2">Bring your original certificates.</p>
+      <Btn v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
+      {!st && <TextLink to={`/careers/status/${who}/move`}>Unable to attend? Request another time</TextLink>}
+    </>
+  )
+}
+
+/** What happened to a request for another time, at the top of the page. */
+function MoveNote({ who }: { who: Mover }) {
+  const { st, time, at, msg } = useRec().move(who)
   const booked = MOVES[who].booked
   return (
     <>
       {st === 'moved' && <Alert tone="success">Your interview is moved to {at}. See you at Bompai Road.</Alert>}
       {st === 'asked' && <Alert tone="info" icon={<HourglassMediumIcon />}>You requested another time: {time}. HR will reply by text and email. Your {booked} time stays until they do.</Alert>}
       {st === 'kept' && <Alert tone="warning" title={time.endsWith('the same day') ? 'HR could not move your interview' : 'HR replied'}>{msg ?? `Your interview stays at ${booked}.`}</Alert>}
-      <p className="small c2">Bring your original certificates.</p>
-      <Btn v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
-      {!st && <TextLink to={`/careers/status/${who}/move`}>Unable to attend? Request another time</TextLink>}
     </>
   )
 }
@@ -60,6 +69,7 @@ export function StatusPage({ who, end }: { who: Person; end?: ReactNode }) {
   return (
     <CareersShell page>
       <Head title="Your application" sub={SUB} />
+      {who !== 'aminu' && !offer && !waiting && <MoveNote who={who} />}
       <Track items={[
         { t: 'Applied', s: d.applied, st: 'done' },
         { t: 'Screened', s: d.screened, st: 'done' },

@@ -175,12 +175,12 @@ export function CooperativePage() {
     <Page title="Cooperative" back="/loans" backLabel="Loans & Cooperative" section="Loans & Cooperative">
       {loading ? <Skeleton lines={5} /> : (
         <>
+          {alerts}
           <div className="card brand stack gxs">
             <span className="label c2">Savings balance</span>
             <span className="kv-big">{n0(c.balance)}</span>
             <span className="small c2 num">Member since {c.since} · {saving?.status === 'approved' ? `${n0(Number(saving.data?.amount))} a month from January 2027` : `${n0(c.monthly)} a month`}</span>
           </div>
-          {alerts}
           <Details variant="stacked-boxed" rows={[['Cooperative loan', c.loan ? <span className="num">{n0(c.loan.amount)} · {n0(c.loan.monthly)} a month from January 2027</span> : 'None'], ['You could borrow', <span className="num">Up to {n0(c.balance * 2)}</span>]]} />
           <div className="stack gsm">
             <h2 className="h4">This year</h2>

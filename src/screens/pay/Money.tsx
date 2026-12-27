@@ -596,6 +596,8 @@ export function PayExpenses() {
   return (
     <Page title="Approved expenses to pay" tab section="Payroll" sub="Choose how each is paid. Receipted refunds are not taxed as pay, and every payment posts to Workmerate ERP with its expense account.">
       {loading ? <Skeleton kind="table" lines={4} /> : <>
+        {st === 'rejected' && <Alert tone="error" title="Chidi Nwosu did not approve the transfer"><span className="num">“{p.dec('expense', 'chidi')?.text}” · {p.dec('expense', 'chidi')?.at}</span><br />Kunle’s ₦120,000.00 moves to December pay and shows on his payslip as a refund.</Alert>}
+        {added && <Alert tone="success" title="Added to December pay">₦164,300.00 for 3 claims will be paid on 24/12/2026 as refunds, not taxed. Each posts to its expense account when the run is approved.</Alert>}
         <PayTable cols={cols} rows={[
           { key: 'kunle', to: !kunleOpen && !kunleDec ? '/payroll/expenses/kunle/sent' : undefined, title: 'Kunle Adebisi · hotel', sub: '₦120,000.00 · 6105 Travel · hotels', end: kunleStatus,
             cells: [<Two a="Kunle Adebisi" b="Sales · Lagos" />, <Two a="Hotel · Abuja client visit" b="Ngozi Eze 04/12 · Chidi Nwosu 07/12" />, '₦120,000.00', '6105 Travel · hotels', kunleStatus] },
@@ -611,10 +613,8 @@ export function PayExpenses() {
             <div><Btn block={mobile} onClick={sendKunle}>{how === 'transfer' ? 'Send for second approval' : 'Add to December pay'}</Btn></div>
           </div>
         )}
-        {st === 'rejected' && <Alert tone="error" title="Chidi Nwosu did not approve the transfer"><span className="num">“{p.dec('expense', 'chidi')?.text}” · {p.dec('expense', 'chidi')?.at}</span><br />Kunle’s ₦120,000.00 moves to December pay and shows on his payslip as a refund.</Alert>}
         {added ? (
           <Section title="Monday 21/12/2026">
-            <Alert tone="success" title="Added to December pay">₦164,300.00 for 3 claims will be paid on 24/12/2026 as refunds, not taxed. Each posts to its expense account when the run is approved.</Alert>
             <div className="list card flush">{DEC_CLAIMS.map((r) => <div key={r[0]} className="lrow"><span className="t"><span className="n num">{r[0]} · {r[3]}</span><span className="s">{r[2]} · in the December pay run</span></span></div>)}</div>
           </Section>
         ) : (

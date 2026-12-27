@@ -244,6 +244,7 @@ export function PlanDetail({ loading, commented }: { loading?: boolean; commente
     <Page title="Improvement plan" back={done ? '/appraisals/plan' : '/appraisals'} backLabel={done ? 'Improvement plan' : 'My appraisals'} section="Appraisals" width="narrow">
       {loading ? <Skeleton lines={6} /> : (
         <>
+          {sent && !done && <Alert tone="info">Your comment is with {m.name} for the check-in on 31/01/2027.</Alert>}
           <p className="body c2 num">3 months · 04/01/2027 – 31/03/2027</p>
           <Details variant="stacked-boxed" rows={[['Reason', 'Your 2026 appraisal: 2 · Below expectations'], ['Your manager', `${m.name} (${m.title})`], ['Support', 'Weekly 15-minute check-in · sales coaching on McTechy']]} />
           <div className="stack gsm">
@@ -261,7 +262,6 @@ export function PlanDetail({ loading, commented }: { loading?: boolean; commente
             </div>
           </div>
           {!sent && <Btn block to="/appraisals/plan/comment">Add my comment for the next check-in</Btn>}
-          {sent && !done && <Alert tone="info">Your comment is with {m.name} for the check-in on 31/01/2027.</Alert>}
         </>
       )}
     </Page>

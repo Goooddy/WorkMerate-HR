@@ -422,13 +422,13 @@ export function LoanStatement() {
       {done ? <Badge tone="success">Completed</Badge> : waiting ? <Badge tone="warning">Waiting for payout</Badge> : <Badge tone="success">Paid into your account 09/12/2026</Badge>}
       {done && <Alert tone="success" title="This loan has been fully repaid">No further deductions will be made from your pay.</Alert>}
       {waiting && <Alert tone="info">Your loan is approved. Payroll is doing a second check before the payment is made.</Alert>}
+      {wait && <Alert tone="warning" title={`${naira(wait.amount)} by bank transfer`}><span className="num">Payroll records it when it is received in McGeorge’s account. Reference {wait.ref}.</span></Alert>}
       <div className="card brand stack gxs">
         <span className="label c2">Outstanding balance</span>
         <span className="kv-big">{money(l.left)}</span>
         <span className="small c2 num">{l.made} of {months} repayments made</span>
       </div>
       <div className="progress" role="progressbar" aria-label="Repaid" aria-valuenow={Math.round(((total - l.left) / total) * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${((total - l.left) / total) * 100}%` }} /></div>
-      {wait && <Alert tone="warning" title={`${naira(wait.amount)} by bank transfer`}><span className="num">Payroll records it when it is received in McGeorge’s account. Reference {wait.ref}.</span></Alert>}
       <Details variant={mobile ? 'stacked-boxed' : 'boxed'} rows={[
         l.next ? ['Next deduction', <span className="num">{money(l.next.amount)} on {l.next.when}</span>] : null,
         l.ends ? ['Last deduction', <span className="num">{l.ends}</span>] : null,
