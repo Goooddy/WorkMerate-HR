@@ -12,6 +12,7 @@ import { Alert, Badge, Btn, Details, Empty, Field, FilterChip, Kpi, Row, Select,
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultPage, PayTable } from '../pay/parts'
 import { flowState } from '../pay/state'
+import { emekaMd } from '../../data/loans'
 import {
   WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
 } from '../../data/md'
@@ -561,7 +562,7 @@ export function MdAudit() {
   const you = (s: string) => (mine ? s : s.replace(/^You /, `${who === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'} `))
   const live = Object.keys(md.f).filter((k) => k.startsWith('md:dec:')).map((k) => [k.slice(7), md.f[k] as MdDec] as const).filter(([, d]) => d.by === who).sort((a, b) => b[1].t - a[1].t)
     .map(([k, d]) => { const it = itemOf(k); const soft = it?.reject.tone === 'warning'; return { title: you(`You ${d.status === 'approved' ? (it?.section === 'Memos' ? 'signed' : 'approved') : d.status === 'returned' || soft ? 'returned' : 'did not approve'} ${(it?.title ?? String(md.f['md:lvname:' + k] ?? 'a leave request')).replace(' · ', ': ')}`), sub: d.at } })
-  const decided = (a: { title: string }) => (/Emeka/.test(a.title) && md.dec('emeka')) || (/appeal/.test(a.title) && md.dec('appeal')) || (/Hauwa/.test(a.title) && md.dec('hauwa'))
+  const decided = (a: { title: string }) => (/Emeka/.test(a.title) && (md.dec('emeka') || emekaMd(md.f) !== 'approved')) || (/appeal/.test(a.title) && md.dec('appeal')) || (/Hauwa/.test(a.title) && md.dec('hauwa'))
   const base = MD_AUDIT.filter((a) => !decided(a)).filter((a) => (a.key === 'rule' ? rule?.by === who : a.key === 'support' ? sp?.status === 'allowed' && who === 'adebayo' : a.key === 'run' ? runMd?.status === 'approved' && who === 'adebayo' : who === 'adebayo'))
     .map((a) => ({ title: a.key === 'rule' && rule ? you(`You changed the one-off payment limit to ₦${rule.oneOff}`) : you(a.title), sub: a.key === 'run' && runMd ? `${runMd.at} · MCG/FIN/2026/471` : a.key === 'rule' && rule ? `${rule.at} · signed` : a.sub }))
   const act = actingRules(md.f)

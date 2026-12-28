@@ -9,7 +9,7 @@ import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem
 import { notesFor, type Note } from '../../data/notifications'
 import { docNotes } from '../memos/HrDocs'
 import { questionOf } from '../../data/memos'
-import { hrDecision, hrNotes, mdState, type HrDecision } from '../hr/state'
+import { hrDecision, hrNotes, mdState, type HrDecision, loanGone } from '../hr/state'
 import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
 import { mdNotes } from '../md/state'
@@ -32,7 +32,7 @@ export function hodGet<T>(s: AppState, key: string): T | undefined {
 
 /** HR's decision on an item a head of department sent on (same story item on both sides). */
 const HR_ID: Record<string, string> = { 'tr-halima': 'trn-halima' }
-export const hrOn = (s: Pick<AppState, 'flags'>, id: string) => hrDecision(s, HR_ID[id] ?? id)
+export const hrOn = (s: Pick<AppState, 'flags' | 'requests'>, id: string) => hrDecision(s, HR_ID[id] ?? id)
 /** Words for the Done tab once HR (and the MD) have acted. */
 export function hrWord(d: HrDecision): [string, string] {
   if (d.status === 'rejected') return ['Not approved by HR', 'error']
@@ -72,7 +72,7 @@ export function useHod() {
   }, [live, me, s, decided])
   // Once Funke (HR) has decided something that passed through this head of department, it no longer waits here.
   const isLive = (id: string) => live.some((x) => x.id === id)
-  const waiting = items.filter((a) => isLive(a.id) || (!decided[a.id] && !hrOn(s, a.id)))
+  const waiting = items.filter((a) => isLive(a.id) || (!decided[a.id] && !hrOn(s, a.id) && !loanGone(s, a.id, 'manager')))
   const outcome = account?.outcome ?? 'approved'
   return {
     ...app, me, get, put, decided, items, waiting, outcome, isLive,

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
 import { stampOn } from '../../data/dates'
+import { storyLoanReq } from '../../data/loans'
 import { DECIDE_TEXT, PAY_DECIDE_AFTER, approversOf, flowKeys, liveInfo, decOf, pget, sentOf, standInOutcome, type Dec, type Sent } from './state'
 
 const WORD: Record<string, string> = { run: 'December pay run', corr: 'Bello Sule’s correction', oneoff: 'Musa Danjuma’s arrears', settle: 'Tunde Bakare’s final settlement', emeka: 'Emeka Obi’s advance payout', loan: 'Halima Bello’s loan payout', nhf: 'NHF remittance', society: 'Society payment', expense: 'Kunle Adebisi’s expense transfer', leave: 'Your leave', grade: 'Grade 5 change' }
@@ -59,6 +60,11 @@ export function PayDriver() {
           break
         }
       }
+      // Halima's approved loan is paid out by payroll. When Ibrahim isn't signed in, her device sends the payout for him,
+      // and Chidi (or his stand-in, above) gives the second approval.
+      if (cur.persona === 'halima' && ready.current && storyLoanReq(cur)?.status === 'approved' && !sentOf(f, 'loan') && !pres.current.some((p) => p.persona === 'ibrahim')) {
+        if (now >= (firstSeen.current.payout ??= now) + PAY_DECIDE_AFTER) w['pay:sent:loan'] = { round: 1, t: now - PAY_DECIDE_AFTER, at: '09/12/2026, 09:50' } satisfies Sent
+      } else delete firstSeen.current.payout
       if (Object.keys(w).length) set((p) => ({ flags: { ...p.flags, ...w } }))
       // Ibrahim's device tells him when something he sent is decided.
       if (cur.persona === 'ibrahim') {

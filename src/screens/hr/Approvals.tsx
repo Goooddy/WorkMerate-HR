@@ -16,7 +16,8 @@ import { HR_APPROVALS, HR_DONE_BASE, HR_GROUPS, HR_MEMO_087, type HrBlock, type 
 import { Checks, DecideDialog, PersonHead } from '../hod/parts'
 import { ResultHead } from '../common'
 import { useHr } from './state'
-import { useApp } from '../../store/app'
+import { otherLoanCheck } from '../../data/loans'
+import { useApp, type AppState } from '../../store/app'
 import { askedFor, liveOfferRows } from '../../data/rec'
 import { offerOf } from '../rec/state'
 import type { OfferTerms } from '../rec/story'
@@ -212,6 +213,8 @@ function useDecide(it: HrItem | undefined) {
 }
 
 /** Khadija's offer memo shows the terms the recruiter sent, such as the step. */
+/** The checks on Halima's sample loans mention her other loan, which may have moved on. */
+const liveChecks = (s: AppState, b: HrBlock): HrBlock => (b.t === 'checks' ? { ...b, items: b.items.map((x) => otherLoanCheck(s, x, 'hr')) } : b)
 function withOffer(b: HrBlock, t?: OfferTerms): HrBlock {
   if (!t) return b
   if (b.t === 'section') return { ...b, rows: liveOfferRows(b.rows, t) }
@@ -224,7 +227,7 @@ function DetailBody({ it }: { it: HrItem }) {
   return (
     <>
       <PersonHead initials={it.initials} name={it.who} role={it.role} status={it.status} />
-      {it.blocks.map((b, i) => <HrBlockView key={i} b={withOffer(b, terms)} />)}
+      {it.blocks.map((b, i) => <HrBlockView key={i} b={liveChecks(s, withOffer(b, terms))} />)}
     </>
   )
 }

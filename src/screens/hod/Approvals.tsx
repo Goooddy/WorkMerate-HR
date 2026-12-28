@@ -16,6 +16,8 @@ import { parseDate, workingDays } from '../../data/dates'
 import { BlockView, DecideDialog, PersonHead } from './parts'
 import { hrOn, hrWord, useHod } from './state'
 import { ResultHead } from '../common'
+import { useApp } from '../../store/app'
+import { otherLoanCheck } from '../../data/loans'
 import { RecHodList, useRecHodItems } from '../rec/Hod'
 import { ForwardDialog, MemoDoc, MemoSide, MinuteDialog, useMemo087 } from '../memos/Memo087'
 import { review } from '../../docs'
@@ -180,12 +182,13 @@ function ResignationBody() {
 }
 
 function DetailBody({ it }: { it: ApItem }) {
+  const { s } = useApp()
   if (it.id === 'rs-tunde') return <ResignationBody />
   return (
     <>
       <PersonHead initials={it.initials} name={it.who} role={it.role} status={it.id === 'ex-kunle' ? undefined : 'Awaiting your action'} />
       {it.id === 'ex-kunle' && <p className="small c2 num">Sales officer, Lagos · sent 03/12/2026</p>}
-      {it.blocks.map((b, i) => <BlockView key={i} b={b} />)}
+      {it.blocks.map((b, i) => <BlockView key={i} b={b.t === 'checks' ? { ...b, items: b.items.map((x) => otherLoanCheck(s, x, 'manager')) } : b} />)}
     </>
   )
 }

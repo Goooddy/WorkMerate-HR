@@ -161,7 +161,7 @@ export const HR_APPROVALS: HrItem[] = [
       rows: [['Your reason', 'This year’s loan budget has been fully allocated. You may reapply from 05/01/2027.'], ['Her limit', 'Unchanged · ₦999,996 over 12 months']] },
     approvedToast: 'Staff loan sent to Adebayo Okafor (MD) for the second approval.',
     rejectedToast: 'Staff loan not approved. Halima can see your reason.',
-    at: '07/12/2026, 09:30', done: { approved: 'Staff loan · approved · with the MD', rejected: 'Staff loan · not approved', md: { approved: 'Staff loan · approved · paid 09/12', rejected: 'Staff loan · the MD did not approve' } },
+    at: '07/12/2026, 09:30', done: { approved: 'Staff loan · approved · with the MD', rejected: 'Staff loan · not approved', md: { approved: 'Staff loan · approved · MD approved', rejected: 'Staff loan · the MD did not approve' } },
   },
   {
     id: 'car-halima', noApprove: true, group: 'Loans', who: 'Halima Bello', initials: 'HB', role: HALIMA_ROLE, toMd: true,

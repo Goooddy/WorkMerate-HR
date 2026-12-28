@@ -120,6 +120,38 @@ export function schedule(r: Pick<LoanRec, 'amount' | 'monthly' | 'months' | 'sta
 type Loans = Pick<AppState, 'flags' | 'requests'>
 /** Halima's story loan. Payroll carries it in the loan book under her name. */
 export const STORY_LOAN = 'LN-0311'
+export const storyLoanReq = (s: Pick<AppState, 'requests'>) => s.requests.find((r) => r.id === STORY_LOAN)
+/** The MD's answer on Emeka Obi's advance. He approved it in the story, unless an MD login has it open or decided it. */
+export const emekaMd = (f: Flags): 'waiting' | 'approved' | 'rejected' => {
+  const d = f['md:dec:emeka'] as { status: string } | undefined
+  return d ? (d.status === 'approved' ? 'approved' : 'rejected') : f['md:open:emeka'] ? 'waiting' : 'approved'
+}
+/** Payroll only sees a payout once every approval is in (or if it has already sent one). */
+export const payReady = (s: Loans, flow: 'loan' | 'emeka') => !!s.flags['pay:sent:' + flow] || (flow === 'loan' ? storyLoanReq(s)?.status === 'approved' : emekaMd(s.flags) === 'approved')
+/** Halima's car loan: her own request once she has sent one, otherwise the sample one her manager and HR both have. */
+export function carLoan(s: Loans): { req?: Req; status: Req['status']; by?: string; reason?: string; at?: string } {
+  const req = s.requests.find((r) => r.persona === 'halima' && r.data?.kind === 'car' && !['draft', 'cancelled'].includes(r.status))
+  if (req) return { req, status: req.status }
+  type D = { status: string; text?: string; at?: string; md?: string; mdText?: string }
+  for (const k of Object.keys(s.flags)) if (/^hod:.*:decided$/.test(k)) {
+    const d = (s.flags[k] as Record<string, D> | undefined)?.['car-halima']
+    if (d && d.status !== 'approved' && d.status !== 'forwarded') return { status: d.status as Req['status'], by: 'Bala Usman', reason: d.text, at: d.at }
+  }
+  const h = s.flags['hr:dec:car-halima'] as D | undefined
+  if (h?.md === 'rejected') return { status: 'rejected', by: 'Adebayo Okafor', reason: h.mdText, at: h.at }
+  if (h && h.status !== 'approved') return { status: h.status as Req['status'], by: 'Funke Adeyemi', reason: h.text, at: h.at }
+  return { status: h?.md === 'approved' ? 'approved' : 'waiting' }
+}
+/** The "her other loan is also waiting" check on a sample loan, as that other loan stands now. */
+export function otherLoanCheck<T extends { ok: boolean; title: string; sub?: string }>(s: Loans, x: T, step: 'manager' | 'hr'): T {
+  const m = x.title.match(/^Her (₦[\d,.]+ (staff|car) loan) is also awaiting your action$/)
+  if (!m) return x
+  const r = m[2] === 'staff' ? storyLoanReq(s) : undefined
+  const st = m[2] === 'staff' ? r?.status : carLoan(s).status
+  if (st === 'waiting') return r && (r.data?.stage ?? 'manager') !== step && !(step === 'hr' && r.data?.stage === 'manager') ? { ...x, title: `Her ${m[1]} is also waiting for approval` } : x
+  if (st === 'approved') return { ...x, title: `Her ${m[1]} is approved`, sub: x.sub?.replace('Approving both would take', 'Approving this one too would take') }
+  return { ...x, ok: true, title: `Her ${m[1]} is not running`, sub: st === 'rejected' ? 'It was not approved' : st === 'returned' ? 'It was returned to her' : 'She cancelled the request' }
+}
 export const isClosed = (l: Ledger) => l.status === 'Completed' || l.status === 'Replaced'
 /** Approved staff loans and salary advances, newest first. */
 export const approvedLoans = (reqs: Req[], persona?: string) => reqs.filter((r) => (r.type === 'loan' || r.type === 'advance') && r.status === 'approved' && (!persona || r.persona === persona))

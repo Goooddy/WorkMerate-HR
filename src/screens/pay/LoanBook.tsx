@@ -110,7 +110,8 @@ export function SettleLoan() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const r = loanRec(p.s, who)
-  const ok = !!r && who !== 'ibrahim' && who !== 'tunde'
+  const flow = FLOW[who as LoanId]
+  const ok = !!r && who !== 'ibrahim' && who !== 'tunde' && (!flow || flowState(p.f, flow) === 'approved')
   const l = ok ? loanLedger(p.s, who) : undefined
   const [what, setWhat] = useState(sp.get('what') ?? 'all')
   const [on, setOn] = useState('21/12/2026')

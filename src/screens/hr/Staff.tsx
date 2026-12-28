@@ -6,11 +6,11 @@ import { useMemo087 } from '../memos/Memo087'
 import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
-import { addMonths, naira, parseDate, stampOn } from '../../data/dates'
+import { addMonths, monthsText, naira, parseDate, stampOn } from '../../data/dates'
 import { beneficiariesNow, beneficiaryText, isBeneficiaries } from '../../data/beneficiaries'
-import { replaced } from '../../data/live'
+import { replaced, stageOf } from '../../data/live'
 import { flowState } from '../pay/state'
-import { STORY_LOAN, approvedLoans, isClosed, ledgerOf, replacedBy } from '../../data/loans'
+import { STORY_LOAN, approvedLoans, carLoan, isClosed, ledgerOf, replacedBy } from '../../data/loans'
 import { detailsNow, homeAddress, maskPhone, recordHistory, withApproved } from '../../data/details'
 import { STATE_OPTIONS } from '../../data/places'
 import { ContractCard } from './Contracts'
@@ -33,7 +33,8 @@ import {
 import { HR_BANK_ITEM, type HrItem } from '../../data/hr'
 import { MORE_HR_SUBS } from './Home'
 import { InfoCard, ReasonSheet, RouteTabs, ShowValue, TableFoot, TickList, Who } from './parts'
-import { mdState, useHr } from './state'
+import { hrDecision, mdState, useHr } from './state'
+import type { Req } from '../../data/requests'
 import { download } from '../../docs'
 
 const BANK_ITEM = HR_BANK_ITEM
@@ -513,7 +514,7 @@ function storyLoan(s: AppState): { sub: string; now: string; badge: string; tone
     : { sub: terms, now: '₦600,000 · awaiting your action', badge: 'Awaiting your action', tone: 'warning', to: '/hr/approvals/ln-halima' }
   // Approved: payroll pays it out in its own steps, and the deductions count from the approval.
   const pay = flowState(s.flags, 'loan')
-  if (pay === 'chidi' || pay === 'rejected') return { sub: terms, now: '₦600,000 · approved, waiting for payout', badge: 'Waiting for payout', tone: 'warning', running: true }
+  if (pay !== 'approved') return { sub: terms, now: '₦600,000 · approved, waiting for payout', badge: 'Waiting for payout', tone: 'warning', running: true }
   const l = ledgerOf(s, r)
   if (isClosed(l)) return { sub: 'Fully repaid', now: '₦600,000 · fully repaid', badge: 'Closed', tone: '' }
   return { sub: `Paid 09/12/2026 · ₦50,000 a month from 25/01/2027 · ${l.made} of ${l.rows.length} paid`, now: '₦600,000 · first deduction 25/01/2027', badge: l.status, tone: l.status === 'Running' ? 'success' : '', running: true }
@@ -523,6 +524,28 @@ function StoryLoanRow({ s }: { s: AppState }) {
   if (!x) return null
   const body = <><span className="t"><span className="n">Staff loan · ₦600,000</span><span className="s num">{x.sub}</span></span><Badge tone={x.tone}>{x.badge}</Badge></>
   return x.to ? <Link className="lrow" to={x.to}>{body}</Link> : <div className="lrow">{body}</div>
+}
+
+/** Loans and advances she has asked for that are not approved yet, and the sample car loan until she sends her own. */
+function LoanRequests({ s }: { s: AppState }) {
+  const word = (r: Req): [string, string] => r.status === 'rejected' ? ['Not approved', 'error'] : r.status === 'returned' ? ['Returned', 'warning']
+    : ({ guarantor: ['With the guarantor', 'warning'], hr: ['Awaiting your action', 'warning'], md: ['With the MD', 'warning'] } as Record<string, [string, string]>)[stageOf(r) ?? ''] ?? ['With Bala Usman', 'warning']
+  const asked = s.requests.filter((r) => r.persona === 'halima' && (r.type === 'loan' || r.type === 'advance') && r.id !== STORY_LOAN && ['waiting', 'rejected', 'returned'].includes(r.status))
+  const car = carLoan(s)
+  const [badge, tone] = car.status === 'rejected' ? ['Not approved', 'error'] : car.status === 'returned' ? ['Returned', 'warning'] : car.status === 'approved' ? ['Approved', 'success'] : mdState(hrDecision(s, 'car-halima')) === 'waiting' ? ['With the MD', 'warning'] : ['Awaiting your action', 'warning']
+  const row = (key: string, name: string, sub: string, b: string, t: string, to?: string) => {
+    const body = <><span className="t"><span className="n">{name}</span><span className="s num">{sub}</span></span><Badge tone={t}>{b}</Badge></>
+    return to ? <Link className="lrow" key={key} to={to}>{body}</Link> : <div className="lrow" key={key}>{body}</div>
+  }
+  return (
+    <>
+      {asked.map((r) => {
+        const d = r.data ?? {}, g = (d.guarantors as string[] | undefined)?.join(' and '), [b, t] = word(r)
+        return row(r.id, d.topUp ? `Loan top-up · ${naira(Number(d.more), 0)}` : `${r.title} · ${naira(Number(d.amount), 0)}`, `${d.topUp ? `New loan ${naira(Number(d.amount), 0)} · ` : ''}${naira(Math.round(Number(d.monthly) * 100) / 100, Number.isInteger(Number(d.monthly)) ? 0 : 2)} a month for ${monthsText(d.months)}${g ? ` · guarantor ${g}` : ''}`, b, t, r.status === 'waiting' && stageOf(r) === 'hr' ? `/hr/approvals/${r.id}` : undefined)
+      })}
+      {!car.req && row('car', 'Car loan · ₦2,400,000', car.status === 'rejected' ? `Not approved by ${car.by} · no deductions` : '₦66,666.67 a month for 36 months · guarantor Zainab Ibrahim', badge, tone, car.status === 'waiting' && badge !== 'With the MD' ? '/hr/approvals/car-halima' : undefined)}
+    </>
+  )
 }
 
 /** Halima's deductions against the one-third limit, with every loan she is repaying. */
@@ -588,10 +611,10 @@ function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
             <div className="list flush hr-loans">
               {approvedLoans(s.requests, 'halima').filter((r) => r.id !== STORY_LOAN).map((r) => {
                 const l = ledgerOf(s, r)
-                return <div className="lrow" key={r.id}><span className="t"><span className="n">{r.data?.topUp ? 'Topped-up staff loan' : r.title} · {naira(Number(r.data?.amount), 0)}</span><span className="s num">{l.status === 'Replaced' ? 'Replaced by a top-up' : `${naira(Number(r.data?.monthly), 0)} a month from 25/01/2027 · ${l.made} of ${l.rows.length} paid`}</span></span><Badge tone={l.status === 'Running' ? 'success' : ''}>{isClosed(l) ? 'Closed' : l.status}</Badge></div>
+                return <div className="lrow" key={r.id}><span className="t"><span className="n">{r.data?.topUp ? 'Topped-up staff loan' : r.title.replace(/ request$/, '')} · {naira(Number(r.data?.amount), 0)}</span><span className="s num">{l.status === 'Replaced' ? 'Replaced by a top-up' : `${naira(Number(r.data?.monthly), 0)} a month from 25/01/2027 · ${l.made} of ${l.rows.length} paid`}</span></span><Badge tone={l.status === 'Running' ? 'success' : ''}>{isClosed(l) ? 'Closed' : l.status}</Badge></div>
               })}
               <StoryLoanRow s={s} />
-              <Link className="lrow" to="/hr/approvals/car-halima"><span className="t"><span className="n">Car loan · ₦2,400,000</span><span className="s num">₦66,666.67 a month for 36 months · guarantor Zainab Ibrahim</span></span><Badge tone="warning">Awaiting your action</Badge></Link>
+              <LoanRequests s={s} />
             </div>
           </InfoCard>
           {plain}

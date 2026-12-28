@@ -4,6 +4,7 @@
 // are `md:open:<key>` (seeded by the MD logins). Olumide Bankole, the second super admin, sees and decides the same.
 import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
+import { emekaMd, storyLoanReq } from '../../data/loans'
 import { MD_ITEMS, MD_NOTES_BASE, MD_DONE_ORDER, MD_DONE_EXTRA, type MdChoice, type MdItem } from '../../data/md'
 import { HR_MD_ITEMS } from '../../data/hr'
 import { hrDecision, mdAnswer, mdState, type HrDecision } from '../hr/state'
@@ -131,7 +132,7 @@ export function doneList(s: AppState): DoneRow[] {
     const it = itemOf(key)
     if (key === 'memo087' && !memo087Signed(s)) continue
     if (!it) { const x = MD_DONE_EXTRA.find((e) => e.key === key); if (x) base.push({ key, title: x.title, line: x.line, badge: x.badge, tone: 'success' }); continue }
-    if (!it.base || mget(f, 'dec:' + key) || isWaiting(s, it)) continue
+    if (!it.base || mget(f, 'dec:' + key) || isWaiting(s, it) || (key === 'loan' && storyLoanReq(s)?.status !== 'approved')) continue
     base.push({ key, title: it.section === 'Memos' ? `Memo · ${it.title}` : it.title, line: it.done, badge: it.doneBadge ?? 'Approved', tone: 'success', to: `/md/done/${key}` })
   }
   return [...live, ...base]
@@ -166,7 +167,7 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
   if (wd?.withdrawn && wd.by === 'amaka') ask('tender', (pack?.t ?? 0) + 1, { icon: 'XCircle', title: 'Amaka Obi withdrew the FCT Water Board link', sub: 'No one can open the pack now', to: '/md/tender-packs/fct/activity' })
   for (const n of toldNotes(s, s.persona)) out.push({ ...(n as Note), unread: !s.readNotes.includes(n.id), group: 'Today' })
   for (const n of MD_NOTES_BASE) {
-    if (n.key && !waiting.has(n.key)) continue
+    if ((n.key && !waiting.has(n.key)) || (n.id === 'md-n-emeka' && emekaMd(f) !== 'approved')) continue
     // Reviewed or sent in the demo rather than in the sample story: news again, even if he saw the sample note.
     const t = n.key === 'run' ? decOf(f, 'run', 'chidi')?.t : n.key === 'settle' ? sentOf(f, 'settle')?.t : 0
     const id = t ? `${n.id}-${t}` : n.id

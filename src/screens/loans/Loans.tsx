@@ -8,7 +8,7 @@ import { Page } from '../../components/Shell'
 import { useIsMobile } from '../../components/useIsMobile'
 import { Alert, Badge, Btn, cx, Check, Details, Empty, Field, RadioCards, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useApp, type AppState } from '../../store/app'
-import { LOAN_BOOK, ROW_WORD, STORY_LOAN, allEarlyPays, approvedLoans, bookEarly, earlyPays, earlyTotal, isClosed, ledgerOf, loanFlag, replacedBy, schedule, waitingTopUp, type EarlyPay } from '../../data/loans'
+import { LOAN_BOOK, ROW_WORD, STORY_LOAN, allEarlyPays, approvedLoans, bookEarly, earlyPays, earlyTotal, isClosed, ledgerOf, loanFlag, replacedBy, schedule, storyLoanReq, waitingTopUp, type EarlyPay } from '../../data/loans'
 import { flowState } from '../pay/state'
 import { outcomeFor, type Req } from '../../data/requests'
 import { stageOf } from '../../data/live'
@@ -362,9 +362,18 @@ export function LoanStatus({ r }: { r: Req }) {
   )
 }
 
+/** Where the ₦600,000 staff loan is now, for the pages that compare the two. */
+function staffLoanRow(s: AppState): [string, ReactNode][] {
+  const r = storyLoanReq(s)
+  if (!r || r.persona !== s.persona || r.status === 'cancelled') return []
+  const word = r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'not approved' : r.status === 'returned' ? 'returned to you' : { hr: 'with HR', md: 'with the MD' }[String(r.data?.stage)] ?? 'with your manager'
+  return [['Your staff loan', <span className="num">₦600,000 · {word}</span>]]
+}
+
 /** E4 · 35 car loan not approved by her manager, E4 · 33 not approved by HR. Figma removed the approved
  *  car loan (E4 · 32, 15/12): with her staff loan it goes over the one-third limit. */
 function CarLoanOutcome({ r }: { r: Req }) {
+  const { s } = useApp()
   const d = r.data ?? {}
   const g = ((d.guarantors as string[]) ?? ['Zainab Ibrahim'])[0]
   const amount = n0(Number(d.amount))
@@ -384,7 +393,7 @@ function CarLoanOutcome({ r }: { r: Req }) {
         <Details variant="stacked-boxed" rows={[
           ['Bala’s reason', r.status === 'rejected' && r.rejectReason ? r.rejectReason : 'Please choose the staff loan or the car loan. Together they go over the one-third limit.'],
           ['Decided', <span className="num">{r.decidedAt && /\d{2}\/\d{2}\/\d{4}/.test(r.decidedAt) ? r.decidedAt : '03/12/2026, 16:30'}</span>],
-          ['Your staff loan', <span className="num">₦600,000 · with HR</span>],
+          ...staffLoanRow(s),
         ]} />
         <Btn block to="/loans">Back to Loans</Btn>
       </Page>
@@ -396,7 +405,7 @@ function CarLoanOutcome({ r }: { r: Req }) {
       <ResultHead tone="error" icon={<XCircleIcon />} title="Car loan not approved">{md ? `Adebayo Okafor (MD) did not give the second approval for your ${amount} car loan.` : `Funke Adeyemi (HR) did not approve your ${amount} car loan.`} {g} has been notified her guarantee is not needed.</ResultHead>
       <Details variant="stacked-boxed" rows={[
         [md ? 'Next steps' : 'Funke’s reason', r.rejectReason],
-        ['Your staff loan', <span className="num">₦600,000 · approved, with the MD</span>],
+        ...staffLoanRow(s),
       ]} />
       <Btn block to="/loans">Back to Loans</Btn>
     </Page>
@@ -445,7 +454,7 @@ export function LoanStatement() {
       {next && <Alert tone="info" title="Replaced by a top-up"><span className="num">{money(Number(next.data?.owed))} still outstanding is now part of your {n0(Number(next.data?.amount))} topped-up loan. No further deductions will be made for this loan.</span></Alert>}
       {asked && <Alert tone="info" title="Top-up request waiting for approval"><span className="num">You requested {n0(Number(asked.data?.more))} more. This loan stays as it is until the top-up is approved.</span></Alert>}
       {done && !next && <Alert tone="success" title="This loan has been fully repaid">No further deductions will be made from your pay.</Alert>}
-      {waiting && <Alert tone="info">Your loan is approved. Payroll is doing a second check before the payment is made.</Alert>}
+      {waiting && <Alert tone="info">Your loan is approved. Payroll prepares the payment, and a second person checks it before it is made.</Alert>}
       {wait && <Alert tone="warning" title={`${naira(wait.amount)} by bank transfer`}><span className="num">Payroll records it when it is received in McGeorge’s account. Reference {wait.ref}.</span></Alert>}
       <div className="card brand stack gxs">
         <span className="label c2">Outstanding balance</span>
@@ -496,7 +505,7 @@ function myLoan(s: AppState, loan: Req) {
   // Payroll pays out Halima's story loan in its own steps. Other loans count as paid out once they are approved.
   const st = loan.id === STORY_LOAN ? flowState(s.flags, 'loan') : 'approved'
   const l = ledgerOf(s, loan)
-  return { l, months, monthly, total, waiting: st === 'chidi' || st === 'rejected' }
+  return { l, months, monthly, total, waiting: st !== 'approved' }
 }
 
 /** Only a personal staff loan can be topped up: a car or housing loan needs its guarantors again. */

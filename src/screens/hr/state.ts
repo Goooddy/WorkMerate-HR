@@ -5,6 +5,7 @@ import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS } from '../../data/people'
 import { concernReply, decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
 import type { Req } from '../../data/requests'
+import { carLoan, storyLoanReq } from '../../data/loans'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import { actingRules } from '../../data/acting'
 import type { Note } from '../../data/notifications'
@@ -35,7 +36,23 @@ export interface HrDecision {
 /** How long the faked MD takes, in milliseconds. */
 export const MD_DECIDE_AFTER = 20000
 
-export const hrDecision = (s: Pick<AppState, 'flags'>, id: string) => s.flags['hr:dec:' + id] as HrDecision | undefined
+export const hrDecision = (s: Pick<AppState, 'flags'> & Partial<Pick<AppState, 'requests'>>, id: string) => (s.flags['hr:dec:' + id] as HrDecision | undefined) ?? (id === 'ln-halima' && s.requests ? storyLoanDecision(s.requests) : undefined)
+/** Halima's ₦600,000 loan can move on without HR's page (a stand-in answers when nobody is signed in), so HR's part is read from her request. */
+function storyLoanDecision(requests: AppState['requests']): HrDecision | undefined {
+  const r = storyLoanReq({ requests }), at = '07/12/2026, 09:30', stage = r?.data?.stage
+  if (r?.status === 'approved') return { status: 'approved', at, md: 'approved', mdAt: 1 }
+  if (r?.status === 'waiting' && stage === 'md') return { status: 'approved', at, mdWait: true }
+  if (r?.status === 'rejected' && stage === 'md') return { status: 'approved', at, md: 'rejected', mdAt: 1, mdText: r.rejectReason }
+  if (r?.status === 'rejected' && stage === 'hr') return { status: 'rejected', at, text: r.rejectReason }
+  return undefined
+}
+/** A sample loan leaves the list once it is decided or cancelled somewhere else. */
+export const loanGone = (s: AppState, id: string, step: 'manager' | 'hr') => {
+  if (id === 'car-halima') return step === 'hr' ? carLoan(s).status !== 'waiting' : !carLoan(s).req && carLoan(s).status !== 'waiting'
+  if (id !== 'ln-halima') return false
+  const r = storyLoanReq(s)
+  return r?.status !== 'waiting' || (step === 'manager' && (r.data?.stage ?? 'manager') !== 'manager')
+}
 
 /** The MD's part of anything HR decided, including requests people sent from their own login. */
 export function mdPartOf(s: Pick<AppState, 'requests' | 'flags'>, id: string) {
@@ -69,7 +86,7 @@ export function useHr() {
   // Zainab's memo only waits here while it is Funke's turn (it can be sent back, or be round with Bala again).
   const log = memoLog(s.flags)
   const memoHere = roundOf(log) === 1 ? ['bala', 'funke'].includes(stepOf(log)) : stepOf(log) === 'funke'
-  const waiting = [...live, ...HR_APPROVALS.filter((x) => !decided[x.id] && !replaced(s, x.id) && (x.id !== 'memo-087' || memoHere))]
+  const waiting = [...live, ...HR_APPROVALS.filter((x) => !decided[x.id] && !replaced(s, x.id) && !loanGone(s, x.id, 'hr') && (x.id !== 'memo-087' || memoHere))]
   const md = account?.md ?? 'approved'
   return {
     ...app, dec, decided, waiting, md,
@@ -154,7 +171,7 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
     const q = questionOf(s.flags, n, p)
     if (q && !q.reply) out.push({ id: `hr-memoq-${n}-${p}`, icon: 'ChatText', title: `${nameOf(p)} asked about “${title}”`, sub: q.q, time: 'Just now', to: `/hr/memos/${n}`, unread: !s.readNotes.includes(`hr-memoq-${n}-${p}`) })
   }
-  const base = HR_NOTES.filter((n) => !n.ap || !hrDecision(s, n.ap)).map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
+  const base = HR_NOTES.filter((n) => !n.ap || (!hrDecision(s, n.ap) && !loanGone(s, n.ap, 'hr'))).map((n) => ({ ...(n as Note), unread: !!n.unread && !s.readNotes.includes(n.id) }))
   const live = [...hrLiveNotes(s), ...sentNotes(s), ...toldNotes(s, 'funke')].map((n) => ({ ...(n as Note), unread: !s.readNotes.includes(n.id) }))
   // The MD's answer on requests people sent themselves.
   for (const r of hrDecided(s)) {

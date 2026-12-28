@@ -12,6 +12,7 @@ import { Alert, Avatar, Badge, Btn, Kpi, Row, Skeleton, useLoading } from '../..
 import { useIsMobile } from '../../components/useIsMobile'
 import { greeting } from '../home/Home'
 import { usePay } from './state'
+import { payReady } from '../../data/loans'
 import { Stepper, runSteps } from './parts'
 import { leaveFor } from '../../data/leave'
 
@@ -59,7 +60,7 @@ function IbrahimHome() {
             <Kpi label="Net pay · December (draft)" value={<span className="num">₦59,062,476.89</span>} meta={p.stage === 'complete' ? '207 staff · paid 24/12/2026' : p.left ? '207 staff · checks not finished' : '207 staff · checks passed'} icon={<MoneyIcon />} />
             <Kpi label="Issues to correct" value={<span className="num">{p.left}</span>} meta={p.left ? 'Must be corrected before you submit' : 'No corrections outstanding'} icon={<WarningIcon />} />
             <Kpi label="Next remittance" value={<span className="num">₦640,500.00</span>} meta="National Housing Fund (NHF) · due 25/12/2026" icon={<BankIcon />} />
-            <Kpi label="Loans to pay out" value={<span className="num">{p.loanCount}</span>} meta={p.loanCount ? '₦150,000.00 · Emeka Obi' : 'Nothing to pay out'} icon={<HandCoinsIcon />} />
+            <Kpi label="Loans to pay out" value={<span className="num">{p.loanCount}</span>} meta={[p.state('emeka') === 'none' && payReady(p.s, 'emeka') && '₦150,000.00 · Emeka Obi', p.state('loan') === 'none' && payReady(p.s, 'loan') && '₦600,000.00 · Halima Bello'].filter(Boolean).join(', ') || 'Nothing to pay out'} icon={<HandCoinsIcon />} />
           </div>
           {!mobile && (
             <section className="stack gmd">

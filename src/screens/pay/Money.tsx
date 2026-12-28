@@ -7,10 +7,12 @@ import { HandCoinsIcon, PiggyBankIcon, LockIcon, MoneyIcon } from '@phosphor-ico
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
-import { DECIDE_TEXT, halimaRent, usePay } from './state'
+import { DECIDE_TEXT, decOf, flowState, halimaRent, usePay } from './state'
+import type { AppState } from '../../store/app'
+import { fullName, managerOf } from '../../data/live'
 import { payeWith } from './Reliefs'
 import { Instalments, RunningLoan, loanLedger, loanRec, paidOutLoans } from './LoanBook'
-import { LOAN_TONE, bookEarly, isClosed } from '../../data/loans'
+import { LOAN_TONE, bookEarly, carLoan, emekaMd, isClosed, payReady, storyLoanReq } from '../../data/loans'
 import { DecisionPage, Issue, PayTable, ResultPage, Section, Totals, Two, TwoCol } from './parts'
 
 const naira = (n: number) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -66,6 +68,40 @@ const CLOSED = [
   ['Halima Bello', 'Customer service officer', 'Salary advance', '₦120,000.00', '25/06/2026', 'Repaid early'],
 ]
 
+/** Every loan and advance someone turned down, with their own words: requests first, then the samples. */
+function notApproved(s: AppState): { key: string; to?: string; who: string; what: string; by: string; at?: string; reason: string }[] {
+  const day = (x?: string) => (x && /^\d{2}\/\d{2}\/\d{4}/.test(x) ? x.slice(0, 10) : undefined)
+  const out = s.requests.filter((r) => (r.type === 'loan' || r.type === 'advance') && r.status === 'rejected').map((r) => {
+    const last = ((r.data?.trail as { by: string }[] | undefined) ?? []).slice(-1)[0]
+    const by = last?.by ?? (r.data?.stage === 'md' ? 'Adebayo Okafor' : r.data?.stage === 'hr' ? 'Funke Adeyemi' : fullName(managerOf(r.persona) ?? 'adebayo'))
+    return { key: r.id, who: fullName(r.persona), what: `${(r.data?.topUp ? 'loan top-up' : r.title.toLowerCase())} ${naira(Number(r.data?.topUp ? r.data.more : r.data?.amount))}`, by, at: day(r.decidedAt), reason: r.rejectReason ?? '' }
+  }) as { key: string; to?: string; who: string; what: string; by: string; at?: string; reason: string }[]
+  const car = carLoan(s)
+  if (!car.req && car.status === 'rejected') out.push({ key: 'car', who: 'Halima Bello', what: 'car loan ₦2,400,000.00', by: car.by!, at: day(car.at), reason: car.reason ?? '' })
+  const md = s.flags['md:dec:emeka'] as { text?: string; at: string } | undefined
+  if (emekaMd(s.flags) === 'rejected') out.push({ key: 'emeka-md', who: 'Emeka Obi', what: 'salary advance ₦150,000.00', by: 'Adebayo Okafor', at: day(md?.at), reason: md?.text ?? '' })
+  const d = flowState(s.flags, 'emeka') === 'rejected' ? decOf(s.flags, 'emeka', 'chidi') : undefined
+  if (d) out.push({ key: 'emeka', to: '/payroll/loans/emeka', who: 'Emeka Obi', what: 'salary advance payout ₦150,000.00', by: 'Chidi Nwosu', at: day(d.at), reason: d.text ?? '' })
+  return out
+}
+
+/** A loan or advance that still needs an approval: payroll can see where it is, but not prepare it. */
+function LoanNotReady({ c }: { c: LoanCfg }) {
+  const p = usePay()
+  const r = c.who === 'halima' ? storyLoanReq(p.s) : undefined
+  const st = c.who === 'halima' ? r?.status : emekaMd(p.f)
+  const who = c.who === 'halima' ? { manager: 'Bala Usman (Head of Operations)', hr: 'Funke Adeyemi (HR)', md: 'Adebayo Okafor (Managing Director)' }[String(r?.data?.stage ?? 'manager')] : 'Adebayo Okafor (Managing Director)'
+  const first = c.name.split(' ')[0]
+  return (
+    <Page title={`${c.kind} · ${c.name}`} back="/payroll/loans" backLabel="Loans and advances" sub={<span className="num">{c.terms}</span>}>
+      {st === 'waiting' ? <Alert tone="info" title="Not ready to pay out">It is waiting for {who}. It appears under To pay out once every approval is given.</Alert>
+        : st === 'rejected' ? <Alert tone="error" title="Not approved">Nothing is paid, and no deduction is made from {first}’s pay.</Alert>
+        : <Alert tone="info" title="Nothing to pay out">{first} no longer has this request open.</Alert>}
+      <div><Btn v="secondary" to={st === 'rejected' ? '/payroll/loans?tab=no' : '/payroll/loans'}>Back to loans</Btn></div>
+    </Page>
+  )
+}
+
 export function PayLoans() {
   const p = usePay()
   const nav = useNavigate()
@@ -74,9 +110,9 @@ export function PayLoans() {
   if (p.locked) return <Locked title="Loans and advances" />
   const tab = params.get('tab') ?? 'pay'
   const stOf = (c: LoanCfg) => p.state(c.flow)
-  const toPay = [HALIMA_LOAN, EMEKA_ADV].filter((c) => stOf(c) !== 'approved')
+  const toPay = [HALIMA_LOAN, EMEKA_ADV].filter((c) => stOf(c) !== 'approved' && payReady(p.s, c.flow))
   const total = toPay.reduce((a, c) => a + Number(c.amount.replace(/[₦,]/g, '')), 0)
-  const emekaNo = stOf(EMEKA_ADV) === 'rejected'
+  const no = notApproved(p.s)
   const book = paidOutLoans(p.s)
   const running = book.filter(({ l }) => !isClosed(l) && l.status !== 'Refund due')
   const late = book.filter(({ l }) => l.status === 'Overdue' || l.status === 'Refund due')
@@ -92,7 +128,7 @@ export function PayLoans() {
     { value: 'running', label: `Running · ${runningN}` },
     { value: 'overdue', label: `Overdue and refunds · ${late.length}` },
     { value: 'closed', label: `Closed · ${118 + done.length}` },
-    { value: 'no', label: `Not approved · ${emekaNo ? 2 : 1}` },
+    { value: 'no', label: `Not approved · ${no.length}` },
   ]
   return (
     <Page title="Loans and advances" tab section="Payroll" sub="Pay out approved loans, follow repayments and settle balances when staff leave.">
@@ -132,11 +168,9 @@ export function PayLoans() {
       ) : (
         <>
           <p className="small c2">Shown to explain why no payment instruction reached payroll. The reasons are the approvers’ own words.</p>
-          <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Who decided', w: '24%' }, { label: 'Their reason' }]}
-            rows={[
-              { key: 'halima', title: 'Halima Bello', sub: 'Bala Usman · 03/12/2026 · car loan ₦2,400,000.00', cells: [<Two a="Halima Bello" b="Car loan · ₦2,400,000.00" />, 'Bala Usman · 03/12/2026', 'Please choose the staff loan or the car loan. Together they go over the one-third limit.'] },
-              ...(emekaNo ? [{ key: 'emeka', to: '/payroll/loans/emeka', title: 'Emeka Obi', sub: `Chidi Nwosu · ${p.dec('emeka', 'chidi')?.at.slice(0, 10)} · salary advance payout ₦150,000.00`, cells: [<Two a="Emeka Obi" b="Salary advance payout · ₦150,000.00" />, `Chidi Nwosu · ${p.dec('emeka', 'chidi')?.at.slice(0, 10)}`, p.dec('emeka', 'chidi')?.text ?? ''] }] : []),
-            ]} />
+          <div className="pay-no"><PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Who decided', w: '24%' }, { label: 'Their reason' }]}
+            empty={<Empty icon={<HandCoinsIcon />} title="Nothing was turned down">Loans and advances an approver did not approve appear here, with the reason.</Empty>}
+            rows={no.map((x) => ({ key: x.key, to: x.to, title: x.who, sub: `${x.by}${x.at ? ` · ${x.at}` : ''} · ${x.what}${x.reason ? ` · “${x.reason}”` : ''}`, cells: [<Two a={x.who} b={x.what.replace(/^./, (c) => c.toUpperCase())} />, `${x.by}${x.at ? ` · ${x.at}` : ''}`, x.reason] }))} /></div>
         </>
       )}
       {tab === 'pay' && !loading && toPay.length > 0 && <p className="small c2">Payouts need a second person. You cannot approve your own. <button type="button" className="link" onClick={() => nav('/payroll/loans?tab=no')}>View what was not approved</button></p>}
@@ -153,6 +187,7 @@ export function LoanPage() {
   if (!c) return <Navigate to="/payroll/loans" replace />
   if (p.locked) return <Locked title="Loans and advances" />
   const st = p.state(c.flow)
+  if (!payReady(p.s, c.flow)) return <LoanNotReady c={c} />
   if (st === 'chidi') return <LoanSent c={c} />
   // After a repayment or a transfer to check, the running page takes over from the payout confirmation.
   if (st === 'approved' && (loanLedger(p.s, c.who).made > 0 || isClosed(loanLedger(p.s, c.who)) || bookEarly(p.s, c.who).length > 0)) return <RunningLoan id={c.who} />

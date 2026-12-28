@@ -14,7 +14,9 @@ import { menuName } from './menuNames'
 import { Badge, Row } from './ui'
 import { addedRow, addedStaff } from '../data/contracts'
 import { HR_SEARCH_HALIMA, HR_STAFF_SEARCH, HR_PAGES } from '../data/hr'
-import { hrDecision } from '../screens/hr/state'
+import { hrDecision, loanGone } from '../screens/hr/state'
+import { flowState } from '../screens/pay/state'
+import { payReady, storyLoanReq } from '../data/loans'
 import { GlobeIcon, UserIcon, UserListIcon, BriefcaseIcon, CertificateIcon, HandCoinsIcon, BankIcon, PercentIcon, StampIcon } from '@phosphor-icons/react'
 import { CANDS, REC_JOBS_SEARCH, STAGE_TONE, STAGE_WORD } from '../data/rec'
 import { offerOf, stageOf, timeOf } from '../screens/rec/state'
@@ -79,6 +81,7 @@ function hrHits(s: AppState, has: (h: string) => boolean): Hit[] {
   if (has('halima bello')) {
     HR_SEARCH_HALIMA.requests.forEach((r) => {
       const d = 'ap' in r && r.ap ? hrDecision(s, r.ap) : undefined
+      if (!d && 'ap' in r && r.ap && loanGone(s, r.ap, 'hr')) return
       const status = d ? (d.status === 'approved' ? 'Done' : d.status === 'rejected' ? 'Not approved' : 'Returned') : r.status
       const tone = d ? (d.status === 'approved' ? 'success' : d.status === 'rejected' ? 'error' : 'warning') : r.tone
       out.push({ group: 'Requests', title: r.title, sub: d ? `Decided by you · ${d.at.slice(0, 10)}` : r.sub, to: 'ap' in r && r.ap ? `/hr/approvals/${r.ap}` : (r as { to: string }).to, icon: <ClipboardTextIcon />, status, tone })
@@ -125,13 +128,21 @@ const PAY_PAGES: [string, string, string, string][] = [
   ['Journals', '/payroll/journals', 'Accounting', 'export ledger'],
   ['Reconciliation', '/payroll/reconciliation', 'Accounting', 'bank close period'],
 ]
-function payHits(has: (h: string) => boolean): Hit[] {
+/** Where Halima's ₦600,000 loan is, as payroll sees it. */
+function payLoanStatus(s: AppState): { status: string; tone: string } {
+  const f = flowState(s.flags, 'loan'), st = storyLoanReq(s)?.status
+  if (f === 'approved') return { status: 'Paid 09/12/2026', tone: 'success' }
+  if (f === 'chidi') return { status: 'With Chidi Nwosu', tone: 'info' }
+  if (payReady(s, 'loan')) return { status: 'To be paid', tone: 'warning' }
+  return st === 'waiting' ? { status: 'Waiting for approval', tone: 'warning' } : { status: st === 'rejected' ? 'Not approved' : 'Closed', tone: st === 'rejected' ? 'error' : '' }
+}
+function payHits(s: AppState, has: (h: string) => boolean): Hit[] {
   const out: Hit[] = []
   if (has('Halima Bello Customer service officer Operations Kano MCG-0187')) {
     out.push({ group: 'Staff', title: 'Halima Bello', sub: 'Customer service officer · Operations, Kano · MCG-0187', to: '/payroll/runs/dec/register', icon: <UserIcon /> })
     out.push(
       { group: 'Pay and loans', title: 'December 2026 payslip (draft)', sub: 'Net ₦390,484.53 · leave allowance and overtime', to: '/payroll/runs/dec/register', icon: <ReceiptIcon /> },
-      { group: 'Pay and loans', title: 'Staff loan · ₦600,000.00', sub: 'Repayments from January 2027', to: '/payroll/loans/halima', icon: <HandCoinsIcon />, status: 'Paid 09/12/2026', tone: 'success' },
+      { group: 'Pay and loans', title: 'Staff loan · ₦600,000.00', sub: 'Repayments from January 2027', to: '/payroll/loans/halima', icon: <HandCoinsIcon />, ...payLoanStatus(s) },
       { group: 'Pay and loans', title: 'Bank account · Access Bank ••••7781', sub: 'Approved 04/12 · used from December pay', to: '/payroll/runs/dec', icon: <BankIcon />, status: 'Applied', tone: 'success' },
       { group: 'Changes that affect pay', title: 'Rent relief · tenancy agreement', sub: 'From January 2027 · checked 08/12/2026', to: '/payroll/approvals/rent/halima', icon: <PercentIcon />, status: 'Applied', tone: 'success' },
       { group: 'Changes that affect pay', title: 'National Housing Fund (NHF) stopped', sub: 'From January 2027 · recorded 05/12, 18:55', to: '/payroll/approvals/nhf-halima', icon: <PercentIcon /> },
@@ -193,7 +204,7 @@ function allHits(s: AppState, q: string): Hit[] {
   const has = (hay: string) => { const h = hay.toLowerCase(); return words.every((w) => h.includes(w)) }
   if (s.flags.space === 'hr') return hrHits(s, has)
   if (s.flags.space === 'rec') return recHits(s, has)
-  if (s.flags.space === 'payroll') return payHits(has)
+  if (s.flags.space === 'payroll') return payHits(s, has)
   if (s.flags.space === 'md') return mdHits(s, has)
   if (isGroup(s.flags.space)) return groupHits(s, has)
   const portal = portalOf(s.flags.space as string)

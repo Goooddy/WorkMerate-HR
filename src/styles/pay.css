@@ -60,3 +60,5 @@
 .pay-export-menu .menu-item { min-height: 56px; padding: var(--inset-xs) var(--inset-sm); }
 .pay-export-menu .menu-item:disabled { opacity: 1; cursor: default; }
 @media (max-width: 959px) { .pay-export-menu { left: 0; right: 0; min-width: 0; } }
+/* The approver’s reason shows in full on a phone, where there is no column for it. */
+.pay-no .lrow .t .s { display: block; }

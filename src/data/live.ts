@@ -420,7 +420,7 @@ export function toldNotes(s: State, me: PersonaId): LiveNote[] {
   }
   if (me === 'ibrahim') for (const r of s.requests) {
     if (isActing(r) && r.status === 'approved') { const x = actingData(r); push(`act-${r.id}`, 'CurrencyNgn', `Acting allowance for ${x.name}`, `${aMonth(x)} · ${period(x)}`, `/payroll/runs/acting/${r.id}`); continue }
-    if (!r.data?.trail || r.status !== 'approved') continue
+    if (!r.data || (!r.data.trail && r.id !== 'LN-0311') || r.status !== 'approved') continue
     const x = said(r)
     if (r.type === 'loan' || r.type === 'advance') push(`pay-${r.id}`, 'HandCoins', `Adebayo Okafor approved ${fullName(r.persona)}’s ${lower(x.what)}`, r.data.topUp ? `Pay out ${naira(r.data.more)} · new loan ${naira(r.data.amount)} over ${monthsText(r.data.months)}` : `${x.line} · ready to pay out`, r.id === 'LN-0311' ? '/payroll/loans/halima' : `/payroll/loans/${r.id}`)
     if (r.type === 'expense') push(`pay-${r.id}`, 'Receipt', `${fullName(r.persona)}’s expense claim is approved`, `${x.line} · pay it with December pay`, '/payroll/expenses')
