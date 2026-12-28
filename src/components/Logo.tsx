@@ -1,15 +1,16 @@
-// WorkMerate HR lockup, exported from Figma (Logo / WorkMerate HR, node 16:118).
+// WorkMerate HR lockup, from Figma (Logo / WorkMerate HR, node 16:118). HR and the green line follow the team's choice
+// of 28/12/2026 (option 6C): HR in Poppins Black, the line as tall as the letters. Each pair passes 3:1 contrast.
 type Version = 'default' | 'onDark' | 'onGreen'
 const C = {
-  default: { work: '#4A6117', merate: '#121212', handle: '#4A6117', div: '#121212', divO: 0.22, hr: '#C84C09' },
-  onDark: { work: '#E8EC67', merate: '#FFFFFF', handle: '#E8EC67', div: '#FFFFFF', divO: 0.3, hr: '#C84C09' },
-  onGreen: { work: '#E8EC67', merate: '#FFFFFF', handle: '#E8EC67', div: '#FFFFFF', divO: 0.35, hr: '#FFFFFF' },
+  default: { work: '#4A6117', merate: '#121212', handle: '#4A6117', div: '#4A6117', hr: '#D25E1E' },
+  onDark: { work: '#E8EC67', merate: '#FFFFFF', handle: '#E8EC67', div: '#8FB43F', hr: '#F8A679' },
+  onGreen: { work: '#E8EC67', merate: '#FFFFFF', handle: '#E8EC67', div: '#E8EC67', hr: '#F8A679' },
 }
 export function Logo({ version = 'default', width = 190 }: { version?: Version | 'auto'; width?: number }) {
   const dark = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
   const c = C[version === 'auto' ? (dark ? 'onDark' : 'default') : version]
   return (
-    <svg width={width} height={(width * 30) / 316} viewBox="0 0 316 30" fill="none" role="img" aria-label="WorkMerate HR">
+    <svg width={width} height={(width * 30) / 318} viewBox="0 0 318 30" fill="none" role="img" aria-label="WorkMerate HR">
       <g>
         <path d="M36.8794 1.99997L30.1371 27.8638H22.5106L18.3842 10.8423L14.1104 27.8638H6.48385L-0.0742188 1.99997H6.66807L10.3892 20.8268L14.9946 1.99997H21.9211L26.3423 20.8268L30.1003 1.99997H36.8794Z" fill={c.work} />
         <path d="M71.3002 10.7314C72.037 9.60156 72.9581 8.71733 74.0634 8.07872C75.1687 7.41554 76.3968 7.08395 77.7477 7.08395V13.7526H76.0161C74.4441 13.7526 73.2651 14.0964 72.4791 14.7842C71.6932 15.4473 71.3002 16.6263 71.3002 18.3211V27.8635H65V7.30501H71.3002V10.7314Z" fill={c.work} />
@@ -24,9 +25,8 @@ export function Logo({ version = 'default', width = 190 }: { version?: Version |
         <path d="M51.3047 7.6113C51.8819 8.47034 52.3442 9.75572 52.4668 11.6113H45.5332C45.6558 9.75572 46.1181 8.47034 46.6953 7.6113H51.3047Z" fill={c.merate} />
         <path d="M44 12.6113C44 1.94463 54 1.94464 54 12.6113" strokeWidth="2" strokeLinecap="round" stroke={c.handle} />
       </g>
-      <rect x="253" width="2" height="29.8638" fill={c.div} fillOpacity={c.divO} />
-      <path d="M290.454 2V27.8638H285.267V16.8587H274.188V27.8638H269V2H274.188V12.6345H285.267V2H290.454Z" fill={c.hr} />
-      <path d="M308.9 27.8638L303.193 17.7851H300.748V27.8638H295.56V2H305.268C307.269 2 308.974 2.35819 310.382 3.07457C311.79 3.76625 312.84 4.7173 313.532 5.92774C314.248 7.11347 314.606 8.44742 314.606 9.92959C314.606 11.6341 314.112 13.178 313.124 14.5614C312.136 15.92 310.666 16.8587 308.715 17.3775L314.903 27.8638H308.9ZM300.748 13.8944H305.083C306.491 13.8944 307.541 13.5609 308.233 12.8939C308.924 12.2022 309.27 11.2512 309.27 10.0408C309.27 8.85502 308.924 7.94102 308.233 7.29874C307.541 6.63177 306.491 6.29828 305.083 6.29828H300.748V13.8944Z" fill={c.hr} />
+      <rect x="252" y="2" width="4" height="25.8638" rx="2" fill={c.div} />
+      <path d="M291.928 2.000V27.864H283.818V17.781H276.110V27.864H268.000V2.000H276.110V11.315H283.818V2.000ZM308.586 27.864 303.727 18.585H303.691V27.864H295.581V2.000H307.636Q310.778 2.000 313.006 3.114Q315.234 4.228 316.349 6.146Q317.463 8.064 317.463 10.475Q317.463 13.069 316.020 15.078Q314.577 17.087 311.873 17.964L317.499 27.864ZM303.691 13.178H306.905Q308.074 13.178 308.659 12.649Q309.243 12.119 309.243 10.987Q309.243 9.964 308.641 9.379Q308.038 8.795 306.905 8.795H303.691Z" fill={c.hr} />
     </svg>
   )
 }
