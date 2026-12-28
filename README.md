@@ -45,7 +45,7 @@ Built from the six **Role · MD** pages in Figma. The MD and the Executive Direc
 | MD, everything open | md.backlog@mcgeorgeconsulting.com | Every MD decision still open (loan, advance, bank change, requisitions, offer, transfers, memos, leave, appeal, 3 admin accounts) to try each outcome |
 | MD, NHF overdue | md.overdue@mcgeorgeconsulting.com | Saturday 26/12: NHF for November wasn't paid, so Compliance shows it overdue and he reminds Chidi |
 | MD, own leave turned down | md.leaveno@mcgeorgeconsulting.com | His own leave (My space) is not approved by Olumide Bankole |
-| MD of a group of companies | md.group@mcgeorgeconsulting.com | Enterprise and State plan: McGeorge Consulting Ltd and McGeorge EPC Ltd in one account. Company menu, group home and reports, add a company; each company has its own staff, pay, tax state and settings (`src/screens/group`) |
+| MD of a group of companies | md.group@mcgeorgeconsulting.com | Enterprise and State plan: McGeorge Consulting Ltd and McGeorge EPC Ltd in one account. Company menu, group home and reports, add a company; each company has its own staff, pay, tax state and settings (`platform/src/screens/group`) |
 | Olumide Bankole, Executive Director | olumide.bankole@mcgeorgeconsulting.com | The second super admin: the same second approvals, and the MD's own leave |
 
 - With an MD login signed in on another device in the same demo room, HR's, payroll's and recruitment's second approvals and heads of department's own leave wait for the real decision instead of the 20-second stand-in.
@@ -113,29 +113,31 @@ Every browser tab keeps its own account. Open `/sign-in` in a new tab to sign in
 
 - Everyone starts in the shared room. For a private test, open `/room/<any-name>` (for example `/room/goodness`) on each device. Only devices in the same room share data.
 - `/reset` clears the demo for every device in that room.
-- A request goes to its real approvers in order: manager, HR, finance, payroll, MD, cooperative or guarantor. The rules are in `src/data/live.ts`.
-- A stand-in answers after about 20 seconds, but only for someone who isn't signed in anywhere in the room (`src/screens/StandIns.tsx`). If someone later in the chain is signed in, the stand-in only covers the steps before them.
+- A request goes to its real approvers in order: manager, HR, finance, payroll, MD, cooperative or guarantor. The rules are in `platform/src/data/live.ts`.
+- A stand-in answers after about 20 seconds, but only for someone who isn't signed in anywhere in the room (`platform/src/screens/StandIns.tsx`). If someone later in the chain is signed in, the stand-in only covers the steps before them.
 - A tab in the background checks for news every 10 seconds instead of every 2.
 - Session details stay on each device: who is signed in, the workspace, theme and read notifications.
-- Storage is Vercel Runtime Cache (`api/sync.ts`): free on the Hobby plan, with nothing to set up, and rooms are kept for 30 days. If the sync service can't be reached, each device carries on alone.
+- Storage is Vercel Runtime Cache (`platform/api/sync.ts`): free on the Hobby plan, with nothing to set up, and rooms are kept for 30 days. If the sync service can't be reached, each device carries on alone.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # static site in dist/
+npm run build    # static site in platform/dist/
 ```
+
+The platform is in `platform/` and the public website is in `website/`. Both are npm workspaces with one lockfile here, so Vercel only updates the one a push to `main` changed. A change to a file in this top folder updates both, because Vercel treats it as shared. Working branches do not deploy.
 
 ## How it's built
 
 - React + TypeScript + Vite, React Router, `@phosphor-icons/react`, Inter.
-- Design tokens from the Figma variables are in `src/styles/tokens.css` (light/dark, desktop/mobile modes).
-- Sample data: `src/data/` (`people.ts` accounts and people, `story.ts` per-person figures, `requests.ts`, `notifications.ts`).
-- Shared components: `src/components/ui.tsx`; navigation shell: `src/components/Shell.tsx`.
-- Downloads: `src/docs/`. Each file is described once in `src/docs/catalog/` and drawn by `pdf.tsx` or `make.ts`. Buttons call `download(key, arg)` (saves at once) and `review(key, arg)` (opens the review window, with Download inside).
-- **Adding other roles later:** add an account with its `role` in `src/data/people.ts` and its routes. Employee requests live in one shared store (`src/data/requests.ts`, `status` and `waitingOn`), so approver screens can act on the same requests and the employee sees the outcome.
+- Design tokens from the Figma variables are in `platform/src/styles/tokens.css` (light/dark, desktop/mobile modes).
+- Sample data: `platform/src/data/` (`people.ts` accounts and people, `story.ts` per-person figures, `requests.ts`, `notifications.ts`).
+- Shared components: `platform/src/components/ui.tsx`; navigation shell: `platform/src/components/Shell.tsx`.
+- Downloads: `platform/src/docs/`. Each file is described once in `platform/src/docs/catalog/` and drawn by `pdf.tsx` or `make.ts`. Buttons call `download(key, arg)` (saves at once) and `review(key, arg)` (opens the review window, with Download inside).
+- **Adding other roles later:** add an account with its `role` in `platform/src/data/people.ts` and its routes. Employee requests live in one shared store (`platform/src/data/requests.ts`, `status` and `waitingOn`), so approver screens can act on the same requests and the employee sees the outcome.
 
 ## Reservations log
 
-Things noticed while building, for the design owner (see `CLAUDE.md` section 10): `RESERVATIONS.md`.
+Things noticed while building, for the design owner (see `CLAUDE.md` section 10): `platform/RESERVATIONS.md`.

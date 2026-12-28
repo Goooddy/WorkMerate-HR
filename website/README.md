@@ -1,12 +1,12 @@
 # WorkMerate HR product website
 
-The public pages for WorkMerate HR: Overview, Features, Compliance, Pricing and Book a demo. It is separate from the clickable platform in the root of this repository. **Sign in** opens the platform.
+The public pages for WorkMerate HR: Overview, Features, Compliance, Pricing and Book a demo. It is separate from the clickable platform in `platform/`. **Sign in** opens the platform.
 
 ## Run it
 
 ```
 cd website
-npm install
+npm install        # installs for the whole repository
 npm run dev        # http://localhost:3000
 npm run build && npm run typecheck && npm run lint
 ```

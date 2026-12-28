@@ -8,6 +8,8 @@ Scope: **the employee portal only**, as a clickable prototype with sample data. 
 
 > **More roles:** the head of department brief is in the project files, and the HR manager brief is in `docs/hr-manager-brief.md`, and the recruiter and hiring manager brief is in `docs/recruiter-brief.md`. Everything in this brief still applies to them unless their brief says otherwise.
 
+> **Where the code is:** the platform is in `platform/` (`platform/src`, `platform/api`, `platform/public`, `platform/RESERVATIONS.md`) and the public website is in `website/`. Paths such as `src/data/story.ts` in this brief are inside `platform/`. Add packages with `npm install <name> -w platform` (or `-w website`), and keep one lockfile, at the top.
+
 ---
 
 ## 1. What we're building, and what we're not
