@@ -11,11 +11,15 @@ import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Details, Empty, Field, FilterChip, Kpi, RadioCards, Row, Sheet, Skeleton, Tabs, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import {
-  ATTENDANCE, CLEARANCE, KUNLE_PLAN, LEAVE_CALENDAR, MEMBER_DETAIL, OVERTIME_CLAIMS, PROBATION_CRITERIA, STATUS_TONE, TEAM, TEAM_LEAVE, TEAM_LEAVE_TAKEN,
+  CLEARANCE, KUNLE_PLAN, MEMBER_DETAIL, PROBATION_CRITERIA, STATUS_TONE,
 } from '../../data/hod'
+import { HOD_TEAM } from '../../data/hodOps'
+import type { TeamMember } from '../../data/hodRoster'
 import { ResultHead } from '../common'
 import { PersonHead, Scale } from './parts'
 import { useHod } from './state'
+import { useTeam } from './useTeam'
+import { TableFoot, usePages } from '../../components/pages'
 import { download } from '../../docs'
 
 const count = (n: number) => <span className="count-pill num">{n}</span>
@@ -29,21 +33,26 @@ export function TeamPage() {
   const [q, setQ] = useState('')
   const [branch, setBranch] = useState('all')
   const [status, setStatus] = useState('all')
-  const confirmed = h.stateOf('probation') === 'approved'
-  const team = TEAM.map((m) => (m.id === 'peace' && confirmed ? { ...m, status: 'Active' as const } : m))
+  const D = HOD_TEAM[h.me], ngozi = h.me === 'ngozi'
+  const up = useTeamLeave().rows, wait = up.filter((r) => r.when === 'waiting').length
+  const confirmed = ngozi && h.stateOf('probation') === 'approved'
+  const full = useTeam()?.fullTeam(h.me) ?? (D.team as TeamMember[])
+  const team = full.map((m) => (m.id === 'peace' && confirmed ? { ...m, status: 'Active' as const } : m))
   const rows = team
-    .filter((m) => !q.trim() || `${m.name} ${m.title}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .filter((m) => !q.trim() || `${m.name} ${m.title} ${m.staffId ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()))
     .filter((m) => branch === 'all' || m.branch === branch)
     .filter((m) => status === 'all' || (status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
-  const intro = 'Sales · 90 staff · Lagos 61, Kano 29. Pay and bank details are not shown to heads of department.'
+  const pg = usePages(rows, 12, `${q}|${branch}|${status}`)
+  const foot = rows.length > 12 && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />
+  const intro = `${D.dept} · ${D.staff.all} staff · ${D.order}. Pay and bank details are not shown to heads of department.`
   const filters = (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder={mobile ? 'Search your team' : 'Search by name or staff ID'} aria-label="Search your team" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches', sub: '90 staff' }, { value: 'Lagos HQ', label: 'Lagos HQ', sub: '61 staff' }, { value: 'Kano', label: 'Kano', sub: '29 staff' }]} />
+      <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches', sub: `${D.staff.all} staff` }, ...(['Lagos HQ', 'Kano'] as const).map((b) => ({ value: b, label: b, sub: D.staff[b] ? `${D.staff[b]} staff` : undefined }))]} />
       <FilterChip label="Status" value={status} onChange={setStatus} options={[
-        { value: 'all', label: 'All', sub: '90 people' }, { value: 'Active', label: 'Active', sub: confirmed ? '88 people' : '87 people' },
-        ...(confirmed ? [] : [{ value: 'On probation', label: 'On probation', sub: '1 person' }]),
-        { value: 'On leave today', label: 'On leave today', sub: '1 person' }, { value: 'Leaving', label: 'Leaving', sub: '1 person' }]} />
+        { value: 'all', label: 'All', sub: `${D.staff.all} people` }, { value: 'Active', label: 'Active', sub: `${D.active + (confirmed ? 1 : 0)} people` },
+        ...(confirmed || !ngozi ? [] : [{ value: 'On probation', label: 'On probation', sub: '1 person' }]),
+        { value: 'On leave today', label: 'On leave today', sub: D.onLeave === 1 ? '1 person' : `${D.onLeave} people` }, ...(ngozi ? [{ value: 'Leaving', label: 'Leaving', sub: '1 person' }] : [])]} />
     </div>
   )
   const empty = <div className="card"><Empty icon={<UsersThreeIcon />} title="No one matches">Try another name or clear the filters.</Empty></div>
@@ -53,14 +62,14 @@ export function TeamPage() {
         {filters}
         <p className="small c2">{intro}</p>
         {loading ? <Skeleton lines={6} /> : rows.length === 0 ? empty : (
-          <div className="list">{rows.map((m) => <Row key={m.id} lead={<Avatar initials={m.initials} size="sm" />} leadPlain title={m.name} sub={`${m.title} · ${m.branch}`} end={<Badge tone={STATUS_TONE[m.status]}>{m.status}</Badge>} to={`/hod/team/${m.id}`} />)}</div>
+          <div className="list">{pg.shown.map((m) => <Row key={m.id} lead={<Avatar initials={m.initials} size="sm" />} leadPlain title={m.name} sub={`${m.title} · ${m.branch}`} end={<Badge tone={STATUS_TONE[m.status]}>{m.status}</Badge>} to={`/hod/team/${m.id}`} />)}{foot}</div>
         )}
         <section className="stack gsm">
           <h2 className="label c2">More for your team</h2>
           <div className="list">
-            <Row lead={<CalendarBlankIcon />} title="Team Leave" sub="5 upcoming · 1 awaiting your action" to="/hod/team-leave" />
-            <Row lead={<ClockIcon />} title="Attendance" sub="2 late and 3 not in yet today" to="/hod/attendance" />
-            <Row lead={<BriefcaseIcon />} title="Hiring" sub="4 requisitions · 1 with HR, 1 with the MD" to="/hod/hiring" />
+            <Row lead={<CalendarBlankIcon />} title="Team Leave" sub={`${up.length} upcoming · ${wait} awaiting your action`} to="/hod/team-leave" />
+            <Row lead={<ClockIcon />} title="Attendance" sub={ngozi ? '2 late and 3 not in yet today' : '1 late today'} to="/hod/attendance" />
+            <Row lead={<BriefcaseIcon />} title="Hiring" sub={ngozi ? '4 requisitions · 1 with HR, 1 with the MD' : '1 requisition · posted'} to="/hod/hiring" />
             <Row lead={<StarIcon />} title="Performance" sub="2026 appraisals, transfers and acting appointments" to="/hod/performance" />
           </div>
         </section>
@@ -68,7 +77,7 @@ export function TeamPage() {
     )
   }
   return (
-    <Page title="Your team" sub={intro} actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('team-list', undefined, 'Pay and bank details are left out.')}>Export</Btn>}>
+    <Page title="Your team" sub={intro} actions={<Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('team-list', h.me, 'Pay and bank details are left out.')}>Export</Btn>}>
       {filters}
       {loading ? <Skeleton lines={6} kind="table" /> : rows.length === 0 ? empty : (
         <div className="table-card">
@@ -76,7 +85,7 @@ export function TeamPage() {
             <colgroup><col style={{ width: '32%' }} /><col style={{ width: '16%' }} /><col style={{ width: '16%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
             <thead><tr><th>Name</th><th>Branch</th><th>Joined</th><th>Leave left</th><th>Status</th></tr></thead>
             <tbody>
-              {rows.map((m) => (
+              {pg.shown.map((m) => (
                 <tr key={m.id} className="click" tabIndex={0} onClick={() => nav(`/hod/team/${m.id}`)} onKeyDown={(e) => { if (e.key === 'Enter') nav(`/hod/team/${m.id}`) }}>
                   <td><div className="row gsm"><Avatar initials={m.initials} size="sm" /><div className="stack" style={{ minWidth: 0 }}><span className="label ellipsis">{m.name}</span><span className="small c2">{m.title}</span></div></div></td>
                   <td>{m.branch}</td>
@@ -87,6 +96,7 @@ export function TeamPage() {
               ))}
             </tbody>
           </table>
+          {foot}
         </div>
       )}
     </Page>
@@ -97,11 +107,13 @@ export function TeamPage() {
 export function MemberPage() {
   const { id = '' } = useParams()
   const h = useHod()
-  const m = TEAM.find((x) => x.id === id)
+  const all = useTeam()
+  const m: TeamMember | undefined = HOD_TEAM[h.me].team.find((x) => x.id === id) ?? all?.fullTeam(h.me).find((x) => x.id === id)
+  if (!m && !all) return <Page title="" back="/hod/team" backLabel="Team"><Skeleton lines={4} /></Page>
   if (!m) return <Navigate to="/hod/team" replace />
   const d = MEMBER_DETAIL[id] ?? {
-    manager: m.title === 'Sales supervisor' ? 'Ngozi Eze, Head of Sales' : m.branch === 'Kano' ? 'Ngozi Eze, Head of Sales' : 'Bisi Alade, Sales supervisor',
-    grade: m.title === 'Sales supervisor' ? 'Grade 8' : 'Grade 5',
+    manager: h.me === 'bala' ? 'Bala Usman, Head of Operations' : m.title === 'Sales supervisor' ? 'Ngozi Eze, Head of Sales' : m.branch === 'Kano' ? 'Ngozi Eze, Head of Sales' : 'Bisi Alade, Sales supervisor',
+    grade: h.me === 'bala' ? ({ halima: 'Grade 5 · Step 2', fatima: 'Grade 5 · Step 1', zainab: 'Grade 5 · Step 1', musa: 'Grade 4 · Step 4' } as Record<string, string>)[id] ?? (m.title === 'Driver' ? 'Grade 3' : 'Grade 4') : m.title === 'Sales supervisor' ? 'Grade 8' : 'Grade 5',
     email: `${m.name.toLowerCase().replace(' ', '.')}@mcgeorgeconsulting.com`,
     phone: '+234 80' + (3 + m.initials.charCodeAt(0) % 5) + ' 412 ' + String(1000 + m.joined.split('/').reduce((a, b) => a + Number(b), 0)).slice(-4),
     leave: `${m.left} of annual leave left`,
@@ -141,25 +153,25 @@ export function MemberPage() {
 /* ---------------- Team leave (D1 · 06) and calendar (D1 · 82) ---------------- */
 function useTeamLeave() {
   const h = useHod()
-  const dec = h.decided['lv-chiamaka']
-  const rows = TEAM_LEAVE
-    .filter((r) => !(r.to && dec?.status === 'rejected'))
-    .map((r) => (r.to && dec?.status === 'approved' ? { ...r, status: 'Approved', tone: 'success', when: 'upcoming', to: undefined } : r))
-  return { rows, waiting: !dec }
+  const D = HOD_TEAM[h.me]
+  const of = (to?: string) => (to ? h.decided[to.split('/').pop()!] : undefined)
+  const rows = D.leave
+    .filter((r) => of(r.to)?.status !== 'rejected')
+    .map((r) => (of(r.to)?.status === 'approved' ? { ...r, status: 'Approved', tone: 'success', when: 'upcoming', to: undefined } : r))
+  return { rows, of, D, waiting: !h.decided[D.waitLeave] }
 }
-const LagosAlert = () => <Alert tone="warning">21/12 to 23/12: 9 of 61 Lagos staff would be off if you approve Chiamaka Okeke. McGeorge requires at least 50 in Lagos before Christmas.</Alert>
+const LeaveAlert = ({ text }: { text: string }) => <Alert tone="warning"><span className="num">{text}</span></Alert>
 
 export function TeamLeave() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const loading = useLoading()
-  const { rows, waiting } = useTeamLeave()
+  const { rows, waiting, D } = useTeamLeave()
   const [tab, setTab] = useState<'upcoming' | 'waiting' | 'taken'>('upcoming')
   const [period, setPeriod] = useState('all')
   const upcoming = rows
   const wait = rows.filter((r) => r.when === 'waiting')
-  type LRow = (typeof TEAM_LEAVE)[number] & { to?: string }
-  let list: LRow[] = tab === 'upcoming' ? upcoming : tab === 'waiting' ? wait : TEAM_LEAVE_TAKEN
+  let list: typeof rows = tab === 'upcoming' ? upcoming : tab === 'waiting' ? wait : D.taken
   if (tab !== 'taken' && period === 'month') list = list.filter((r) => r.dates.includes('/12'))
   const head = (
     <div className="row gsm wrap-row">
@@ -179,7 +191,7 @@ export function TeamLeave() {
   return (
     <Page title="Team leave" back={mobile ? '/hod/team' : undefined} backLabel="Team" sub="Team leave dates. Approve requests from Approvals.">
       {head}
-      {waiting && <LagosAlert />}
+      {waiting && <LeaveAlert text={D.leaveAlert} />}
       {tabs}
       {loading ? <Skeleton lines={5} kind={mobile ? 'list' : 'table'} /> : list.length === 0 ? empty : mobile ? (
         <div className="list">
@@ -210,13 +222,11 @@ export function TeamLeave() {
 
 export function TeamLeaveCalendar() {
   const nav = useNavigate()
-  const h = useHod()
-  const { waiting } = useTeamLeave()
-  const dec = h.decided['lv-chiamaka']
+  const { waiting, of, D } = useTeamLeave()
   const [month, setMonth] = useState('dec')
-  const items = LEAVE_CALENDAR
-    .filter((c) => !(c.to && dec?.status === 'rejected'))
-    .map((c) => (c.to && dec?.status === 'approved' ? { ...c, status: 'Approved', tone: 'success', to: undefined } : c))
+  const items = D.calendar
+    .filter((c) => of(c.to)?.status !== 'rejected')
+    .map((c) => (of(c.to)?.status === 'approved' ? { ...c, status: 'Approved', tone: 'success', to: undefined } : c))
     .filter((c) => month === 'all' || (month === 'dec' ? !c.when.includes('2027') : c.when.includes('2027')))
   return (
     <Page title="Team leave · calendar" back="/hod/team-leave" backLabel="Team leave" sub="Daily team leave, with public holidays. Approve requests from Approvals.">
@@ -224,7 +234,7 @@ export function TeamLeaveCalendar() {
         <FilterChip label="December 2026" value={month} onChange={setMonth} options={[{ value: 'dec', label: 'December 2026' }, { value: 'jan', label: 'January 2027' }, { value: 'all', label: 'December and January' }]} />
         <Btn v="secondary" size="sm" icon={<ListIcon />} onClick={() => nav('/hod/team-leave')}>List view</Btn>
       </div>
-      {waiting && <LagosAlert />}
+      {waiting && <LeaveAlert text={D.leaveAlert} />}
       <div className="list">
         {items.map((c) => <Row key={c.when} lead={<CalendarBlankIcon />} title={<span className="num">{c.when}</span>} sub={c.what} end={<Badge tone={c.tone}>{c.status}</Badge>} onClick={c.to ? () => nav(c.to!) : undefined} />)}
       </div>
@@ -234,13 +244,6 @@ export function TeamLeaveCalendar() {
 }
 
 /* ---------------- Attendance (D1 · 07) ---------------- */
-const ON_TIME = [
-  { who: 'Bisi Alade', initials: 'BA', branch: 'Lagos HQ', time: '07:52', what: 'On time', status: 'On time', tone: 'success', kind: 'ok' },
-  { who: 'Chiamaka Okeke', initials: 'CO', branch: 'Lagos HQ', time: '07:58', what: 'On time', status: 'On time', tone: 'success', kind: 'ok' },
-  { who: 'Kunle Adebisi', initials: 'KA', branch: 'Lagos HQ', time: '08:09', what: 'On time, within grace', status: 'On time', tone: 'success', kind: 'ok' },
-  { who: 'Aisha Lawal', initials: 'AL', branch: 'Kano', time: '07:55', what: 'On time', status: 'On time', tone: 'success', kind: 'ok' },
-  { who: 'Yusuf Garba', initials: 'YG', branch: 'Kano', time: '—', what: 'Annual leave 03/12 – 09/12', status: 'On leave', tone: 'info', kind: 'leave' },
-]
 export function Attendance() {
   const h = useHod()
   const nav = useNavigate()
@@ -248,11 +251,17 @@ export function Attendance() {
   const loading = useLoading()
   const [tab, setTab] = useState<'look' | 'all' | 'ot'>('look')
   const [mark, setMark] = useState<string>()
-  const dec = h.decided['ot-yusuf']
-  const ot = OVERTIME_CLAIMS.map((o) => (dec ? { ...o, status: dec.status === 'approved' ? 'Approved' : 'Rejected', tone: dec.status === 'approved' ? 'success' : 'error', what: '2 hours on Thu 03/12', to: undefined } : o))
+  const D = HOD_TEAM[h.me], ngozi = h.me === 'ngozi'
+  const dec = h.decided[ngozi ? 'ot-yusuf' : 'ot-halima']
+  const ot = D.ot.map((o) => (dec ? { ...o, status: dec.status === 'approved' ? 'Approved' : 'Rejected', tone: dec.status === 'approved' ? 'success' : 'error', what: o.what.split(' · ')[0], to: undefined } : o))
   const recorded = h.get<string[]>('recorded') ?? []
-  const att = ATTENDANCE.map((a) => (recorded.includes(a.who) ? { ...a, time: '09:30', what: 'Recorded by you · phone had no data', status: 'Recorded by manager', tone: 'info', kind: 'manual' } : a))
-  const list = tab === 'look' ? att : tab === 'all' ? [...att, ...ON_TIME] : ot
+  const att = D.late.map((a) => (recorded.includes(a.who) ? { ...a, time: '09:30', what: 'Recorded by you · phone had no data', status: 'Recorded by manager', tone: 'info', kind: 'manual' } : a))
+  const more = useTeam(), named = [...att, ...D.onTime]
+  const every = [...named, ...(more?.restToday(h.me, named.map((x) => x.who)) ?? [])]
+  const rows = tab === 'look' ? att : tab === 'all' ? every : ot
+  const pg = usePages<(typeof rows)[number]>(rows, 12, tab), list = pg.shown
+  const foot = rows.length > 12 && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />
+  const jobOf = (who: string) => (more?.fullTeam(h.me) ?? D.team).find((m) => m.name === who)?.title
   const open = (r: (typeof list)[number]) => {
     if ('to' in r && r.to) nav(r.to)
     else if (r.kind === 'missing') setMark(r.who)
@@ -263,10 +272,10 @@ export function Attendance() {
       {loading ? <Skeleton lines={5} kpis={4} kind={mobile ? 'list' : 'table'} /> : (
         <>
           <div className={mobile ? 'kpi-grid two' : 'kpi-grid four'}>
-            <Kpi label="Clocked in" value={<span className="num">{79 + recorded.length}</span>} meta="of 86 expected" icon={<FingerprintIcon />} />
-            <Kpi label="Late" value={<span className="num">2</span>} meta="Both in Kano" icon={<ClockIcon />} />
-            <Kpi label="Not in yet" value={<span className="num">{3 - recorded.length}</span>} meta="No leave booked" icon={<WarningIcon />} />
-            <Kpi label="On leave or sick" value={<span className="num">4</span>} meta="1 on leave · 3 sick" icon={<CalendarBlankIcon />} />
+            <Kpi label="Clocked in" value={<span className="num">{D.att.in + recorded.length}</span>} meta={`of ${D.att.expected} expected`} icon={<FingerprintIcon />} />
+            <Kpi label="Late" value={<span className="num">{ngozi ? 2 : 1}</span>} meta={D.att.late} icon={<ClockIcon />} />
+            <Kpi label="Not in yet" value={<span className="num">{ngozi ? 3 - recorded.length : 0}</span>} meta="No leave booked" icon={<WarningIcon />} />
+            <Kpi label="On leave or sick" value={<span className="num">{D.att.off[0]}</span>} meta={D.att.off[1]} icon={<CalendarBlankIcon />} />
           </div>
           <Tabs value={tab} onChange={setTab} tabs={[
             { value: 'look', label: <span className="row gsm">Needs a look{count(att.length)}</span> },
@@ -277,6 +286,7 @@ export function Attendance() {
             <div className="list">
               {list.map((r) => <Row key={r.who} title={r.who} sub={<span className="num">{r.kind === 'missing' ? `${r.branch} · ${r.what.toLowerCase()}` : r.kind === 'manual' ? `${r.branch} · ${r.time} · ${r.what.replace('Recorded by you · phone', 'recorded by you, his phone')}` : `${r.branch} · clocked in ${r.time} · ${r.what.charAt(0).toLowerCase() + r.what.slice(1)}`}</span>}
                 end={<Badge tone={r.tone}>{label(r)}</Badge>} onClick={('to' in r && r.to) || r.kind === 'missing' ? () => open(r) : undefined} />)}
+              {foot}
             </div>
           ) : (
             <div className="table-card">
@@ -288,7 +298,7 @@ export function Attendance() {
                     const click = ('to' in r && r.to) || r.kind === 'missing'
                     return (
                       <tr key={r.who} className={click ? 'click' : undefined} tabIndex={click ? 0 : undefined} onClick={() => click && open(r)} onKeyDown={(e) => { if (e.key === 'Enter' && click) open(r) }}>
-                        <td><div className="row gsm"><Avatar initials={r.initials} size="sm" /><div className="stack" style={{ minWidth: 0 }}><span className="label">{r.who}</span><span className="small c2">Sales officer</span></div></div></td>
+                        <td><div className="row gsm"><Avatar initials={r.initials} size="sm" /><div className="stack" style={{ minWidth: 0 }}><span className="label">{r.who}</span><span className="small c2">{jobOf(r.who) ?? 'Sales officer'}</span></div></div></td>
                         <td>{r.branch}</td>
                         <td className="num">{r.time}</td>
                         <td>{r.what}</td>
@@ -298,6 +308,7 @@ export function Attendance() {
                   })}
                 </tbody>
               </table>
+              {foot}
             </div>
           )}
         </>

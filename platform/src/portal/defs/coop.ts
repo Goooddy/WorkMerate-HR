@@ -3,7 +3,10 @@ import { coopQueue, kindOf, LIVE_PATH, liveReq, liveSub, type CoopKind, type Coo
 import { dropBlock, mapBlocks, norm, setCounts, setGroup, setRows } from '../lib'
 import type { Api, Block, Cell, PageDef, PortalDef, Side } from '../types'
 
-const load = () => import('../data/coop.json')
+// The full member and loan lists come with the page data, so only these pages carry them.
+let L: typeof import('../coopList')
+const load = async () => { const [data, list] = await Promise.all([import('../data/coop.json'), import('../coopList')]); L = list; return data }
+const memberShown = () => { const id = new URLSearchParams(window.location.search).get('who'); return id && id !== 'MCG-0187' ? L.members().find((m) => m.id === id) : undefined }
 const treasurer = (api: Pick<Api, 'app'>) => api.app.s.persona === 'chiamaka'
 const row = (r: CoopRow): Cell[] => [r.what, [r.who, r.role], r.detail, r.received, { b: r.badge }]
 const homeRow = (r: CoopRow) => ({ t: `${r.what} · ${r.who}`, s: `${r.detail} · ${r.received}`, icon: r.icon, badge: [r.tone, r.badge] as [string, string] })
@@ -88,10 +91,10 @@ export const coop: PortalDef = {
     'C3.11|Correct the schedule': (api) => { to('again')(api); api.show('C3.13') },
     'C3.21|Send payroll a query about ₦5,000': (api) => { to('asked')(api); api.toast('Sent to Ibrahim Musa (payroll). You can close November once he has answered.'); api.nav('/coop-officer/month-end') },
     'C3.17|Close November': (api) => { to('closed')(api); api.show('C3.19') },
-    'C4.19|Mark as paid': '@C4.23', '*|Members who left': '~/members?tab=Left', 'C6.01|Halima Bello': '~/members/halima',
-    'C6.05|Download statement (PDF)': 'download:coop-halima',
+    'C4.19|Mark as paid': '@C4.23', '*|Members who left': '~/members?tab=Left', 
+    'C6.05|Download statement (PDF)': (api) => { const m = memberShown(); api.download('coop-halima', m && JSON.stringify({ name: m.name, staffId: m.id, balance: m.saved, monthly: m.monthly, since: m.joined, dividend: 0 })) },
     '*|Export for the society’s auditor': (api) => api.sheet('Society_books_2026.xlsx', 'Society books'),
-    '*|Save changes': '@C8.05', '*|Past dividends': '~/setup/dividends', '*|Dividends and joining fees': '~/setup/dividends',
+    '*|Save changes': '@C8.05', 'C8.05|Edit settings': (api) => { api.reset('/setup') }, '*|Past dividends': '~/setup/dividends', '*|Dividends and joining fees': '~/setup/dividends',
     '*|December deductions: payroll pays on 24/12': '~/memos/december', 'C9.03|Confirm I have read it': '@C9.05',
     'C1.11|Switch to My Space': (api) => { api.app.setFlag('space', 'me'); api.toast('You are now in My Space. Switch back at any time from your initials at the top.'); api.nav('/') },
     'C1.11|Settings': '~/settings', '*|Sign out': (api) => { api.app.signOut(); api.nav('/sign-in') },
@@ -103,6 +106,10 @@ export const coop: PortalDef = {
     const q = coopQueue(api.app.s)
     const hit = [...q.waiting, ...q.treasurer, ...q.done].find((r) => title(r) === label || (api.frame.startsWith('C4.0') && r.to.includes('/loans/') && r.who === label && r.what !== 'x'))
     if (hit) return hit.to
+    if (api.frame === 'C4.01' && api.view === 'Active' || api.frame === 'C6.01') {
+      const m = L.members().find((x) => x.name === label)
+      if (m) return '~/members/halima' + (m.name === 'Halima Bello' ? '' : '?who=' + m.id)
+    }
     if (api.frame === 'C1.01' && label === 'Tunde Bakare leaves McGeorge') return q.treasurer[0]?.to ?? '~/requests?tab=Done'
     return undefined
   },
@@ -147,12 +154,38 @@ export const coop: PortalDef = {
       side = setCounts(side, { 'Awaiting your action': q.waiting.length, 'With the treasurer': q.treasurer.length })
       if (T) side = { ...side, sub: side.sub?.replace('Joins, saving changes, withdrawals, society loans and leavers.', 'Payments to make, and Yetunde Bakare’s own requests.'), body: mapBlocks(side.body, (b) => b.k === 'tabs' ? { ...b, items: b.items.filter((x) => !x.startsWith('With the treasurer')) } : b.k === 'body2' ? { ...b, x: b.x.replace('Joins, saving changes, withdrawals, society loans and leavers.', 'Payments to make, and Yetunde Bakare’s own requests.') } : b) }
     }
-    if (f === 'C4.01') {
+    if (f === 'C4.01' || f === 'C4.03') {
       const v = norm(api.view ?? 'Awaiting your action'), loans = q.waiting.filter((r) => r.to.includes('/loans/'))
-      if (v === 'Running') side = api.mobile ? { ...side, body: side.body.filter((b, i, a) => !(b.k === 'list' && a[i - 1]?.k === 'select')) } : { ...side, body: side.body.filter((b, i, a) => !(b.k === 'table' && a[i - 1]?.k === 'tabs')) }
-      else if (loans.length) side = setRows(side, loans.map((r) => [[r.who, r.role], r.detail.split(' · ')[0], r.what === 'Pay a loan' ? 'Approved by Yetunde Bakare' : r.key === 'loan-declined' ? 'Fatima Bako declined' : r.key === 'loan' ? 'Zainab Ibrahim, Fatima Bako · both accepted' : 'Both accepted', r.received, { b: r.badge }]))
-      else side = { ...side, body: side.body.filter((b, i, a) => !((b.k === 'table' || b.k === 'list') && (a[i - 1]?.k === 'tabs' || a[i - 1]?.k === 'select'))).flatMap((b): Block[] => (b.k === 'tabs' || b.k === 'select' ? [b, { k: 'small', x: 'No items awaiting your action.' }] : [b])) }
+      // Each tab shows its own loans only.
+      const at = side.body.findIndex((b) => b.k === 'label')
+      if (at >= 0) side = { ...side, body: side.body.slice(0, at) }
+      if (v === 'Active') {
+        const all = L.activeLoans()
+        const swapped = (b: Block): Block => b.k === 'table' ? { k: 'table', cols: [{ l: 'Member', w: 300 }, { l: 'Lent with interest', w: 220 }, { l: 'Outstanding', w: 200 }, { l: 'Repayment', w: 398 }], rows: all.map((m) => [[m.name, m.job], L.naira(m.loan!.lent), `${L.naira(m.loan!.left)} left`, `${L.naira0(m.loan!.monthly)} a month · ends ${m.loan!.ends}`]) }
+          : b.k === 'list' ? { ...b, rows: all.map((m) => ({ icon: 'Coins', t: m.name, s: `${L.naira(m.loan!.left)} left of ${L.naira(m.loan!.lent)} · ${L.naira0(m.loan!.monthly)} a month · ends ${m.loan!.ends}`, chev: 1 })) } : b
+        side = { ...side, body: mapBlocks(side.body, swapped) }
+      } else if (v === 'Awaiting your action') {
+        if (loans.length) side = setRows(side, loans.map((r) => [[r.who, r.role], r.detail.split(' · ')[0], r.what === 'Pay a loan' ? 'Approved by Yetunde Bakare' : r.key === 'loan-declined' ? 'Fatima Bako declined' : r.key === 'loan' ? 'Zainab Ibrahim, Fatima Bako · both accepted' : 'Both accepted', r.received, { b: r.badge }]))
+        else side = { ...side, body: side.body.map((b): Block => (b.k === 'table' || b.k === 'list') ? { k: 'state', type: 'empty', icon: 'Coins', t: 'No items awaiting your action', x: 'New loan requests show here. You will be notified when one arrives.' } : b) }
+      }
       side = setCounts(side, { 'Awaiting your action': loans.length })
+    }
+    if (f === 'C6.01') {
+      const all = L.members(), job = (m: (typeof all)[number]) => `${m.job} · ${m.id}`
+      side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: all.map((m) => [[m.name, job(m)], m.joined, L.naira(m.monthly), L.naira(m.saved), m.loan ? `${L.naira(m.loan.left)} left` : m.leaving ? 'None · leaving 31/12' : 'None']) }
+        : b.k === 'list' ? { ...b, rows: all.map((m) => ({ t: m.name, s: `${job(m)} · ${L.naira(m.saved)} saved · ${L.naira(m.monthly)} a month`, chev: 1 })) } : b) }
+      if (api.mobile) side = { ...side, body: side.body.flatMap((b): Block[] => b.k === 'select' && b.l === 'Branch' ? [{ k: 'field', l: 'Search members', v: 'Name or staff ID' }, b] : [b]) }
+    }
+    if (f === 'C6.05') {
+      const m = memberShown()
+      if (m) {
+        const first = m.name.split(' ')[0], joined = (y: number, mo: number) => Number(m.joined.slice(-4)) * 12 + Number(m.joined.slice(0, 2)) <= y * 12 + mo
+        const line = `${m.job} · ${m.id} · member since ${m.joined}`
+        side = { ...side, h1: m.name, title: api.mobile ? 'Member' : side.title, sub: side.sub ? line : undefined, body: mapBlocks(side.body, (b) => b.k === 'body2' ? { ...b, x: line }
+          : b.k === 'kpis' ? { ...b, items: [{ l: 'Savings', v: L.naira(m.saved), m: `${L.naira0(m.monthly)} a month`, icon: 'PiggyBank' }, { l: 'Society loan', v: m.loan ? `${L.naira(m.loan.left)} left` : 'None', m: m.loan ? `${L.naira0(m.loan.monthly)} a month · ends ${m.loan.ends}` : m.leaving ? 'Leaves McGeorge on 31/12/2026' : `Can borrow up to ${L.naira0(m.saved * 2)}`, icon: 'Coins' }] }
+          : b.k === 'amounts' ? { ...b, rows: ([['November', 11], ['October', 10], ['September', 9]] as const).filter(([, n]) => joined(2026, n)).map(([n]): [string, string] => [`${n} 2026 · from pay`, `+${L.naira(m.monthly)}`]) } : b) }
+        if (!joined(2026, 11)) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'amounts' ? { k: 'body2', x: `${first} joined this month. The first saving is taken from December pay.` } : b) }
+      }
     }
     if (f === 'C3.01') {
       const oct = side.body.some((b) => b.k === 'select' && b.v === 'October 2026')
@@ -165,6 +198,11 @@ export const coop: PortalDef = {
     if (f === 'C7.01' || f === 'C7.05') {
       const p = api.vals.Period
       if (p === 'November 2026') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => String(r[0]).includes('/11/')) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => `${r.t} ${r.s}`.includes('/11/')) } : b) }
+    }
+    if (f === 'C8.05') {
+      const v = api.get<Record<string, string>>('kept:/setup') ?? {}
+      side = { ...side, acts: [{ l: 'Edit settings', v: 'secondary' }], body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, rows: b.rows.map(([k, x]): [string, string] => [k, v[k] ?? x]) } : b) }
+      if (api.mobile) side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Edit settings', v: 'secondary' }] }] }
     }
     if (f === 'C8.01') side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Dividends and joining fees', s: '2026 surplus so far ₦1,762,400.00 · declared at the annual general meeting (AGM)', icon: 'PiggyBank' }] }] }
     if (f === 'C6.01' && api.mobile) side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Members who left · 3', s: 'Records are kept for 6 years', icon: 'UserMinus' }] }] }

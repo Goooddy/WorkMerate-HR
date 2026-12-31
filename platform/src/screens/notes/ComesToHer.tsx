@@ -4,7 +4,7 @@
 // appraisal result (E12 · 02, 06), staff survey (E12 · 04, 08) and transfer (E16 · 01, 02) for Halima.
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { decideStep, fullName, guaranteesFor } from '../../data/live'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, DownloadSimpleIcon, FileTextIcon, HourglassMediumIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -25,10 +25,16 @@ const FileRow = ({ name, sub, onClick }: { name: string; sub: string; onClick: (
 export function QueryPage() {
   const { s, pflag, setPflag, toast } = useApp()
   const nav = useNavigate()
-  const [reply, setReply] = useState('')
+  const saved = pflag<string>('queryDraft') ?? ''
+  const [reply, setReply] = useState(saved)
   const [file, setFile] = useState<string>()
   const [tried, setTried] = useState(false)
   const mobile = useIsMobile()
+  useEffect(() => {
+    if (reply === saved) return
+    const t = setTimeout(() => setPflag('queryDraft', reply), 500)
+    return () => clearTimeout(t)
+  }, [reply, saved, setPflag])
   if (s.persona !== 'kunle') return <Navigate to="/memos" replace />
   if (pflag('queryReplied')) return <Navigate to="/memos/query/sent" replace />
   // HR's case file (H6 · 03) shows his words and the date.

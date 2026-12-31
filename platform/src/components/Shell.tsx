@@ -452,7 +452,7 @@ function CompanySwitch() {
 }
 
 function AccountMenu() {
-  const { person } = useApp()
+  const { person, account } = useApp()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const spaces = useWorkspaces()
@@ -487,7 +487,7 @@ function AccountMenu() {
               </div>
             )}
             <div className="account-group">
-              <button className="menu-item" role="menuitem" onClick={() => (space !== 'me' ? (setOpen(false), switchTo('me', '/me')) : go('/me'))}><UserCircleIcon />My Profile</button>
+              <button className="menu-item" role="menuitem" onClick={() => { const pt = portalOf(account?.role); if (pt && !pt.mySpace) go(pt.base + '/me'); else if (space !== 'me') { setOpen(false); switchTo('me', '/me') } else go('/me') }}><UserCircleIcon />My Profile</button>
               <button className="menu-item" role="menuitem" onClick={() => go('/notifications/settings')}><BellIcon />Notification Settings</button>
             </div>
             <div className="account-group">

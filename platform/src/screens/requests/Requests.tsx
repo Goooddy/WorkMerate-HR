@@ -11,7 +11,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
 import { concernReplied, holderOf } from '../../data/live'
-import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, type Req } from '../../data/requests'
+import { outcomeFor, STATUS_LABEL, STATUS_TONE, DECIDE_AFTER, onPlan, type Req } from '../../data/requests'
 import { ResultHead, Timeline, useManager } from '../common'
 import { LeaveStatus } from '../leave/Leave'
 import { LetterStatus } from '../letters/Letters'
@@ -82,7 +82,7 @@ export function RequestsPage() {
   const mobile = useIsMobile()
   const nav = useNavigate()
   const m = useManager()
-  const mine = s.requests.filter((r) => r.persona === s.persona && r.type !== 'acting' && r.status !== 'draft')
+  const mine = s.requests.filter((r) => r.persona === s.persona && r.type !== 'acting' && r.status !== 'draft' && onPlan(r, s.plan))
   const isOpen = (r: Req) => ['waiting', 'returned'].includes(r.status)
   const open = mine.filter(isOpen)
   const done = mine.filter((r) => !isOpen(r))

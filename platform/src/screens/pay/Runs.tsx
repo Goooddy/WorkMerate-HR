@@ -5,15 +5,16 @@
 import { loanLedger } from './LoanBook'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { MoneyIcon, DownloadSimpleIcon, ArrowCounterClockwiseIcon, WarningCircleIcon, CheckCircleIcon, PaperclipIcon, LockIcon, UserMinusIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, MoneyIcon, DownloadSimpleIcon, ArrowCounterClockwiseIcon, WarningCircleIcon, CheckCircleIcon, PaperclipIcon, LockIcon, UserMinusIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Row, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Row, Select, Skeleton, Tabs, Upload, pickFile, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { BANKS, LEAVERS, LOOK_AT, ONE_OFFS, PAST_RUNS, PFAS, REGISTER, RUN_NOTE, RUN_TOTALS } from '../../data/pay'
 import { usePay } from './state'
 import { slipName, slipState, slipsOf } from '../../data/payroll'
 import { Issue, PayTable, ResultPage, Section, Stepper, Totals, Two, TwoCol, runSteps } from './parts'
+import { usePayLists } from './usePayLists'
 import { CORR_ROWS, SettleRows } from './Approvals'
 import { download, review } from '../../docs'
 
@@ -156,7 +157,7 @@ export function RunPage() {
   }
   if (st === 'sentback') {
     const att = !!p.get('run:attached')
-    const btns = <><Btn block={mobile} disabled={!att} onClick={() => nav('/payroll/runs/dec/submit')}>Submit again</Btn><Btn block={mobile} v="secondary" icon={<PaperclipIcon />} onClick={() => { p.put('run:attached', true); p.toast('Overtime list attached: Signed_overtime_Dec2026.pdf') }} disabled={att}>{att ? 'Overtime list attached' : 'Attach the overtime list'}</Btn></>
+    const btns = <><Btn block={mobile} disabled={!att} onClick={() => nav('/payroll/runs/dec/submit')}>Submit again</Btn><Btn block={mobile} v="secondary" icon={<PaperclipIcon />} onClick={() => pickFile((name) => { p.put('run:attached', name); p.toast(`Overtime list attached: ${name}`) })} disabled={att}>{att ? 'Overtime list attached' : 'Attach the overtime list'}</Btn></>
     return page(`Returned by Chidi Nwosu on ${c?.at.replace('17:20', '17:05')}`, <>
       <Alert tone="warning" title="Chidi Nwosu returned the run"><span className="num">“{c?.text}” · {c?.at.replace('17:20', '17:05')}</span></Alert>
       <p className="body c2">The run is open again. Attach the overtime list, then submit. Totals have not changed.</p>
@@ -239,10 +240,17 @@ function ChecksView() {
     <Section title="Items for review · 6"><Issue tone="warning" title="6 to review" sub="Disciplinary pay effect, bank change, new staff, leaving, overtime, pay changed by more than 20%." count="6" to="/payroll/runs/dec/register" /></Section>
   ) : null
   const passed = left === 4 ? (
-    <Section title="Passed · 9 (2 shown)">
+    <Section title="Passed · 9">
       <div className="stack gxs">
         <Issue tone="success" title="Tax rules up to date" sub="Nigeria Tax Act 2025, effective 01/01/2026." count="207 staff" />
         <Issue tone="success" title="Deductions within one-third of pay" sub="Loans and cooperative stay under one-third for everyone." count="207 staff" />
+        <Issue tone="success" title="No one is paid below the national minimum wage" sub="₦70,000.00 a month." count="207 staff" />
+        <Issue tone="success" title="Timesheet locked" sub="21/11 – 20/12/2026, locked by HR." count="207 staff" />
+        <Issue tone="success" title="Pension rates correct" sub="8% from staff and 10% from McGeorge." count="207 staff" />
+        <Issue tone="success" title="NHF taken only from staff who joined it" sub="National Housing Fund (NHF), 2.5% of basic pay." count="199 staff" />
+        <Issue tone="success" title="Loan repayments match the loan schedules" sub="Staff loans and salary advances." count="34 loans" />
+        <Issue tone="success" title="Leave allowance paid once in 2026" sub="No one receives it twice." count="31 staff" />
+        <Issue tone="success" title="No one is paid after their last day" sub="Everyone who left before December is off the run." count="207 staff" />
       </div>
     </Section>
   ) : null
@@ -331,12 +339,16 @@ export function Register() {
   const p = usePay()
   const mobile = useIsMobile()
   const [show, setShow] = useState('all')
-  const rows = REGISTER.filter((r) => show === 'all' || r.groups.includes(show))
+  const [term, setTerm] = useState('')
+  const lists = usePayLists()
+  const all = lists ? lists.registerRows() : REGISTER
+  const rows = all.filter((r) => (show === 'all' || r.groups.includes(show)) && `${r.name} ${r.dept}`.toLowerCase().includes(term.trim().toLowerCase()))
   return (
     <Page title="Register · December 2026" back="/payroll/runs/dec" backLabel={p.stage === 'checks' ? 'Pre-run checks' : 'Pay run · December 2026'} sub="Every employee’s pay, coloured by change from November."
       actions={!mobile ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('register', 'dec')}>Download Excel</Btn> : undefined}>
       <div className="row gmd wrap-row">
         <FilterChip label="Show" value={show} onChange={setShow} options={[{ value: 'all', label: 'All staff · 207' }, { value: 'more20', label: 'Changed by more than 20% · 33' }, { value: 'new', label: 'New staff · 2' }, { value: 'leaving', label: 'Leaving · 1' }, { value: 'hr', label: 'Pay effects from HR · 1' }]} />
+        <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search by name or department" aria-label="Search the register" value={term} onChange={(e) => setTerm(e.target.value)} /></label>
       </div>
       <div className="pay-minis">
         <div className="card stack g2xs pay-mini"><span className="small c2">November net</span><span className="h3 num">₦54,427,550.00</span><span className="small c2">205 staff</span></div>
@@ -344,9 +356,10 @@ export function Register() {
         <div className="card stack g2xs pay-mini"><span className="small c2">Change</span><span className="h3 num">+₦4,634,926.89</span><span className="small c2">+8.5% · mostly leave allowance</span></div>
       </div>
       <PayTable cols={[{ label: 'Staff', w: '17%' }, { label: 'Department', w: '15%' }, { label: 'November net', right: true, w: '13%' }, { label: 'December net', right: true, w: '13%' }, { label: 'Change', w: '11%' }, { label: 'Reason' }]}
+        reset={`${show}|${term}`} empty={<Empty icon={<MagnifyingGlassIcon />} title="Nothing matches">Try another name, or show all staff.</Empty>}
         rows={rows.map((r) => ({ key: r.name, title: r.name, sub: `${r.dept} · ${r.nov} → ${r.dec} · ${r.why}`, end: <Badge tone={r.tone}>{r.change}</Badge>,
           cells: [r.name, r.dept, r.nov, r.dec, <Badge tone={r.tone}>{r.change}</Badge>, <span className="small c2">{r.why}</span>] }))} />
-      <p className="small c2">… and 201 more. Blue is a rise, amber a fall of more than 20%, grey no significant change. Download the full register as Excel.</p>
+      <p className="small c2">Blue is a rise, amber a fall of more than 20%, grey no significant change. Download the full register as Excel.</p>
       {mobile && <Btn block v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('register', 'dec')}>Download Excel</Btn>}
     </Page>
   )

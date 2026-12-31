@@ -370,7 +370,7 @@ export const ACTING_SCOPES = [
 /* ---------------- Home (D1 · 03 / D1 · 09) ---------------- */
 export const HOD_HOME = {
   ngozi: { meta: 'Friday 04/12/2026 · Sales · 90 staff in Lagos and Kano', off: ['4', '1 on leave · 3 sick'], late: ['2', 'Both in Kano'], roles: ['2', 'Sales officers, Kano'] },
-  bala: { meta: 'Friday 04/12/2026 · Operations · 41 staff in Kano and Lagos', off: ['3', '2 on leave · 1 sick'], late: ['1', 'Kano customer desk'], roles: ['0', 'No open roles'] },
+  bala: { meta: 'Friday 04/12/2026 · Operations · 41 staff in Kano and Lagos', off: ['3', '2 on leave · 1 sick'], late: ['1', 'Kano customer desk'], roles: ['1', 'Store keeper, Kano'] },
 }
 
 /* ---------------- Team (D1 · 05 / D1 · 10) ---------------- */

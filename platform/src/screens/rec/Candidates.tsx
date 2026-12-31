@@ -5,6 +5,8 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { MagnifyingGlassIcon, PlusIcon, UserListIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, Row, Select, Sheet, Skeleton, Upload, useLoading } from '../../components/ui'
+import { useMoreRows } from '../../components/useMoreRows'
+import { TableFoot, usePages } from '../../components/pages'
 import { useIsMobile } from '../../components/useIsMobile'
 import { CHECK_OPTS, NEW_THIS_WEEK, OPEN_JOBS, POOL, REFERRALS, RESULT_OPTS, STAGE_TONE, STAGE_WORD, type Cand, type Stage } from '../../data/rec'
 import { RecLocked } from './Jobs'
@@ -150,11 +152,13 @@ export function TalentPool() {
   const loading = useLoading()
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
+  const lists = useMoreRows()
   if (r.locked) return <RecLocked title="Talent pool" />
-  const people = poolPeople(r.s.flags)
+  const people: { id: string; name: string; sub: string; until: string; ending: boolean; match?: string }[] = [...poolPeople(r.s.flags), ...(lists?.poolRest() ?? []).filter((x) => r.get(`pool:${x.id}`) !== 'removed').map((x) => ({ id: x.id, name: x.name, sub: `${x.job} · reached ${x.stage === 'Interview' ? 'interview' : 'screening'}`, until: `Kept until ${x.to}`, ending: false }))]
   const term = q.trim().toLowerCase()
   const words = term.split(/\s+/).filter(Boolean)
   const hits = term ? people.filter((p) => words.every((w) => p.sub.toLowerCase().includes(w) || p.name.toLowerCase().includes(w))) : people
+  const pg = usePages(hits, 12, term)
   const added = r.get<{ job: string }>('pool:ibrahim')
   const invited = (id: string) => { const st = JOB_IDS.map((j) => inviteOf(r.s.flags, j, id)?.status); return st.includes('applied') ? 'Applied for a job' : st.includes('sent') ? 'Invited to apply' : undefined }
   const tap = (id: string) => (id === 'ibrahim' ? (added ? r.toast(`Ibrahim Yakubu is already in ${added.job === '029' ? 'Sales officer · Kano (029)' : 'Store keeper · Kano (093)'}.`) : invited(id) ? nav(`/rec/jobs/${JOB_IDS.find((j) => inviteOf(r.s.flags, j, id))}/invited`) : setAdding(true)) : nav(`/rec/talent-pool/${id}`))
@@ -163,13 +167,14 @@ export function TalentPool() {
       <label className="filter-search search-field"><MagnifyingGlassIcon size={20} /><input type="text" placeholder="Search the talent pool" aria-label="Search the talent pool" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       {loading ? <Skeleton lines={5} kind="list" card={false} /> : (
         <>
-          <p className="small c2 num">{term ? `${hits.length} ${hits.length === 1 ? 'person matches' : 'people match'} “${q.trim()}”` : `${86 + people.length - POOL.length} people who agreed to be kept for future jobs. Each person’s consent has an end date.`}</p>
+          <p className="small c2 num">{term ? `${hits.length} ${hits.length === 1 ? 'person matches' : 'people match'} “${q.trim()}”` : `${people.length} people who agreed to be kept for future jobs. Each person’s consent has an end date.`}</p>
           {hits.length === 0 ? <div className="card"><Empty icon={<UserListIcon />} title="No one matches">Try a job title or a place, for example “Kano sales”.</Empty></div> : (
             <div className="list">
-              {hits.map((p) => (
+              {pg.shown.map((p) => (
                 <Row key={p.id} title={p.name} sub={<span className="num">{term && p.match ? p.match : p.sub} · <span className={p.ending ? 'cw' : undefined}>{p.until}</span></span>} onClick={() => tap(p.id)}
                   end={p.id === 'ibrahim' && added ? <Badge tone="success">Added to a job</Badge> : invited(p.id) ? <Badge tone="info">{invited(p.id)}</Badge> : r.get(`pool:${p.id}`) === 'asked' ? <Badge tone="info">Consent requested again</Badge> : undefined} />
               ))}
+              {hits.length > 12 && <TableFoot left={`Showing ${pg.range} of ${hits.length}`} {...pg.foot} />}
             </div>
           )}
         </>
@@ -215,11 +220,13 @@ export function PoolPerson() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [removing, setRemoving] = useState(false)
-  const p = poolPeople(r.s.flags).find((x) => x.id === id)
-  const base = p?.from ? rejectedInfo(id) : POOL_INFO[id]
+  const lists = useMoreRows(), x = lists?.poolRest().find((y) => y.id === id)
+  const p = x ? { id, name: x.name, ending: false, from: undefined, untilDate: x.to } : poolPeople(r.s.flags).find((y) => y.id === id)
+  const base = x ? { line: `${x.job} · applied ${x.from} · reached ${x.stage === 'Interview' ? 'interview' : 'screening'}`, phone: x.phone, given: `${x.from}, on the application form`, ends: x.to, months: '6 months', again: `${x.from.slice(0, 6)}2027`, she: x.she } : p?.from ? rejectedInfo(id) : POOL_INFO[id]
   // Their consent may have been renewed by applying again.
   const info = base && p && { ...base, ends: p.untilDate }
-  if (!p || !info) return <Navigate to="/rec/talent-pool" replace />
+  if (!lists && id.startsWith('pool-')) return <Page title="" back="/rec/talent-pool" backLabel="Talent pool"><Skeleton lines={3} /></Page>
+  if (!p || !info || r.get(`pool:${id}`) === 'removed') return <Navigate to="/rec/talent-pool" replace />
   const first = p.name.split(' ')[0]
   const asked = r.get(`pool:${id}`) === 'asked'
   const she = info.she === 'her' ? 'she' : 'he'

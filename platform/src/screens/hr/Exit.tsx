@@ -32,7 +32,7 @@ export function ExitPage() {
   const sani = settleStatus(h.dec(HR_SETTLE_SANI.id))
   const peter = h.get<boolean>('exit:peter')
   const rows = EXITS.map((r) => r.id === 'tunde' && tunde ? { ...r, ...tunde } : r.id === 'sani' && sani ? { ...r, ...sani } : r.id === 'peter' && peter ? { ...r, last: '15/12/2026', status: 'Exit started · panel 15/12', tone: 'warning' as const } : r)
-  const open = (to: string) => to ? nav(to) : h.toast('Chika Nnamdi’s exit is closed. The record is in his staff file.')
+  const open = (to: string) => to ? nav(to) : nav('/hr/staff/chika')
   const action = <Btn icon={<UserMinusIcon />} onClick={() => nav(`${P}/start`)}>Start an exit</Btn>
   return (
     <Page title="Leaving" sub="All types of exit, each with its own checklist, letters and settlement." actions={!mobile ? action : undefined}>

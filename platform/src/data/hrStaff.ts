@@ -203,7 +203,7 @@ export const JOBS = [
 /** H1 · 10: once posted, requisition 029 is live until 23/12. */
 export const JOB_029_LIVE = { status: 'Live', tone: 'success' as Tone, apps: '0', closes: '23/12/2026', post: false }
 export const REQUISITIONS = [
-  { role: 'Store assistant', where: 'Kano · Grade 2', by: ['BU', 'Bala Usman', 'Head of Operations'], places: '1', raised: '25/11/2026', status: 'Awaiting your action', tone: 'warning' as Tone, to: '/hr/approvals/req-029' },
+  { role: 'Sales officer', where: 'Kano · Grade 4', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '1', raised: '04/12/2026', status: 'Awaiting your action', tone: 'warning' as Tone, to: '/hr/approvals/req-029' },
   { role: 'Sales supervisor', where: 'Lagos HQ · Grade 6', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '1', raised: '02/12/2026', status: 'With the MD', tone: 'info' as Tone },
   { role: 'Sales officer', where: 'Kano · Grade 4', by: ['NE', 'Ngozi Eze', 'Head of Sales'], places: '2', raised: '10/08/2026', status: 'Approved · job posted', tone: 'success' as Tone },
   { role: 'Accountant', where: 'Lagos HQ · Grade 6', by: ['CN', 'Chidi Nwosu', 'Finance manager'], places: '1', raised: '12/10/2026', status: 'Filled', tone: 'neutral' as Tone },
@@ -227,6 +227,7 @@ export const LETTER_KPIS = [['Awaiting your action', '3', ''], ['Issued in Novem
 export const LETTER_REQS = [
   { id: 'kemi', initials: 'KO', who: 'Kemi Ojo', role: 'Accountant · Lagos HQ', letter: 'Employment letter', sub: 'With salary · visa application', at: '02/12/2026, 11:05', wait: '22 h' },
   { id: 'emeka', initials: 'EO', who: 'Emeka Obi', role: 'Store assistant · Kano', letter: 'Reference letter', sub: 'For Lagos Business School', at: '02/12/2026, 16:40', wait: '17 h' },
+  { id: 'musa', initials: 'MD', who: 'Musa Danjuma', role: 'Customer service officer · Kano', letter: 'Employment letter', sub: 'With salary · rent', at: '03/12/2026, 08:05', wait: '1 h' },
   { id: 'halima', initials: 'HB', who: 'Halima Bello', role: 'Customer service officer · Kano', letter: 'Employment letter', sub: 'With salary · bank loan', at: '20/11/2026, 09:14', wait: '6 min' },
 ]
 export const LETTERS_ISSUED = [

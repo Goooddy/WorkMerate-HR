@@ -4,6 +4,7 @@ import type { AppState } from '../store/app'
 import { contractOf, type Contract } from './contracts'
 import { addMonths, fmtDate, naira, parseDate } from './dates'
 import { PEOPLE, type PersonaId } from './people'
+import { newLetters } from './hrLetters'
 
 type S = Pick<AppState, 'flags' | 'persona'>
 export const startOf = (s: S) => contractOf(s.flags, s.persona)?.start ?? '06/03/2023'
@@ -43,6 +44,7 @@ export function issuedLetters(s: S): IssuedLetter[] {
   const on = fmtDate(day), offered = fmtDate(offer)
   const no = (k: string, d: string, mine: number) => `MCG/HR/${d.slice(6)}/${p === 'halima' ? k : p3(mine)}`
   return [
+    ...newLetters(s.flags).filter((l) => l.staffId === PEOPLE[p].staffId && !l.withdrawn).map((l) => ({ id: l.id, title: l.letter, ref: l.ref, date: l.date, status: 'Valid' })),
     ...(p === 'halima' ? [{ id: '0098', title: 'Employment letter', ref: 'MCG/HR/2026/0098', date: '12/06/2026', status: 'Valid' }] : []),
     { id: '0311', title: 'Confirmation of appointment', ref: no('0311', on, 40 + n), date: on, status: 'Valid' },
     { id: '0172', title: 'Offer letter', ref: no('0172', offered, 12 + n), date: offered, status: 'Valid' },

@@ -7,6 +7,7 @@ import { Alert, Btn, Field, Select, Sheet, TextLink, cx } from '../../components
 import { MOVES, type Mover } from '../../data/rec'
 import { Again, CareersShell, Head, VISIBLE } from './Careers'
 import { useRec } from './state'
+import { saveToCalendar } from '../../data/calendarFile'
 
 /* ---------------- The linked steps ---------------- */
 export interface Step { t: string; s?: ReactNode; st: 'done' | 'now' | 'todo'; children?: ReactNode }
@@ -33,11 +34,12 @@ const SUB = 'Sales officer · McGeorge Consulting Ltd, Kano · MCG/SAL/2026/021'
 /** What someone can do while the interview is ahead of them: calendar, or ask for another time. */
 function InterviewActions({ who }: { who: Mover }) {
   const r = useRec()
-  const { st } = r.move(who)
+  const { st, at } = r.move(who)
+  const time = st === 'moved' && at ? at : DATES[who].time
   return (
     <>
       <p className="small c2">Bring your original certificates.</p>
-      <Btn v="secondary" onClick={() => r.toast('Added to your calendar.')}>Add to calendar</Btn>
+      <Btn v="secondary" onClick={() => { saveToCalendar({ title: 'Interview with McGeorge Consulting Ltd', date: '09/12/2026', from: time, to: `${String(Number(time.slice(0, 2)) + 1).padStart(2, '0')}${time.slice(2)}`, where: WHERE, note: 'Bring your original certificates.' }); r.toast('Calendar file downloaded. Open it to add the interview to your calendar.') }}>Add to calendar</Btn>
       {!st && <TextLink to={`/careers/status/${who}/move`}>Unable to attend? Request another time</TextLink>}
     </>
   )

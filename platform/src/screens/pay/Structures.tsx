@@ -58,16 +58,17 @@ export function Grade5() {
   const p = usePay()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [from, setFrom] = useState('01/04/2027')
-  const [base, setBase] = useState('bht')
+  const d = p.get('grade5:draft') as { from?: string; base?: string } | undefined
+  const [from, setFrom] = useState(d?.from ?? '01/04/2027')
+  const [base, setBase] = useState(d?.base ?? 'bht')
   const st = p.state('grade')
   if (p.chidi || p.md) return <Navigate to="/payroll/structures" replace />
   if (st === 'md') return <Navigate to="/payroll/structures/grade5/sent" replace />
   if (st === 'approved') return <Navigate to="/payroll/structures" replace />
   const send = () => { p.send('grade', '28/12/2026, 11:30', { from }); nav('/payroll/structures/grade5/sent', { replace: true }) }
-  const btns = <><Btn v="secondary" block={mobile} onClick={() => { p.put('grade5:draft', true); p.toast('Draft saved. Nothing changes until it is approved.') }}>Save draft</Btn><Btn block={mobile} onClick={send}>{st === 'rejected' ? 'Resend' : 'Send for second approval'}</Btn></>
+  const btns = <><Btn v="secondary" block={mobile} onClick={() => { p.put('grade5:draft', { from, base }); p.toast('Draft saved. Nothing changes until it is approved.') }}>Save draft</Btn><Btn block={mobile} onClick={send}>{st === 'rejected' ? 'Resend' : 'Send for second approval'}</Btn></>
   return (
-    <Page title="Grade 5 · Senior officers" back="/payroll/structures" backLabel="Salary structures" sub="Draft · new version from 01/04/2027 · the current version stays until then" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title="Grade 5 · Senior officers" back="/payroll/structures" backLabel="Salary structures" sub={`Draft · new version from ${from} · the current version stays until then`} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <TwoCol main={
         <>
           <PayTable cols={[{ label: 'Step', w: '20%' }, { label: 'Basic', right: true }, { label: 'Monthly gross', right: true }]}

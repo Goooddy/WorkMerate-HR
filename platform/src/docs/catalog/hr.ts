@@ -1,7 +1,8 @@
 // HR, head of department and recruitment files: staff lists, records, letters, the case file, memos and CVs.
 import { contractOf, grossOf, newStaff, noticeText, type Contract } from '../../data/contracts'
 import { LEFT, directory, hrReport, timesheetRows, type HrReportKind } from '../../data/directory'
-import { MEMO_087, TEAM } from '../../data/hod'
+import { MEMO_087 } from '../../data/hod'
+import { fullTeam } from '../../data/hodRoster'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
 import { beneficiariesNow, beneficiaryText } from '../../data/beneficiaries'
 import { detailsNow, homeAddress, recordHistory } from '../../data/details'
@@ -9,10 +10,11 @@ import { HALIMA_HISTORY, STAFF } from '../../data/hrStaff'
 import { ATT_LOOK, BALANCES, LEAVE_REQS, OUTCOMES, RATING_WORDS, SALES_BALANCES, SALES_SICK_BALANCES, SICK_BALANCES, SKILLS, SKILLS_COLS, SURVEY, TIMESHEET } from '../../data/hrWork'
 import { audienceLabel, fullLog, hrDocs, memoLog, stepOf } from '../../data/memos'
 import { AI_CV, CANDS, OFFER_REF, PROFILES, STAGE_WORD, payFor } from '../../data/rec'
-import { letterFor } from '../../screens/hr/Letters'
+import { LETTER_REF, letterFor, wordingKey } from '../../screens/hr/Letters'
+import { newLetters } from '../../data/hrLetters'
 import type { Block, SheetDoc, TextDoc, ZipDoc } from '../types'
 import { FUNKE, MD, facts, h, letter, minus, n2, num, outside, p, slug, type DocCtx, type Make, type Pair, type PdfDoc } from './base'
-import { attendanceRecord, contractDoc, outcomeLetter } from './employee'
+import { attendanceRecord, contractDoc, nysc, outcomeLetter, uni } from './employee'
 import { roster } from './roster'
 
 const csv = (file: string, title: string, cols: string[], rows: (string | number)[][]): TextDoc => ({ kind: 'text', file, title, cols, rows })
@@ -35,7 +37,7 @@ const hrReportPdf: Make = (a, arg): PdfDoc => {
     facts(r.figures, 2), { k: 'table', small: true, cols: r.cols.map((t, i) => ({ t, r: r.right.includes(i), w: t === 'Who' ? 3 : i === 0 ? 1.5 : 1 })), rows: r.rows, total: r.total }, ...(r.note ? [{ k: 'note', t: r.note } as Block] : []),
   ] }
 }
-const teamList: Make = (): TextDoc => csv('Sales_team_list_2026-12-07.csv', 'Your team', ['Name', 'Job', 'Branch', 'Joined', 'Annual leave left', 'Status'], TEAM.map((m) => [m.name, m.title, m.branch, m.joined, m.left, m.status]))
+const teamList: Make = (_, who): TextDoc => csv(who === 'bala' ? 'Operations_team_list_2026-12-07.csv' : 'Sales_team_list_2026-12-07.csv', 'Your team', ['Name', 'Job', 'Branch', 'Joined', 'Annual leave left', 'Status'], fullTeam(who === 'bala' ? 'bala' : 'ngozi').map((m) => [m.name, m.title, m.branch, m.joined, m.left, m.status]))
 /** Staff without a contract page in the prototype: their record comes from the directory. */
 const fromDirectory = (f: DocCtx['s']['flags'], id: string): Contract | undefined => {
   const r = [...directory(f), ...LEFT].find((x) => x.id === id)
@@ -107,9 +109,11 @@ const timesheet: Make = (): TextDoc => csv('Timesheet_2026-11-21_to_2026-12-20.c
 
 /* ---------------- Letters ---------------- */
 const hrLetter: Make = (a, id): PdfDoc => {
+  const own = newLetters(a.s.flags).find((x) => x.id === id)
+  if (own) return { ...letter({ ref: own.ref, date: own.date, title: own.subject, to: [...own.to], body: [p('Dear Sir or Madam,'), ...own.body.split(/\n+/).map(p)] }), ...(own.withdrawn ? { watermark: 'WITHDRAWN' } : {}) }
   const l = letterFor(id), st = a.s.flags[`hr:ltr:${id}`] as { status?: string } | undefined, issued = !!st || id === 'halima'
-  const ref = id === 'halima' ? 'MCG/HR/2026/0145' : 'MCG/HR/2026/0146'
-  return { ...letter({ ref, date: '20/11/2026', title: l.subject, to: [...l.to], draft: !issued, body: [p('Dear Sir or Madam,'), p(l.body)] }), ...(st?.status === 'withdrawn' ? { watermark: 'WITHDRAWN' } : {}) }
+  const ref = LETTER_REF[id]
+  return { ...letter({ ref, date: '20/11/2026', title: l.subject, to: [...l.to], draft: !issued, body: [p('Dear Sir or Madam,'), p((a.s.flags['hr:' + wordingKey(id)] as string | undefined) ?? l.body)] }), ...(st?.status === 'withdrawn' ? { watermark: 'WITHDRAWN' } : {}) }
 }
 const serviceCert: Make = (a, text): PdfDoc => letter({ ref: 'MCG/HR/2026/0164', date: '31/12/2026', title: 'Certificate of service', to: ['To whom it may concern'], body: (text || CERT_TEXT).split(/ (?=He resigned|We wish)/).map(p) })
 
@@ -195,6 +199,13 @@ const cv: Make = (_a, arg): PdfDoc => {
     ],
   }
 }
+/** A certificate a candidate sent with an application. */
+const candidateFile: Make = (_a, arg): PdfDoc => {
+  const [id, file] = arg.split('|'), who = CANDS.find((x) => x.id === id)?.name ?? PROFILES[id]?.cv[0].replace(/ CV.*$/, '') ?? 'Candidate', pdf = file.replace(/\.\w+$/, '.pdf')
+  if (/NYSC/.test(file)) return nysc(pdf, who, '2019/2020')
+  if (/Diploma/.test(file)) return uni(pdf, who, 'National Diploma in Marketing', 'Kano State Polytechnic', '2020')
+  return uni(pdf, who, 'B.Sc. Business Administration', 'Bayero University, Kano', '2019')
+}
 type Who = keyof typeof OFFER_REF
 interface OfferIn { stage: string; terms: { grade: string; start: string; reportsTo: string; probation: string; route?: string; reply: string } }
 const offer: Make = (a: DocCtx, arg): PdfDoc => {
@@ -227,5 +238,5 @@ const injury: Make = (): PdfDoc => ({
 const contracts: Make = (a, id) => contractDoc(contractOf(a.s.flags, id)!)
 export const HR = {
   'staff-list': staffList, 'hr-report': hrReportXlsx, 'hr-report-pdf': hrReportPdf, 'team-list': teamList, 'staff-record': staffRecord, 'staff-history': history, 'import-template': importTemplate, 'import-fix': importFix, outcomes, skills, survey, 'leave-list': leaveCsv, 'clock-ins': clockins, timesheet,
-  'hr-letter': hrLetter, 'service-cert': serviceCert, 'case-file': caseFile, 'memo-087': memo087, quote, 'call-volumes': callVolumes, attachment, 'memo-031': memo031, candidates, cv, offer, injury, 'staff-contract': contracts,
+  'hr-letter': hrLetter, 'service-cert': serviceCert, 'case-file': caseFile, 'memo-087': memo087, quote, 'call-volumes': callVolumes, attachment, 'memo-031': memo031, candidates, cv, 'candidate-file': candidateFile, offer, injury, 'staff-contract': contracts,
 } satisfies Record<string, Make>

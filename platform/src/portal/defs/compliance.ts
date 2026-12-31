@@ -156,7 +156,7 @@ export const compliance: PortalDef = {
     'K4.01|Upload': '~/vault/upload', '*|Build a tender pack': '~/tender-packs/fct',
     'K4.03|File too large': '@K4.07', 'K4.07|File too large': '@K4.07', 'K4.07|Choose another file': (api) => api.reset('/vault/upload'), 'K4.07|Upload': (api) => api.reset('/vault/upload'),
     'K4.03|Upload': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const n = v('Document name', 'BPP registration (IRR) 2027'); api.put('docs', [...(api.get<Cell[][]>('docs') ?? []), [n, 'Uploaded by Amaka Obi', v('Folder', 'Tenders'), v('Valid until', '01/02/2028') || 'No expiry']]); api.toast(`${n} is in the vault.`); api.nav('/compliance/vault') },
-    'K5.01|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') }, 'K5.11|Save draft': (api) => { api.toast('Draft saved.'); api.nav('/compliance/tender-packs') },
+    'K5.01|Save draft': (api) => { api.put('draft:K5.01', { ...api.vals }); api.toast('Draft saved.'); api.nav('/compliance/tender-packs') }, 'K5.11|Save draft': (api) => { api.put('draft:K5.11', { ...api.vals }); api.toast('Draft saved.'); api.nav('/compliance/tender-packs') },
     'K5.01|Send to the MD for approval': sendPack, 'K5.11|Resubmit to the MD': sendPack, 'K5.11|Send to the MD for approval': sendPack,
     'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Resubmit it to the MD.') },
     'K5.09|Change this file': changeMarked, 'K5.09|Change these files': changeMarked,

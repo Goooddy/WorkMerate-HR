@@ -13,11 +13,14 @@ import { leaveFor } from '../../data/leave'
 import { PasswordRules } from '../auth/SignIn'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead, useManager } from '../common'
+import { portalOf } from '../../portal/registry'
 import { download, review } from '../../docs'
 
 /* ---------------- Your settings ---------------- */
 export function SettingsPage() {
-  const { s, set, pflag, setPflag, toast, person } = useApp()
+  const { s, set, pflag, setPflag, toast, person, account } = useApp()
+  // The auditor and the WorkMerate team have no HR record here.
+  const outside = portalOf(account?.role)
   const nav = useNavigate()
   const mobile = useIsMobile()
   const pick = (v: string) => {
@@ -68,10 +71,10 @@ export function SettingsPage() {
               <div className="stack g2xs"><h2 className="h3">Notifications</h2><p className="small c2">Choose what reaches you in the app, by email and by SMS.</p></div>
               <div><Btn v="secondary" size="sm" to="/me/notifications">Open notification settings</Btn></div>
             </section>
-            <section className="card stack gmd">
+            {!(outside && !outside.mySpace) && <section className="card stack gmd">
               <div className="stack g2xs"><h2 className="h3">Your name, phone and email</h2><p className="small c2">These come from your HR record. To change them, send a change request from My Profile.</p></div>
               <div><Btn v="secondary" size="sm" to="/me">Open My Profile</Btn></div>
-            </section>
+            </section>}
             <section className="card stack gmd">
               <div className="stack g2xs"><h2 className="h3">Privacy and consent</h2><p className="small c2">What you have agreed to, like location when you clock in. You can change it at any time.</p></div>
               <div><Btn v="secondary" size="sm" to="/me/privacy">Open privacy and consent</Btn></div>

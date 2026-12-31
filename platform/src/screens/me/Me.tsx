@@ -1,7 +1,7 @@
 // The Me tab (E8 · 01 / E8 · 18) and its money pages: beneficiaries (E8 · 19 – 23), bank account change (E8 · 02 – 03),
 // pension and extra pension (E9 · 01, 05, 06), NHF stop or join (E2 · 09 – 12).
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   CaretRightIcon,
   UserCircleIcon, UsersIcon, BankIcon, PercentIcon, BriefcaseIcon, FileTextIcon, CertificateIcon, FoldersIcon, LaptopIcon,
@@ -316,6 +316,9 @@ export function ChangeBank() {
   const [bank, setBank] = useState('')
   const [acct, setAcct] = useState('')
   const [step, setStep] = useState<'form' | 'code'>('form')
+  // The back arrow on the code step leads to this same address, so it returns to the form.
+  const { key } = useLocation()
+  useEffect(() => { setStep('form') }, [key])
   const [code, setCode] = useState('')
   const [tried, setTried] = useState(false)
   const full = `${person.first} ${person.last}`.toUpperCase()
@@ -438,6 +441,9 @@ export function NhfPage() {
   const nhf = useNhf(), nhfAmount = useNhfAmount()
   const nav = useNavigate()
   const [step, setStep] = useState<'view' | 'stop' | 'stopped'>('view')
+  // The back arrow on "Stop paying" leads to this same address, so it returns to the first view.
+  const { key } = useLocation()
+  useEffect(() => { setStep('view') }, [key])
   const [agree, setAgree] = useState(false)
   const [sign, setSign] = useState('')
   const [tried, setTried] = useState(false)

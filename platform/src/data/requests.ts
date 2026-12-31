@@ -6,6 +6,10 @@ import type { PersonaId } from './people'
 export type ReqStatus = 'draft' | 'waiting' | 'approved' | 'rejected' | 'returned' | 'done' | 'cancelled'
 export type ReqType = 'leave' | 'loan' | 'advance' | 'letter' | 'expense' | 'training' | 'details' | 'concern' | 'cooperative' | 'bank' | 'overtime' | 'correction' | 'partner' | 'advance-repay' | 'withdrawal' | 'question' | 'rent' | 'relief' | 'acting' | 'other'
 
+/** Loans and the cooperative are not on the Essentials plan, so these requests do not show there. */
+const NOT_ESSENTIALS: ReqType[] = ['loan', 'advance', 'advance-repay', 'partner', 'cooperative', 'withdrawal']
+export const onPlan = (r: { type: ReqType }, plan: string) => plan !== 'essentials' || !NOT_ESSENTIALS.includes(r.type)
+
 export interface Req {
   id: string
   persona: PersonaId

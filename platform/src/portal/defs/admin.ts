@@ -4,6 +4,15 @@ import { inviteOf, invitesOf, requester, sampleReplaced, SAMPLE_INVITE, type Inv
 import { mapBlocks, norm, setCounts, setRows, swap } from '../lib'
 import type { Api, Block, Cell, PortalDef, RowData, Side } from '../types'
 
+// The staff directory comes with the page data, so Users can list everyone.
+let D: typeof import('../../data/directory')
+const load = async () => { const [data, dir] = await Promise.all([import('../data/admin.json'), import('../../data/directory')]); D = dir; return data }
+const ROLE_OF: Record<string, string> = { 'Adebayo Okafor': 'Managing Director, super admin', 'Olumide Bankole': 'Executive director, super admin', 'Bala Usman': 'Employee, head of department', 'Chidi Nwosu': 'Employee, finance manager', 'Tolulope Ade': 'Employee, recruiter', 'Amaka Obi': 'Employee, compliance officer', 'Chiamaka Okeke': 'Employee, cooperative treasurer' }
+const lastSeen = (id: string) => { const n = Number(id.slice(4)); return n % 4 === 3 ? 'Yesterday' : `Today ${String(7 + (n % 2)).padStart(2, '0')}:${String((n * 13) % 60).padStart(2, '0')}` }
+/** Staff who are not in the designed rows of Users. */
+const others = (rows: Cell[][]) => { const has = new Set(rows.map((r) => (r[0] as string[])[0])); return D.directory({}).filter((x) => !has.has(x.name)) }
+const personShown = () => { const id = new URLSearchParams(window.location.search).get('who'); return D.directory({}).find((x) => x.staffId === id) }
+
 interface MdDec { status: 'approved' | 'rejected'; text?: string; at: string }
 type Who = 'hauwa' | 'yetunde' | 'oluwaseun'
 type A = Pick<Api, 'app'>
@@ -40,7 +49,7 @@ function users(api: A): Cell[][] {
     [['Ngozi Eze', 'Head of Sales'], 'Employee, head of department, hiring manager', 'Today 07:58', { b: 'Active' }],
     [['Hauwa Sani', 'MCG-0264'], asked(api, 'hauwa') && dec(api, 'hauwa')?.status !== 'rejected' ? 'HR officer · Kano' : 'Employee', asked(api, 'hauwa') ? 'Requested 02/12' : 'Yesterday', { b: st('hauwa') }],
     [['Yetunde Bakare', 'Cooperative secretary'], 'Cooperative secretary · renewal for 2027', 'Requested 01/12', { b: start(api) && !dec(api, 'yetunde') ? 'Waiting for the MD' : st('yetunde') }],
-    ...(asked(api, 'oluwaseun') && !sampleReplaced(api.app.s.flags) ? [[['Oluwaseun Adebayo', 'PKF'], 'external auditor (read only)', 'Requested by Chidi 30/11', { b: st('oluwaseun') }] as Cell[]] : []),
+    ...(asked(api, 'oluwaseun') && !sampleReplaced(api.app.s.flags) ? [[['Oluwaseun Adebayo', 'PKF'], 'External auditor (read only)', 'Requested by Chidi 30/11', { b: st('oluwaseun') }] as Cell[]] : []),
     ...invitesOf(api.app.s.flags).map((i): Cell[] => {
       const d = dec(api, i.key)
       return i.role === 'employee' ? [[i.name, i.org], 'Employee', 'Invited 03/12', { b: 'Invited, not activated' }]
@@ -54,21 +63,24 @@ function users(api: A): Cell[][] {
 }
 const is = (r: Cell[], x: string) => (r[3] as { b: string }).b.startsWith(x)
 
-const LEAVE = 'admin:leave', HOL = 'admin:holiday', DEPT = 'admin:dept', RULES = 'admin:steps'
+const LEAVE = 'admin:leave', HOL = 'admin:holiday', DEPT = 'admin:dept', BRANCH = 'admin:branch', ROLE = 'admin:role', TPL = 'admin:template', RULES = 'admin:steps'
+/** What HR added on a settings page, oldest first. */
+const added = (api: A, k: string) => { const v = api.app.s.flags[k] as string[] | string[][] | undefined; return (!v ? [] : Array.isArray(v[0]) ? v : [v]) as string[][] }
+const add = (api: Api, k: string, row: string[]) => api.app.setFlag(k, [...added(api, k), row])
 const STEPS = ['The staff member’s line manager', 'HR manager · Funke Adeyemi', 'Managing Director · Adebayo Okafor']
 const FIELDS = ['full_name', 'job_title', 'department', 'branch', 'start_date', 'signer_name', 'signer_title', 'staff_id']
 const publish = (api: Api) => {
   const text = api.vals['Letter text'] ?? (api.frame === 'A4.16' ? '{{bank_name}}' : '')
   const bad = [...text.matchAll(/\{\{\s*([\w ]+?)\s*\}\}/g)].map((m) => m[1]).find((x) => !FIELDS.includes(x))
   if (bad) { if (api.frame === 'A4.16') api.toast(`{{${bad}}} is still in the letter. Remove it, then publish again.`); else api.show('A4.16', { bank_name: bad, '… since {{start_date}}. Salary is paid into {{bank_name}}.': text }) }
-  else { const n = api.vals['Template name']; api.show('A4.15', n && n !== 'Reference letter' ? { 'reference letter': n.toLowerCase(), 'reference letters': n.toLowerCase() + 's' } : {}) }
+  else { const n = api.vals['Template name']; if (window.location.pathname.endsWith('/templates/new') && n) add(api, TPL, [n, 'HR approves', 'Funke Adeyemi, HR manager', '03/12/2026']); api.show('A4.15', n && n !== 'Reference letter' ? { 'reference letter': n.toLowerCase(), 'reference letters': n.toLowerCase() + 's' } : {}) }
 }
 const blank = (side: Side, names: string[]): Side => ({ ...side, body: mapBlocks(side.body, (b) => (b.k === 'field' || b.k === 'area') && names.includes(b.l) ? { ...b, v: '' } : b) })
 const rename = (side: Side, title: string): Side => ({ ...side, title, h1: title })
 const WHAT: Record<string, RegExp> = { Approvals: /^Approved/, 'Changes to settings': /^(Changed|Published|Sent|Imported)/, 'Hidden data shown': /^Showed/, 'Sign-ins and accounts': /^(Suspended|Requested)/ }
 
 export const admin: PortalDef = {
-  id: 'admin', base: '/hr/settings', load: () => import('../data/admin.json'),
+  id: 'admin', base: '/hr/settings', load,
   pages: [
     { p: '', fs: ['A0.02'], offline: 'A0.10', top: true },
     { p: '/search', fs: ['A0.04'] },
@@ -79,6 +91,7 @@ export const admin: PortalDef = {
     { p: '/users/ngozi', fs: ['A1.30'] },
     { p: '/users/funke', fs: ['A1.36'] },
     { p: '/users/yetunde', fs: ['A1.38'] },
+    { p: '/users/person', fs: ['A1.36'] },
     { p: '/users/invite', fs: ['A1.32'] },
     { p: '/users/invite/end-date', fs: ['A1.33'], back: '/hr/settings/users/invite' },
     { p: '/users/auditor', fs: ['A1.35'] },
@@ -143,7 +156,7 @@ export const admin: PortalDef = {
     },
     'A1.36|Contact a super admin': 'toast:Sent to Adebayo Okafor and Olumide Bankole. They will reply in the app.',
     'A2.10|HR officer · Kano': '~/roles/kano', 'A2.10|Create a role': '~/roles/new', 'A2.11|Delete role': '#A2.13',
-    'A2.11|Save role': (api) => api.show('A2.12', api.vals['Role name'] ? { 'HR officer · Kano': api.vals['Role name'] } : {}),
+    'A2.11|Save role': (api) => { const n = api.vals['Role name']?.trim(); if (n && window.location.pathname.endsWith('/roles/new')) add(api, ROLE, [n, `Staff records, leave, attendance, hiring and letters · ${(api.vals['Records it can open'] ?? 'Kano branch only').toLowerCase().replace('kano', 'Kano').replace('lagos hq', 'Lagos HQ')}`, 'No one yet']); api.show('A2.12', n ? { 'HR officer · Kano': n } : {}) },
     'A3.10|Staff loan': '~/approval-rules/staff-loan',
     'A3.11|Save chain': (api) => ((api.get<string[]>('steps') ?? []).length >= STEPS.length ? api.show('A3.13') : api.show('A3.12')),
     'A3.13|Add a step': (api) => { api.put('steps', []); api.reset('/approval-rules/staff-loan'); api.toast('The staff member’s line manager, HR and the MD are back on the chain.') },
@@ -151,12 +164,12 @@ export const admin: PortalDef = {
     'A4.12|Publish': publish, 'A4.16|Publish': publish, 'A4.13|Publish': '@A4.15',
     'A4.19|Save': '@A4.21',
     '*|Add branch': '~/structure/branch', '*|Add department': '~/structure/department', '*|Send 2027 plan to the MD': '@A5.13', '*|Download plan': (api) => api.sheet('Headcount_plan_2027.xlsx', 'Headcount plan 2027'),
-    'A5.14|Add department': (api) => { const n = api.vals['Department name'] ?? 'Training', b = api.vals.Branches ?? 'Lagos HQ'; api.app.setFlag(DEPT, [n, (api.vals.Head ?? 'Funke Adeyemi · HR manager').split(' · ')[0], '0', '0', b]); api.toast(`${n} added to ${b}. It is in the audit log.`); api.nav('/hr/settings/structure') },
-    'A5.14|Add branch': (api) => { api.toast(`${api.vals['Branch name'] ?? 'Abuja office'} added. Its departments can be added next.`); api.nav('/hr/settings/structure') },
+    'A5.14|Add department': (api) => { const n = api.vals['Department name'] ?? 'Training', b = api.vals.Branches ?? 'Lagos HQ'; add(api, DEPT, [n, (api.vals.Head ?? 'Funke Adeyemi · HR manager').split(' · ')[0], '0', '0', b]); api.toast(`${n} added to ${b}. It is in the audit log.`); api.nav('/hr/settings/structure') },
+    'A5.14|Add branch': (api) => { const n = api.vals['Branch name'] ?? 'Abuja office'; add(api, BRANCH, [n, (api.vals.Head ?? 'Ngozi Eze · Head of Sales').split(' · ')[0]]); api.toast(`${n} added. Its departments can be added next.`); api.nav('/hr/settings/structure') },
     'A5.15|Edit': '~/profile/edit', 'A5.17|Save': (api) => { api.app.setFlag('admin:footer', api.vals['Payslip footer'] ?? 'Questions about your pay? Contact HR on +234 700 626 4367 or hr@mcgeorgeconsulting.com.'); api.toast('Employer profile saved. December payslips use the new footer.'); api.nav('/hr/settings/profile') },
     '*|Add leave type': '~/leave/new', '*|Add a holiday': '~/leave/holiday',
-    'A6.12|Save': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const n = v('Name', 'Compassionate'); api.app.setFlag(LEAVE, [n, `${v('Days a year', '3 working days')} · ${v('Pay', 'Full pay').toLowerCase()}`, '—', v('Who approves', 'Line manager')]); api.toast(`${n} leave added. Staff can request it from today.`); api.nav('/hr/settings/leave') },
-    'A6.15|Add holiday': (api) => { const d = api.vals.Date ?? '28/12/2026', [dd, mm, yy] = d.split('/').map(Number); const day = new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { weekday: 'short' }); api.app.setFlag(HOL, [`${day} ${d}`, api.vals.Holiday ?? 'Boxing Day (moved from Sat 26/12)', `${api.vals['Applies to'] ?? 'Everyone'} · confirmed`]); api.toast('Holiday added to every calendar.'); api.nav('/hr/settings/leave?tab=Public holidays') },
+    'A6.12|Save': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const n = v('Name', 'Compassionate'); add(api, LEAVE, [n, `${v('Days a year', '3 working days')} · ${v('Pay', 'Full pay').toLowerCase()}`, '—', v('Who approves', 'Line manager')]); api.toast(`${n} leave added. Staff can request it from today.`); api.nav('/hr/settings/leave') },
+    'A6.15|Add holiday': (api) => { const d = api.vals.Date ?? '28/12/2026', [dd, mm, yy] = d.split('/').map(Number); const day = new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { weekday: 'short' }); add(api, HOL, [`${day} ${d}`, api.vals.Holiday ?? 'Boxing Day (moved from Sat 26/12)', `${api.vals['Applies to'] ?? 'Everyone'} · confirmed`]); api.toast('Holiday added to every calendar.'); api.nav('/hr/settings/leave?tab=Public holidays') },
     'A9.10|View plans': '~/plan',
     'A7.10|Export': (api) => api.sheet('Audit_log_2026-11-01_to_2026-12-03.xlsx', undefined, 'The export is logged too.'),
     'A8.10|Download records': (api) => api.sheet('Consent_records_2026-12.xlsx', 'Consent records', 'The download is in the audit log.'),
@@ -176,6 +189,8 @@ export const admin: PortalDef = {
       const i = invitesOf(api.app.s.flags).filter((x) => x.name === label).pop()
       if (i) return i.role === 'auditor' ? '~/users/auditor?who=' + i.key : `toast:${i.name} · ${i.org} · invited on 03/12/2026. The invite lasts 14 days.`
     }
+    if (api.frame === 'A1.10') { const x = others(users(api)).find((y) => y.name === label); if (x) return '~/users/person?who=' + x.staffId }
+    if (window.location.pathname.endsWith('/users/person') && label === 'View staff record') { const x = personShown(); return x && '/hr/staff/' + x.id }
     if (api.frame === 'A3.11' && STEPS.includes(label)) return (a) => { a.put('steps', [...(a.get<string[]>('steps') ?? []), label]); a.app.toast({ text: `${label.split(' · ')[0]} removed from the chain. Save to keep it.`, action: { label: 'Undo', onClick: () => a.put('steps', a.get<string[]>('steps') ?? []) } }) }
     if (api.frame === 'A7.10' && /^03\/12\/2026, 10:15/.test(label)) return '~/audit/bank-change'
     if (api.frame === 'A0.02' && label === 'Search settings') return undefined
@@ -198,9 +213,10 @@ export const admin: PortalDef = {
       }
     }
     if (['A1.10', 'A1.11', 'A1.22', 'A1.23', 'A1.29'].includes(f)) {
-      const all = users(api), v = norm(api.view ?? 'All'), n = { All: 207, Waiting: all.filter((r) => is(r, 'Waiting')).length, Invited: all.filter((r) => is(r, 'Invited')).length, Suspended: all.filter((r) => is(r, 'Suspended')).length }
+      const all = users(api), v = norm(api.view ?? 'All'), staff = others(all), n = { All: all.length + staff.length, Waiting: all.filter((r) => is(r, 'Waiting')).length, Invited: all.filter((r) => is(r, 'Invited')).length, Suspended: all.filter((r) => is(r, 'Suspended')).length }
       if (f === 'A1.10' || f === 'A1.11') {
-        const rows = f === 'A1.11' || v === 'Waiting' ? all.filter((r) => is(r, 'Waiting')) : v === 'Suspended' ? all.filter((r) => is(r, 'Suspended')) : v === 'Invited' ? all.filter((r) => is(r, 'Invited')) : all
+        const rows = f === 'A1.11' || v === 'Waiting' ? all.filter((r) => is(r, 'Waiting')) : v === 'Suspended' ? all.filter((r) => is(r, 'Suspended')) : v === 'Invited' ? all.filter((r) => is(r, 'Invited')) : [...all, ...staff.map((x): Cell[] => [[x.name, x.staffId], ROLE_OF[x.name] ?? 'Employee', lastSeen(x.staffId), { b: 'Active' }])]
+        if (f === 'A1.10' && v === 'All') side = { ...side, body: side.body.flatMap((b): Block[] => b.k === 'table' || b.k === 'list' ? [{ k: 'field', l: 'Search users', v: 'Name or staff ID' }, b] : [b]) }
         side = rows.length ? setRows(side, rows, 0, () => 'UserCircle') : { ...side, body: side.body.map((b): Block => b.k === 'table' || b.k === 'list' ? { k: 'state', type: 'empty', icon: 'Users', t: v === 'Suspended' ? 'No suspended accounts' : 'No pending requests', x: v === 'Suspended' ? 'Accounts you suspend show here.' : 'Admin access you request shows here until a super admin decides.' } : b).filter((b) => !(b.k === 'alert' && f === 'A1.11')) }
       } else if (!n.Invited && f !== 'A1.29') side = { ...side, body: side.body.flatMap((b): Block[] => b.k === 'list' ? [{ k: 'state', type: 'empty', icon: 'Users', t: 'No open invites', x: 'People you invite show here until they activate their account.' }] : b.k === 'alert' || b.k === 'buttons' ? [] : [b]) }
       if (f === 'A1.22' || f === 'A1.23') {
@@ -209,6 +225,10 @@ export const admin: PortalDef = {
         if (more.length) side = { ...side, body: side.body.filter((b) => !gone || (b.k !== 'alert' && b.k !== 'buttons')).map((b): Block => b.k === 'list' ? { ...b, rows: [...(gone ? [] : b.rows), ...more] } : b) }
       }
       side = setCounts(side, n)
+    }
+    if (f === 'A1.36' && here.endsWith('/users/person')) {
+      const x = personShown()
+      if (x) side = { ...side, h1: x.name, title: x.name, body: [{ k: 'details', rows: [['Name', `${x.name} · ${x.title} · ${x.branch} · ${x.staffId}`], ['Roles', ROLE_OF[x.name] ?? 'Employee'], ['Last activity', lastSeen(x.staffId)], ['Status', 'Active']] }, { k: 'buttons', items: [{ l: 'View staff record', v: 'secondary' }] }] }
     }
     if (f === 'A1.16' || f === 'A1.18' || f === 'A1.20' || f === 'A1.35') {
       const inv = f === 'A1.35' ? openInvite(api) : undefined, d = dec(api, inv?.key ?? (f === 'A1.35' ? 'oluwaseun' : 'hauwa'))
@@ -233,8 +253,7 @@ export const admin: PortalDef = {
       side = rename({ ...side, acts: side.acts?.map((x) => ({ ...x, l: x.l.replace('department', 'branch') })) }, 'Add a branch')
       body((b) => b.k === 'field' ? { ...b, l: 'Branch name', v: 'Abuja office' } : b.k === 'select' ? (b.l === 'Branches' ? null : { ...b, l: 'Head', v: 'Ngozi Eze · Head of Sales' }) : b.k === 'body2' ? { ...b, x: 'Add the branch first, then the departments that work there.' } : b.k === 'buttons' ? { ...b, items: b.items.map((x) => ({ ...x, l: x.l.replace('department', 'branch') })) } : b)
     }
-    const dept = api.app.s.flags[DEPT] as string[] | undefined
-    if (f === 'A5.10' && dept) {
+    if (f === 'A5.10') for (const dept of added(api, DEPT)) {
       let done = false
       body((b) => {
         if (b.k === 'table') { const i = b.rows.findIndex((r) => (Array.isArray(r[0]) ? r[0][0] : String(r[0])).startsWith(dept[4].startsWith('Kano') ? '\u0000' : 'Kano branch')); const at = i < 0 ? b.rows.length : i; return { ...b, rows: [...b.rows.slice(0, at), ['    ' + dept[0], dept[1], dept[2], dept[3]], ...b.rows.slice(at)] } }
@@ -242,15 +261,33 @@ export const admin: PortalDef = {
         return b
       })
     }
-    const footer = api.app.s.flags['admin:footer'] as string | undefined
-    if (f === 'A5.15' && footer) body((b) => b.k === 'details' ? { ...b, rows: [...b.rows.map(([k, v]): [string, string] => k === 'Payslip branding' ? [k, `McGeorge logo · footer: “${footer}”`] : [k, v]), ['Changed by', 'Funke Adeyemi · 03/12/2026, 09:20']] } : b)
-    const lv = api.app.s.flags[LEAVE] as string[] | undefined, hol = api.app.s.flags[HOL] as string[] | undefined
-    if (f === 'A6.10' && lv) {
-      body((b) => b.k === 'table' ? { ...b, rows: [...b.rows, lv] } : b.k === 'list' ? { ...b, rows: [...b.rows, { t: lv[0], s: `${lv[1]} · ${lv[3]} approves`, icon: 'CalendarBlank', badge: ['success', 'New'] }] } : b)
-      side = setCounts(side, { 'Leave types': 7 })
+    if (f === 'A5.10') for (const [n, head] of added(api, BRANCH)) {
+      const phone = !side.body.some((b) => b.k === 'table')
+      if (phone) side = { ...side, body: [...side.body.filter((b) => b.k !== 'alert' && b.k !== 'buttons'), { k: 'label', x: `${n} · 0 of 0 places filled` }, { k: 'list', rows: [{ t: 'No departments yet', s: `Head: ${head}`, icon: 'TreeStructure' }] }, ...side.body.filter((b) => b.k === 'alert' || b.k === 'buttons')] }
+      else body((b) => b.k === 'table' ? { ...b, rows: [...b.rows, [[n, head], '', '0', '0']] } : b)
     }
-    if (f === 'A6.11' && hol) {
-      body((b) => b.k === 'table' ? { ...b, rows: [hol, ...b.rows] } : b.k === 'list' ? { ...b, rows: [{ t: `${hol[0]} · ${hol[1]}`, s: hol[2], icon: 'CalendarCheck', badge: ['success', 'Added'] }, ...b.rows] } : b)
+    if (f === 'A2.10' || f === 'A4.10') {
+      const more = added(api, f === 'A2.10' ? ROLE : TPL)
+      let done = false
+      body((b) => {
+        if (b.k === 'table') return { ...b, rows: [...b.rows, ...more.map((r): Cell[] => (f === 'A2.10' ? [...r, { b: 'Custom' }] : r))] }
+        if (b.k === 'list' && !done) { done = true; return { ...b, rows: [...b.rows, ...more.map((r) => ({ t: r[0], s: f === 'A2.10' ? `${r[1]} · ${r[2]}` : `${r[1]} · signed by ${r[2]}`, icon: f === 'A2.10' ? 'IdentificationCard' : 'Certificate' }))] } }
+        return b
+      })
+      if (f === 'A4.10' && more.length) side = setCounts(side, { 'Letter templates': 9 + more.length })
+    }
+    const footer = api.app.s.flags['admin:footer'] as string | undefined
+    const prof = api.get<Record<string, string>>('kept:/profile/edit')
+    if (f === 'A5.15' && prof) body((b) => b.k === 'details' ? { ...b, rows: b.rows.map(([k, v]): [string, string] => [k, prof[k] ?? v]) } : b)
+    if (f === 'A3.12') { const v = api.get<Record<string, string>>('kept:/approval-rules/staff-loan') ?? {}; body((b) => b.k === 'details' ? { ...b, rows: [['Remind them after', v['Remind them after'] ?? '2 working days'], ['Then', v.Then ?? 'Move it to their acting officer'], ...b.rows.slice(1)] } : b) }
+    if (f === 'A5.15' && footer) body((b) => b.k === 'details' ? { ...b, rows: [...b.rows.map(([k, v]): [string, string] => k === 'Payslip branding' ? [k, `McGeorge logo · footer: “${footer}”`] : [k, v]), ['Changed by', 'Funke Adeyemi · 03/12/2026, 09:20']] } : b)
+    const lvs = added(api, LEAVE), hols = added(api, HOL)
+    if (f === 'A6.10' && lvs.length) {
+      for (const lv of lvs) body((b) => b.k === 'table' ? { ...b, rows: [...b.rows, lv] } : b.k === 'list' ? { ...b, rows: [...b.rows, { t: lv[0], s: `${lv[1]} · ${lv[3]} approves`, icon: 'CalendarBlank', badge: ['success', 'New'] }] } : b)
+      side = setCounts(side, { 'Leave types': 6 + lvs.length })
+    }
+    if (f === 'A6.11' && hols.length) {
+      for (const hol of hols) body((b) => b.k === 'table' ? { ...b, rows: [hol, ...b.rows] } : b.k === 'list' ? { ...b, rows: [{ t: `${hol[0]} · ${hol[1]}`, s: hol[2], icon: 'CalendarCheck', badge: ['success', 'Added'] }, ...b.rows] } : b)
       side = { ...side, body: [...side.body, { k: 'alert', tone: 'info', x: 'Anyone with approved leave that day has the day credited, and they are notified.' }] }
     }
     if (f === 'A7.10') {

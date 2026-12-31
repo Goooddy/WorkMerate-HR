@@ -21,7 +21,7 @@ import {
   FileArrowUpIcon, FileTextIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, InfoIcon, UserCheckIcon, UploadSimpleIcon, WarningCircleIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Select, Skeleton, TextLink, Upload, cx, useLoading, Row } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Select, Sheet, Skeleton, TextLink, Upload, cx, useLoading, Row } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { Checks } from '../hod/parts'
@@ -417,7 +417,7 @@ export function StaffProfile() {
       </div>
       {!mobile && (
         <div className="row gsm pop-anchor">
-          <Btn v="secondary" icon={<CertificateIcon />} onClick={() => nav('/hr/letters')}>Issue a letter</Btn>
+          <Btn v="secondary" icon={<CertificateIcon />} onClick={() => nav(`/hr/letters/new?staff=${id}`)}>Issue a letter</Btn>
           <Btn v="secondary" icon={<DotsThreeIcon />} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>More</Btn>
           {menu && (
             <div className="popover pop-menu" role="menu" style={{ right: 0, top: '100%' }}>
@@ -478,7 +478,7 @@ export function StaffProfile() {
       {alert}
       {tabs}
       {body}
-      {mobile && <div className="stack gsm"><Btn block v="secondary" icon={<CertificateIcon />} onClick={() => nav('/hr/letters')}>Issue a letter</Btn>{halima && <Btn block v="secondary" onClick={() => nav('/hr/staff/halima?tab=history')}>Change history</Btn>}</div>}
+      {mobile && <div className="stack gsm"><Btn block v="secondary" icon={<CertificateIcon />} onClick={() => nav(`/hr/letters/new?staff=${id}`)}>Issue a letter</Btn>{halima && <Btn block v="secondary" onClick={() => nav('/hr/staff/halima?tab=history')}>Change history</Btn>}</div>}
     </Page>
   )
 }
@@ -698,18 +698,42 @@ function tabBody(tab: ProfileTab, change: ReactNode, s: AppState): ReactNode {
 function Documents() {
   const h = useHr()
   const mobile = useIsMobile()
+  const [add, setAdd] = useState(false)
+  const docs = [...(h.get<string[][]>('docs:halima') ?? []), ...HALIMA_DOCS]
   return (
     <section className="card pad-xl stack gmd">
-      <div className="row gsm"><h2 className="h3 grow num">Documents · {HALIMA_DOCS.length}</h2><Btn v="secondary" size="sm" icon={<UploadSimpleIcon />} onClick={() => h.toast('Choose a file to add to Halima’s file. It is logged under your name.')}>Upload</Btn></div>
+      <div className="row gsm"><h2 className="h3 grow num">Documents · {docs.length}</h2><Btn v="secondary" size="sm" icon={<UploadSimpleIcon />} onClick={() => setAdd(true)}>Upload</Btn></div>
       {mobile ? (
-        <div className="list flush">{HALIMA_DOCS.map((d) => <div key={d[0]} className="lrow"><span className="t"><span className="n ellipsis">{d[0]}</span><span className="s num">{d[1]} · added {d[2]}{d[3] !== '—' ? ` · expires ${d[3]}` : ''}</span></span><Badge tone={d[4].startsWith('Expires') ? 'warning' : 'success'}>{d[4]}</Badge></div>)}</div>
+        <div className="list flush">{docs.map((d) => <div key={d[0]} className="lrow"><span className="t"><span className="n ellipsis">{d[0]}</span><span className="s num">{d[1]} · added {d[2]}{d[3] !== '—' ? ` · expires ${d[3]}` : ''}</span></span><Badge tone={d[4].startsWith('Expires') ? 'warning' : 'success'}>{d[4]}</Badge></div>)}</div>
       ) : (
         <div className="table-card"><table className="table"><colgroup><col style={{ width: '40%' }} /><col /><col /><col /></colgroup><thead><tr><th>Document</th><th>Added</th><th>Expires</th><th>Status</th></tr></thead>
-          <tbody>{HALIMA_DOCS.map((d) => (
+          <tbody>{docs.map((d) => (
             <tr key={d[0]}><td><div className="stack" style={{ minWidth: 0 }}><span className="label ellipsis">{d[0]}</span><span className="small c2 num">{d[1]}</span></div></td><td className="num">{d[2]}</td><td className="num">{d[3]}</td><td><Badge tone={d[4].startsWith('Expires') ? 'warning' : 'success'}>{d[4]}</Badge></td></tr>
           ))}</tbody></table></div>
       )}
+      {add && <AddDocument onClose={() => setAdd(false)} onDone={(row) => { h.put('docs:halima', [row, ...(h.get<string[][]>('docs:halima') ?? [])]); setAdd(false); h.toast(`${row[0]} added to Halima’s file. It is logged under your name.`) }} />}
     </section>
+  )
+}
+
+function AddDocument({ onClose, onDone }: { onClose: () => void; onDone: (row: string[]) => void }) {
+  const [name, setName] = useState('')
+  const [file, setFile] = useState<string>()
+  const [size, setSize] = useState(0)
+  const [expires, setExpires] = useState('')
+  const [tried, setTried] = useState(false)
+  const kb = Math.max(1, Math.round(size / 1024)), kind = (file?.split('.').pop() ?? '').toUpperCase()
+  return (
+    <Sheet title="Upload a document" onClose={onClose}>
+      <Field label="Document name" required value={name} onChange={setName} maxLength={60} placeholder="Professional certificate" error={tried && !name.trim() ? 'Enter the document name.' : undefined} />
+      <DateField label="Expiry date" value={expires} onChange={setExpires} help="Leave empty if it does not expire" />
+      <Upload label="File" required hint="PDF, JPG or PNG" file={file} onFile={(n, s) => { setFile(n); setSize(s ?? 0) }} />
+      {tried && !file && <p className="small field-error" role="alert">Choose a file.</p>}
+      <div className="stack gsm">
+        <Btn block onClick={() => { setTried(true); if (name.trim() && file) onDone([name.trim(), `${kind} · ${kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`}`, '07/12/2026', expires || '—', 'On file']) }}>Add to file</Btn>
+        <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
+      </div>
+    </Sheet>
   )
 }
 

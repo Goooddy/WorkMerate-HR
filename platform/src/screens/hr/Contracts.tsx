@@ -14,6 +14,7 @@ import { workOut } from '../../data/payroll'
 import { InfoCard, ReasonSheet, RouteTabs, ShowValue, Who } from './parts'
 import { useHr } from './state'
 import { ResultHead } from '../common'
+import { ContactHrSheet } from '../auth/Activate'
 import { review } from '../../docs'
 
 type Tab = 'all' | 'new' | 'running' | 'expired' | 'cancelled'
@@ -183,8 +184,9 @@ export function ContractChange() {
 
 /* ---------------- The employee's own contract ---------------- */
 export function MyContract() {
-  const { s, person, setFlag, toast } = useApp()
+  const { s, person, setFlag } = useApp()
   const mobile = useIsMobile()
+  const [contact, setContact] = useState(false)
   const [ok, setOk] = useState(false)
   const [name, setName] = useState('')
   const [tried, setTried] = useState(false)
@@ -223,7 +225,8 @@ export function MyContract() {
         {!mobile && <div>{btn}</div>}
       </>}
       {!n && <Btn v="secondary" block icon={<DownloadSimpleIcon />} onClick={() => review('contract')}>Download contract</Btn>}
-      {n && <p className="small c2">Do you have a question? <button className="link" onClick={() => toast('Contact HR on +234 700 626 4367 or hr@mcgeorgeconsulting.com.')}>Contact HR</button> before you sign.</p>}
+      {n && <p className="small c2">Do you have a question? <button className="link" onClick={() => setContact(true)}>Contact HR</button> before you sign.</p>}
+      {contact && <ContactHrSheet onClose={() => setContact(false)} />}
     </Page>
   )
 }

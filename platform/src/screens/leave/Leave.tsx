@@ -275,8 +275,8 @@ function useLeaveForm() {
     <>
       <p className="small c2">Your manager is {m.name} ({m.title}), so it goes to her. Hauwa Sani (HR officer) records it once she approves.</p>
       {s.plan !== 'essentials' && (
-        <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/rec/interviews')}>Choose an acting officer</Btn>}>
-          Interviews booked for {from && to ? `${short(from)} – ${short(to)}` : 'those days'} need someone else. Choose who runs them.
+        <Alert tone="warning" action={<Btn v="secondary" size="sm" onClick={() => nav('/rec/interviews')}>View interviews</Btn>}>
+          Interviews booked for {from && to ? `${short(from)} – ${short(to)}` : 'those days'} need someone else to run them.
         </Alert>
       )}
     </>

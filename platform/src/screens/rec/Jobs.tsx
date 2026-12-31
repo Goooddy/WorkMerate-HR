@@ -10,7 +10,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import { Who } from '../hr/parts'
-import { CAREERS, CLOSE_WHY, JOB_LINK_029, JOB_TYPES, POST_029, REQ_029, REQ_SUPERVISOR, REQUISITIONS, SHARE_TO, type Requisition } from '../../data/rec'
+import { CAREERS, CLOSE_WHY, JOB_LINK_029, JOB_TYPES, POST_029, REQ_029, POST_SUP, REQ_SUPERVISOR, REQUISITIONS, SHARE_TO, supState, type Requisition } from '../../data/rec'
 import { PoolPreview, PoolStrip } from './Recommend'
 import { useRec } from './state'
 
@@ -56,10 +56,13 @@ export function RecLocked({ title }: { title: string }) {
 export function Requisitions() {
   const r = useRec()
   const loading = useLoading()
-  const list: Requisition[] = REQUISITIONS.map((q) => q.id === '029' && r.posted029
+  const sup = supState(r.f)
+  const list: Requisition[] = REQUISITIONS.map((q) => q.id === 'supervisor' && sup.d
+    ? { ...q, group: sup.posted ? 'posted' : sup.d.status === 'approved' ? 'ready' : sup.d.status === 'rejected' ? 'no' : 'waiting', sub: `Ngozi Eze · ${sup.line.toLowerCase()}${sup.posted ? ` · posted ${sup.posted.at.slice(0, 10)}` : ''}`, status: sup.status === 'Approved' ? 'Ready to post' : sup.status, tone: sup.tone }
+    : q.id === '029' && r.posted029
     ? { ...q, group: 'posted', title: 'Sales officer · Kano · Grade 4 · 1 place', sub: 'MCG/SAL/2026/029 · approved 08/12/2026 · posted 09/12/2026', status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
     : q.id === '093' && r.get('closed093') ? { ...q, status: 'Closed', tone: '', sub: 'MCG/OPS/2026/093 · approved 20/11/2026 · 9 applicants · closed 09/12/2026' } : q)
-  const groups: [Requisition['group'], string][] = [['ready', 'Ready to post'], ['waiting', 'Waiting for approval'], ['posted', 'Posted'], ['filled', 'Filled this year']]
+  const groups: [Requisition['group'], string][] = [['ready', 'Ready to post'], ['waiting', 'Waiting for approval'], ['posted', 'Posted'], ['no', 'Not approved'], ['filled', 'Filled this year']]
   return (
     <Page title="Requisitions" tab={false} back="/rec/jobs" backLabel="Jobs" top dSub="Requests to hire from heads of department. Approved ones become jobs." boxed>
       <Alert>A job can be posted only after its requisition is approved.</Alert>
@@ -104,60 +107,77 @@ export function Requisition029() {
 }
 
 export function RequisitionSupervisor() {
+  const r = useRec()
+  const nav = useNavigate()
   const mobile = useIsMobile()
-  const btn = <Btn block={mobile} disabled>Post this job</Btn>
+  const sup = supState(r.f), st = sup.d?.status
+  const btn = sup.posted || st === 'rejected' ? undefined : <Btn block={mobile} disabled={st !== 'approved' || r.locked} onClick={() => nav('/rec/jobs/supervisor/post')}>Post this job</Btn>
+  const alert = sup.posted ? <Alert tone="success" title="Job posted"><span className="num">Posted {sup.posted.at} by Tolulope Ade. Applications close on {sup.posted.closes}. Ngozi Eze has been notified.</span></Alert>
+    : st === 'approved' ? <Alert tone="success" title="Approved by the MD"><span className="num">Adebayo Okafor approved it on {sup.d!.at}. You can post the job.</span></Alert>
+      : st === 'rejected' ? <Alert tone="error" title="Not approved by the MD"><span className="num">{sup.d!.text} · Adebayo Okafor, {sup.d!.at}</span></Alert>
+        : st === 'returned' ? <Alert tone="warning" title="Returned to Ngozi Eze"><span className="num">{sup.d!.text} · Adebayo Okafor, {sup.d!.at}</span></Alert>
+          : <Alert tone="warning" title="Waiting for the MD"><span className="num">{REQ_SUPERVISOR.note}</span></Alert>
   return (
     <Page title="Requisition" dTitle="Sales supervisor · Lagos HQ" back="/rec/requisitions" backLabel="Requisitions" width="form" sub="Sales · Lagos HQ · Grade 6 · 1 place" bar={mobile ? btn : undefined}>
+      {alert}
       <Details variant="stacked-boxed" rows={REQ_SUPERVISOR.rows.map(([k, v]) => [k, <span className="num">{v}</span>])} />
-      <Alert tone="warning" title="Waiting for the MD"><span className="num">{REQ_SUPERVISOR.note}</span></Alert>
-      {!mobile && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
+      {r.locked && <Alert icon={<LockIcon />}>Posting jobs is on the Growth plan.</Alert>}
+      {!mobile && btn && <div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btn}</div>}
     </Page>
   )
 }
 
 /* ---------------- Post a job (R5 · 03 – 05) ---------------- */
 const parseD = (s: string) => { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d) }
-export function PostJob() {
+export function PostJob({ sup }: { sup?: boolean }) {
   const r = useRec()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [title, setTitle] = useState('Sales officer')
-  const [branch, setBranch] = useState('Kano')
-  const [office, setOffice] = useState('Bompai Road')
-  const [type, setType] = useState('Full-time')
-  const [places, setPlaces] = useState('1')
-  const [low, setLow] = useState('200,000')
-  const [high, setHigh] = useState('280,000')
+  const P = sup ? POST_SUP : POST_029
+  const home = sup ? '/rec/requisitions/supervisor' : '/rec/requisitions/029'
+  const key = sup ? 'draftSup' : 'draft029'
+  const state = supState(r.f)
+  const d = r.get<{ title: string; branch: string; office: string; type: string; places: string; low: string; high: string; closes: string; showPay: boolean; about: string; need: string; send: { certs: boolean; nysc: boolean; cover: boolean }; q: string }>(key)
+  const [title, setTitle] = useState(d?.title ?? (sup ? 'Sales supervisor' : 'Sales officer'))
+  const [branch, setBranch] = useState(d?.branch ?? (sup ? 'Lagos HQ' : 'Kano'))
+  const [office, setOffice] = useState(d?.office ?? (sup ? '' : 'Bompai Road'))
+  const [type, setType] = useState(d?.type ?? 'Full-time')
+  const [places, setPlaces] = useState(d?.places ?? '1')
+  const [low, setLow] = useState(d?.low ?? (sup ? '380,000' : '200,000'))
+  const [high, setHigh] = useState(d?.high ?? (sup ? '450,000' : '280,000'))
   const payBad = amountOf(low) > amountOf(high)
-  const [closes, setCloses] = useState('23/12/2026')
-  const [showPay, setShowPay] = useState(true)
-  const [about, setAbout] = useState(POST_029.about)
-  const [need, setNeed] = useState(POST_029.need)
-  const [send, setSend] = useState({ certs: true, nysc: true, cover: false })
-  const [q, setQ] = useState(POST_029.question)
+  const [closes, setCloses] = useState(d?.closes ?? (sup ? '05/01/2027' : '23/12/2026'))
+  const [showPay, setShowPay] = useState(d?.showPay ?? true)
+  const [about, setAbout] = useState(d?.about ?? P.about)
+  const [need, setNeed] = useState(d?.need ?? P.need)
+  const [send, setSend] = useState(d?.send ?? { certs: true, nysc: true, cover: false })
+  const [q, setQ] = useState(d?.q ?? POST_029.question)
   const [tried, setTried] = useState(false)
-  if (r.posted029) return <JobPosted />
+  if (sup ? state.d?.status !== 'approved' || state.posted : r.locked) return <Navigate to={home} replace />
+  if (!sup && r.posted029) return <JobPosted />
   const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
-  const tooSoon = parseD(closes) < new Date(2026, 11, 23)
+  const earliest = sup ? new Date(2027, 0, 5) : new Date(2026, 11, 23)
+  const tooSoon = parseD(closes) < earliest
   const post = () => {
     setTried(true)
     if (![title, office, type, places, low, high, closes, about, need].every((v) => v.trim()) || tooSoon || payBad) return
+    if (sup) { r.put('postedSup', { at: '22/12/2026, 11:30', closes }); r.toast('Job posted. Ngozi Eze has been notified.'); nav(home, { replace: true }); return }
     r.put('posted029', { at: '09/12/2026, 09:30', closes, by: 'Tolulope Ade' })
     nav('/rec/jobs/029/posted', { replace: true })
   }
-  const buttons = <><Btn block={mobile} onClick={post}>Post job</Btn><Btn block={mobile} v="secondary" onClick={() => { r.toast('Saved as a draft. Only you and Ngozi can see it.'); nav('/rec/requisitions/029') }}>Save as draft</Btn></>
+  const buttons = <><Btn block={mobile} onClick={post}>Post job</Btn><Btn block={mobile} v="secondary" onClick={() => { r.put(key, { title, branch, office, type, places, low, high, closes, showPay, about, need, send, q }); r.toast('Saved as a draft. Only you and Ngozi can see it.'); nav(home) }}>Save as draft</Btn></>
   return (
-    <Page title="Post a job" dTitle="Post Sales officer · Kano" back="/rec/requisitions/029" backLabel="Requisition MCG/SAL/2026/029" width="form" bar={mobile ? buttons : undefined}>
-      <Alert><span className="num">From requisition MCG/SAL/2026/029, approved by Adebayo Okafor (MD) on 08/12/2026.</span></Alert>
+    <Page title="Post a job" dTitle={sup ? 'Post Sales supervisor · Lagos HQ' : 'Post Sales officer · Kano'} back={home} backLabel={sup ? 'Requisition · Sales supervisor' : 'Requisition MCG/SAL/2026/029'} width="form" bar={mobile ? buttons : undefined}>
+      <Alert><span className="num">{sup ? `From Ngozi Eze’s requisition, approved by Adebayo Okafor (MD) on ${state.d?.at.slice(0, 10)}.` : 'From requisition MCG/SAL/2026/029, approved by Adebayo Okafor (MD) on 08/12/2026.'}</span></Alert>
       <div className="form-grid">
         <Field label="Job title" required value={title} onChange={setTitle} error={req(title)} />
         <Select label="Job type" required value={type} onChange={setType} options={JOB_TYPES} />
         <Select label="Branch" required value={branch} onChange={setBranch} options={['Kano', 'Lagos HQ', 'Abuja'].map((x) => ({ value: x, label: x }))} />
         <Field label="Office address" required value={office} onChange={setOffice} error={req(office)} />
-        <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help="Grade 4 band" error={req(low)} />
+        <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help={sup ? 'Grade 6 band' : 'Grade 4 band'} error={req(low)} />
         <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
         <Field label="Places" required value={places} onChange={(v) => setPlaces(v.replace(/\D/g, ''))} inputMode="numeric" error={req(places)} />
-        <DateField label="Applications close" required value={closes} onChange={setCloses} min={new Date(2026, 11, 23)} help="At least 14 days from posting" error={tried && tooSoon ? 'Select a date at least 14 days from today.' : undefined} />
+        <DateField label="Applications close" required value={closes} onChange={setCloses} min={earliest} help="At least 14 days from posting" error={tried && tooSoon ? 'Select a date at least 14 days from today.' : undefined} />
         <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
         <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
         <div className="full"><Field label="What you need" required multiline value={need} onChange={setNeed} maxLength={1000} count error={req(need)} /></div>
@@ -172,30 +192,39 @@ export function PostJob() {
       <Field label="Screening question (yes or no)" value={q} onChange={setQ} />
       <section className="stack gxs">
         <h2 className="label c2">Interview scorecard</h2>
-        <p className="small c2">{POST_029.scorecard}</p>
+        <p className="small c2">{P.scorecard}</p>
       </section>
       <section className="stack gsm">
         <h2 className="label c2">Hiring team</h2>
         <div className="list">
           <div className="lrow"><Who initials="NE" name="Ngozi Eze" sub="Hiring manager · agrees the shortlist and the hire choice" /></div>
-          <div className="lrow"><Who initials="MB" name="Musa Bello" sub="Senior sales officer, Kano · interview panel" /></div>
+          {!sup && <div className="lrow"><Who initials="MB" name="Musa Bello" sub="Senior sales officer, Kano · interview panel" /></div>}
           <div className="lrow"><Who initials="TA" name="Tolulope Ade" sub="HR · you" /></div>
         </div>
       </section>
-      <Alert><span className="num">Once it is posted, the link works and Ngozi is notified. Applications close automatically on {closes}.</span></Alert>
+      <Alert><span className="num">{sup ? 'Once it is posted, Ngozi is notified.' : 'Once it is posted, the link works and Ngozi is notified.'} Applications close automatically on {closes}.</span></Alert>
       {!mobile && <div className="stack gsm">{buttons}</div>}
     </Page>
   )
 }
 
 /* ---------------- Job posted and share (R5 · 06 – 07) ---------------- */
+const SHARE_URL: Record<string, (link: string) => string> = {
+  wa: (link) => `https://wa.me/?text=${encodeURIComponent(`We are hiring. View the job and apply: ${link}`)}`,
+  li: (link) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`,
+}
 export function ShareSheet({ link, onClose }: { link: string; onClose: () => void }) {
   const r = useRec()
   const icons: Record<string, ReactNode> = { wa: <WhatsappLogoIcon />, li: <LinkedinLogoIcon />, jb: <ArrowSquareOutIcon /> }
   return (
     <Sheet title="Share the job" onClose={onClose}>
       <div className="list">
-        {SHARE_TO.map((x) => <Row key={x.key} lead={icons[x.key]} title={x.label} sub={x.sub} onClick={() => { onClose(); r.toast(`${x.label} opened with the job link.`) }} />)}
+        {SHARE_TO.map((x) => <Row key={x.key} lead={icons[x.key]} title={x.label} sub={x.sub} onClick={() => {
+          onClose()
+          const go = SHARE_URL[x.key]
+          if (go) window.open(go(link), '_blank', 'noopener')
+          else r.toast(`${x.label} opened with the job link.`)
+        }} />)}
         <Row lead={<LinkIcon />} title="Copy link" sub={<span className="ellipsis">{link}</span>} onClick={() => { onClose(); copyText(r, link) }} chevron={false} />
       </div>
     </Sheet>
@@ -238,6 +267,7 @@ export function JobsPage() {
     if (r.s.online && !loading) { const d = new Date(); jobsSeenAt = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
   }, [r.s.online, loading])
   if (r.locked) return <RecLocked title="Jobs" />
+  const sup = supState(r.f)
   const apps029 = r.cands('029').length, apps093 = r.cands('093').length
   const rows: { key: string; title: string; sub: string; status: string; tone: string; to: string }[] = [
     { key: '021', title: 'Sales officer · Kano · 2 places', sub: `MCG/SAL/2026/021 · 38 applicants · closed 30/11${r.invited && r.day === '09/12' ? ' · interviews today' : ''}`, status: 'Interviewing', tone: 'info', to: '/rec/jobs/021' },
@@ -247,6 +277,7 @@ export function JobsPage() {
     r.posted029
       ? { key: '029', title: 'Sales officer · Kano · 1 place', sub: `MCG/SAL/2026/029 · ${apps029 ? `${apps029} ${apps029 === 1 ? 'applicant' : 'applicants'}` : 'no applicants yet'} · closes ${close029(r)}`, status: 'Live', tone: 'success', to: '/rec/jobs/029/about' }
       : { key: '029', title: 'Sales officer · Kano · 1 place', sub: 'MCG/SAL/2026/029 · approved 08/12 · not posted yet', status: 'Ready to post', tone: 'warning', to: '/rec/requisitions/029' },
+    ...(sup.d?.status === 'approved' ? [{ key: 'sup', title: 'Sales supervisor · Lagos HQ · 1 place', sub: sup.posted ? `No applicants yet · closes ${sup.posted.closes}` : `${sup.line} · not posted yet`, status: sup.posted ? 'Live' : 'Ready to post', tone: sup.posted ? 'success' : 'warning', to: '/rec/requisitions/supervisor' }] : []),
     { key: '318', title: 'Accountant · Lagos HQ · 1 place', sub: 'MCG/FIN/2026/318 · filled 30/11/2026', status: 'Filled', tone: '', to: '' },
   ]
   const copy = <Btn v="secondary" block icon={<LinkIcon />} onClick={() => copyText(r, CAREERS, 'Careers page link')}>Copy careers page link</Btn>
@@ -264,7 +295,7 @@ export function JobsPage() {
       <>
         {!r.s.online && <Alert tone="warning"><span className="num">You are offline. You are seeing jobs as they were at {jobsSeenAt ?? '08:52'}. Changes will wait until you are back online.</span></Alert>}
         <div className="kpi-grid two">
-          <Kpi label="Open jobs" value={<span className="num">{2 + (r.posted029 ? 1 : 0)}</span>} icon={<BriefcaseIcon />} />
+          <Kpi label="Open jobs" value={<span className="num">{2 + (r.posted029 ? 1 : 0) + (sup.posted ? 1 : 0)}</span>} icon={<BriefcaseIcon />} />
           <Kpi label="Applicants since 01/11" value={<span className="num">{38 + apps093 + apps029}</span>} icon={<UserListIcon />} />
         </div>
         <section className="stack gsm">

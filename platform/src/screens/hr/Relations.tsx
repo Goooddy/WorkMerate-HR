@@ -10,6 +10,7 @@ import {
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, DateField, Details, Field, Kpi, RadioCards, Select, Skeleton, useLoading, Check } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { useMoreRows } from '../../components/useMoreRows'
 import { ResultHead, nowTime } from '../common'
 import { HR_APPEAL_ITEM } from '../../data/hr'
 import {
@@ -64,7 +65,8 @@ export function RelationsPage() {
   const openCase = (id: string) => {
     nav(`${P}/${id}`)
   }
-  const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...CIRCULARS.map((r) => [...r, ''])]
+  const lists = useMoreRows()
+  const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...[...CIRCULARS, ...(lists?.CIRCULARS_BEFORE ?? [])].map((r) => [...r, ''])]
   let body: ReactNode
   if (loading) body = <Skeleton lines={3} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'cases') {
@@ -152,15 +154,16 @@ export function IssueQuery() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [subject, setSubject] = useState(QUERY.subject)
-  const [what, setWhat] = useState(QUERY.body)
-  const [by, setBy] = useState('04/12/2026')
-  const [byTime, setByTime] = useState('17:00')
+  const d = h.get<Record<'subject' | 'what' | 'by' | 'byTime', string>>('query:draft')
+  const [subject, setSubject] = useState(d?.subject ?? QUERY.subject)
+  const [what, setWhat] = useState(d?.what ?? QUERY.body)
+  const [by, setBy] = useState(d?.by ?? '04/12/2026')
+  const [byTime, setByTime] = useState(d?.byTime ?? '17:00')
   const [tried, setTried] = useState(false)
-  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) { h.put('query:by', `${dayDate(by)}, ${byTime}`); nav(`${P}/query/sent`, { replace: true }) } }
+  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) { h.put('query:draft', undefined); h.put('query:subject', subject.trim()); h.put('query:by', `${dayDate(by)}, ${byTime}`); nav(`${P}/query/sent`, { replace: true }) } }
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
-      <Btn v="secondary" block={mobile} onClick={() => h.toast('Draft saved. Only you can see it.')}>Save draft</Btn>
+      <Btn v="secondary" block={mobile} onClick={() => { h.put('query:draft', { subject, what, by, byTime }); h.toast('Draft saved. Only you can see it.') }}>Save draft</Btn>
       <Btn block={mobile} icon={<ChatTextIcon />} disabled={!h.s.online} onClick={send}>Issue query</Btn>
     </div>
   )
@@ -192,11 +195,12 @@ export function IssueQuery() {
 }
 
 export function QuerySent() {
-  const by = useHr().get<string>('query:by') ?? 'Fri 04/12/2026, 17:00'
+  const h = useHr()
+  const by = h.get<string>('query:by') ?? 'Fri 04/12/2026, 17:00', about = h.get<string>('query:subject') ?? QUERY.subject
   return (
     <Page title="Query" back={P} backLabel="Employee relations" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He is notified by app, email and SMS (text message), and replies in the app. Ngozi Eze receives a copy.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', QUERY.subject], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
+      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', about], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
       <Btn block to={P}>Back to employee relations</Btn>
     </Page>
   )
@@ -224,7 +228,7 @@ function History() {
   <section className="card pad-xl stack gmd">
     <h2 className="h3">Case history</h2>
     <ul className="stack glg" role="list">
-      <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{QUERY.subject}. Reply by {by}.</Event>
+      <Event initials="FA" who="Funke Adeyemi issued the query" at="02/12/2026, 09:30">{(get<string>('query:subject') ?? QUERY.subject).replace(/\.$/, '')}. Reply by {by}.</Event>
       <Event initials="KA" who="Kunle Adebisi replied" at="04/12/2026, 15:20" file={['Bus ticket Lagos–Ibadan.jpg', 'Photo · 1.1 MB']}>{reply}</Event>
       <Event initials="NE" who="Ngozi Eze added a minute" at="04/12/2026, 16:05">{NGOZI_MINUTE}</Event>
     </ul>

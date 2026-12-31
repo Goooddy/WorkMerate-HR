@@ -44,7 +44,7 @@ export function hrWord(d: HrDecision): [string, string] {
 }
 
 /** The HR approval that decides something a head of department sent, if HR has a page for it. */
-export const hrIdOf = (key: string, x?: Sent) => (key === 'transfer' ? transferItem(x?.data?.staff as string | undefined) : ({ requisition: 'req-029', probation: 'prob-peace' } as Record<string, string>)[key])
+export const hrIdOf = (key: string, x?: Sent) => (/^op-/.test(String(x?.data?.position ?? '')) ? undefined : key === 'transfer' ? transferItem(x?.data?.staff as string | undefined) : ({ requisition: 'req-029', probation: 'prob-peace' } as Record<string, string>)[key])
 /** Where something sent to HR is: HR's own decision (and the MD's after it) first, then the stand-in's. */
 export function sentState(s: AppState, key: string, x: Sent | undefined, outcome: 'approved' | 'rejected' | 'returned'): 'none' | 'waiting' | 'approved' | 'rejected' | 'returned' {
   if (!x) return 'none'

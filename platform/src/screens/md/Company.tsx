@@ -215,7 +215,7 @@ export function MdNhfOverdue() {
   const [open, setOpen] = useState(false)
   const reminded = md.get<{ text: string; at: string }>('nhfReminded')
   if (md.day !== '26/12') return <Navigate to="/md/compliance" replace />
-  const btns = <><Btn block={mobile} onClick={() => (reminded ? nav('/md/compliance/nhf/reminded') : setOpen(true))}>{reminded ? 'View the reminder' : 'Remind Chidi Nwosu'}</Btn><Btn block={mobile} v="secondary" onClick={() => md.toast('The register opens with Ibrahim Musa in Payroll › Statutory.')}>View the register</Btn></>
+  const btns = <><Btn block={mobile} onClick={() => (reminded ? nav('/md/compliance/nhf/reminded') : setOpen(true))}>{reminded ? 'View the reminder' : 'Remind Chidi Nwosu'}</Btn><Btn block={mobile} v="secondary" onClick={() => review('nhf-file')}>View the register</Btn></>
   return (
     <Page title="NHF for November is overdue" back="/md/compliance" backLabel="Compliance" sub="Saturday 26/12/2026, 08:00" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <Alert tone="error" title="NHF for November is overdue"><span className="num">Due 25/12/2026 · no payment recorded. Chidi Nwosu and you were notified on 26/12/2026, 08:00.</span></Alert>
@@ -404,9 +404,10 @@ export function MdAuditor() {
   const [q] = useSearchParams()
   const inv = inviteOf(md.f, q.get('who'))
   const a = inv ? { ...inv, by: requester(inv), asked: '03/12/2026', first: inv.name } : { ...SAMPLE_INVITE, key: 'oluwaseun', by: 'Chidi Nwosu', asked: '30/11/2026', first: 'Oluwaseun' }
+  const [log, setLog] = useState(false)
   const ended = md.get<boolean>(endedFlag(a.key))
   const d = md.dec(a.key) as MdDec | undefined
-  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => md.toast(inv ? `${inv.name} has not opened any page yet. Each page will be in the audit log.` : 'Oluwaseun opened December payroll and the Kano PAYE schedule this week. Each page is in the audit log.')}>View access activity</Btn></>
+  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => setLog(true)}>View access activity</Btn></>
   return (
     <Page title={a.name} back="/md/admin-users" backLabel="Admin users" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       {ended && <Alert tone="warning">Access ended. {a.by} has been notified.</Alert>}
@@ -415,6 +416,12 @@ export function MdAuditor() {
         ['Access ends', <span className="num">{ended ? 'Ended now' : `${a.ends}, then it closes automatically`}</span>], ['Access granted', 'Payroll, accounting and compliance · read only'], ['Cannot do', 'Approve, pay, change or download staff IDs'],
       ]} /></section>
       {!mobile && <div className="row gsm">{btns}</div>}
+      {log && (
+        <Sheet title="Access activity" onClose={() => setLog(false)} footer={<Btn v="secondary" onClick={() => setLog(false)}>Close</Btn>}>
+          {inv ? <p className="body c2">{inv.name} has not opened any page yet. Each page will be listed here.</p>
+            : <div className="list flush"><Row title="December payroll" sub="Opened this week · read only" chevron={false} /><Row title="Kano PAYE (income tax) schedule" sub="Opened this week · read only" chevron={false} /></div>}
+        </Sheet>
+      )}
       {open && <DecideSheet danger d={{ button: 'End access now', title: `End access for ${a.first}?`, text: 'They are signed out immediately and cannot sign in again. ' + `${a.by} is notified.`, head: '', result: '', rows: [] }}
         onClose={() => setOpen(false)} onDone={() => { md.put(endedFlag(a.key), true); setOpen(false); md.toast(`Access ended for ${a.name}.`) }} />}
     </Page>
@@ -422,11 +429,28 @@ export function MdAuditor() {
 }
 
 /* ================= Plan and billing (M24) ================= */
+function ContactWorkMerate({ about = '', onClose }: { about?: string; onClose: () => void }) {
+  const md = useMd()
+  const [subject, setSubject] = useState(about)
+  const [text, setText] = useState('')
+  const [tried, setTried] = useState(false)
+  return (
+    <Sheet title="Contact WorkMerate" onClose={onClose}>
+      <Field label="Subject" required value={subject} onChange={setSubject} maxLength={80} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
+      <Field label="Message" required multiline value={text} onChange={setText} maxLength={500} count error={tried && !text.trim() ? 'Enter your message.' : undefined} />
+      <div className="stack gsm">
+        <Btn block disabled={!md.s.online} onClick={() => { setTried(true); if (subject.trim() && text.trim()) { onClose(); md.toast('Message sent. WorkMerate will call you within one working day.') } }}>Send message</Btn>
+        <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
+      </div>
+    </Sheet>
+  )
+}
 export function MdPlan() {
   const md = useMd()
   const mobile = useIsMobile()
   const group = !!md.account?.group
-  const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>View invoices</Btn><Btn block={mobile} onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn></>
+  const [ask, setAsk] = useState(false)
+  const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>View invoices</Btn><Btn block={mobile} onClick={() => setAsk(true)}>Contact WorkMerate</Btn></>
   return (
     <Page title="Plan and billing" sub={group ? 'McGeorge Consulting Ltd and its subsidiaries' : 'McGeorge Consulting Ltd'} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={group ? [
@@ -445,18 +469,21 @@ export function MdPlan() {
         <div className="list card flush"><Row lead={<LockIcon />} leadPlain title="More than one company" sub="Enterprise plan" to="/md/plan/companies" /></div>
       </section>}
       {!mobile && <div className="row gsm">{btns}</div>}
+      {ask && <ContactWorkMerate onClose={() => setAsk(false)} />}
     </Page>
   )
 }
 export function MdLocked() {
   const md = useMd()
+  const [ask, setAsk] = useState(false)
   if (md.account?.group) return <Navigate to="/group/companies" replace />
   return (
     <Page title="Companies" back="/md/plan" backLabel="Plan and billing" width="narrow">
-      <div className="card"><Empty icon={<LockIcon />} title="Run more than one company" action={<Btn onClick={() => md.toast('WorkMerate will call you within one working day.')}>Contact WorkMerate</Btn>}>
+      <div className="card"><Empty icon={<LockIcon />} title="Run more than one company" action={<Btn onClick={() => setAsk(true)}>Contact WorkMerate</Btn>}>
         Add a second company, such as a subsidiary, with its own payroll and rules. This is in the Enterprise plan, priced for you.
       </Empty></div>
-      <p className="small c2">You are on the Compliance plan. Locked features show what they do and how to get them (PRD ACC-11).</p>
+      <p className="small c2">You are on the Compliance plan. Locked features show what they do and how to get them.</p>
+      {ask && <ContactWorkMerate about="Adding more than one company" onClose={() => setAsk(false)} />}
     </Page>
   )
 }
@@ -485,7 +512,7 @@ export function MdSupport() {
   const btns = <><Btn block={mobile} onClick={() => setOpen('allow')} disabled={!md.s.online}>Allow for {how}</Btn><Btn block={mobile} v="secondary" onClick={() => setOpen('decline')} disabled={!md.s.online}>Decline</Btn></>
   const inNow = sp?.status === 'allowed' && !sp.ended
   return (
-    <Page title="Support access" sub={inNow ? undefined : 'WorkMerate support can only see your data when you say so, for a time you choose (PRD ACC-01).'} bar={mobile && asked ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title="Support access" sub={inNow ? undefined : 'WorkMerate support can only see your data when you say so, for a time you choose.'} bar={mobile && asked ? <div className="stack gsm">{btns}</div> : undefined}>
       {asked && (
         <section className="card stack gmd">
           <div className="stack g2xs"><h2 className="h4">Tolu Adewale from WorkMerate support is requesting access</h2><p className="small c2 num">Requested 22/12/2026, 09:10 · awaiting your action</p></div>

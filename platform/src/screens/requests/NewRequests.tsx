@@ -1,6 +1,7 @@
 // New request flows from the Requests tab: training (E12), expense claim (E13) and raise a concern (E10 · 03 – 18).
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { firstMonday, saveToCalendar } from '../../data/calendarFile'
 import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, CameraIcon, CopyIcon, HandPalmIcon, GraduationCapIcon, LockIcon, FileTextIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Check, DateField, Details, Field, RadioCards, Row, Select, Toggle, Upload } from '../../components/ui'
@@ -103,7 +104,12 @@ export function TrainingStatus({ r }: { r: Req }) {
         <ResultHead tone="success" icon={<CheckCircleIcon />} title="Your place is booked">{m.name} approved it and HR booked you on the course.</ResultHead>
         <Details variant="stacked-boxed" rows={[['Course', `${name}${provider ? ' · ' + provider : ''}`], [dated ? 'Dates' : 'Starts', <span className="num">{crm ? `${d.start ?? '01/02/2027'} · 2 hours a week for 4 weeks` : when}</span>], [/^online/.test(provider) ? 'Joining link' : 'Joining details', 'Sent to your work email']]} />
         <div className="stack gsm">
-          <Btn block onClick={() => toast('Added to your calendar.')}>Add to my calendar</Btn>
+          <Btn block onClick={() => {
+            // Only the month is known until the joining details arrive, so the entry goes on its first Monday.
+            const day = dated ? String(d.from) : crm ? String(d.start ?? '01/02/2027') : firstMonday(when)
+            saveToCalendar({ title: `Training: ${name}`, date: day, from: '09:00', to: crm ? '11:00' : '17:00', note: 'The joining details are sent to your work email. Check them for the exact time.' })
+            toast('Calendar file downloaded. Open it to add the training to your calendar.')
+          }}>Add to my calendar</Btn>
           <Btn block v="secondary" to="/">Back to Home</Btn>
         </div>
       </Page>
@@ -231,7 +237,8 @@ export function ClaimExpense() {
   const { s, person, addRequest, updateRequest, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
-  const editing = s.requests.find((r) => r.id === (useLocation().state as { edit?: string } | null)?.edit)
+  const loc = useLocation()
+  const editing = s.requests.find((r) => r.id === (loc.state as { edit?: string } | null)?.edit)
   const d = editing?.data ?? {}
   const [step, setStep] = useState<'add' | 'check' | 'form'>(editing ? 'form' : 'add')
   const [receipt, setReceipt] = useState<Receipt>({ sample: true })

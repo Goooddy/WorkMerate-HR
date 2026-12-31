@@ -524,6 +524,13 @@ export function Skeleton({ lines = 4, card = true, kind, kpis = 0 }: { lines?: n
 }
 
 /* ---------- Upload (fake) ---------- */
+/** Opens the file chooser from a plain button. */
+export function pickFile(onFile: (name: string) => void) {
+  const i = document.createElement('input')
+  i.type = 'file'
+  i.onchange = () => { const f = i.files?.[0]; if (f) onFile(f.name) }
+  i.click()
+}
 export function Upload({ label, hint, file, onFile, required }: { label: ReactNode; hint?: string; file?: string; onFile: (name: string | undefined, size?: number) => void; required?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
   return (

@@ -6,6 +6,7 @@ import { CheckIcon, CheckCircleIcon, XCircleIcon, ArrowUUpLeftIcon, WarningIcon,
 import { Page } from '../../components/Shell'
 import { Badge, Btn, Details, Field, cx } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { TableFoot, usePages } from '../../components/pages'
 import { ResultHead } from '../common'
 import type { AppState } from '../../store/app'
 import { decOf, pget, runStage, sentOf, toFix, type RunStage } from './state'
@@ -97,7 +98,12 @@ export function Totals({ title, rows, total }: { title: ReactNode; rows: [ReactN
 /* ---------------- Tables that become lists on the phone ---------------- */
 export interface Col { label: string; w?: string; right?: boolean }
 export interface TRow { key: string; cells: ReactNode[]; title: ReactNode; sub?: ReactNode; end?: ReactNode; to?: string; onClick?: () => void }
-export function PayTable({ cols, rows, empty }: { cols: Col[]; rows: TRow[]; empty?: ReactNode }) {
+/** `total`: the length of the whole list when its other rows are still loading. Lists longer than a page get page buttons; `reset` returns to page 1. */
+const PAGE = 12
+export function PayTable({ cols, rows: all, empty, total = all.length, reset }: { cols: Col[]; rows: TRow[]; empty?: ReactNode; total?: number; reset?: string }) {
+  const pg = usePages(all, PAGE, reset)
+  const rows = pg.shown
+  const foot = total > PAGE && all.length === total ? <TableFoot left={`Showing ${pg.range} of ${total}`} {...pg.foot} /> : null
   const mobile = useIsMobile()
   const nav = useNavigate()
   if (!rows.length && empty) return <div className="card">{empty}</div>
@@ -110,6 +116,7 @@ export function PayTable({ cols, rows, empty }: { cols: Col[]; rows: TRow[]; emp
             ? <button key={r.key} type="button" className="lrow" onClick={() => (r.onClick ? r.onClick() : nav(r.to!))}>{inner}</button>
             : <div key={r.key} className="lrow">{inner}</div>
         })}
+        {foot}
       </div>
     )
   }
@@ -127,6 +134,7 @@ export function PayTable({ cols, rows, empty }: { cols: Col[]; rows: TRow[]; emp
           ))}
         </tbody>
       </table>
+      {foot}
     </div>
   )
 }

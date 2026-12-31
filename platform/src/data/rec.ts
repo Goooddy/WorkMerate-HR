@@ -18,7 +18,7 @@ export const JOB_LINK_029 = `${CAREERS}/sales-officer-kano-2`
 export const JOB_LINK_021 = `${CAREERS}/sales-officer-kano`
 
 /* ---------------- Requisitions (R5 · 01) ---------------- */
-export interface Requisition { id: string; title: string; sub: string; status: string; tone: string; group: 'ready' | 'waiting' | 'posted' | 'filled'; to?: string }
+export interface Requisition { id: string; title: string; sub: string; status: string; tone: string; group: 'ready' | 'waiting' | 'posted' | 'filled' | 'no'; to?: string }
 export const REQUISITIONS: Requisition[] = [
   { id: '029', group: 'ready', title: 'Sales officer · Kano · Grade 4 · 1 place', sub: 'MCG/SAL/2026/029 · Ngozi Eze · approved 08/12/2026 · replaces Tunde Bakare', status: 'Ready to post', tone: 'success', to: '/rec/requisitions/029' },
   { id: 'store-asst', group: 'waiting', title: 'Store assistant · Kano · Grade 2 · 1 place', sub: 'Bala Usman · raised 25/11/2026 · with Funke Adeyemi (HR)', status: 'With HR', tone: 'info' },
@@ -45,6 +45,21 @@ export const REQ_029 = {
     ['This place', 'Opens when Tunde leaves on 31/12/2026'],
     ['Budget', 'Up to ₦3,360,000 a year · ₦6,900,000 left in the 2027 Sales salary budget'],
   ] as [string, string][],
+}
+/** The Sales supervisor requisition follows the MD's decision in every portal (flag md:dec:sup), then the recruiter's posting (rec:postedSup). */
+export function supState(f: Record<string, unknown>) {
+  const d = f['md:dec:sup'] as { status: 'approved' | 'rejected' | 'returned'; text?: string; at: string } | undefined
+  const posted = f['rec:postedSup'] as { at: string; closes: string } | undefined
+  const day = d?.at.slice(0, 10) ?? ''
+  if (!d) return { d, posted: undefined, status: 'With the MD', tone: 'info' as const, line: 'With the MD since 02/12/2026' }
+  if (d.status === 'approved') return { d, posted, status: posted ? 'Live' : 'Approved', tone: 'success' as const, line: `Approved ${day}` }
+  if (d.status === 'rejected') return { d, posted: undefined, status: 'Not approved', tone: 'error' as const, line: `Not approved ${day}` }
+  return { d, posted: undefined, status: 'Returned to Ngozi', tone: 'warning' as const, line: `Returned ${day}` }
+}
+export const POST_SUP = {
+  about: 'You will lead a team of sales officers in Lagos and look after our larger accounts.',
+  need: 'OND or degree in any field. 4 years in field sales, with experience of supervising a team. Live in or near Lagos.',
+  scorecard: 'The panel scores each candidate from 1 to 5 on: communication, field sales experience, managing a team, knows Lagos markets.',
 }
 export const REQ_SUPERVISOR = {
   rows: [

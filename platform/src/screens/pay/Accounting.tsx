@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { PackageIcon, CaretDownIcon } from '@phosphor-icons/react'
 import { slipJournals } from '../../data/payroll'
 import { Page } from '../../components/Shell'
-import { Alert, Badge, Btn, Details, Field, Kpi, Select, Skeleton, useLoading } from '../../components/ui'
+import { Alert, Badge, Btn, Details, Field, Kpi, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { DEC_JOURNAL_TOTAL } from '../../data/pay'
 import { repaymentJournals } from '../../data/loans'
@@ -328,6 +328,8 @@ export function AuditNov() {
   const p = usePay()
   const mobile = useIsMobile()
   const [state, setState] = useState<'ready' | 'making' | 'done'>(p.get('audit:nov') ? 'done' : 'ready')
+  const [ask, setAsk] = useState(false)
+  const shared = !!p.get('audit:nov:shared')
   const put = p.put
   useEffect(() => {
     if (state !== 'making') return
@@ -335,7 +337,7 @@ export function AuditNov() {
     return () => clearTimeout(t)
   }, [state, put])
   if (!p.get('closed:nov')) return <Navigate to="/payroll/audit" replace />
-  const btns = state === 'ready' ? <><Btn v="secondary" block={mobile} onClick={() => p.toast('Oluwaseun Adebayo can open the November pack, read-only, until 31/03/2027.')}>Share with the auditor</Btn><Btn block={mobile} onClick={() => setState('making')}>Download pack (ZIP)</Btn></> : undefined
+  const btns = state === 'ready' ? <><Btn v="secondary" block={mobile} disabled={shared} onClick={() => setAsk(true)}>{shared ? 'Shared with the auditor' : 'Share with the auditor'}</Btn><Btn block={mobile} onClick={() => setState('making')}>Download pack (ZIP)</Btn></> : undefined
   return (
     <Page title="Audit pack · November 2026" back="/payroll/audit" backLabel="Audit pack" sub="34 files · closed 23/12/2026" bar={mobile && btns ? <div className="stack gsm">{btns}</div> : undefined}>
       {state === 'making' && <Alert tone="info" title="Making the November pack">About a minute. You can leave this page; you will be notified when it is ready.</Alert>}
@@ -346,6 +348,12 @@ export function AuditNov() {
         </Section>
       )}
       {!mobile && btns && <div className="row gsm">{btns}</div>}
+      {ask && (
+        <Sheet title="Share the November pack?" onClose={() => setAsk(false)}>
+          <Details variant="stacked" rows={[['Shared with', 'Oluwaseun Adebayo · auditor'], ['Access', 'Read-only'], ['Ends', <span className="num">31/03/2027</span>]]} />
+          <div className="stack gsm"><Btn block onClick={() => { p.put('audit:nov:shared', true); setAsk(false); p.toast('Oluwaseun Adebayo can open the November pack, read-only, until 31/03/2027.') }}>Share pack</Btn><Btn block v="tertiary" onClick={() => setAsk(false)}>Cancel</Btn></div>
+        </Sheet>
+      )}
     </Page>
   )
 }

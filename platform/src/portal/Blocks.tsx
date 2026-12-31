@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { CheckCircleIcon, CheckIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon, type IconProps } from '@phosphor-icons/react'
 import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, Hero, Kpi, RadioCards, Row, Select, Skeleton, Tabs, Upload, cx, type Opt } from '../components/ui'
 import { useIsMobile } from '../components/useIsMobile'
+import { TableFoot, usePages } from '../components/pages'
 import { menuName } from '../components/menuNames'
 import { allText, cellText, isEmail, norm, rowKeys, toneOf } from './lib'
 import { ICONS } from './icons'
@@ -91,17 +92,20 @@ const cell = (x: Cell): ReactNode => typeof x === 'string' ? <span className={cx
 export const match = (hay: string, fs: string[]) => { const h = hay.toLowerCase(); return fs.every((f) => h.includes(f.toLowerCase())) }
 const NoMatch = () => { const c = useB(); return <div className="card"><Empty icon={<MagnifyingGlassIcon />} title="Nothing matches" action={<Btn v="secondary" onClick={c.clear}>Clear filters</Btn>}>Try another search term, or clear the filters.</Empty></div> }
 
+/** Lists longer than this get page buttons under them. */
+const PAGE = 12
 function PTable({ b }: { b: Extract<Block, { k: 'table' }> }) {
   const c = useB()
   const rows = b.rows.filter((r) => match(r.map(allText).join(' '), c.filters))
   const total = b.cols.reduce((n, x) => n + x.w, 0)
+  const pg = usePages(rows, PAGE, `${c.filters.join('|')}|${b.rows.length}`)
   if (!rows.length) return <NoMatch />
   return (
     <div className="table-card">
       <table className="table portal-table">
         <colgroup>{b.cols.map((x, i) => <col key={i} style={{ width: `${(100 * x.w) / total}%` }} />)}</colgroup>
         <thead><tr>{b.cols.map((x, i) => <th key={i} className={x.r ? 'r' : undefined}>{x.l}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => {
+        <tbody>{pg.shown.map((r, i) => {
           const key = rowKeys(r).find(c.can)
           const go = key ? () => c.act(key) : undefined
           return <tr key={i} className={go ? 'click' : undefined} tabIndex={go ? 0 : undefined} onClick={go} onKeyDown={go ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } } : undefined}>
@@ -109,6 +113,7 @@ function PTable({ b }: { b: Extract<Block, { k: 'table' }> }) {
           </tr>
         })}</tbody>
       </table>
+      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />}
     </div>
   )
 }
@@ -117,10 +122,11 @@ function PList({ b }: { b: Extract<Block, { k: 'list' }> }) {
   const c = useB()
   const mobile = useIsMobile()
   const rows = b.rows.filter((r) => match(`${r.t} ${r.s ?? ''} ${r.badge?.[1] ?? ''}`, c.filters))
+  const pg = usePages(rows, PAGE, `${c.filters.join('|')}|${b.rows.length}`)
   if (!rows.length) return <NoMatch />
   return (
     <div className={cx('list card flush', b.long && 'long')}>
-      {rows.map((r, i) => {
+      {pg.shown.map((r, i) => {
         const key = [r.t, norm(r.t)].find(c.can)
         const name = r.t.split(' · ')
         const k = key ?? name.find(c.can)
@@ -131,6 +137,7 @@ function PList({ b }: { b: Extract<Block, { k: 'list' }> }) {
           className={/^sign out$/i.test(r.t) ? 'danger' : undefined}
           end={under ? undefined : pill ? pill : r.end ? <span className="num">{r.end}</span> : undefined} onClick={k ? () => c.act(k) : undefined} />
       })}
+      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />}
     </div>
   )
 }

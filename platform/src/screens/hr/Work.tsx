@@ -428,8 +428,9 @@ function AddShift({ taken, onAdd, onClose }: { taken: string[]; onAdd: (x: strin
 
 function Rules() {
   const h = useHr()
-  const [f, setF] = useState({ who: 'Grades 1 – 6', week: '1.5 × hourly pay', wkend: '2 × hourly pay', after: '30 minutes', most: '40 hours', hourly: 'Basic pay ÷ 22 days ÷ 8 hours', late: '15 minutes' })
-  const [t, setT] = useState({ hod: true, tell: true, deduct: false, absent: true })
+  const saved = h.get<{ f: Record<string, string>; t: Record<string, boolean> }>('att:rules')
+  const [f, setF] = useState({ who: 'Grades 1 – 6', week: '1.5 × hourly pay', wkend: '2 × hourly pay', after: '30 minutes', most: '40 hours', hourly: 'Basic pay ÷ 22 days ÷ 8 hours', late: '15 minutes', ...saved?.f })
+  const [t, setT] = useState({ hod: true, tell: true, deduct: false, absent: true, ...saved?.t })
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v })
   const opt = (xs: string[]) => xs.map((x) => ({ value: x, label: x }))
   return (
@@ -457,7 +458,7 @@ function Rules() {
           </div>
         </div>
       </section>
-      <div className="row gsm"><Btn disabled={!h.s.online} onClick={() => h.toast('Rules saved. They apply from 07/12/2026.')}>Save rules</Btn></div>
+      <div className="row gsm"><Btn disabled={!h.s.online} onClick={() => { h.put('att:rules', { f, t }); h.toast('Rules saved. They apply from 07/12/2026.') }}>Save rules</Btn></div>
     </>
   )
 }

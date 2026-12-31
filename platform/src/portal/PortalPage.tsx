@@ -63,6 +63,9 @@ export function usePortalApi(def: PortalDef, w: Wiring | undefined, page: PageDe
   return self
 }
 
+/** Settings pages whose Save button keeps what was typed, so it is there on the next visit. */
+const KEEP = ['coop/setup', 'admin/profile/edit', 'admin/approval-rules/staff-loan', 'admin/roles/kano', 'admin/templates/reference', 'compliance/remittances/reminders']
+
 const gates = (l: string) => /\b(i agree|i consent|i confirm|i accept|consent to|agree to)\b/i.test(l)
 
 export function PortalPage({ def, page, wrap }: { def: PortalDef; page: PageDef; wrap?: (p: { side: Side; body: React.ReactNode; back?: string; backLabel?: string }) => React.ReactNode }) {
@@ -97,8 +100,15 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   const frame = tabFrame ?? (page.live ? page.start?.(probe) : undefined) ?? (stay ? at.f : undefined) ?? page.start?.(probe) ?? page.fs[0]
   const F = data.frames[frame]
 
+  // Settings forms open as forms each time, not on the "saved" result of the last visit.
+  useEffect(() => {
+    if (at && KEEP.includes(def.id + page.p) && (loc.state as { fresh?: string } | null)?.fresh !== at.f) api.reset(page.p)
+  }, [loc.key]) // eslint-disable-line react-hooks/exhaustive-deps
   // New page state: forget what was typed.
-  useEffect(() => { setVals({}); setTicks({}); setErrs({}); setOv(null) }, [frame, view])
+  // A saved draft (compliance's tender pack) fills the fields again.
+  // Settings pages (KEEP) show what was last saved.
+  const draft = (app.s.flags[`${def.id}:draft:${frame}`] ?? app.s.flags[`${def.id}:kept:${page.p}`]) as Record<string, string> | undefined
+  useEffect(() => { setVals(draft ?? {}); setTicks({}); setErrs({}); setOv(null) }, [frame, view]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const defaults = useMemo(() => {
     const o: Record<string, string> = {}
@@ -165,7 +175,9 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   function opts(label: string): Opt[] {
     const o = def.opts?.[`${frame}|${label}`] ?? w.opts[`${frame}|${label}`] ?? def.opts?.[label] ?? w.opts['*|' + label] ?? []
     if (/^(show|status)$/i.test(label) && F.d) {
-      const t = [...walk(side.body), ...walk(F.d.body)].find((b) => b.k === 'tabs')
+      // The computer's tabs with today's counts, which the phone lists under "Show".
+      const now = def.tweak ? def.tweak(F.d, { ...api, mobile: false }) : F.d
+      const t = [...walk(side.body), ...walk(now.body)].find((b) => b.k === 'tabs')
       const subs = new Map(o.map((x) => (typeof x === 'string' ? [norm(x), ''] : [norm(x[0]), x[1]])))
       if (t?.k === 'tabs') return t.items.map((x) => ({ value: x, label: x, sub: subs.get(norm(x)) || undefined }))
     }
@@ -190,7 +202,12 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     else if (a.startsWith('@')) { setOv(null); api.show(a.slice(1)) }
     else if (/^(download|review):/.test(a)) { setOv(null); const [how, key, ...arg] = a.split(':'); (how === 'review' ? review : download)(key as DocKey, arg.join(':')) }
     else if (a.startsWith('toast:')) { setOv(null); api.toast(a.slice(6)) }
-    else { setOv(null); api.nav(a.startsWith('~') ? def.base + a.slice(1) : a) }
+    else {
+      setOv(null)
+      // A form for something new opens empty each time, not on what was saved the last time.
+      if (a.startsWith('~') && a.endsWith('/new') && !a.includes('preview')) api.reset(a.slice(1))
+      api.nav(a.startsWith('~') ? def.base + a.slice(1) : a)
+    }
   }
   const overlay = ov ? data.frames[ov] : undefined
   const ovRaw = overlay && ((mobile ? overlay.m : overlay.d) ?? overlay.d ?? overlay.m)?.ov
@@ -205,6 +222,7 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
       setErrs(e)
       if (Object.keys(e).length) return
     }
+    if (main && KEEP.includes(`${def.id}${page.p}`) && /^(save|publish)/i.test(label)) app.setFlag(`${def.id}:kept:${page.p}`, { ...vals })
     const a = find(label)
     if (a !== undefined) run(a, label)
     else if (/^(try again|clear filters)$/i.test(label)) { setVals({}); api.nav(def.base + page.p) }
@@ -257,6 +275,12 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   // The phone's top bar already carries the title, and the computer's heading does: don't say it twice.
   const title = mobile ? side.title ?? '' : side.h1 ?? side.title ?? ''
   if (body[0] && 'x' in body[0] && ['h1', 'h3', 'strong'].includes(body[0].k) && (body[0] as { x: string }).x === title && !wrap) body = body.slice(1)
+  // Figma's phone frames sometimes leave out a button the computer has beside its title (Add branch, New template, Export). The phone gets it above the list.
+  if (mobile && !wrap && app.s.online && F.d?.acts && !body.some((b) => b.k === 'buttons')) {
+    const items = F.d.acts.filter((x) => !/^(cancel|save)\b/i.test(x.l))
+    const i = body.findIndex((b) => !['body2', 'body', 'select', 'field', 'alert'].includes(b.k))
+    if (items.length) body = i < 0 ? [...body, { k: 'buttons', items }] : [...body.slice(0, i), { k: 'buttons', items }, ...body.slice(i)]
+  }
   let bar: BtnData[] | undefined
   const last = body[body.length - 1]
   if (mobile && !wrap && !side.tab && !page.top && last?.k === 'buttons' && last.items.some((b) => b.v === 'primary' || b.v === 'danger')) { bar = last.items; body = body.slice(0, -1) }

@@ -66,7 +66,7 @@ const auditCsv: Make = (_a, json): TextDoc => {
 
 /* ---------------- Cooperative ---------------- */
 const remittance: Make = (): SheetDoc => {
-  const story: [string, string, number, number][] = [['Halima Bello', 'MCG-0187', 20000, 0], ['Musa Lawal', 'MCG-0098', 25000, 17500], ['Grace Adamu', 'MCG-0163', 15000, 12500], ['Fatima Bako', 'MCG-0203', 10000, 8750], ['Emeka Obi', 'MCG-0266', 15000, 0], ['Bala Usman', 'MCG-0044', 50000, 0], ['Tunde Bakare', 'MCG-0166', 10000, 0], ['Zainab Ibrahim', 'MCG-0158', 15000, 0]]
+  const story: [string, string, number, number][] = [['Halima Bello', 'MCG-0187', 20000, 0], ['Musa Lawal', 'MCG-0126', 25000, 17500], ['Grace Adamu', 'MCG-0140', 15000, 12500], ['Fatima Bako', 'MCG-0203', 10000, 8750], ['Emeka Obi', 'MCG-0266', 15000, 0], ['Bala Usman', 'MCG-0044', 50000, 0], ['Tunde Bakare', 'MCG-0166', 10000, 0], ['Zainab Ibrahim', 'MCG-0158', 15000, 0]]
   const names = new Set(story.map((x) => x[0])), rest = roster('nov').filter((l) => !names.has(l.name)).filter((_, i) => i % 2 === 0).slice(0, 102 - story.length)
   const even = (total: number, n: number, i: number, unit: number) => { const base = Math.floor(total / n / unit) * unit; return base + (i < Math.floor((total - base * n) / unit) ? unit : 0) }
   const s0 = 1015000 - story.reduce((a, x) => a + x[2], 0), l0 = 320000 - story.reduce((a, x) => a + x[3], 0)
@@ -74,7 +74,7 @@ const remittance: Make = (): SheetDoc => {
   const last = rows[rows.length - 1]; last[2] += 1015000 - rows.reduce((a, x) => a + x[2], 0); rows[8][3] += 320000 - rows.reduce((a, x) => a + x[3], 0)
   return { kind: 'sheet', file: 'Cooperative_remittance_schedule_Nov-2026.xlsx', title: 'Remittance schedule · November 2026', sheets: [{ name: 'November 2026', heading: 'McGeorge Staff Cooperative · remittance schedule · November 2026', lines: ['What payroll took from each member · 102 members'], cols: [{ t: 'Member' }, { t: 'Staff ID' }, { t: 'Savings', f: 'money', w: 16 }, { t: 'Loan repayment', f: 'money', w: 18 }, { t: 'Total', f: 'money', w: 16 }], rows: rows.map((r) => [...r, r[2] + r[3]]), total: ['Total', '102 members', 1015000, 320000, 1335000] }] }
 }
-const halimaCoop: Make = () => coopStatement({ name: 'Halima Bello', staffId: 'MCG-0187', balance: 260000, monthly: 20000, since: '03/2024', dividend: 12400 })
+const halimaCoop: Make = (_a, member) => coopStatement(member ? JSON.parse(member) : { name: 'Halima Bello', staffId: 'MCG-0187', balance: 260000, monthly: 20000, since: '03/2024', dividend: 12400 })
 
 /* ---------------- Pages of the smaller portals ---------------- */
 const cellText = (c: Cell) => (typeof c === 'string' ? c : Array.isArray(c) ? c.join(' · ') : c.b)

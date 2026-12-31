@@ -10,6 +10,8 @@ import { useIsMobile } from '../../components/useIsMobile'
 import type { Req } from '../../data/requests'
 import { actingData, actingMonths, aMonth, appointments, letterDate, payMonth, period } from '../../data/acting'
 import { letterCode } from '../../docs/catalog/base'
+import { newLetters } from '../../data/hrLetters'
+import { PEOPLE } from '../../data/people'
 import { ResultHead } from '../common'
 import { review } from '../../docs'
 
@@ -100,18 +102,21 @@ export function IssuedLetter() {
     const d = actingData(act)
     return <LetterView title="Acting appointment" file={`${d.letter.replace(/\//g, '-')}.pdf`} doc={['acting-letter', act.id]} rows={[['Position', `${d.title} · ${d.where}`], ['Period', <span className="num">{period(d)}</span>], ['Acting allowance', <span className="num">{aMonth(d)} on top of your normal pay, from {payMonth(actingMonths(d)[0].pay)} pay. It is taxed.</span>], ['After the period', 'You return to your own position and pay.'], ['Registry number', <span className="num">{d.letter}</span>], ['Issued', <span className="num">{letterDate(d)}</span>]]} />
   }
+  const hrs = newLetters(s.flags).find((x) => x.id === id && x.staffId === PEOPLE[s.persona].staffId && !x.withdrawn)
+  if (hrs) return <LetterView title={hrs.letter} file={`${hrs.ref.replace(/\//g, '-')}.pdf`} doc={['hr-letter', hrs.id]} rows={[['Registry number', <span className="num">{hrs.ref}</span>], ['Issued', <span className="num">{hrs.date}</span>], ['Addressed to', hrs.to.join(', ')]]} />
   const l = issuedLetters(s).find((x) => x.id === id)
   if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We could not find this letter.</Alert></Page>
   return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
 }
 
-function LetterView({ title, file, rows, head, doc }: { doc?: ['acting-letter', string]; title: string; file: string; rows: [React.ReactNode, React.ReactNode][]; head?: React.ReactNode }) {
+function LetterView({ title, file, rows, head, doc }: { doc?: ['acting-letter' | 'hr-letter', string]; title: string; file: string; rows: [React.ReactNode, React.ReactNode][]; head?: React.ReactNode }) {
   const { toast } = useApp()
   const open = () => (doc ? review(...doc) : review('letter', file.match(/\d{4}/)?.[0]))
   const code = doc ? letterCode(String(file.replace('.pdf', '').replace(/-/g, '/'))) : 'K7Q4PX'
   const share = async () => {
     try { if (navigator.share) { await navigator.share({ title, text: `${title} · check it at verify.workmerate.com with code ${code}` }); return } } catch { return }
-    toast('Link copied. Anyone with it can check the letter.')
+    await navigator.clipboard?.writeText(`${title} · check it at verify.workmerate.com with code ${code}`).catch(() => {})
+    toast('Check link and code copied. Anyone with them can check the letter.')
   }
   return (
     <Page title={title} back="/letters" backLabel="Letters" width="narrow" noHeading>

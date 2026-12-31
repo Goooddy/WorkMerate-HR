@@ -7,6 +7,7 @@ import { HandCoinsIcon, PiggyBankIcon, LockIcon, MoneyIcon } from '@phosphor-ico
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { useMoreRows } from '../../components/useMoreRows'
 import { DECIDE_TEXT, decOf, flowState, halimaRent, usePay } from './state'
 import type { AppState } from '../../store/app'
 import { fullName, managerOf } from '../../data/live'
@@ -62,7 +63,7 @@ const EMEKA_ADV: LoanCfg = {
 }
 const LOANS: Record<string, LoanCfg> = { halima: HALIMA_LOAN, emeka: EMEKA_ADV }
 
-const CLOSED = [
+const CLOSED: string[][] = [
   ['Bisi Alade', 'Sales supervisor', 'Staff loan', '₦400,000.00', '25/10/2026', 'Last payroll deduction'],
   ['Chika Nnamdi', 'Contract driver', 'Salary advance', '₦60,000.00', '30/11/2026', 'Final settlement'],
   ['Halima Bello', 'Customer service officer', 'Salary advance', '₦120,000.00', '25/06/2026', 'Repaid early'],
@@ -102,11 +103,14 @@ function LoanNotReady({ c }: { c: LoanCfg }) {
   )
 }
 
+/** What the five running loans with their own page owed at the start of the story. */
+const OWN_LEFT = 715000
 export function PayLoans() {
   const p = usePay()
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   const loading = useLoading()
+  const lists = useMoreRows()
   if (p.locked) return <Locked title="Loans and advances" />
   const tab = params.get('tab') ?? 'pay'
   const stOf = (c: LoanCfg) => p.state(c.flow)
@@ -147,10 +151,13 @@ export function PayLoans() {
           }))} />
       ) : tab === 'running' ? (
         <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '14%' }, { label: 'Outstanding balance', right: true }, { label: 'Monthly', right: true }, { label: 'Ends' }, { label: 'Status', w: '20%' }]}
-          rows={running.map(({ r, l }) => ({
+          total={runningN} rows={[...running.map(({ r, l }) => ({
             key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(l.left)} left · ends ${r.leaver ? r.leaver.last : l.ends.slice(3)}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>,
             cells: [<Two a={<span className="row gsm">{r.name}{r.id === 'ibrahim' && <Badge tone="info">Your own</Badge>}</span>} b={r.job} />, r.kind, naira(l.left), r.leaver ? '—' : naira(r.monthly), r.leaver ? r.leaver.last : l.ends.slice(3), <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>],
-          }))} />
+          })), ...(lists?.runningRest(OWN_LEFT) ?? []).map((x) => ({
+            key: x.id, title: x.name, sub: `${x.kind} · ${naira(x.left)} left · ends ${x.ends}`, end: <Badge tone={LOAN_TONE.Running}>Running</Badge>,
+            cells: [<Two a={x.name} b={x.job} />, x.kind, naira(x.left), naira(x.monthly), x.ends, <Badge tone={LOAN_TONE.Running}>Running</Badge>],
+          }))]} />
       ) : tab === 'overdue' ? (
         <>
           <p className="small c2">Deductions a pay run could not take, and people who left owing more than their final pay.</p>
@@ -164,7 +171,7 @@ export function PayLoans() {
         </>
       ) : tab === 'closed' ? (
         <PayTable cols={[{ label: 'Staff', w: '26%' }, { label: 'Loan', w: '18%' }, { label: 'Amount', right: true }, { label: 'Closed' }, { label: 'Method' }]}
-          rows={[...done.map(({ r, l }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · ${l.status === 'Replaced' ? 'replaced by a top-up' : 'completed'}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>] })), ...CLOSED.map((r) => ({ key: r[0] + r[2], title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
+          rows={[...done.map(({ r, l }) => ({ key: r.id, to: `/payroll/loans/${r.id}`, title: r.name, sub: `${r.kind} · ${naira(r.amount)} · ${l.status === 'Replaced' ? 'replaced by a top-up' : 'completed'}`, end: <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>, cells: [<Two a={r.name} b={r.job} />, r.kind, naira(r.amount), r.leaver ? '14/01/2027' : '21/12/2026', <Badge tone={LOAN_TONE[l.status]}>{l.status}</Badge>] })), ...[...CLOSED, ...(lists?.closedRest(115) ?? [])].map((r) => ({ key: r.join(), title: r[0], sub: `${r[2]} · ${r[3]} · closed ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5]] }))]} />
       ) : (
         <>
           <p className="small c2">Shown to explain why no payment instruction reached payroll. The reasons are the approvers’ own words.</p>

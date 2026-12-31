@@ -15,7 +15,7 @@ import { JOBS, RecLocked, ShareSheet, copyText } from './Jobs'
 import { PoolStrip } from './Recommend'
 import { AiCandidate, AiStrip, AiSummaryRow } from './Ai'
 import { useRec } from './state'
-import { download } from '../../docs'
+import { download, review } from '../../docs'
 
 const lowerSrc = (m: string) => m.replace(/^Careers page/, 'careers page')
 type LiveCand = Cand & { live: Stage }
@@ -328,8 +328,8 @@ export function CandidatePage() {
       {checks.length > 0 && <CheckList id={c.id} checks={checks} />}
       {p?.docs && <h2 className="label c2">Documents</h2>}
       <div className="list">
-        <Row lead={<FileTextIcon />} title={<span className="ellipsis">{cv[0]}</span>} sub={cv[1]} onClick={() => r.toast(`${cv[0]} opened.`)} />
-        {p?.docs?.map(([n, s]) => <Row key={n} lead={<FileTextIcon />} title={<span className="ellipsis">{n}</span>} sub={s} onClick={() => r.toast(`${n} opened.`)} />)}
+        <Row lead={<FileTextIcon />} title={<span className="ellipsis">{cv[0]}</span>} sub={cv[1]} onClick={() => review('cv', `${c.id}|${cv[0]}`)} />
+        {p?.docs?.map(([n, s]) => <Row key={n} lead={<FileTextIcon />} title={<span className="ellipsis">{n}</span>} sub={s} onClick={() => review('candidate-file', `${c.id}|${n}`)} />)}
       </div>
       {!mobile && <><div className="rec-rule" /><div className="row gsm" style={{ justifyContent: 'flex-end' }}>{btns}</div></>}
       {moving && c.live !== 'rejected' && <MoveSheet n={1} from={c.live} counts={(st) => r.cands(c.job).filter((x) => x.live === st).length} job={c.job} onClose={() => setMoving(false)} onPick={() => setMoving(false)} />}

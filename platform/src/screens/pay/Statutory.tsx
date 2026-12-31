@@ -10,6 +10,7 @@ import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Row, Select, 
 import { useIsMobile } from '../../components/useIsMobile'
 import { usePay } from './state'
 import { Issue, PayTable, ResultPage, Section, Stepper, Two, TwoCol, type Step } from './parts'
+import { usePayLists } from './usePayLists'
 import { review } from '../../docs'
 
 type Paid = { amount: string; date: string; ref: string }
@@ -168,6 +169,7 @@ export function NhfPage() {
   const { p, st, paid, d } = useNhf()
   const nav = useNavigate()
   const mobile = useIsMobile()
+  const lists = usePayLists()
   if (p.chidi || p.md) return <Navigate to="/payroll/approvals/nhf" replace />
   if (st === 'chidi') return <Navigate to="/payroll/statutory/nhf/sent" replace />
   if (paid) return <NhfConfirmed />
@@ -181,8 +183,8 @@ export function NhfPage() {
       <TwoCol main={
         <>
           <PayTable cols={[{ label: 'Staff', w: '34%' }, { label: 'NHF number' }, { label: 'Basic pay', right: true }, { label: 'NHF (2.5%)', right: true }]}
-            rows={NHF_STAFF.map((r) => ({ key: r[0], title: r[0], sub: `${r[1]} · ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4]] }))} />
-          <p className="small c2">… and 194 more. NHF numbers are hidden on screen; the Federal Mortgage Bank e-collection file has them in full.</p>
+            total={198} rows={(lists?.nhfRows(NHF_STAFF.map((x) => x[0])) ?? NHF_STAFF).map((r) => ({ key: r[0], title: r[0], sub: `${r[1]} · ${r[4]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4]] }))} />
+          <p className="small c2">NHF numbers are hidden on screen; the Federal Mortgage Bank e-collection file has them in full.</p>
         </>
       } aside={
         <>
@@ -282,9 +284,10 @@ export function PensionPage() {
   )
 }
 
-const KANO = [['Bala Usman', 'MCG-0044', '••••2210', '₦780,000.00', '₦56,550.00', '₦723,450.00', '₦112,721.00'], ['Halima Bello', 'MCG-0187', '••••8830', '₦310,000.00', '₦22,475.00', '₦287,525.00', '₦34,254.50'], ['Fatima Bako', 'MCG-0203', '••••4419', '₦295,000.00', '₦21,387.50', '₦273,612.50', '₦31,750.25'], ['Musa Danjuma', 'MCG-0207', '••••6603', '₦230,000.00', '₦16,675.00', '₦213,325.00', '₦21,998.75']]
+const KANO = [['Bala Usman', 'MCG-0044', '••••2210', '₦780,000.00', '₦56,550.00', '₦723,450.00', '₦112,721.00'], ['Halima Bello', 'MCG-0187', '••••8830', '₦310,000.00', '₦22,475.00', '₦287,525.00', '₦34,254.50'], ['Fatima Bako', 'MCG-0203', '••••4419', '₦295,000.00', '₦21,387.50', '₦273,612.50', '₦31,750.25'], ['Musa Danjuma', 'MCG-0207', '••••6603', '₦280,000.00', '₦20,300.00', '₦259,700.00', '₦29,246.00']]
 export function PayeKano() {
   const p = usePay()
+  const lists = usePayLists()
   const mobile = useIsMobile()
   const dl = <Btn v="secondary" block={mobile} onClick={() => review('paye-kano')}>Download Excel template</Btn>
   return (
@@ -292,8 +295,8 @@ export function PayeKano() {
       <Stepper steps={[{ label: 'Prepared', sub: 'Ibrahim · 01/12', state: 'done' }, { label: 'Approve payment', sub: 'Chidi Nwosu', state: 'done' }, { label: 'Pay and add receipt', sub: 'Paid 09/12', state: 'done' }, { label: 'Confirmed', sub: 'Receipt matches', state: 'done' }]} />
       <div className="card stack g2xs"><span className="small c2">PAYE (income tax) · Kano</span><span className="h2 num">₦2,148,750.00</span><span className="small c2">57 staff who live in Kano State</span></div>
       <PayTable cols={[{ label: 'Staff', w: '20%' }, { label: 'Tax ID' }, { label: 'Gross pay', right: true }, { label: 'Reliefs', right: true }, { label: 'Taxable', right: true }, { label: 'PAYE', right: true }]}
-        rows={KANO.map((r) => ({ key: r[0], title: r[0], sub: `${r[1]} · gross ${r[3]} · PAYE ${r[6]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5], r[6]] }))} />
-      <p className="small c2">… and 53 more · total gross ₦19,884,000.00. Reliefs are pension (8%) and NHF (2.5% of basic). Tax IDs are hidden; the Kano State IRS Excel file has them in full.</p>
+        total={57} rows={(lists?.kanoRows(KANO.map((x) => x[0])) ?? KANO).map((r) => ({ key: r[0], title: r[0], sub: `${r[1]} · gross ${r[3]} · PAYE ${r[6]}`, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], r[5], r[6]] }))} />
+      <p className="small c2">Total gross ₦19,884,000.00. Reliefs are pension (8%) and NHF (2.5% of basic). Tax IDs are hidden; the Kano State IRS Excel file has them in full.</p>
       {mobile && dl}
     </Page>
   )

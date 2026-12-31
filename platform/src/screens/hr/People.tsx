@@ -11,14 +11,17 @@ import { addedRow, addedStaff } from '../../data/contracts'
 import { Page } from '../../components/Shell'
 import { Alert, Avatar, Badge, Btn, Check, DateField, Details, Field, Kpi, Select, Sheet, Skeleton, Toggle, cx, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
+import { useMoreRows } from '../../components/useMoreRows'
+import { TableFoot, usePages } from '../../components/pages'
 import { amountOf, groupDigits } from '../../data/dates'
 import { ResultHead } from '../common'
 import {
   AISHA_CHECKS, AISHA_DOCS, AISHA_RECORD, AISHA_TASKS, AISHA_TAX_EX, ASSET_ITEMS, CAREERS_LINK, JOBS as JOBS0, JOB_029_LIVE, JOB_POST, OFFER_LETTER, ONBOARDING, REC_KPIS as REC_KPIS0, REQUISITIONS, TALENT,
 } from '../../data/hrStaff'
 import { InfoCard, RouteTabs, Who } from './parts'
-import { useHr } from './state'
-import { JOB_GRADE, STEPS, payFor } from '../../data/rec'
+import { mdState, useHr } from './state'
+import { useDirectory } from './useDirectory'
+import { JOB_GRADE, STEPS, payFor, supState } from '../../data/rec'
 
 /* ---------------- Onboarding list (H17 · 01) ---------------- */
 export function OnboardingPage() {
@@ -219,7 +222,13 @@ export function RecruitmentPage() {
   const posted = !!h.get('job:posted')
   const JOBS = JOBS0.map((j) => (posted && j.post ? { ...j, ...JOB_029_LIVE } : j))
   const REC_KPIS = REC_KPIS0.map((k, i) => (i === 0 && posted ? [k[0], '3', k[2]] : k))
+  // Ngozi's requisition 029 follows Funke's decision, then the MD's.
+  const d029 = h.dec('req-029'), m029 = mdState(d029)
+  const sup = supState(h.s.flags)
+  const REQS = REQUISITIONS.map((r) => r.role === 'Sales supervisor' ? { ...r, status: sup.posted ? 'Approved · job posted' : sup.status, tone: sup.tone } : !r.to || !d029 ? r : { ...r, ...(d029.status !== 'approved' ? { status: 'Returned to Ngozi', tone: 'warning' as const } : m029 === 'approved' ? { status: 'Approved', tone: 'success' as const } : m029 === 'rejected' ? { status: 'Not approved', tone: 'error' as const } : { status: 'With the MD', tone: 'info' as const }) })
   const copy = () => { navigator.clipboard?.writeText('careers.workmerate.com/mcgeorge-consulting').catch(() => {}); h.toast('Careers page link copied: careers.workmerate.com/mcgeorge-consulting') }
+  const lists = useMoreRows(), pool = [...TALENT, ...(lists?.talentRest() ?? [])]
+  const pg = usePages(pool, 12), foot = pool.length > 12 && <TableFoot left={`Showing ${pg.range} of ${pool.length}`} {...pg.foot} />
   const tabs = <RouteTabs value={tab} base="/hr/recruitment" tabs={[{ value: 'jobs', label: 'Jobs', count: 4 }, { value: 'requisitions', label: 'Requisitions', count: 2 }, { value: 'talent', label: 'Talent pool', count: 86 }]} />
   let body: ReactNode
   if (loading) body = <Skeleton lines={4} kind={mobile ? 'list' : 'table'} />
@@ -251,14 +260,14 @@ export function RecruitmentPage() {
     )
   } else if (tab === 'requisitions') {
     body = mobile ? (
-      <div className="list">{REQUISITIONS.map((r) => <div key={r.role + r.raised} className={cx('lrow', r.to && 'click')} role={r.to ? 'button' : undefined} tabIndex={r.to ? 0 : undefined} onClick={() => r.to && nav('/hr/approvals')}><span className="t"><span className="n">{r.role}</span><span className="s num">{r.where} · {r.by[1]} · {r.places} place{r.places === '1' ? '' : 's'} · {r.raised}</span></span><Badge tone={r.tone}>{r.status}</Badge></div>)}</div>
+      <div className="list">{REQS.map((r) => <div key={r.role + r.raised} className={cx('lrow', r.to && 'click')} role={r.to ? 'button' : undefined} tabIndex={r.to ? 0 : undefined} onClick={() => r.to && nav(r.to)}><span className="t"><span className="n">{r.role}</span><span className="s num">{r.where} · {r.by[1]} · {r.places} place{r.places === '1' ? '' : 's'} · {r.raised}</span></span><Badge tone={r.tone}>{r.status}</Badge></div>)}</div>
     ) : (
       <div className="table-card">
         <table className="table">
           <colgroup><col style={{ width: '24%' }} /><col style={{ width: '26%' }} /><col style={{ width: '10%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
           <thead><tr><th>Role</th><th>Raised by</th><th>Places</th><th>Raised</th><th>Status</th></tr></thead>
-          <tbody>{REQUISITIONS.map((r) => (
-            <tr key={r.role + r.raised} className={r.to ? 'click' : undefined} tabIndex={r.to ? 0 : undefined} onClick={() => r.to && nav('/hr/approvals')} onKeyDown={(e) => { if (e.key === 'Enter' && r.to) nav('/hr/approvals') }}>
+          <tbody>{REQS.map((r) => (
+            <tr key={r.role + r.raised} className={r.to ? 'click' : undefined} tabIndex={r.to ? 0 : undefined} onClick={() => r.to && nav(r.to)} onKeyDown={(e) => { if (e.key === 'Enter' && r.to) nav(r.to) }}>
               <td><div className="stack"><span className="label">{r.role}</span><span className="small c2">{r.where}</span></div></td>
               <td><Who initials={r.by[0]} name={r.by[1]} sub={r.by[2]} /></td><td className="num">{r.places}</td><td className="num">{r.raised}</td><td><Badge tone={r.tone}>{r.status}</Badge></td>
             </tr>
@@ -268,16 +277,17 @@ export function RecruitmentPage() {
     )
   } else {
     body = mobile ? (
-      <div className="list">{TALENT.map((t) => <div key={t[1]} className="lrow"><Avatar initials={t[0]} size="sm" /><span className="t"><span className="n">{t[1]}</span><span className="s num">{t[3]} · reached {t[4].toLowerCase()} · kept until {t[5]}</span></span><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></div>)}</div>
+      <div className="list">{pg.shown.map((t) => <div key={t[1]} className="lrow"><Avatar initials={t[0]} size="sm" /><span className="t"><span className="n">{t[1]}</span><span className="s num">{t[3]} · reached {t[4].toLowerCase()} · kept until {t[5]}</span></span><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></div>)}{foot}</div>
     ) : (
       <div className="table-card">
         <table className="table">
           <colgroup><col style={{ width: '26%' }} /><col style={{ width: '22%' }} /><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col /></colgroup>
           <thead><tr><th>Candidate</th><th>Applied for</th><th>Stage reached</th><th>Kept until</th><th>Consent</th></tr></thead>
-          <tbody>{TALENT.map((t) => (
+          <tbody>{pg.shown.map((t) => (
             <tr key={t[1]}><td><Who initials={t[0]} name={t[1]} sub={<span className="num">{t[2]}</span>} /></td><td>{t[3]}</td><td>{t[4]}</td><td className="num">{t[5]}</td><td><Badge tone={t[6] === 'Agreed' ? 'success' : 'warning'}>{t[6]}</Badge></td></tr>
           ))}</tbody>
         </table>
+        {foot}
       </div>
     )
   }
@@ -292,24 +302,59 @@ export function RecruitmentPage() {
 }
 
 /* ---------------- Post a job (H1 · 02, 10) ---------------- */
+interface TeamMember { id: string; initials: string; name: string; part: string }
+interface JobDraft { title?: string; loc?: string; type?: string; low?: string; high?: string; closes?: string; showPay?: boolean; about?: string; need?: string; send?: { certs: boolean; licence: boolean; cover: boolean }; screen?: string; crit?: string[]; listed?: boolean; team?: TeamMember[] }
+const TEAM_PARTS = ['Interview panel · sees the candidates they interview', 'Hiring manager · sees all candidates']
+
+function TeamSheet({ taken, onClose, onDone }: { taken: string[]; onClose: () => void; onDone: (m: TeamMember) => void }) {
+  const h = useHr()
+  const dir = useDirectory()
+  const [who, setWho] = useState('')
+  const [part, setPart] = useState(TEAM_PARTS[0])
+  const [tried, setTried] = useState(false)
+  const people = (dir?.directory(h.s.flags) ?? []).filter((p) => !taken.includes(p.name))
+  const p = people.find((x) => x.id === who)
+  return (
+    <Sheet title="Add a team member" onClose={onClose}>
+      <Select label="Staff member" required value={who} onChange={setWho} placeholder="Select a staff member" error={tried && !p ? 'Select a staff member.' : undefined} options={people.map((x) => ({ value: x.id, label: x.name, sub: `${x.title} · ${x.branch}` }))} />
+      <Select label="Role in the hiring team" required value={part} onChange={setPart} options={TEAM_PARTS.map((x) => ({ value: x, label: x }))} />
+      <div className="stack gsm"><Btn block onClick={() => { setTried(true); if (p) onDone({ id: p.id, initials: p.initials, name: p.name, part }) }}>Add to the team</Btn><Btn block v="tertiary" onClick={onClose}>Cancel</Btn></div>
+    </Sheet>
+  )
+}
+function CriterionSheet({ taken, onClose, onDone }: { taken: string[]; onClose: () => void; onDone: (c: string) => void }) {
+  const [t, setT] = useState('')
+  const [tried, setTried] = useState(false)
+  const dup = taken.some((c) => c.toLowerCase() === t.trim().toLowerCase())
+  return (
+    <Sheet title="Add a criterion" onClose={onClose}>
+      <Field label="Criterion" required value={t} onChange={setT} maxLength={60} placeholder="Knowledge of Kano markets" error={tried && !t.trim() ? 'Enter a criterion.' : tried && dup ? 'This criterion is already on the scorecard.' : undefined} />
+      <div className="stack gsm"><Btn block onClick={() => { setTried(true); if (t.trim() && !dup) onDone(t.trim()) }}>Add criterion</Btn><Btn block v="tertiary" onClick={onClose}>Cancel</Btn></div>
+    </Sheet>
+  )
+}
+
 export function PostJob() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [title, setTitle] = useState('Sales officer')
-  const [loc, setLoc] = useState('Kano')
-  const [type, setType] = useState('Full-time')
-  const [low, setLow] = useState('200,000')
-  const [high, setHigh] = useState('280,000')
+  const d = h.get<JobDraft>('job:draft') ?? {}
+  const [title, setTitle] = useState(d.title ?? 'Sales officer')
+  const [loc, setLoc] = useState(d.loc ?? 'Kano')
+  const [type, setType] = useState(d.type ?? 'Full-time')
+  const [low, setLow] = useState(d.low ?? '200,000')
+  const [high, setHigh] = useState(d.high ?? '280,000')
   const payBad = amountOf(low) > amountOf(high)
-  const [closes, setCloses] = useState('23/12/2026')
-  const [showPay, setShowPay] = useState(true)
-  const [about, setAbout] = useState(JOB_POST.about)
-  const [need, setNeed] = useState(JOB_POST.need)
-  const [send, setSend] = useState({ certs: true, licence: false, cover: false })
-  const [screen, setScreen] = useState('Can you start within 4 weeks?')
-  const [crit, setCrit] = useState(JOB_POST.criteria)
-  const [listed, setListed] = useState(true)
+  const [closes, setCloses] = useState(d.closes ?? '23/12/2026')
+  const [showPay, setShowPay] = useState(d.showPay ?? true)
+  const [about, setAbout] = useState(d.about ?? JOB_POST.about)
+  const [need, setNeed] = useState(d.need ?? JOB_POST.need)
+  const [send, setSend] = useState(d.send ?? { certs: true, licence: false, cover: false })
+  const [screen, setScreen] = useState(d.screen ?? 'Can you start within 4 weeks?')
+  const [crit, setCrit] = useState(d.crit ?? JOB_POST.criteria)
+  const [listed, setListed] = useState(d.listed ?? true)
+  const [team, setTeam] = useState<TeamMember[]>(d.team ?? [])
+  const [sheet, setSheet] = useState<'team' | 'criterion' | null>(null)
   const [tried, setTried] = useState(false)
   const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
   const post = () => {
@@ -317,10 +362,11 @@ export function PostJob() {
     if (![title, loc, type, low, high, closes, about, need].every((v) => v.trim()) || payBad) return
     navigator.clipboard?.writeText(CAREERS_LINK).catch(() => {})
     h.put('job:posted', true)
+    h.put('job:draft', undefined)
     h.toast({ text: `Job posted. Link copied: ${CAREERS_LINK}`, action: { label: 'Open job', onClick: () => nav('/hr/recruitment') } })
     nav('/hr/recruitment')
   }
-  const buttons = <><Btn v="secondary" onClick={() => { h.toast('Saved as a draft. Only you and Ngozi can see it.'); nav('/hr/recruitment') }}>Save as draft</Btn><Btn onClick={post}>Post job</Btn></>
+  const buttons = <><Btn v="secondary" onClick={() => { h.put('job:draft', { title, loc, type, low, high, closes, showPay, about, need, send, screen, crit, listed, team } satisfies JobDraft); h.toast('Saved as a draft. Only you and Ngozi can see it.'); nav('/hr/recruitment') }}>Save as draft</Btn><Btn onClick={post}>Post job</Btn></>
   return (
     <Page title={`Post ${title || 'a job'}`} back="/hr/recruitment" backLabel="Back to recruitment" width="form" sub="From requisition MCG/SAL/2026/029 · approved by Adebayo Okafor (MD) on 08/12/2026"
       bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
@@ -350,7 +396,7 @@ export function PostJob() {
         <h2 className="h3">Interview scorecard</h2>
         <p className="small c2">The panel scores each candidate from 1 to 5 on these.</p>
         <div className="list flush">{crit.map((c) => <div key={c} className="lrow"><span className="t"><span className="n">{c}</span></span><button className="link small" onClick={() => setCrit(crit.filter((x) => x !== c))}>Remove</button></div>)}</div>
-        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => setCrit([...crit, `Criterion ${crit.length + 1}`])}>Add criterion</Btn>
+        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => setSheet('criterion')}>Add criterion</Btn>
       </section>
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Where it goes</h2>
@@ -363,10 +409,13 @@ export function PostJob() {
         <div className="list flush">
           <div className="lrow"><Who initials="NE" name="Ngozi Eze" sub="Hiring manager · sees all candidates" /></div>
           <div className="lrow"><Who initials="FA" name="Funke Adeyemi" sub="HR · you" /></div>
+          {team.map((m) => <div key={m.id} className="lrow"><span className="grow" style={{ minWidth: 0 }}><Who initials={m.initials} name={m.name} sub={m.part} /></span><button className="link small" aria-label={`Remove ${m.name}`} onClick={() => setTeam(team.filter((x) => x.id !== m.id))}>Remove</button></div>)}
         </div>
-        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => h.toast('Select a member of staff to add them to the hiring team.')}>Add a team member</Btn>
+        <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => setSheet('team')}>Add a team member</Btn>
       </section>
       {!mobile && <div className="row gsm">{buttons}</div>}
+      {sheet === 'team' && <TeamSheet taken={['Ngozi Eze', 'Funke Adeyemi', ...team.map((m) => m.name)]} onClose={() => setSheet(null)} onDone={(m) => { setTeam([...team, m]); setSheet(null) }} />}
+      {sheet === 'criterion' && <CriterionSheet taken={crit} onClose={() => setSheet(null)} onDone={(c) => { setCrit([...crit, c]); setSheet(null) }} />}
     </Page>
   )
 }
@@ -376,15 +425,16 @@ export function MakeOffer() {
   const h = useHr()
   const mobile = useIsMobile()
   const sent = !!h.get('offer:aisha')
-  const [start, setStart] = useState('04/05/2026')
-  const [grade, setGrade] = useState('Grade 4 · Step 2')
+  const d = h.get<Record<'start' | 'grade' | 'to' | 'prob' | 'reply' | 'tpl', string>>('offer:draft')
+  const [start, setStart] = useState(d?.start ?? '04/05/2026')
+  const [grade, setGrade] = useState(d?.grade ?? 'Grade 4 · Step 2')
   const pay = payFor(grade)
-  const [to, setTo] = useState('Ngozi Eze · Head of Sales')
-  const [prob, setProb] = useState('6 months')
-  const [reply, setReply] = useState('24/04/2026')
-  const [tpl, setTpl] = useState('Offer letter · Sales staff')
+  const [to, setTo] = useState(d?.to ?? 'Ngozi Eze · Head of Sales')
+  const [prob, setProb] = useState(d?.prob ?? '6 months')
+  const [reply, setReply] = useState(d?.reply ?? '24/04/2026')
+  const [tpl, setTpl] = useState(d?.tpl ?? 'Offer letter · Sales staff')
   const send = () => { h.put('offer:aisha', true); h.toast('Offer sent to Adebayo Okafor as MCG/HR/2026/0174. You will be notified when he signs.') }
-  const buttons = <><Btn v="secondary" disabled={sent} onClick={() => h.toast('Draft saved.')}>Save draft</Btn><Btn disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent for approval' : 'Send for approval'}</Btn></>
+  const buttons = <><Btn v="secondary" disabled={sent} onClick={() => { h.put('offer:draft', { start, grade, to, prob, reply, tpl }); h.toast('Draft saved.') }}>Save draft</Btn><Btn disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent for approval' : 'Send for approval'}</Btn></>
   return (
     <Page title="Offer for Aisha Lawal" back="/hr/recruitment" backLabel="Aisha Lawal" sub="Sales officer · Kano. This goes to the MD as a memo. Once approved, she receives the letter with a QR code by email and SMS."
       bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
@@ -446,10 +496,21 @@ const AISHA_SENT_CHECKS: [string, string, boolean][] = [
   ['Signed', 'Contract, non-disclosure agreement (NDA) and staff handbook · 26/04/2026', true],
 ]
 
+/** What Aisha sent for each check. ID and account numbers stay masked, as on the staff record. */
+const AISHA_SENT: Record<string, [ReactNode, ReactNode][]> = {
+  'About you': [['Full name', 'Aisha Lawal'], ['Phone', <span className="num">+234 803 214 7765</span>], ['Home address', '22 Ahmadu Bello Way, Tarauni LGA, Kano State'], ['Next of kin', 'Musa Lawal (father)'], ['Next of kin’s phone', <span className="num">+234 805 330 1182</span>]],
+  'IDs for payroll': [['Bank Verification Number (BVN)', <span className="num">•••••••3561 · checked</span>], ['National Identification Number (NIN)', <span className="num">•••••••6789 · checked</span>], ['Tax ID', 'Not sent yet']],
+  Pension: [['Retirement savings account (RSA) PIN', <span className="num">PEN••••••4651</span>], ['Pension fund administrator', 'Stanbic IBTC Pension Managers']],
+  'Bank account': [['Bank', 'GTBank'], ['Account number', <span className="num">••••4412</span>], ['Account name', 'AISHA LAWAL · matches her record']],
+  'Passport photo': [['File', 'Passport photo.jpg'], ['Check', 'The face must be clear, on a plain background']],
+  Signed: [['Contract', <span className="num">Signed 26/04/2026</span>], ['Non-disclosure agreement (NDA)', <span className="num">Signed 26/04/2026</span>], ['Staff handbook', <span className="num">Confirmed 26/04/2026</span>]],
+}
+
 export function AishaDetailsCheck() {
   const h = useHr()
   const nav = useNavigate()
   const done = h.get<DetailsBack>('onb:aishaDetails')
+  const [look, setLook] = useState<string>()
   const [back, setBack] = useState(false)
   const [note, setNote] = useState(PHOTO_NOTE)
   const [tried, setTried] = useState(false)
@@ -471,7 +532,7 @@ export function AishaDetailsCheck() {
           <li key={t} className={cx('check-result', ok ? 'ok' : 'warn')}>
             {ok ? <CheckCircleIcon weight="fill" aria-label="Passed" /> : <WarningCircleIcon weight="fill" aria-label="Requires review" />}
             <span className="stack g2xs grow"><span className="label">{t}</span><span className="small c2 num">{s}</span></span>
-            <button className="link small" onClick={() => h.toast(`${t}: ${s}.`)}>Review</button>
+            <button className="link small" aria-label={`Review ${t}`} onClick={() => setLook(t)}>Review</button>
           </li>
         ))}
       </ul>
@@ -480,6 +541,11 @@ export function AishaDetailsCheck() {
         <Btn onClick={() => setBack(true)}>Return one item</Btn>
         <Btn v="secondary" onClick={() => { h.put('onb:aishaDetails', { status: 'accepted' } satisfies DetailsBack); h.toast('All of Aisha’s details accepted. She receives an email and a text.'); nav('/hr/onboarding/aisha') }}>Accept all</Btn>
       </div>
+      {look && (
+        <Sheet title={look} onClose={() => setLook(undefined)} footer={<Btn v="secondary" onClick={() => setLook(undefined)}>Close</Btn>}>
+          <Details variant="stacked" rows={AISHA_SENT[look]} />
+        </Sheet>
+      )}
       {back && (
         <Sheet title="Return one item" onClose={() => setBack(false)}
           footer={<div className="row gsm"><Btn onClick={send}>Return</Btn><Btn v="secondary" onClick={() => setBack(false)}>Cancel</Btn></div>}>

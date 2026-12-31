@@ -399,10 +399,10 @@ export const HR_APPROVALS: HrItem[] = [
     at: '07/12/2026, 10:20', done: { approved: 'Temporary staff for December · signed', rejected: 'Temporary staff for December · returned to Zainab' },
   },
   {
-    id: 'lt-musa', group: 'Letters', who: 'Musa Danjuma', initials: 'MD', role: 'Customer service officer · Operations, Kano', opens: '/hr/letters',
-    line: 'Employment letter · with salary', date: '04/12', topTitle: 'Letter request', status: 'Awaiting your action', blocks: [],
+    id: 'lt-musa', group: 'Letters', who: 'Musa Danjuma', initials: 'MD', role: 'Customer service officer · Operations, Kano', opens: '/hr/letters/musa',
+    line: 'Employment letter · with salary', date: '03/12', topTitle: 'Letter request', status: 'Awaiting your action', blocks: [],
     approveLabel: 'Approve and issue', approve: { title: '', text: '', label: '', button: '' },
-    approved: { title: '', text: '', rows: [] }, approvedToast: '', at: '', done: { approved: 'Employment letter · issued' },
+    approved: { title: '', text: '', rows: [] }, approvedToast: '', at: '03/12/2026, 09:20', done: { approved: 'Employment letter · issued', rejected: 'Employment letter · returned' },
   },
   {
     id: 'acc-hauwa', group: 'Accounts', who: 'Hauwa Sani', initials: 'HS', role: 'HR officer · Kano', opens: '/hr/staff/accounts',
