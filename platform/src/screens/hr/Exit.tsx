@@ -133,10 +133,10 @@ export function PensionNotice() {
   const send = () => { h.put('exit:tunde', { ...t, pension: true }); nav(`${P}/tunde/pension/sent`, { replace: true }) }
   const btn = <Btn block={mobile} disabled={!h.s.online} onClick={send}>Send to Tunde and ARM</Btn>
   return (
-    <Page title="Pension notice" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" width="form" actions={!mobile ? btn : undefined}>
+    <Page title="Pension notice" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" width="form">
       <InfoCard title="What the notice says" rows={[['Pension fund administrator', 'ARM Pension Managers'], ['RSA PIN (Retirement Savings Account number)', 'PEN••••••3390'], ['Last day at McGeorge', '31/12/2026'], ['Last contribution', 'From his December 2026 pay · sent by 10/01/2027']]} />
       <InfoCard title="Tunde receives it with" rows={[['Starting a new job', 'Give your RSA PIN to your new employer. Your RSA moves with you, so do not open a new one.'], ['If you are out of work', 'After 4 months without a job, PenCom (the National Pension Commission) rules let you ask your PFA for up to 25% of your balance.']]} />
-      {mobile && btn}
+      {mobile ? btn : <div className="row gsm">{btn}</div>}
     </Page>
   )
 }
@@ -174,7 +174,7 @@ export function Certificate() {
     )
   const [body, wish] = text.split(' We wish')
   return (
-    <Page title="Certificate of service" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" sub="Issued after clearance is complete. It is filed in his staff file and he receives it by email." actions={!mobile ? btns : undefined}>
+    <Page title="Certificate of service" back={`${P}/tunde`} backLabel="Tunde Bakare is leaving" sub="Issued after clearance is complete. It is filed in his staff file and he receives it by email.">
       {t.cert && <Alert tone="success" title="Issued">Filed in Tunde Bakare’s file › Leaving and emailed to him on 31/12/2026.</Alert>}
       <div className="hr-profile-grid">
         <div className="doc letter">
@@ -189,7 +189,7 @@ export function Certificate() {
           <TickList items={[[true, <>Dates match his record · 05/12/2022 – 31/12/2026</>], [true, <>Clearance complete · 6 of 6 on 31/12</>], [true, 'No pay figures in this letter']]} />
         </InfoCard>
       </div>
-      {mobile && btns}
+      {mobile ? btns : <div className="row gsm">{btns}</div>}
       {edit && <ReasonSheet title="Edit wording" text="Changes apply to this certificate only. The template stays the same." label="Certificate text" value={text} button="Save wording" onClose={() => setEdit(false)} onDone={(v) => { setText(v); setEdit(false); h.toast('Wording saved for this certificate.') }} />}
     </Page>
   )
@@ -212,7 +212,7 @@ export function StartExit() {
     </div>
   )
   return (
-    <Page title="Start an exit" back={P} backLabel="Leaving" width="form" sub="Select the type of exit. The checklist, letters and settlement change to match." actions={!mobile ? btns : undefined}>
+    <Page title="Start an exit" back={P} backLabel="Leaving" width="form" sub="Select the type of exit. The checklist, letters and settlement change to match.">
       <section className="card pad-xl stack gmd">
         <Select label="Staff member" required value="peter" onChange={() => undefined} options={[{ value: 'peter', label: 'Peter Okon · Sales officer · MCG-0172' }]} />
         <div className="form-grid">
@@ -223,7 +223,7 @@ export function StartExit() {
         <Field label="Notes for the file (HR only)" multiline value={notes} onChange={setNotes} maxLength={1000} count />
         {how === 'Dismissal' && <Alert tone="info">For a dismissal, the outcome letter comes from the panel. Pay ends on the last day, plus anything owed.</Alert>}
       </section>
-      {mobile && btns}
+      {btns}
     </Page>
   )
 }

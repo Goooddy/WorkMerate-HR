@@ -266,12 +266,14 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
       {(ovSide.body ?? []).map((b, i) => b.k === 'buttons' && <Buttons key={i} items={b.items} />)}
     </Sheet>
   )
+  // Buttons that finish the page (save, send, cancel) come after the last field. Buttons that open something stay beside the title.
+  const finish = !mobile && !!side.acts?.some((x) => /^(cancel$|save\b|publish$|request access$|resubmit\b|send to the MD\b)/i.test(x.l))
   const back = page.top ? undefined : page.back ?? parent.to
   const backLabel = side.back ?? parent.label
   const inner = <BlocksProvider value={ctx}>{wrap ? wrap({ side, body: content, back, backLabel }) : (
     <Page title={side.title ?? title} dTitle={title} dSub={mobile ? undefined : side.sub} tab={!!side.tab || (page.top && mobile && TAB_PATHS.has(def.base + page.p))} back={back} backLabel={backLabel} top={page.top}
-      actions={!mobile && side.acts ? <Buttons items={side.acts} stack={false} /> : undefined}
-      bar={bar ? <Buttons items={bar} stack /> : undefined}>
+      actions={!mobile && !finish && side.acts ? <Buttons items={side.acts} stack={false} /> : undefined}
+      bar={bar ? <Buttons items={bar} stack /> : finish ? <Buttons items={side.acts!} stack={false} /> : undefined}>
       {content}
     </Page>
   )}{dialog}</BlocksProvider>

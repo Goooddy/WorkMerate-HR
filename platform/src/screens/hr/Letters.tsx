@@ -284,8 +284,8 @@ export function TransferLetter() {
   const issue = () => { h.put('ltr:transfer-fatima', true); h.toast('Transfer letter MCG/HR/2026/0176 issued and sent to Fatima. Bala Usman and Kemi Adebayo have a copy.') }
   const btn = issued ? <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => review('transfer-fatima')}>Download PDF</Btn> : <Btn icon={<SignatureIcon />} disabled={!h.s.online} onClick={issue}>Issue letter</Btn>
   return (
-    <Page title="Transfer letter" back="/hr/approvals?tab=done" backLabel="Fatima Bako · Kano → Lagos HQ" width="form" noHeading={mobile} actions={!mobile ? btn : undefined}
-      bar={mobile ? <div className="row gsm ap-bar">{btn}</div> : undefined}>
+    <Page title="Transfer letter" back="/hr/approvals?tab=done" backLabel="Fatima Bako · Kano → Lagos HQ" width="form" noHeading={mobile}
+      bar={<div className={mobile ? 'row gsm ap-bar' : 'row gsm'}>{btn}</div>}>
       <Alert tone="success" title={issued ? 'Issued' : 'Approved'}>The MD approved on 10/12/2026. The letter is issued now; the record changes on 01/02/2027.</Alert>
       <div className="doc letter">
         <div className="row gsm"><span className="letter-logo">M</span><div className="stack"><span className="label">McGeorge Consulting Ltd</span><span className="small c2">Victoria Island, Lagos · RC 1184207</span></div></div>

@@ -184,7 +184,7 @@ export function OutcomesMemo() {
   const buttons = <><Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('outcomes')}>Download list (Excel)</Btn><Btn icon={<PaperPlaneTiltIcon />} disabled={sent || !h.s.online} onClick={send}>{sent ? 'Sent to the MD' : 'Send memo to Adebayo Okafor'}</Btn></>
   return (
     <Page title="Send outcomes to the MD" back={`${P}/appraisal/balance`} backLabel="2026 annual appraisal" sub="Draft · MCG/HRM/2026/431. One memo for the whole cycle. The MD’s signature is also the second approval for the pay changes in it."
-      actions={!mobile ? <div className="row gsm">{buttons}</div> : undefined} bar={mobile ? <div className="stack gsm" style={{ width: '100%' }}>{buttons}</div> : undefined}>
+      bar={mobile ? <div className="stack gsm" style={{ width: '100%' }}>{buttons}</div> : <div className="row gsm">{buttons}</div>}>
       {mobile ? (
         <div className="list">{[...OUTCOMES, ['All', '196', '+₦975,000.00', 'After the MD signs']].map((o) => <div key={o[0]} className="lrow"><span className="t"><span className="n">{o[0]} · <span className="num">{o[1]}</span></span><span className="s num">{o[2]} a month · {o[3]}</span></span></div>)}</div>
       ) : (
@@ -359,7 +359,7 @@ export function AddCourse() {
   const buttons = <><Btn v="secondary" onClick={() => nav(`${P}/training`)}>Cancel</Btn><Btn onClick={save}>Add to plan</Btn></>
   return (
     <Page title="Add a course" back={`${P}/training`} backLabel="Training plan 2027" width="form" sub="Courses in the plan collect attendance lists and certificates for the Industrial Training Fund (ITF) refund claim."
-      actions={!mobile ? <div className="row gsm">{buttons}</div> : undefined} bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
+      bar={<div className={mobile ? 'row gsm ap-bar' : 'row gsm'}>{buttons}</div>}>
       <div className="form-grid">
         <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course) ?? (tried && same ? `${same.course} is already in the plan for ${f.when}.` : undefined)} />
         <Field label="Provider" required value={f.provider} onChange={set('provider')} error={req(f.provider)} />

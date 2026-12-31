@@ -776,7 +776,7 @@ export function AddStaff() {
   const buttons = <><Btn v="secondary" onClick={() => nav('/hr/staff')}>Cancel</Btn><Btn onClick={save}>Save and send invite</Btn></>
   return (
     <Page title="Add staff" back="/hr/staff" backLabel="Staff" width="form" sub="For someone joining without going through Recruitment. Onboarding and payroll checks start as soon as you save."
-      actions={!mobile ? <div className="row gsm">{buttons}</div> : undefined} bar={mobile ? <div className="row gsm ap-bar">{buttons}</div> : undefined}>
+      bar={<div className={mobile ? 'row gsm ap-bar' : 'row gsm'}>{buttons}</div>}>
       <section className="card pad-xl stack gmd">
         <h2 className="h3">About them</h2>
         <div className="form-grid">
