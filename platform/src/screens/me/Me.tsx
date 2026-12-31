@@ -24,6 +24,9 @@ import { contractOf } from '../../data/contracts'
 import { months2026, taxSaved } from '../../data/myPay'
 import { NHF_LAST, NHF_NUMBER, NO_NHF } from '../../data/nhf'
 import { r2 } from '../../data/payroll'
+import { maskedTaxId, taxOffice } from '../../data/ids'
+import { OFFICE } from '../../data/goals'
+import { guarantorsOf, lifeCover } from '../../data/mine'
 import { ResultHead, Timeline } from '../common'
 import { useCoop } from '../coop/Cooperative'
 import { download } from '../../docs'
@@ -97,6 +100,7 @@ export function MePage() {
   const bank = currentBank(s)
   const openExp = s.requests.filter((r) => r.persona === s.persona && r.type === 'expense' && r.status === 'waiting').length
   const P = PENSION[s.persona]
+  const bens = beneficiariesNow(s, s.persona)
   const g = (title: string, rows: React.ReactNode) => <div className="stack gsm"><h2 className="h4">{title}</h2><div className="list card flush">{rows}</div></div>
   if (!mobile) {
     // E8 · 05 (desktop): one page of sections with the facts inline; a change in progress sits on the right.
@@ -131,7 +135,7 @@ export function MePage() {
               {sec('Bank and pension', <>
                 {kv('Salary paid into', <span className="num">{bank}</span>, bankReq ? `/requests/${bankReq.id}` : '/me/bank')}
                 {kv('Pension', <span className="num">{P.pfa} · {maskPin(P.pin)}</span>, '/me/pension')}
-                {kv('Tax ID', <span className="num">••••••8830 · Kano State Internal Revenue Service</span>, '/me/tax-id')}
+                {kv('Tax ID', <span className="num">{maskedTaxId(s.persona)} · {taxOffice(s.persona)}</span>, '/me/tax-id')}
               </>, bankReq ? <Badge tone="warning">Bank change in progress</Badge> : <TextLink to="/me/bank">Change bank account</TextLink>,
               bankReq ? `You can change your bank account again once the change to ${String(bankReq.data?.to ?? 'Access Bank ••••7781').split(' ••••')[0]} is finished or cancelled.` : undefined)}
               {sec('Job', <>
@@ -143,12 +147,12 @@ export function MePage() {
               </>, undefined, 'Only HR can change your job details. Ask them if anything is incorrect.')}
               {sec('Documents', <>
                 {kv('Certificates', 'B.Sc. Business Administration · NYSC discharge', '/me/documents')}
-                {kv('Guarantors', 'Musa Bello, Aisha Lawal · checked by HR', '/me/documents')}
+                {kv('Guarantors', `${guarantorsOf(s.persona).join(', ')} · checked by HR`, '/me/documents')}
                 {kv('ID and medical', 'Staff ID card · medical certificate expires 03/2027', '/me/documents')}
               </>, <TextLink to="/me/documents">Upload a document</TextLink>)}
               {sec('More', <>
                 {kv('Refer someone', 'For an open job · ₦50,000 if they pass probation', '/me/refer')}
-                {kv('My assets', 'Laptop, ID card, headset, uniform', '/me/assets')}
+                {kv('My assets', OFFICE.has(s.persona) ? 'Laptop and staff ID card' : 'Laptop, ID card, headset, uniform', '/me/assets')}
                 {kv('My insurance', 'Leadway group life · Hygeia HMO', '/me/insurance')}
                 {kv('Privacy and consent', 'What you have agreed to', '/me/privacy')}
                 {leaving ? kv('Leaving McGeorge', s.persona === 'tunde' ? 'Last working day 31/12/2026 · clearance 4 of 6' : 'Resignation sent', '/me/leaving') : kv('Resign', 'Submit your resignation', '/me/resign')}
@@ -180,10 +184,10 @@ export function MePage() {
         <div className="me-grid">
           {g('My details', <>
             <Row lead={<UserCircleIcon />} title="Personal Details" sub="Phone, address, next of kin" to="/me/details" />
-            <Row lead={<UsersIcon />} title="Beneficiaries" sub="2 people · group life cover" to="/me/beneficiaries" />
+            <Row lead={<UsersIcon />} title="Beneficiaries" sub={`${bens.length} ${bens.length === 1 ? 'person' : 'people'} · group life cover`} to="/me/beneficiaries" />
             <Row lead={<BankIcon />} title="Bank Account" sub={<span className="num">{bank} · {bankReq ? 'change waiting' : 'change it here'}</span>} to={bankReq ? `/requests/${bankReq.id}` : '/me/bank'} />
             <Row lead={<BankIcon />} title="Pension" sub={<span className="num">{P.pfa} · {maskPin(P.pin)}</span>} to="/me/pension" />
-            <Row lead={<PercentIcon />} title="Tax ID and National Identification Number (NIN)" sub="Kano State Internal Revenue Service" to="/me/tax-id" />
+            <Row lead={<PercentIcon />} title="Tax ID and National Identification Number (NIN)" sub={taxOffice(s.persona)} to="/me/tax-id" />
             <Row lead={<BriefcaseIcon />} title="Job" sub={<span className="num">{P.grade} · since {P.since}</span>} to="/me/job" />
           </>)}
           {g('My file', <>
@@ -237,7 +241,7 @@ function useBens() {
 export function Beneficiaries() {
   const { s } = useApp()
   const { list, req, last } = useBens()
-  const salaryX3 = s.persona === 'halima' ? '₦11,160,000' : '3 × your annual pay'
+  const cover = lifeCover(contractOf(s.flags, s.persona))
   return (
     <Page title="Beneficiaries" back="/me" backLabel="Me" width="narrow">
       {req?.status === 'waiting' && <Alert tone="info" icon={<HourglassMediumIcon />}>Your change ({(req.data?.list as Ben[]).length} people: {(req.data?.list as Ben[]).map((b) => b.share + '%').join(', ')}) is waiting for HR. This list stays as it is until they approve it.</Alert>}
@@ -245,7 +249,7 @@ export function Beneficiaries() {
       {last?.status === 'rejected' && <Alert tone="error">HR did not approve the change: “{last.rejectReason}” Your list has not changed.</Alert>}
       <div className="stack gsm">
         <h2 className="h4">Group life cover</h2>
-        <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{salaryX3}{s.persona === 'halima' ? ' · 3 × your annual pay' : ''}</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
+        <Details variant="stacked-boxed" rows={[['Cover', <span className="num">{cover ? `${cover} · ` : ''}3 × your annual pay</span>], ['Insurer', 'Leadway Assurance · policy MCG-GL-2026']]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Who receives it</h2>

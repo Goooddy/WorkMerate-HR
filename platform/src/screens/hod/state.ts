@@ -8,7 +8,7 @@ import { ACCOUNTS } from '../../data/people'
 import { APPROVALS, HOD_NOTES, TRANSFER_STAFF, TRANSFER_STAFF_SALES, type ApItem, type HodId } from '../../data/hod'
 import { notesFor, type Note } from '../../data/notifications'
 import { docNotes } from '../memos/HrDocs'
-import { questionOf } from '../../data/memos'
+import { questionOf, recPath } from '../../data/memos'
 import { hrDecision, hrNotes, mdState, type HrDecision, loanGone } from '../hr/state'
 import { recNotes, recHodNotes } from '../rec/state'
 import { payNotes } from '../pay/state'
@@ -198,5 +198,5 @@ export function useNotes() {
   return notesIn(s, space, here)
 }
 function notesIn(s: AppState, space: string, here = ''): (Note & { unread: boolean })[] {
-  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? recNotes(s) : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : space === 'group' ? [...epcNotes(s), ...mdNotes(s)] : space === 'company' ? (companyIn(here, s.flags) === 'epc' ? epcNotes(s) : []) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
+  return space === 'hod' ? [...recHodNotes(s), ...hodNotes(s)] : space === 'hr' ? hrNotes(s) : space === 'rec' ? [...docNotes(s, 'tolulope').map((n) => ({ ...n, to: recPath(n.to ?? '/memos') })), ...recNotes(s)] : space === 'payroll' ? payNotes(s) : space === 'md' ? mdNotes(s) : space === 'group' ? [...epcNotes(s), ...mdNotes(s)] : space === 'company' ? (companyIn(here, s.flags) === 'epc' ? epcNotes(s) : []) : portalOf(space) ? portalNotes(s, space as PortalRole) : [...docNotes(s, s.persona), ...notesFor(s)]
 }

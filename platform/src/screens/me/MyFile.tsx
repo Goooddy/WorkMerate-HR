@@ -9,8 +9,9 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
 import { contractOf, termsText } from '../../data/contracts'
 import { ContractRow } from '../hr/Contracts'
+import { guarantorsOf, issuedLetters, startOf } from '../../data/mine'
 import { IDS } from '../../data/ids'
-import type { PersonaId } from '../../data/people'
+import { PEOPLE, type PersonaId } from '../../data/people'
 import { docRows } from '../memos/HrDocs'
 import { useMemo087 } from '../memos/Memo087'
 import { STEP_WORD } from '../../data/memos'
@@ -142,15 +143,18 @@ function useMemos(): MemoItem[] {
     items.push({ title: 'Temporary staff for December', meta: 'MCG/OPS/2026/087 · you sent this', mobileSub: `${mine ? 'Returned to you' : STEP_WORD[m087.step][0]} · your memo`, from: 'You', role: 'To Adebayo Okafor (MD)', initials: 'ZI', date: '03/12/2026', status: mine ? 'Returned to you' : STEP_WORD[m087.step][0], tone: STEP_WORD[m087.step][1], to: '/memos/087', act: mine, icon: <FileTextIcon />, box: 'inbox' })
   }
   // Employees only read and respond to memos; her replies sit inside each memo and her questions in Requests.
-  return items.filter(Boolean) as MemoItem[]
+  // Nobody receives their own circular: the HR manager and the MD see the ones other people sent.
+  const own = PEOPLE[s.persona]
+  return (items.filter(Boolean) as MemoItem[]).filter((m) => m.from !== `${own.first} ${own.last}`)
 }
 
 const DATE_OPTS = [{ value: 'any', label: 'Any date' }, { value: 'dec', label: 'December 2026' }, { value: 'nov', label: 'November 2026' }]
-export function MemosPage() {
+/** The recruiter opens the same page inside the Recruitment workspace (`path` keeps the links there). */
+export function MemosPage({ back = '/me', path = (to: string) => to }: { back?: string; path?: (to: string) => string }) {
   const loading = useLoading()
   const mobile = useIsMobile()
   const nav = useNavigate()
-  const all = useMemos()
+  const all = useMemos().map((m) => ({ ...m, to: path(m.to) }))
   const actN = all.filter((m) => m.act).length
   const [tab, setTab] = useState<'act' | 'all'>(actN ? 'act' : 'all')
   const [q, setQ] = useState('')
@@ -181,7 +185,7 @@ export function MemosPage() {
   )
   if (mobile) {
     return (
-      <Page title="Internal Memos" back="/me" backLabel="Me">
+      <Page title="Internal Memos" back={back} backLabel="Me">
         {tabs}
         {filters}
         {loading ? <Skeleton lines={5} /> : rows.length === 0 ? <div className="card">{empty}</div> : (
@@ -217,39 +221,40 @@ export function MemosPage() {
     </Page>
   )
 }
-export function OldMemo() {
+export function OldMemo({ base = '/memos' }: { base?: string }) {
   const { id = '' } = useParams()
   const m = OLD_MEMOS[id]
-  if (!m) return <Navigate to="/memos" replace />
+  if (!m) return <Navigate to={base} replace />
   return (
-    <Page title="Internal Memo" back="/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Internal Memo" back={base} backLabel="Memos" width="narrow" noHeading>
       <div className="stack gsm"><Badge tone="success" icon={<CheckCircleIcon weight="fill" />}>{m.state}</Badge><h1 className="h2">{m.title}</h1><p className="small c2 num">{m.meta}</p></div>
       <div className="doc"><p className="body">{m.body}</p></div>
-      <Btn block v="secondary" to="/memos">Back to Memos</Btn>
+      <Btn block v="secondary" to={base}>Back to Memos</Btn>
     </Page>
   )
 }
 
 /* ---------------- Documents ---------------- */
 export function Documents() {
-  const { pflag, setPflag, toast } = useApp()
+  const { s, pflag, setPflag, toast } = useApp()
   const nav = useNavigate()
   const [q] = useSearchParams()
   const uploaded = pflag<string>('medicalUploaded')
+  /** Everyone sends these with their signed offer. */
+  const given = issuedLetters(s).find((l) => l.id === '0172')!
   const expiring = q.get('expiring') === '1' && !uploaded
   return (
     <Page title="Documents" back="/me" backLabel="Me" width="narrow">
       {expiring && <Alert tone="warning">Your medical certificate expires on 31/03/2027. Upload a new one before then. We remind you 60, 30 and 7 days before.</Alert>}
       <div className="stack gsm"><h2 className="h4">Certificates</h2><div className="list card flush">
-        <Row lead={<CertificateIcon />} title="B.Sc. Business Administration" sub="Uploaded 02/2023" onClick={() => review('own-file', 'bsc')} />
-        <Row lead={<CertificateIcon />} title="NYSC discharge certificate" sub="Uploaded 02/2023" onClick={() => review('own-file', 'nysc')} />
+        <Row lead={<CertificateIcon />} title="B.Sc. Business Administration" sub={`Uploaded ${given.date.slice(3)}`} onClick={() => review('own-file', 'bsc')} />
+        <Row lead={<CertificateIcon />} title="NYSC discharge certificate" sub={`Uploaded ${given.date.slice(3)}`} onClick={() => review('own-file', 'nysc')} />
       </div></div>
       <div className="stack gsm"><h2 className="h4">Guarantors</h2><div className="list card flush">
-        <Row lead={<UsersIcon />} title="Musa Bello" sub="Form signed · checked by HR" />
-        <Row lead={<UsersIcon />} title="Aisha Lawal" sub="Form signed · checked by HR" />
+        {guarantorsOf(s.persona).map((g) => <Row key={g} lead={<UsersIcon />} title={g} sub="Form signed · checked by HR" />)}
       </div></div>
       <div className="stack gsm"><h2 className="h4">ID and medical</h2><div className="list card flush">
-        <Row lead={<IdentificationCardIcon />} title="Staff ID card" sub="Issued 06/03/2023" />
+        <Row lead={<IdentificationCardIcon />} title="Staff ID card" sub={`Issued ${startOf(s)}`} />
         <Row lead={<FileTextIcon />} title="Medical certificate" to={uploaded ? undefined : '/me/documents/medical'}
           sub={uploaded ? `New one uploaded ${uploaded} · HR is checking it` : expiring ? 'Expires 31/03/2027 · upload a new one' : 'Expires 03/2027'}
           end={uploaded ? <Badge tone="info">Checking</Badge> : expiring ? <Badge tone="warning">Expiring</Badge> : undefined} />

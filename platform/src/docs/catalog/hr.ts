@@ -1,5 +1,6 @@
 // HR, head of department and recruitment files: staff lists, records, letters, the case file, memos and CVs.
-import { contractOf, contractsOf, grossOf, newStaff, noticeText } from '../../data/contracts'
+import { contractOf, grossOf, newStaff, noticeText, type Contract } from '../../data/contracts'
+import { LEFT, directory, hrReport, timesheetRows, type HrReportKind } from '../../data/directory'
 import { MEMO_087, TEAM } from '../../data/hod'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
 import { beneficiariesNow, beneficiaryText } from '../../data/beneficiaries'
@@ -19,21 +20,29 @@ const csv = (file: string, title: string, cols: string[], rows: (string | number
 
 /* ---------------- Staff ---------------- */
 /** Every active person: the ones in the story with their HR details, then the rest of the payroll. */
-const staffList: Make = (a): TextDoc => {
-  const known = [...STAFF, ...newStaff(a.s.flags)], ids = new Set(known.map((x) => x.staffId))
-  const story = contractsOf(a.s.flags).filter((c) => /^MCG/.test(c.staffId) && !ids.has(c.staffId) && c.status === 'Running')
-  story.forEach((c) => ids.add(c.staffId))
-  const rest = roster('dec').filter((l) => !ids.has(l.staffId))
-  const grade = (g: number) => (g < 180000 ? 'Grade 3 · Step 4' : g < 210000 ? 'Grade 4 · Step 1' : g < 240000 ? 'Grade 4 · Step 2' : g < 270000 ? 'Grade 4 · Step 3' : g < 288000 ? 'Grade 4 · Step 4' : g < 303000 ? 'Grade 5 · Step 1' : g < 340000 ? 'Grade 5 · Step 2' : g < 460000 ? 'Grade 6 · Step 1' : 'Grade 7 · Step 1')
-  return csv('McGeorge_staff_list_2026-12-07.csv', 'Staff list', ['Staff ID', 'Name', 'Job', 'Department', 'Branch', 'Grade', 'Joined', 'Status', 'Monthly gross', 'Bank account'], [
-    ...known.map((r) => [r.staffId, r.name, r.title, r.dept, r.branch, r.grade, r.joined, r.status, 'Hidden', 'Hidden']),
-    ...story.map((c) => [c.staffId, c.name, c.title, c.dept, c.branch, c.grade, c.start, 'Active', 'Hidden', 'Hidden']),
-    ...rest.map((l) => [l.staffId, l.name, l.title, l.dept.split(' · ')[0], l.dept.includes('Kano') ? 'Kano' : 'Lagos HQ', grade(l.basic + l.housing + l.transport + l.other), `${String((Number(l.staffId.slice(4)) * 7) % 27 + 1).padStart(2, '0')}/0${(Number(l.staffId.slice(4)) % 9) + 1}/${2015 + Math.floor(Number(l.staffId.slice(4)) / 24)}`, 'Active', 'Hidden', 'Hidden']),
-  ].sort((x, y) => String(x[1]).localeCompare(String(y[1]))))
+const staffList: Make = (a): TextDoc => csv('McGeorge_staff_list_2026-12-07.csv', 'Staff list', ['Staff ID', 'Name', 'Job', 'Department', 'Branch', 'Grade', 'Joined', 'Status', 'Monthly gross', 'Bank account'],
+  directory(a.s.flags).map((r) => [r.staffId, r.name, r.title, r.dept, r.branch, r.grade, r.joined, r.status, 'Hidden', 'Hidden']).sort((x, y) => x[1].localeCompare(y[1])))
+/** The report on the HR Reports page, with the same filters. */
+const reportOf = (a: DocCtx, arg: string) => { const [kind, dept, branch] = arg.split('|'); return { r: hrReport(a.s.flags, kind as HrReportKind, dept, branch), where: `${dept === 'all' ? 'All departments' : dept} · ${branch === 'all' ? 'all branches' : branch}` } }
+const hrReportXlsx: Make = (a, arg): SheetDoc => {
+  const { r, where } = reportOf(a, arg)
+  const v = (x: string, i: number) => (r.right.includes(i) && /^[\d,]+$/.test(x) ? Number(x.replace(/,/g, '')) : x)
+  return { kind: 'sheet', file: `HR_report_${slug(r.title)}_2026.xlsx`, title: `${r.title} · ${r.when}`, sheets: [{ name: r.title, heading: `${r.title} · ${r.when}`, lines: [where], cols: r.cols.map((t, i) => ({ t, w: t === 'Who' ? 60 : undefined, f: r.right.includes(i) && r.rows.every((x) => /^[\d,]+$/.test(x[i])) ? ('int' as const) : undefined })), rows: r.rows.map((x) => x.map(v)), total: r.total?.map(v) }] }
+}
+const hrReportPdf: Make = (a, arg): PdfDoc => {
+  const { r, where } = reportOf(a, arg)
+  return { kind: 'pdf', look: 'report', file: `HR_report_${slug(r.title)}_2026.pdf`, title: r.title, sub: `${r.when} · ${where}`, mark: 'Confidential · HR', blocks: [
+    facts(r.figures, 2), { k: 'table', small: true, cols: r.cols.map((t, i) => ({ t, r: r.right.includes(i), w: t === 'Who' ? 3 : i === 0 ? 1.5 : 1 })), rows: r.rows, total: r.total }, ...(r.note ? [{ k: 'note', t: r.note } as Block] : []),
+  ] }
 }
 const teamList: Make = (): TextDoc => csv('Sales_team_list_2026-12-07.csv', 'Your team', ['Name', 'Job', 'Branch', 'Joined', 'Annual leave left', 'Status'], TEAM.map((m) => [m.name, m.title, m.branch, m.joined, m.left, m.status]))
+/** Staff without a contract page in the prototype: their record comes from the directory. */
+const fromDirectory = (f: DocCtx['s']['flags'], id: string): Contract | undefined => {
+  const r = [...directory(f), ...LEFT].find((x) => x.id === id)
+  return r && { ...r, ref: `CT-${r.staffId.slice(4)}`, type: r.staffId === 'Contract staff' ? 'Fixed term' : 'Permanent', start: r.joined, notice: '1 month', status: 'Running', log: [...(r.status === 'Left' ? [[LEFT.find((x) => x.id === id)!.last, 'Left McGeorge', r.name] as [string, string, string]] : []), [r.joined, 'Signed, contract running', r.name]] }
+}
 const staffRecord: Make = (a, id): PdfDoc => {
-  const c = contractOf(a.s.flags, id) ?? contractOf(a.s.flags, 'halima')!
+  const c = contractOf(a.s.flags, id) ?? fromDirectory(a.s.flags, id) ?? contractOf(a.s.flags, 'halima')!
   const hal = c.id === 'halima'
   return {
     kind: 'pdf', look: 'report', file: `Staff_record_${slug(c.name)}.pdf`, title: 'Staff record', sub: c.name, mark: 'Confidential · HR',
@@ -94,7 +103,7 @@ const clockins: Make = (): TextDoc => {
     return [...base, '08:00 – 17:00', `07:${String(38 + (i % 21)).padStart(2, '0')}`, l.dept.includes('Kano') && i % 2 ? 'fingerprint' : 'app', 'On time']
   }))
 }
-const timesheet: Make = (): TextDoc => csv('Timesheet_2026-11-21_to_2026-12-20.csv', 'Timesheet · 21/11 – 20/12/2026', ['Name', 'Where', 'Days worked', 'Late days', 'Absent days', 'Overtime approved', 'Overtime waiting', 'Status'], TIMESHEET.map((r) => r.slice(2)))
+const timesheet: Make = (): TextDoc => csv('Timesheet_2026-11-21_to_2026-12-20.csv', 'Timesheet · 21/11 – 20/12/2026', ['Name', 'Where', 'Days worked', 'Late days', 'Absent days', 'Overtime approved', 'Overtime waiting', 'Status'], timesheetRows().map((r) => r.slice(2)))
 
 /* ---------------- Letters ---------------- */
 const hrLetter: Make = (a, id): PdfDoc => {
@@ -217,6 +226,6 @@ const injury: Make = (): PdfDoc => ({
 
 const contracts: Make = (a, id) => contractDoc(contractOf(a.s.flags, id)!)
 export const HR = {
-  'staff-list': staffList, 'team-list': teamList, 'staff-record': staffRecord, 'staff-history': history, 'import-template': importTemplate, 'import-fix': importFix, outcomes, skills, survey, 'leave-list': leaveCsv, 'clock-ins': clockins, timesheet,
+  'staff-list': staffList, 'hr-report': hrReportXlsx, 'hr-report-pdf': hrReportPdf, 'team-list': teamList, 'staff-record': staffRecord, 'staff-history': history, 'import-template': importTemplate, 'import-fix': importFix, outcomes, skills, survey, 'leave-list': leaveCsv, 'clock-ins': clockins, timesheet,
   'hr-letter': hrLetter, 'service-cert': serviceCert, 'case-file': caseFile, 'memo-087': memo087, quote, 'call-volumes': callVolumes, attachment, 'memo-031': memo031, candidates, cv, offer, injury, 'staff-contract': contracts,
 } satisfies Record<string, Make>

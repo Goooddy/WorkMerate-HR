@@ -68,7 +68,7 @@ interface Extra { pay?: Pay; type?: ContractType; end?: string; notice?: string;
 const HEAD = '3 months'
 const MORE: Record<string, Extra> = {
   halima: { nhf: true, coop: 20000 }, tunde: { leaving: '31/12/2026', coop: 10000 }, zainab: { nhf: true, coop: 15000 }, aisha: { pay: { basic: 110000, housing: 55000, transport: 33000, other: 22000 } },
-  ngozi: { notice: HEAD, nhf: true }, bala: { notice: HEAD, nhf: true }, chidi: { notice: HEAD }, funke: { notice: HEAD }, adebayo: { notice: HEAD }, olumide: { notice: HEAD },
+  ngozi: { notice: HEAD, nhf: true }, bala: { notice: HEAD, nhf: true }, chidi: { notice: HEAD }, funke: { notice: HEAD }, adebayo: { notice: HEAD, gross: 1650000 }, olumide: { notice: HEAD, gross: 1650000 },
   fatima: { nhf: true }, musa: { nhf: true }, hauwa: { type: 'Probation', end: '01/06/2027', notice: '2 weeks', nhf: true, coop: 20000 }, bello: { type: 'Probation', end: '01/06/2027', notice: '2 weeks' },
   chika: { type: 'Fixed term', end: '30/11/2026', notice: '2 weeks', status: 'Expired' },
   ifeoma: { type: 'Probation', end: '04/07/2027', notice: '2 weeks', status: 'New', signed: '' },

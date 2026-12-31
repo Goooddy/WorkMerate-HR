@@ -5,6 +5,7 @@ import { pastYear } from '../../data/earlierPay'
 import { PEOPLE, type PersonaId } from '../../data/people'
 import { PENSION } from '../../screens/me/Me'
 import { maskedTaxId as taxId, taxOffice } from '../../data/ids'
+import { issuedLetters } from '../../data/mine'
 import { months2026, sumOf } from '../../data/myPay'
 import { NHF_NUMBER } from '../../data/nhf'
 import { slipFor, type Slip } from '../../screens/pay/Payslips'
@@ -160,6 +161,8 @@ const coopRules: Make = () => ({
 /* ---------------- Training certificates ---------------- */
 const COURSES: Record<string, { t: string; by: string; line: string; date: string; ref: string; sign: string; role: string }> = {
   crm: { t: 'CRM admin basics', by: 'McTechy', line: 'Online course · 5 lessons and a quiz', date: '04/12/2026', ref: 'MCT-2026-11873', sign: 'McTechy Learning', role: 'Course provider' },
+  data: { t: 'Data protection basics', by: 'McTechy', line: 'Online course · 5 lessons and a quiz', date: '04/12/2026', ref: 'MCT-2026-11902', sign: 'McTechy Learning', role: 'Course provider' },
+  ethics: { t: 'Workplace ethics', by: 'McTechy', line: 'Classroom course · 1 day', date: '20/06/2025', ref: 'MCT-2025-04431', sign: 'McTechy Learning', role: 'Course provider' },
   care: { t: 'Customer care basics', by: 'McTechy', line: 'Classroom course · 2 days', date: '20/06/2025', ref: 'MCT-2025-04416', sign: 'McTechy Learning', role: 'Course provider' },
   fire: { t: 'Fire safety', by: 'McGeorge Consulting Ltd', line: 'In-house course · half a day', date: '15/03/2024', ref: 'MCG/TRN/2024/018', sign: 'Funke Adeyemi', role: 'HR manager' },
 }
@@ -167,7 +170,7 @@ const trainingCert: Make = (a, id) => {
   const c = COURSES[id] ?? COURSES.crm
   return {
     kind: 'pdf', look: 'certificate', file: `Certificate_${c.t.replace(/ /g, '_')}.pdf`, title: 'Certificate of completion', ref: c.ref, date: c.date, issuer: id === 'fire' ? undefined : { name: c.by, line: 'Training provider' },
-    blocks: [{ k: 'p', t: 'This is to certify that' }, { k: 'p', bold: true, t: name(a) }, { k: 'p', t: `completed ${c.t}${id === 'crm' ? ` with ${a.s.flags[`${a.s.persona}:courseScore`] ?? 4} out of 5 in the final quiz` : ''}.` }, { k: 'p', muted: true, t: `${c.line} · counts as Industrial Training Fund (ITF) training evidence` }, { k: 'sign', who: [{ name: c.sign, role: c.role, when: c.date }] }],
+    blocks: [{ k: 'p', t: 'This is to certify that' }, { k: 'p', bold: true, t: name(a) }, { k: 'p', t: `completed ${c.t}${id === 'crm' || id === 'data' ? ` with ${a.s.flags[`${a.s.persona}:courseScore`] ?? 4} out of 5 in the final quiz` : ''}.` }, { k: 'p', muted: true, t: `${c.line} · counts as Industrial Training Fund (ITF) training evidence` }, { k: 'sign', who: [{ name: c.sign, role: c.role, when: c.date }] }],
   }
 }
 
@@ -176,15 +179,16 @@ const trainingCert: Make = (a, id) => {
 const issuedLetter: Make = (a, id) => {
   const c = contractOf(a.s.flags, a.s.persona)
   const full = name(a), pay = c?.pay ? n2(grossOf(c.pay)) : 'set out in your contract'
+  const file = (n: string) => issuedLetters(a.s).find((l) => l.id === n)!
   const start = c?.start ?? '06/03/2023', title = c?.title ?? a.person.title, branch = a.person.location
   if (id === '0172') return letter({
-    ref: 'MCG/HR/2023/0172', date: '20/02/2023', title: 'Offer of employment', to: [full], file: 'Letter 0172.pdf',
+    ref: file('0172').ref, date: file('0172').date, title: 'Offer of employment', to: [full], file: 'Letter 0172.pdf',
     body: [p(`Dear ${a.person.first},`), p(`We are pleased to offer you the role of ${title} at McGeorge Consulting Ltd, starting on ${start}. You will work at our ${branch} and report to ${a.person.manager}, ${a.person.managerTitle}.`),
       facts([['Role', title], ['Department', a.person.dept], ['Place of work', branch], ['Start date', start], ['Probation', '6 months'], ['Annual leave', '20 working days'], ['Notice after probation', '1 month']]), p('Your pay is set out in the salary structure sent with this letter. Please bring your certificates, two guarantor forms and proof of identity on your first day.')],
   })
   if (id === '0311') return letter({
-    ref: 'MCG/HR/2023/0311', date: '04/09/2023', title: 'Confirmation of appointment', to: [full, a.person.staffId], file: 'Letter 0311.pdf',
-    body: [p(`Dear ${a.person.first},`), p(`We are pleased to inform you that you have completed your probation. Your appointment as ${title} is confirmed from 04/09/2023 and you are now a permanent member of staff.`), p('From this date either side gives one month’s notice. All your other terms stay the same.'), p('Thank you for your work so far.')],
+    ref: file('0311').ref, date: file('0311').date, title: 'Confirmation of appointment', to: [full, a.person.staffId], file: 'Letter 0311.pdf',
+    body: [p(`Dear ${a.person.first},`), p(`We are pleased to inform you that you have completed your probation. Your appointment as ${title} is confirmed from ${file('0311').date} and you are now a permanent member of staff.`), p('From this date either side gives one month’s notice. All your other terms stay the same.'), p('Thank you for your work so far.')],
   })
   const ready = id === '0145'
   const req = ready ? a.s.requests.find((r) => r.persona === a.s.persona && r.type === 'letter' && r.status === 'done') : undefined

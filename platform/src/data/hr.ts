@@ -471,11 +471,11 @@ export interface HrTask { id: string; title: string; sub: string; badge: string;
 /** H8 · 18 My tasks */
 export const HR_TASKS: HrTask[] = [
   { id: 'query', group: 'This week', title: 'Decide on Kunle Adebisi’s query', homeSub: 'He replied 04/12/2026, 15:20', sub: 'He replied 04/12/2026, 15:20 · Employee relations', badge: 'New', tone: 'info', to: '/hr/relations/kunle' },
-  { id: 'post-job', group: 'This week', title: 'Post the Kano sales officer job', sub: 'Once the MD approves Ngozi’s requisition · Recruitment', badge: 'Waiting', tone: 'neutral', to: '/hr/recruitment/requisitions' },
+  { id: 'post-job', group: 'This week', title: 'Post the Kano sales officer job', sub: 'Once the MD approves Ngozi’s requisition · Recruitment', badge: 'Waiting', tone: 'neutral', to: '/hr/recruitment' },
   { id: 'hauwa', group: 'Onboarding', title: 'Hauwa Sani · HR officer, Kano', sub: 'Started 01/12 · 5 of 7 tasks done', badge: '5/7', tone: 'neutral', to: '/hr/onboarding' },
   { id: 'ifeoma', group: 'Onboarding', title: 'Ifeoma Chukwu · Accountant, Lagos HQ', sub: 'Starts 04/01/2027 · offer accepted', badge: '0/7', tone: 'neutral', to: '/hr/onboarding' },
-  { id: 'absent', group: 'Time and pay', title: 'Confirm 2 absent days · Emeka Obi', homeSub: 'Timesheets lock 20/12', sub: 'Timesheets lock 20/12', badge: 'Due 20/12', tone: 'warning', to: '/hr/attendance/timesheets' },
-  { id: 'balance', group: 'Performance', title: 'Balance Operations and Finance ratings', sub: 'Manager reviews are due 18/12', badge: 'Due 21/12', tone: 'warning', to: '/hr/performance/balance' },
+  { id: 'absent', group: 'Time and pay', title: 'Confirm 2 absent days · Emeka Obi', homeSub: 'Timesheets lock 20/12', sub: 'Timesheets lock 20/12', badge: 'Due 20/12', tone: 'warning', to: '/hr/attendance?tab=timesheets' },
+  { id: 'balance', group: 'Performance', title: 'Balance Operations and Finance ratings', sub: 'Manager reviews are due 18/12', badge: 'Due 21/12', tone: 'warning', to: '/hr/performance/appraisal/balance' },
   { id: 'exit-int', group: 'Leaving', title: 'Book Tunde Bakare’s exit interview', homeSub: 'Clearance 4 of 6 done', sub: 'Clearance 4 of 6 done · last day 31/12', badge: 'Due 29/12', tone: 'warning', to: '/hr/exit/tunde' },
   { id: 'cert', group: 'Leaving', title: 'Issue Tunde’s certificate of service', sub: 'When clearance is complete', badge: '31/12', tone: 'neutral', to: '/hr/exit/tunde/certificate' },
 ]
@@ -498,7 +498,7 @@ export const HR_SEARCH_HALIMA = {
     { title: 'Annual leave · 22/12 – 31/12', sub: 'Bala approved · awaiting your action to record', ap: 'lv-halima', status: 'Waiting', tone: 'warning' },
     { title: 'Staff loan · ₦600,000', sub: 'Awaiting your action', ap: 'ln-halima', status: 'Waiting', tone: 'warning' },
     { title: 'Car loan · ₦2,400,000', sub: 'Awaiting your action', ap: 'car-halima', status: 'Waiting', tone: 'warning' },
-    { title: 'Bank account · Access Bank ••••7781', sub: 'Checked by you · with the MD', to: '/hr/staff/halima/bank', status: 'With the MD', tone: 'neutral' },
+    { title: 'Bank account · Access Bank ••••7781', sub: 'Checked by you · with the MD', to: '/hr/staff/halima', status: 'With the MD', tone: 'neutral' },
     { title: 'CRM admin course', sub: 'Bala approved · book her place', ap: 'trn-halima', status: 'Waiting', tone: 'warning' },
   ],
   letters: [
@@ -509,7 +509,7 @@ export const HR_SEARCH_HALIMA = {
 
 /* ---------------- Me and workspaces (H17 · 01, S6 · 01) ---------------- */
 export const HR_SPACE_SUB = 'Human resources · all 207 staff'
-export const HR_MY = { leave: '7 days', pay: '₦655,400.00', paid: 'Paid 25/11/2026' }
+export const HR_MY = { leave: '7 days' }
 
 /** Staff HR can find from search (a few of the 207; the directory has the rest). */
 export const HR_STAFF_SEARCH = [

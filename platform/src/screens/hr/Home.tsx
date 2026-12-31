@@ -1,4 +1,5 @@
 // HR manager · Home (H8 · 01 computer, H8 · 02 phone), My tasks (H8 · 18) and Me (H17 · 01).
+import { lastPay } from '../../data/myPay'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -176,6 +177,7 @@ export function HrMe() {
 /* ---------------- My space Home for the HR manager (H17 · 05) ---------------- */
 export function HrMySpaceHome() {
   const h = useHr()
+  const last = lastPay(h.s)
   const nav = useNavigate()
   const loading = useLoading()
   const go = useSwitchSpace()
@@ -190,7 +192,7 @@ export function HrMySpaceHome() {
         <>
           <div className="kpi-grid">
             <Kpi label="Leave balance" value={<span className="num">{HR_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
-            <Kpi label="Last net pay" value={<span className="num">{HR_MY.pay}</span>} meta={HR_MY.paid} icon={<MoneyIcon />} />
+            <Kpi label="Last net pay" value={<span className="num">{last.net}</span>} meta={last.paid} icon={<MoneyIcon />} link="View payslips" to="/payslips" />
             <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'No pending items'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">

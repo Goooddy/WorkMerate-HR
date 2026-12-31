@@ -8,6 +8,8 @@ import { useApp } from '../../store/app'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COVER_PEOPLE, HOD_COVER, LEAVE_KINDS, kindLabel, leaveFor } from '../../data/leave'
 import { outcomeFor, type Req } from '../../data/requests'
+import { contractOf } from '../../data/contracts'
+import { leaveAllowance } from '../../data/mine'
 import { fmtDate, holidaysBetween, isWorkingDay, parseDate, TODAY, workingDays } from '../../data/dates'
 import { ResultHead, Timeline, useManager } from '../common'
 
@@ -469,6 +471,10 @@ export function LeaveBalance() {
   const L = leaveFor(s)
   const booked = L.booked.filter((r) => r.data?.kind === 'annual').reduce((n, r) => n + Number(r.data?.days), 0)
   const taken = L.annualTotal - L.annualLeft
+  const c = contractOf(s.flags, s.persona)
+  // Leave builds up each month: from January, or from the month someone joined in 2026.
+  const joined = c?.start.endsWith('2026') ? Number(c.start.slice(3, 5)) : 1
+  const rate = joined > 1 ? 20 / 12 : L.annualTotal / 12, months = 12 - joined
   const left = L.annualLeft - booked
   const lost = Math.max(0, left - 5)
   return (
@@ -476,9 +482,9 @@ export function LeaveBalance() {
       <div className="stack gsm">
         <h2 className="label c2">2026</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Your annual leave', <span className="num">{L.annualTotal} days · {s.persona === 'aisha' || s.persona === 'peace' ? 'Grade 4' : 'Grade 5'}</span>],
+          ['Your annual leave', <span className="num">{L.annualTotal} days · {c?.grade.split(' · ')[0]}</span>],
           ['Carried from 2025', <span className="num">0 days</span>],
-          ['Earned so far', <span className="num">18.3 days · 1.67 a month. You can book all {L.annualTotal} now.</span>],
+          ['Earned so far', <span className="num">{(rate * months).toFixed(1)} days · {rate.toFixed(2)} a month. You can book all {L.annualTotal} now.</span>],
           ['Taken', <span className="num">{taken} days</span>],
           ['Booked', booked ? <span className="num">{booked} days</span> : 'None'],
           ['Left', <span className="num">{left} days</span>, 'total'],
@@ -494,7 +500,7 @@ export function LeaveBalance() {
       </div>
       <div className="stack gsm">
         <h2 className="label c2">Leave allowance</h2>
-        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">₦186,000.00 · 10% of your annual basic</span>], ['Paid', 'With your December 2026 pay']]} />
+        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{leaveAllowance(c)} · 10% of your annual basic</span>], ['Paid', 'With your December 2026 pay']]} />
       </div>
       <Btn block to="/leave/new">Request leave</Btn>
     </Page>

@@ -5,7 +5,7 @@ import { useApp, type AppState } from '../../store/app'
 import { useMemo087 } from '../memos/Memo087'
 import { docsFor, readOn } from '../../data/memos'
 import { PEOPLE, type PersonaId } from '../../data/people'
-import { CONTRACT_TODAY, GRADE_STEPS, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
+import { CONTRACT_TODAY, GRADE_STEPS, contractOf, grossOf, addedStaff, addedRow, newStaff, nextStaffId, type AddedStaff } from '../../data/contracts'
 import { addMonths, monthsText, naira, parseDate, stampOn } from '../../data/dates'
 import { beneficiariesNow, beneficiaryText, isBeneficiaries } from '../../data/beneficiaries'
 import { replaced, stageOf } from '../../data/live'
@@ -32,7 +32,17 @@ import {
 } from '../../data/hrStaff'
 import { HR_BANK_ITEM, type HrItem } from '../../data/hr'
 import { MORE_HR_SUBS } from './Home'
-import { InfoCard, ReasonSheet, RouteTabs, ShowValue, TableFoot, TickList, Who } from './parts'
+import { InfoCard, ReasonSheet, RouteTabs, ShowValue, TableFoot, TickList, Who, usePages } from './parts'
+import { useDirectory } from './useDirectory'
+import type { Line } from '../../docs/catalog/roster'
+import { currentBank } from '../../data/bank'
+import { COOP_MEMBERS } from '../../data/coop'
+import { CASES } from '../../data/hrCases'
+import { BALANCES, SALES_BALANCES } from '../../data/hrWork'
+import { IDS, maskedTaxId } from '../../data/ids'
+import { leaveFor } from '../../data/leave'
+import { hospitalOf, lifeCover } from '../../data/mine'
+import { PENSION } from '../me/Me'
 import { hrDecision, mdState, useHr } from './state'
 import type { Req } from '../../data/requests'
 import { download } from '../../docs'
@@ -91,27 +101,29 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   const [params] = useSearchParams()
   const added = params.get('added')
   const more = addedStaff(h.s.flags).filter((a) => a.id !== 'bello').map(addedRow)
+  const dir = useDirectory()
   const SUB = subLine(more.length)
-  const total = 214 + more.length
   const term = q.trim().toLowerCase()
   const anyFilter = dept !== 'all' || branch !== 'all' || status !== 'Active' || grade !== 'all' || !!term
-  // The first page of the A to Z list ends before Zainab Ibrahim. Searching or filtering looks through everyone here.
-  const base: StaffRow[] = tab === 'new' ? newStaff(h.s.flags) : anyFilter ? [...STAFF, ...newStaff(h.s.flags)] : STAFF.filter((m) => m.id !== 'zainab')
+  // The designed first page comes first, then everyone else A to Z. People who left show only under their status.
+  const base: StaffRow[] = tab === 'new' ? newStaff(h.s.flags) : dir ? [...dir.directory(h.s.flags), ...(status === 'all' || status === 'Left' ? dir.LEFT : [])] : STAFF.filter((m) => m.id !== 'zainab')
   const rows = base
     .filter((m) => !term || `${m.name} ${m.staffId} ${m.title}`.toLowerCase().includes(term))
     .filter((m) => dept === 'all' || m.dept === dept)
     .filter((m) => branch === 'all' || m.branch === branch)
     .filter((m) => status === 'all' || (status === 'Active' ? tab === 'new' || (m.status !== 'Left' && m.status !== 'Starting soon') : status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
     .filter((m) => grade === 'all' || m.grade.startsWith(grade + ' ·'))
+  const pg = usePages(rows, 11, `${tab}|${term}|${dept}|${branch}|${status}|${grade}`)
+  const foot = <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />
   const clear = () => { setQ(''); setDept('all'); setBranch('all'); setStatus('Active'); setGrade('all') }
   const go = (id: string) => nav(`/hr/staff/${id}`)
   const filters = tab !== 'leaving' && (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder="Search by name or staff ID" aria-label="Search staff" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      <FilterChip label="Department" value={dept} onChange={setDept} options={[{ value: 'all', label: 'All departments' }, ...['Sales', 'Operations', 'Finance', 'Human resources', 'Management'].map((d) => ({ value: d, label: d }))]} />
+      <FilterChip label="Department" value={dept} onChange={setDept} options={[{ value: 'all', label: 'All departments' }, ...['Sales', 'Operations', 'Administration', 'Finance', 'Human resources', 'Management'].map((d) => ({ value: d, label: d }))]} />
       <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches' }, { value: 'Lagos HQ', label: 'Lagos HQ' }, { value: 'Kano', label: 'Kano' }]} />
-      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'Active', label: 'Active' }, { value: 'On probation', label: 'On probation' }, { value: 'Starting soon', label: 'Starting soon' }, { value: 'Leaving', label: 'Leaving' }, { value: 'Left', label: 'Left' }]} />
-      <FilterChip label="Grade" value={grade} onChange={setGrade} options={[{ value: 'all', label: 'All grades' }, ...['Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 9', 'Grade 12'].map((g) => ({ value: g, label: g }))]} />
+      <FilterChip label="Status" value={status} onChange={setStatus} options={[{ value: 'all', label: 'All' }, { value: 'Active', label: 'Active' }, { value: 'On probation', label: 'On probation' }, { value: 'Starting soon', label: 'Starting soon' }, { value: 'Suspended', label: 'Suspended' }, { value: 'Leaving', label: 'Leaving' }, { value: 'Left', label: 'Left' }]} />
+      <FilterChip label="Grade" value={grade} onChange={setGrade} options={[{ value: 'all', label: 'All grades' }, ...['Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 9', 'Grade 12'].map((g) => ({ value: g, label: g }))]} />
       {anyFilter && <button className="link" onClick={clear}>Clear all</button>}
     </div>
   )
@@ -135,7 +147,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   )
 
   let body: ReactNode
-  if (loading) body = <Skeleton lines={8} kind={mobile ? 'list' : 'table'} />
+  if (loading || (tab === 'all' && !dir)) body = <Skeleton lines={8} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'leaving') {
     body = mobile ? (
       <div className="list">{STAFF_LEAVING.map((m) => <button key={m.id} className="lrow" onClick={() => nav(m.to)}><Avatar initials={m.initials} size="sm" /><span className="t"><span className="n">{m.name} · {m.title}</span><span className="s num">{m.staffId} · {m.dept} · {m.how} · {m.last}</span></span><Badge tone={m.tone}>{m.status}</Badge></button>)}</div>
@@ -145,7 +157,7 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
           <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Type of exit</th><th>Last day</th><th>Status</th></tr></thead>
           <tbody>{STAFF_LEAVING.map((m) => (
             <tr key={m.id} className="click" tabIndex={0} onClick={() => nav(m.to)} onKeyDown={(e) => { if (e.key === 'Enter') nav(m.to) }}>
-              <td><Who initials={m.initials} name={m.name} sub={m.title} /></td><td className="num">{m.staffId}</td><td>{m.dept}</td><td>{m.how}</td><td className="num">{m.last}</td><td><Badge tone={m.tone}>{m.status}</Badge></td>
+              <td><Who initials={m.initials} name={m.name} sub={m.title} /></td><td className="num nowrap">{m.staffId}</td><td>{m.dept}</td><td>{m.how}</td><td className="num">{m.last}</td><td><Badge tone={m.tone}>{m.status}</Badge></td>
             </tr>))}
           </tbody>
         </table>
@@ -155,13 +167,13 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
   else if (mobile) {
     body = (
       <div className="list">
-        {rows.map((m) => (
+        {pg.shown.map((m) => (
           <button key={m.id} className="lrow" onClick={() => go(m.id)}>
             <span className="t"><span className="n">{m.name} · {m.title}</span><span className="s num">{m.staffId} · {m.dept} · {m.branch} · {m.grade} · {m.joined}</span></span>
             <Badge tone={m.tone}>{m.status}</Badge>
           </button>
         ))}
-        <div className="lrow"><span className="small c2 num">{tab === 'new' ? `${rows.length} joined this month` : anyFilter ? `${rows.length} found` : `Showing 1–11 of ${total} · Page 1 of 20`}</span></div>
+        {tab === 'new' ? <div className="lrow"><span className="small c2 num">{rows.length} joined this month</span></div> : foot}
       </div>
     )
   } else {
@@ -171,16 +183,16 @@ function Directory({ tab }: { tab: Exclude<StaffTab, 'changes'> }) {
           <colgroup><col style={{ width: "22%" }} /><col style={{ width: "10%" }} /><col style={{ width: "14%" }} /><col style={{ width: "9%" }} /><col style={{ width: "13%" }} /><col style={{ width: "10%" }} /><col /></colgroup>
           <thead><tr><th>Name</th><th>Staff ID</th><th>Department</th><th>Branch</th><th>Grade</th><th>Joined</th><th>Status</th></tr></thead>
           <tbody>
-            {rows.map((m) => (
+            {pg.shown.map((m) => (
               <tr key={m.id} className={cx('click', tab === 'new' && m.id === added && 'sel')} tabIndex={0} onClick={() => go(m.id)} onKeyDown={(e) => { if (e.key === 'Enter') go(m.id) }}>
                 <td><Who initials={m.initials} name={m.name} sub={m.title} /></td>
-                <td className="num">{m.staffId}</td><td>{m.dept}</td><td>{m.branch}</td><td className="num nowrap">{m.grade}</td><td className="num">{m.joined}</td>
+                <td className="num nowrap">{m.staffId}</td><td>{m.dept}</td><td>{m.branch}</td><td className="num nowrap">{m.grade}</td><td className="num">{m.joined}</td>
                 <td><Badge tone={m.tone}>{m.status}</Badge></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {tab === 'all' && !anyFilter && <TableFoot left={`Showing 1–11 of ${total}`} page="Page 1 of 20" onPage={() => h.toast('This prototype shows the first page of staff, A to Z.')} />}
+        {tab === 'all' && foot}
       </div>
     )
   }
@@ -387,7 +399,9 @@ export function StaffProfile() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const [menu, setMenu] = useState(false)
-  const row = [...STAFF, ...newStaff(h.s.flags)].find((x) => x.id === id)
+  const dir = useDirectory()
+  const row = [...STAFF, ...newStaff(h.s.flags)].find((x) => x.id === id) ?? (dir && [...dir.directory(h.s.flags), ...dir.LEFT].find((x) => x.id === id))
+  if (!row && !dir) return <Page title="Staff" back="/hr/staff" backLabel="Staff"><Skeleton lines={6} /></Page>
   if (!row) return <Navigate to="/hr/staff" replace />
   const rec = h.get<AddedStaff>(`staff:${id}`)
   const halima = id === 'halima'
@@ -428,11 +442,12 @@ export function StaffProfile() {
           <InfoCard title="Job" rows={[['Position', row.title], ['Department · branch', `${row.dept} · ${row.branch}`], ['Grade', row.grade], ...(rec ? [['Line manager', rec.manager] as [ReactNode, ReactNode]] : []), [row.status === 'Starting soon' ? 'Starts' : 'Joined', row.joined]]} />
           {rec && <InfoCard title="Personal" rows={[['Phone', rec.phone.replace(/^(\+234\s?\d{3})\s?\d{3}\s?(\d{4})$/, '$1 ••• $2')], ...(rec.email ? [['Personal email', rec.email.replace(/^(.).*@/, '$1•••••@')] as [ReactNode, ReactNode]] : []), ['Date of birth', <ShowValue key="dob" masked={`••/••/${rec.dob.slice(6)}`} value={rec.dob} what={`${rec.first}’s date of birth`} />], ['State of origin', rec.state]]} />}
           {!rec && id in PEOPLE && <ContactOnFile p={id as PersonaId} />}
+          {!rec && row.status !== 'Left' && dir && <PayOnFile row={row} line={dir.lineOf(row.staffId)} />}
           <ContractCard id={row.id} />
           <MemosOnFile id={row.id} />
         </div>
         {rec ? <InfoCard title="Record complete?"><TickList items={[[true, `Record added ${rec.at}`], [false, 'Account not activated yet'], [false, 'BVN and NIN'], [false, 'Bank account'], [false, 'Pension and tax ID'], [false, '2 guarantor forms']]} /></InfoCard>
-          : <Alert tone="info">This prototype shows Halima Bello’s full record. Open her profile to see every tab.</Alert>}
+          : <StatusOnFile row={row} left={dir?.LEFT.find((x) => x.id === row.id)} />}
       </div>
     )
   } else if (tab === 'overview') {
@@ -465,6 +480,49 @@ export function StaffProfile() {
       {body}
       {mobile && <div className="stack gsm"><Btn block v="secondary" icon={<CertificateIcon />} onClick={() => nav('/hr/letters')}>Issue a letter</Btn>{halima && <Btn block v="secondary" onClick={() => nav('/hr/staff/halima?tab=history')}>Change history</Btn>}</div>}
     </Page>
+  )
+}
+
+/** The person's own leave when they have a login, or their row on HR's balances page. */
+const leaveOf = (s: AppState, row: StaffRow) => {
+  if (row.id in PEOPLE) { const b = leaveFor({ ...s, persona: row.id as PersonaId }); return `${b.annualFree} of ${b.annualTotal} annual days` }
+  const b = [...BALANCES, ...SALES_BALANCES].find((x) => x[1] === row.name)
+  return b ? `${b[5]} of ${b[2]} annual days` : undefined
+}
+/** Pay, bank and statutory numbers, hidden in the same way as on the designed record (H2 · 02). */
+function PayOnFile({ row, line }: { row: StaffRow; line?: Line }) {
+  const { s } = useApp()
+  const p = row.id in PEOPLE ? (row.id as PersonaId) : undefined
+  const c = contractOf(s.flags, row.id), gross = c?.pay ? grossOf(c.pay) : line ? line.basic + line.housing + line.transport + line.other : undefined
+  const who = row.name.split(' ')[0]
+  const bank = p ? currentBank({ ...s, persona: p }) : line ? `${line.bank} ••••${line.last4}` : undefined
+  const office = row.branch === 'Kano' ? 'Kano State IRS' : 'Lagos State IRS'
+  const tax = p ? maskedTaxId(p) : line?.taxId.replace('••••', '••••••')
+  const rows: [ReactNode, ReactNode][] = [
+    ...(gross ? [['Monthly gross', <ShowValue masked="₦•••,•••" value={naira(gross)} what={`${who}’s monthly gross pay`} />] as [ReactNode, ReactNode]] : []),
+    ...(bank ? [['Bank', bank.replace(' ••••', ' · ••••')] as [ReactNode, ReactNode]] : []),
+    ...(p || line ? [['Pension', p ? `${PENSION[p].pfa} · PEN••••••${PENSION[p].pin.slice(-4)}` : line!.pfa] as [ReactNode, ReactNode], ['Tax ID', `${tax} · ${office}`] as [ReactNode, ReactNode]] : []),
+    ...(p ? [['Bank Verification Number (BVN)', <ShowValue masked={`•••••••${IDS[p].bvn.slice(-4)}`} value={IDS[p].bvn} what={`${who}’s Bank Verification Number (BVN)`} />], ['National Identification Number (NIN)', <ShowValue masked={`•••••••${IDS[p].nin.slice(-4)}`} value={IDS[p].nin} what={`${who}’s National Identification Number (NIN)`} />]] as [ReactNode, ReactNode][] : []),
+  ]
+  return rows.length ? <InfoCard title="Pay and pension" rows={rows} /> : null
+}
+function StatusOnFile({ row, left }: { row: StaffRow; left?: { last: string; how: string } }) {
+  const { s } = useApp()
+  const p = row.id in PEOPLE ? (row.id as PersonaId) : undefined
+  const pay = contractOf(s.flags, row.id), coop = p && COOP_MEMBERS[p], leave = leaveOf(s, row)
+  const loan = approvedLoans(s.requests, row.id as PersonaId).filter((r) => !isClosed(ledgerOf(s, r)))
+  const openCase = CASES.find((x) => x.who === row.name && (s.flags[`hr:case:${x.id}`] as { stage?: string } | undefined)?.stage !== 'closed')
+  if (left) return <InfoCard title="Left McGeorge" rows={[['Last working day', left.last], ['Type of exit', left.how], ['Record', 'Closed · kept for the period set in the data retention policy']]} />
+  return (
+    <div className="stack glg">
+      <InfoCard title="Current status" rows={[
+        ...(leave ? [['Leave left', leave] as [ReactNode, ReactNode]] : []),
+        ...(p ? [['Loans', loan.length ? `${loan.length} running` : 'None'], ['Cooperative', coop ? `Member · saves ${naira(coop.monthly, 0)} a month` : 'Not a member']] as [ReactNode, ReactNode][] : []),
+        ['Discipline', openCase ? <TextLink to={`/hr/relations/${openCase.id}`}>{openCase.kind}</TextLink> : 'Nothing on file'],
+      ]} />
+      <InfoCard title="Benefits" rows={[['Health insurance (HMO)', `Hygeia HMO · Silver${p ? ` · ${hospitalOf(p)}` : ''}`], ['Group life', `Leadway Assurance · ${lifeCover(pay) ? '3 × annual pay' : 'policy MCG-GL-2026'}`]]} />
+      <InfoCard title="Record complete?"><TickList items={[[true, 'BVN and NIN checked'], [true, 'Bank name matches'], [true, 'Pension PIN and PFA'], [true, 'Tax ID'], [true, '2 guarantor forms']]} /></InfoCard>
+    </div>
   )
 }
 

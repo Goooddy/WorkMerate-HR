@@ -202,7 +202,7 @@ export function PayMySpaceHome() {
         <h1 className="h2 only-mobile">{greeting()}, {p.person.first}</h1>
         <h1 className="h1 only-desktop">{greeting()}, {p.person.first}</h1>
       </div>
-      <Alert tone="info" title="You are in My Space">Your own payslips, leave and requests. Requests go to your manager, Chidi Nwosu, never to you. Switch back from Me.</Alert>
+      <Alert tone="info" title="You are in My Space">Your own payslips, leave and requests. Requests go to your manager, {p.person.manager}, never to you. Switch back from Me.</Alert>
       {loading ? <Skeleton lines={3} kpis={2} /> : (
         <>
           <div className="kpi-grid">
@@ -210,9 +210,9 @@ export function PayMySpaceHome() {
             <Kpi label="Next payslip" value={<span className="num">24/12/2026</span>} meta="December 2026" icon={<ReceiptIcon />} link="Payslips" to="/payslips" />
           </div>
           <div className="list card flush">
-            <Row lead={<CalendarBlankIcon />} title="Request leave" sub="Goes to Chidi Nwosu" onClick={() => nav('/leave/new')} />
+            <Row lead={<CalendarBlankIcon />} title="Request leave" sub={`Goes to ${p.person.manager}`} onClick={() => nav('/leave/new')} />
             <Row lead={<ReceiptIcon />} title="Payslips" sub="Your own pay only" to="/payslips" />
-            <Row lead={<WalletIcon />} title="Salary advance" sub={<span className="num">₦75,000.00 left · ends January 2027</span>} to="/loans" />
+            {p.s.persona === 'ibrahim' && <Row lead={<WalletIcon />} title="Salary advance" sub={<span className="num">₦75,000.00 left · ends January 2027</span>} to="/loans" />}
           </div>
         </>
       )}

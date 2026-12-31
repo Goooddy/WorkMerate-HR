@@ -1,4 +1,6 @@
 // HR manager routes, and the stand-in for the MD's second approval.
+import { StaffCase, StaffCaseDone } from './Cases'
+import { HrReportPage, HrReports } from './Reports'
 import { useEffect, type ReactNode } from 'react'
 import { CircQuestionPage, CircReplyPage, GrievancePage, GrievanceReplyPage } from './Questions'
 import { Navigate, useNavigate } from 'react-router-dom'
@@ -95,6 +97,8 @@ export const hrRoutes = [
   R('/hr/relations/circular/question/reply', <CircReplyPage />),
   R('/hr/relations/grievance/aminat', <GrievancePage />),
   R('/hr/relations/grievance/aminat/reply', <GrievanceReplyPage />),
+  R('/hr/relations/:id', <StaffCase />),
+  R('/hr/relations/:id/done', <StaffCaseDone />),
   R('/hr/exit', <ExitPage />),
   R('/hr/exit/start', <StartExit />),
   R('/hr/exit/tunde', <TundeExit />),
@@ -108,13 +112,15 @@ export const hrRoutes = [
   R('/hr/memos/christmas', <HrMemoRead />),
   R('/hr/memos/087', <Memo087Page from="hr" />),
   R('/hr/memos/:id', <MemoReads />),
-  R('/hr/*', <HrComingSoon />),
+  R('/hr/reports', <HrReports />),
+  R('/hr/reports/:kind', <HrReportPage />),
+  R('/hr/*', <HrNotFound />),
 ]
 
-function HrComingSoon() {
+function HrNotFound() {
   return (
-    <Page title="Reports" back="/hr" backLabel="Dashboard" width="narrow">
-      <Alert tone="info" title="Not designed yet">Reports are not in the HR manager designs yet. Everything else in this workspace can be clicked through.</Alert>
+    <Page title="Page not found" back="/hr" backLabel="Dashboard" width="narrow">
+      <Alert tone="info">This address does not match a page in this workspace. Return to the Dashboard and select the page from the menu.</Alert>
       <Btn to="/hr">Back to Dashboard</Btn>
     </Page>
   )

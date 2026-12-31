@@ -112,10 +112,11 @@ export function InactivityGuard() {
   )
 }
 
-export function ComingSoon({ title }: { title: string }) {
+/** An address that matches no page. */
+export function NotFound() {
   return (
-    <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">This part of the employee portal has not been built in the prototype.</Alert>
+    <Page title="Page not found" back="/" backLabel="Home" width="narrow">
+      <Alert tone="info">This address does not match a page. Return to Home and select the page from the menu.</Alert>
       <Btn to="/">Back to Home</Btn>
     </Page>
   )

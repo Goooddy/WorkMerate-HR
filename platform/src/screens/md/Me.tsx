@@ -1,4 +1,5 @@
 // MD Memos (M1 · 24–31), Me (M1 · 25), Settings (M29), Delegation (M28) and My space (M30).
+import { lastPay } from '../../data/myPay'
 import { useMemo087 } from '../memos/Memo087'
 import { STEP_WORD } from '../../data/memos'
 import { useState } from 'react'
@@ -284,7 +285,7 @@ export function MdMySpaceHome() {
         <>
           <div className="kpi-grid">
             <Kpi label="Leave balance" value={<span className="num">{24 - used27} days</span>} meta="Annual · resets 01/01/2027" icon={<CalendarBlankIcon />} link="Request leave" to="/leave/new" />
-            <Kpi label="Last pay" value={<span className="num">₦•••••••</span>} meta={<span className="num">Paid 24/12/2026 · select to show</span>} icon={<ReceiptIcon />} to="/payslips" />
+            <Kpi label="Last pay" value={<span className="num">₦•••••••</span>} meta={<span className="num">{lastPay(md.s).paid} · select to show</span>} icon={<ReceiptIcon />} to="/payslips" />
             <Kpi label="Requests" value={<span className="num">{open.length ? `${open.length} open` : 'None'}</span>} meta={open.length ? `Waiting for ${boss}` : 'No open requests'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list card flush">

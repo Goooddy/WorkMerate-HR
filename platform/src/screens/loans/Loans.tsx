@@ -17,7 +17,7 @@ import type { PersonaId } from '../../data/people'
 import { ResultHead, Timeline, useManager } from '../common'
 import { download } from '../../docs'
 
-/** Pay and other non-statutory deductions per person (Halima's from the brief; others are placeholders). */
+/** Pay and other non-statutory deductions per person (Halima's from the brief; others follow their contracts). */
 const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; bank: string; since: string }> = {
   halima: { pay: 310000, other: 20000, otherLabel: 'cooperative savings', bank: 'GTBank ••••4412', since: '06/03/2023' },
   kunle: { pay: 280000, other: 0, bank: 'Zenith ••••2045', since: '14/01/2022' },
@@ -25,17 +25,17 @@ const PAY: Record<PersonaId, { pay: number; other: number; otherLabel?: string; 
   zainab: { pay: 295000, other: 15000, otherLabel: 'cooperative savings', bank: 'UBA ••••6620', since: '11/09/2022' },
   aisha: { pay: 220000, other: 0, bank: 'Access Bank ••••9034', since: '04/05/2026' },
   peace: { pay: 200000, other: 0, bank: 'GTBank ••••5517', since: '18/06/2026' },
-  ngozi: { pay: 620000, other: 20000, otherLabel: 'cooperative savings', bank: 'Zenith Bank ••••5120', since: '11/02/2016' },
-  bala: { pay: 580000, other: 0, bank: 'Access Bank ••••3307', since: '03/06/2017' },
-  funke: { pay: 850000, other: 0, bank: 'Zenith Bank ••••6620', since: '01/06/2019' },
-  tolulope: { pay: 390000, other: 0, bank: 'First Bank ••••3307', since: '02/05/2022' },
-  ibrahim: { pay: 420000, other: 0, bank: 'Zenith Bank ••••5521', since: '01/06/2021' },
-  chidi: { pay: 980000, other: 0, bank: 'Access Bank ••••0913', since: '15/01/2018' },
-  adebayo: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
-  olumide: { pay: 2400000, other: 0, bank: 'GTBank ••••7700', since: '01/03/2014' },
-  yetunde: { pay: 280000, other: 15000, otherLabel: 'cooperative', bank: 'First Bank ••••3380', since: '14/09/2020' },
-  chiamaka: { pay: 310000, other: 20000, otherLabel: 'cooperative', bank: 'GTBank ••••6612', since: '07/07/2022' },
-  amaka: { pay: 420000, other: 0, bank: 'Zenith Bank ••••1904', since: '02/03/2020' },
+  ngozi: { pay: 760000, other: 0, bank: 'Zenith Bank ••••5120', since: '11/02/2016' },
+  bala: { pay: 780000, other: 0, bank: 'Access Bank ••••3307', since: '03/06/2017' },
+  funke: { pay: 760000, other: 0, bank: 'Zenith Bank ••••6620', since: '01/06/2019' },
+  tolulope: { pay: 380000, other: 0, bank: 'First Bank ••••3307', since: '02/05/2022' },
+  ibrahim: { pay: 400000, other: 0, bank: 'Zenith Bank ••••5521', since: '01/06/2021' },
+  chidi: { pay: 770000, other: 0, bank: 'Access Bank ••••0913', since: '15/01/2018' },
+  adebayo: { pay: 1650000, other: 0, bank: 'GTBank ••••7700', since: '01/02/2012' },
+  olumide: { pay: 1650000, other: 0, bank: 'Zenith Bank ••••3025', since: '01/03/2014' },
+  yetunde: { pay: 295000, other: 15000, otherLabel: 'cooperative savings', bank: 'First Bank ••••3380', since: '14/09/2020' },
+  chiamaka: { pay: 310000, other: 20000, otherLabel: 'cooperative savings', bank: 'GTBank ••••6612', since: '07/07/2022' },
+  amaka: { pay: 425000, other: 0, bank: 'Zenith Bank ••••1904', since: '02/03/2020' },
   oluwaseun: { pay: 0, other: 0, bank: '—', since: '—' },
   platform: { pay: 0, other: 0, bank: '—', since: '—' },
   emekan: { pay: 0, other: 0, bank: '—', since: '—' },

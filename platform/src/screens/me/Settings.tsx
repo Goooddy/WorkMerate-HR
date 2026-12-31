@@ -6,7 +6,9 @@ import { BellIcon, LockIcon, UserCircleIcon, SignOutIcon, DeviceMobileIcon, Desk
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, RadioCards, Row, Toggle } from '../../components/ui'
 import { useApp, type Theme } from '../../store/app'
+import { COOP_MEMBERS } from '../../data/coop'
 import { fmtDate, TODAY } from '../../data/dates'
+import { startOf } from '../../data/mine'
 import { leaveFor } from '../../data/leave'
 import { PasswordRules } from '../auth/SignIn'
 import { useIsMobile } from '../../components/useIsMobile'
@@ -157,16 +159,16 @@ export function ChangePassword() {
 export function PrivacyPage() {
   const { s, pflag, toast } = useApp()
   const loc = pflag<string>('locationOff')
-  const coop = s.persona === 'halima' || s.persona === 'zainab'
+  const member = COOP_MEMBERS[s.persona], coop = !!member
   const partner = s.requests.find((r) => r.persona === s.persona && r.type === 'partner' && r.status !== 'cancelled')
   return (
     <Page title="Privacy and consent" back="/me" backLabel="Me" section="Settings" width="narrow">
       <div className="stack gsm">
         <h2 className="h4">What you have agreed to</h2>
         <div className="list card flush">
-          <Row title="Privacy notice" sub="Agreed 06/03/2023" onClick={() => review('privacy')} end={<Badge tone="success">Agreed</Badge>} />
-          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : 'Agreed 06/03/2023'} to="/me/privacy/location" end={<Badge tone={loc ? '' : 'success'}>{loc ? 'Withdrawn' : 'Agreed'}</Badge>} />
-          <Row title="Cooperative deductions" sub={coop ? 'Signed 03/2024' : 'Only asked if you join'} chevron={false} end={<Badge tone={coop ? 'success' : ''}>{coop ? 'Agreed' : 'Not yet'}</Badge>} />
+          <Row title="Privacy notice" sub={`Agreed ${startOf(s)}`} onClick={() => review('privacy')} end={<Badge tone="success">Agreed</Badge>} />
+          <Row title="Location when clocking in" sub={loc ? `Withdrawn on ${loc}` : `Agreed ${startOf(s)}`} to="/me/privacy/location" end={<Badge tone={loc ? '' : 'success'}>{loc ? 'Withdrawn' : 'Agreed'}</Badge>} />
+          <Row title="Cooperative deductions" sub={member ? `Signed ${member.since}` : 'Only asked if you join'} chevron={false} end={<Badge tone={coop ? 'success' : ''}>{coop ? 'Agreed' : 'Not yet'}</Badge>} />
           <Row title="Sharing with a partner lender" sub={partner ? `Agreed when you applied · ${partner.created}` : 'Only asked if you apply'} chevron={false} end={<Badge tone={partner ? 'success' : ''}>{partner ? 'Agreed' : 'Not yet'}</Badge>} />
         </div>
       </div>
@@ -191,7 +193,7 @@ export function LocationConsent() {
   return (
     <Page title="Location when clocking in" back="/me/privacy" backLabel="Privacy and consent" section="Settings" width="narrow">
       <Details variant="stacked-boxed" rows={[
-        ['Status', <span className="num">{off ? `Withdrawn on ${off}` : 'Agreed on 06/03/2023'}</span>],
+        ['Status', <span className="num">{off ? `Withdrawn on ${off}` : `Agreed on ${startOf(s)}`}</span>],
         ['Used for', `Checking you are at ${branch} when you select Clock in or Clock out`],
       ]} />
       <div className="card">

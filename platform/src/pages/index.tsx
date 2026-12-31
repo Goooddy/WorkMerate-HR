@@ -16,7 +16,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 const loadBackground = () => import('./Background')
 export const Background = lazyPage(() => loadBackground().then((m) => m.default))
 export const PrivacyNotice = lazyPage(() => import('../screens/auth/FirstRun').then((m) => m.PrivacyNotice))
-const NotBuilt = lazyPage(() => import('../screens/auth/FirstRun').then((m) => () => <m.ComingSoon title="Not built yet" />))
+const NotBuilt = lazyPage(() => import('../screens/auth/FirstRun').then((m) => m.NotFound))
 
 const open = (load: () => Promise<RouteRow[]>, wrap: (e: ReactNode) => ReactNode) => lazyPage(async () => {
   const rows = await load()

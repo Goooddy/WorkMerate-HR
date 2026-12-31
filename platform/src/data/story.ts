@@ -55,7 +55,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
   if (p === 'halima' && bank && bank.status === 'waiting') {
     todo.push({ key: 'bank', title: 'Bank change to Access Bank', sub: 'With HR, then the MD', to: '/requests/BNK-0412', badge: 'In progress' })
   }
-  if (p === 'zainab' && !f.guaranteeDone) todo.push({ key: 'guarantee', title: 'Guarantee a colleague’s car loan', sub: 'Halima Bello asked you · reply by 11/12', to: '/notifications/guarantee', action: 'Open' })
+  if (p === 'zainab' && !f['zainab:guarantee-car'] && !s.requests.some((r) => r.persona === 'halima' && r.type === 'loan' && r.data?.zainab)) todo.push({ key: 'guarantee', title: 'Guarantee a colleague’s car loan', sub: 'Halima Bello asked you · reply by 11/12', to: '/guarantee/car', action: 'Open' })
 
   switch (p) {
     case 'aisha': {

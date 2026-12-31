@@ -1,5 +1,6 @@
 // Head of department · Home (D1 · 03 computer, D1 · 09 phone), Me (D1 · 12), My space Home (D8 · 01)
 
+import { lastPay } from '../../data/myPay'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -131,11 +132,12 @@ export function HodHome() {
 
 /* ---------------- My space Home (D8 · 01) ---------------- */
 const MY = {
-  ngozi: { leave: '12 days', pay: '₦412,000.00', paid: 'Paid 25/11/2026' },
-  bala: { leave: '10 days', pay: '₦398,500.00', paid: 'Paid 25/11/2026' },
+  ngozi: { leave: '12 days' },
+  bala: { leave: '10 days' },
 }
 export function MySpaceHome() {
   const h = useHod()
+  const last = lastPay(h.s)
   const nav = useNavigate()
   const loading = useLoading()
   const m = MY[h.me]
@@ -153,7 +155,7 @@ export function MySpaceHome() {
         <>
           <div className="kpi-grid">
             <Kpi label="Leave balance" value={<span className="num">{m.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
-            <Kpi label="Last net pay" value={<span className="num">{m.pay}</span>} meta={m.paid} icon={<MoneyIcon />} />
+            <Kpi label="Last net pay" value={<span className="num">{last.net}</span>} meta={last.paid} icon={<MoneyIcon />} link="View payslips" to="/payslips" />
             <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'Nothing open'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">
@@ -199,16 +201,6 @@ export function HodMe() {
           <Row className="danger" lead={<SignOutIcon />} title="Sign Out" onClick={() => nav('/me/sign-out')} chevron={false} />
         </div>
       </section>
-    </Page>
-  )
-}
-
-/* ---------------- My space pages not designed for heads of department ---------------- */
-export function NotInMySpace({ title }: { title: string }) {
-  return (
-    <Page title={title} back="/" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">In this workspace, My Space covers Home, Leave and Requests in this prototype. The rest of My Space works the same as the employee portal.</Alert>
-      <Btn to="/">Back to Home</Btn>
     </Page>
   )
 }

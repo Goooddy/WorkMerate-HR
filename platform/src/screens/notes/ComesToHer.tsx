@@ -316,16 +316,18 @@ const SURVEY = [
   ['I have the tools I need', 'Computers, CRM, phone'],
   ['I would recommend McGeorge as a place to work', 'To a friend looking for work'],
 ]
-export function StaffSurvey() {
+/** `base` is the memos page it came from: My Space, or the Recruitment workspace. */
+export function StaffSurvey({ base = '/memos' }: { base?: string }) {
+  const done = base === '/memos' ? '/notifications/survey/done' : `${base}/survey/done`
   const { pflag, setPflag } = useApp()
   const nav = useNavigate()
   const [a, setA] = useState<Record<number, number>>({})
   const [more, setMore] = useState('')
-  if (pflag('surveyDone')) return <Navigate to="/notifications/survey/done" replace />
+  if (pflag('surveyDone')) return <Navigate to={done} replace />
   const all = SURVEY.every((_, i) => a[i])
   return (
-    <Page title="Staff engagement survey" back="/memos" backLabel="Memos" width="narrow" heading="Staff engagement survey" sub="December 2026" dTitle="Staff engagement survey" dSub=""
-      bar={<Btn block disabled={!all} onClick={() => { setPflag('surveyDone', true); nav('/notifications/survey/done', { replace: true }) }}>Send anonymously</Btn>}>
+    <Page title="Staff engagement survey" back={base} backLabel="Memos" width="narrow" heading="Staff engagement survey" sub="December 2026" dTitle="Staff engagement survey" dSub=""
+      bar={<Btn block disabled={!all} onClick={() => { setPflag('surveyDone', true); nav(done, { replace: true }) }}>Send anonymously</Btn>}>
       <div className="stack g2xs only-desktop"><h2 className="h3">Staff engagement survey · December 2026</h2><p className="small c2">Anonymous. Your name is not stored with your answers, and HR only sees results for groups of 5 or more.</p></div>
       <div className="only-mobile stack"><Alert tone="info">Anonymous. Your name is not stored with your answers, and HR only sees results for groups of 5 or more.</Alert></div>
       {SURVEY.map(([q, sub], i) => (
@@ -342,11 +344,11 @@ export function StaffSurvey() {
     </Page>
   )
 }
-export function SurveyDone() {
+export function SurveyDone({ base = '/memos' }: { base?: string }) {
   return (
-    <Page title="Staff survey" back="/memos" backLabel="Memos" width="narrow" noHeading>
+    <Page title="Staff survey" back={base} backLabel="Memos" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Thank you">Your answers are anonymous. HR shares what changes in January.</ResultHead>
-      <Btn block to="/memos">Back to memos</Btn>
+      <Btn block to={base}>Back to memos</Btn>
     </Page>
   )
 }

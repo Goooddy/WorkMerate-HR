@@ -1,3 +1,4 @@
+import { recMemoCount } from '../data/memos'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -254,7 +255,7 @@ function SideNav({ collapsed, onCollapse, at }: { collapsed: boolean; onCollapse
   const pay = usePay()
   const md = useMd()
   const base = { pay: pay.waiting.length, payMemos: pay.memoCount, payLoans: pay.loanCount, payExp: pay.expCount, payStat: pay.statCount, md: md.waiting.length, mdMemos: md.memoCount, mdComp: md.complianceCount }
-  const counts: Record<string, number> = space === 'rec' ? { ...base, memos: 4, leave: 0, reqs: rec.reqCount, interviews: rec.interviewCount } : { ...base, memos: hr.memoCount, leave: hr.leaveCount, reqs: 0, interviews: 0 }
+  const counts: Record<string, number> = space === 'rec' ? { ...base, memos: recMemoCount(s.flags), leave: 0, reqs: rec.reqCount, interviews: rec.interviewCount } : { ...base, memos: hr.memoCount, leave: hr.leaveCount, reqs: 0, interviews: 0 }
   const here = useLocation().pathname
   const pathname = here.startsWith('/requests/') && at ? at : here
   const portal = portalOf(space)

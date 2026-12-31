@@ -7,6 +7,7 @@ import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Field, Progress, RadioCards, Row, Select, Skeleton, useLoading } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useApp } from '../../store/app'
+import { courseOf, goalsOf } from '../../data/goals'
 import { skillsFor, devNeeded } from '../../data/skills'
 import { outcomeFor } from '../../data/requests'
 import { fmtDate, TODAY } from '../../data/dates'
@@ -14,11 +15,6 @@ import { ResultHead, Timeline, useManager } from '../common'
 import { review } from '../../docs'
 
 /* ---------------- Appraisals ---------------- */
-const REVIEW_GOALS = [
-  { k: 'g1', title: 'Resolve calls on first contact', sub: 'Target: 85% of calls resolved without a callback' },
-  { k: 'g2', title: 'Fewer escalations', sub: 'Target: under 10 complaints a month sent to a supervisor' },
-  { k: 'g3', title: 'Train two new staff on the CRM', sub: 'Fatima Bako and one more by September' },
-]
 
 function Scale({ label, sub, value, onChange }: { label: string; sub: string; value?: number; onChange: (n: number) => void }) {
   return (
@@ -86,13 +82,14 @@ export function AppraisalsPage() {
 }
 
 export function SelfReview() {
-  const { setPflag } = useApp()
+  const { s, setPflag } = useApp()
+  const mine = goalsOf(s.persona)
   const m = useManager()
   const nav = useNavigate()
   const [r, setR] = useState<Record<string, number>>({})
   const [text, setText] = useState('')
   const [tried, setTried] = useState(false)
-  const missing = REVIEW_GOALS.some((g) => !r[g.k])
+  const missing = mine.review.some((g) => !r[g.k])
   const send = () => {
     setTried(true)
     if (missing) return
@@ -105,9 +102,9 @@ export function SelfReview() {
       <div className="stack g2xs only-desktop"><h2 className="h3">Rate yourself on your 2026 goals</h2><p className="small c2 num">Due 15/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</p></div>
       <div className="only-mobile stack"><Alert tone="info">Due 15/12/2026 · {m.name} reviews it next. Your ratings stay hidden from {m.first === 'Bala' ? 'him' : 'them'} until you send.</Alert></div>
       {tried && missing && <Alert tone="error">Rate all three goals before you send.</Alert>}
-      {REVIEW_GOALS.map((g) => <Scale key={g.k} label={g.title} sub={g.sub} value={r[g.k]} onChange={(n) => setR({ ...r, [g.k]: n })} />)}
+      {mine.review.map((g) => <Scale key={g.k} label={g.title} sub={g.sub} value={r[g.k]} onChange={(n) => setR({ ...r, [g.k]: n })} />)}
       <Field label="Achievements this year and support required next year" multiline maxLength={1000} count value={text} onChange={setText}
-        placeholder="Hit 88% first-call resolution from June. I would like the CRM admin course so I can train the Lagos team." />
+        placeholder={mine.hint} />
     </Page>
   )
 }
@@ -128,19 +125,14 @@ export function SelfReviewSent() {
 }
 
 /* ---------------- Goals ---------------- */
-interface Goal { k: string; title: string; target: number; now?: number; text?: string; state: string; tone: string }
-const GOALS: Goal[] = [
-  { k: 'calls', title: 'Answer calls within 3 rings', target: 90, now: 86, state: 'On target', tone: 'info' },
-  { k: 'complaints', title: 'Close complaints within 48 hours', target: 95, now: 97, state: 'Above target', tone: 'success' },
-  { k: 'crm', title: 'Learn CRM admin', target: 0, text: 'Course booked for February 2027', state: 'Scheduled', tone: '' },
-]
 function useGoals() {
-  const { pflag } = useApp()
+  const { s, pflag } = useApp()
   const saved = pflag<Record<string, number>>('goals') ?? {}
-  return GOALS.map((g) => (saved[g.k] != null ? { ...g, now: saved[g.k], state: saved[g.k] >= g.target ? 'Above target' : 'On target', tone: saved[g.k] >= g.target ? 'success' : 'info' } : g))
+  return goalsOf(s.persona).goals.map((g) => (saved[g.k] != null ? { ...g, now: saved[g.k], state: saved[g.k] >= g.target ? 'Above target' : 'On target', tone: saved[g.k] >= g.target ? 'success' : 'info' } : g))
 }
 
 export function GoalsPage() {
+  const { s } = useApp()
   const goals = useGoals()
   const nav = useNavigate()
   const loading = useLoading()
@@ -148,7 +140,7 @@ export function GoalsPage() {
     <Page title="My goals" back="/appraisals" backLabel="Appraisals" section="Appraisals" width="narrow">
       {loading ? <Skeleton lines={5} /> : (
         <>
-          <p className="body c2">2026 · linked to Operations’ goal: faster customer service</p>
+          <p className="body c2">2026 · {goalsOf(s.persona).link}</p>
           <Details variant="stacked-boxed" rows={[['Cycle', 'January – December 2026 · reviewed in December']]} />
           <div className="stack gsm">
             <h2 className="h4">Your goals</h2>
@@ -167,7 +159,7 @@ export function GoalsPage() {
 }
 
 export function UpdateGoal() {
-  const { pflag, setPflag, toast } = useApp()
+  const { s, pflag, setPflag, toast } = useApp()
   const m = useManager()
   const nav = useNavigate()
   const goals = useGoals().filter((g) => g.target)
@@ -193,7 +185,7 @@ export function UpdateGoal() {
           options={goals.map((x) => ({ value: x.k, label: x.title, sub: `Target ${x.target}%` }))} />
         <Field label="Where you are now (%)" inputMode="numeric" value={pct} onChange={(v) => setPct(v.replace(/[^\d]/g, '').slice(0, 3))}
           error={tried && bad ? 'Enter a number from 0 to 100.' : undefined} />
-        <Field className="full" label="A short note" optional multiline maxLength={200} count value={note} onChange={setNote} placeholder="The new call queue screen helped. Busy days are Mondays." />
+        <Field className="full" label="A short note" optional multiline maxLength={200} count value={note} onChange={setNote} placeholder={goalsOf(s.persona).note} />
       </div>
       <Alert tone="info">{m.first} sees your update. It helps your review in December.</Alert>
     </Page>
@@ -300,6 +292,7 @@ export function TrainingPage() {
   const loading = useLoading()
   const booked = s.requests.filter((r) => r.persona === s.persona && r.type === 'training' && r.status !== 'cancelled' && r.status !== 'rejected')
   const pct = pflag<boolean>('courseDone') ? 100 : (pflag<number>('coursePct') ?? 60)
+  const course = courseOf(s.persona), need = devNeeded(skillsFor(s.persona, pct === 100))
   return (
     <Page title="Training" back="/me" backLabel="Me" section="Training" boxed dTitle="My training">
       {loading ? <Skeleton lines={6} /> : (
@@ -308,8 +301,8 @@ export function TrainingPage() {
           <div className="stack gsm">
             <h2 className="h4">Also</h2>
             <div className="list card flush">
-              <Row lead={<GraduationCapIcon />} title="My skills" sub="1 gap: CRM admin" to="/training/skills" />
-              <Row lead={<GraduationCapIcon />} title="Online courses" sub={<span className="num">CRM admin basics · {pct === 100 ? 'completed' : `${pct}% done`}</span>} to="/training/course" />
+              <Row lead={<GraduationCapIcon />} title="My skills" sub={need.length ? `${need.length} ${need.length === 1 ? 'gap' : 'gaps'}: ${need.join(', ')}` : 'Your skills meet your role'} to="/training/skills" />
+              <Row lead={<GraduationCapIcon />} title="Online courses" sub={<span className="num">{course.title} · {pct === 100 ? 'completed' : `${pct}% done`}</span>} to="/training/course" />
             </div>
           </div>
           {booked.length > 0 && (
@@ -324,8 +317,8 @@ export function TrainingPage() {
           <div className="stack gsm">
             <h2 className="h4">Completed</h2>
             <div className="list card flush">
-              {pct === 100 && <Row lead={<CertificateIcon />} title="CRM admin basics" sub="McTechy online · today" onClick={() => review('training-cert', 'crm')} end={<span className="link small">Certificate</span>} chevron={false} />}
-              <Row lead={<CertificateIcon />} title="Customer care basics" sub="McTechy · 06/2025" onClick={() => review('training-cert', 'care')} end={<span className="link small">Certificate</span>} chevron={false} />
+              {pct === 100 && <Row lead={<CertificateIcon />} title={course.title} sub="McTechy online · today" onClick={() => review('training-cert', course.id)} end={<span className="link small">Certificate</span>} chevron={false} />}
+              <Row lead={<CertificateIcon />} title={course.id === 'data' ? 'Workplace ethics' : 'Customer care basics'} sub="McTechy · 06/2025" onClick={() => review('training-cert', course.id === 'data' ? 'ethics' : 'care')} end={<span className="link small">Certificate</span>} chevron={false} />
               <Row lead={<CertificateIcon />} title="Fire safety" sub="In-house · 03/2024" onClick={() => review('training-cert', 'fire')} end={<span className="link small">Certificate</span>} chevron={false} />
             </div>
           </div>
@@ -361,10 +354,11 @@ export function SkillsPage() {
 }
 
 export function CoursePage() {
-  const { pflag, setPflag, toast } = useApp()
+  const { s, pflag, setPflag, toast } = useApp()
   const done = pflag<boolean>('courseDone')
   const pct = done ? 100 : (pflag<number>('coursePct') ?? 60)
   const lesson = Math.min(5, Math.round(pct / 20))
+  const course = courseOf(s.persona)
   if (done) return <Navigate to="/training/course/done" replace />
   const next = () => {
     if (pct >= 80) { toast('All lessons done. Take the quiz to finish.'); return }
@@ -372,8 +366,8 @@ export function CoursePage() {
     toast({ text: `Lesson ${lesson} done.`, tone: 'success' })
   }
   return (
-    <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" sub="McTechy course · 5 lessons">
-      <Details variant="stacked-boxed" rows={[['Progress', <span className="num">Lesson {Math.max(1, lesson)} of 5 · {pct}%</span>], ['This lesson', pct >= 80 ? 'All lessons done · quiz next' : 'Creating and closing a customer ticket · 12 minutes']]} />
+    <Page title={course.title} back="/training" backLabel="My training" section="Training" width="narrow" sub="McTechy course · 5 lessons">
+      <Details variant="stacked-boxed" rows={[['Progress', <span className="num">Lesson {Math.max(1, lesson)} of 5 · {pct}%</span>], ['This lesson', pct >= 80 ? 'All lessons done · quiz next' : course.lesson]]} />
       <Alert tone="info">Your progress saves as you go, so you can continue later or on another device.</Alert>
       <div className="stack gsm">
         <Btn block onClick={next} disabled={pct >= 80}>Continue lesson</Btn>
@@ -383,15 +377,9 @@ export function CoursePage() {
   )
 }
 
-const QUIZ = [
-  { q: 'Where do you log a new customer complaint?', a: ['As a new ticket in the CRM', 'In a WhatsApp group', 'On paper at the front desk', 'In an email to your manager'], right: 0 },
-  { q: 'A customer’s problem is resolved but they have not replied. What should you do with the ticket?', a: ['Close it immediately', 'Mark it “Waiting for customer” and close it after 3 days', 'Leave it open until they reply', 'Delete it'], right: 1 },
-  { q: 'Who can see a ticket marked “Internal note”?', a: ['Only staff', 'The customer', 'Everyone', 'No one'], right: 0 },
-  { q: 'What should every ticket title say?', a: ['A brief summary of the customer’s problem', 'The customer’s phone number', 'Your name', 'The date'], right: 0 },
-  { q: 'When should you escalate a ticket?', a: ['When it is past the 48-hour target', 'Never', 'Every Friday', 'When the customer is polite'], right: 0 },
-]
 export function CourseQuiz() {
-  const { setPflag } = useApp()
+  const { s, setPflag } = useApp()
+  const course = courseOf(s.persona), QUIZ = course.quiz
   const nav = useNavigate()
   const [i, setI] = useState(0)
   const [pick, setPick] = useState<string>()
@@ -406,7 +394,7 @@ export function CourseQuiz() {
     setScore(sc); setI(i + 1); setPick(undefined); setTried(false)
   }
   return (
-    <Page title={`Quiz · question ${i + 1} of ${QUIZ.length}`} back="/training/course" backLabel="CRM admin basics" section="Training" width="narrow"
+    <Page title={`Quiz · question ${i + 1} of ${QUIZ.length}`} back="/training/course" backLabel={course.title} section="Training" width="narrow"
       bar={<Btn block onClick={next}>{i === QUIZ.length - 1 ? 'Finish quiz' : 'Next question'}</Btn>}>
       <p className="h4">{q.q}</p>
       {tried && pick == null && <Alert tone="error">Choose an answer.</Alert>}
@@ -416,14 +404,15 @@ export function CourseQuiz() {
 }
 
 export function CourseDone() {
-  const { pflag, toast } = useApp()
+  const { s, pflag, toast } = useApp()
+  const course = courseOf(s.persona)
   if (!pflag('courseDone')) return <Navigate to="/training/course" replace />
   return (
-    <Page title="CRM admin basics" back="/training" backLabel="My training" section="Training" width="narrow" noHeading>
+    <Page title={course.title} back="/training" backLabel="My training" section="Training" width="narrow" noHeading>
       <ResultHead tone="success" icon={<CheckCircleIcon />} title="Course completed">You passed with {pflag<number>('courseScore') ?? 4} out of 5. Your certificate is in Documents and your training record.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Counts towards', 'Development need: CRM admin · McGeorge’s Industrial Training Fund (ITF) training evidence']]} />
+      <Details variant="stacked-boxed" rows={[['Counts towards', `Development need: ${course.skill} · McGeorge’s Industrial Training Fund (ITF) training evidence`]]} />
       <div className="stack gsm">
-        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('training-cert', 'crm')}>Download certificate</Btn>
+        <Btn block icon={<DownloadSimpleIcon />} onClick={() => review('training-cert', course.id)}>Download certificate</Btn>
         <Btn block v="secondary" to="/training">Back to Training</Btn>
       </div>
     </Page>

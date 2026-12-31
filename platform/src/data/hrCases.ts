@@ -71,3 +71,23 @@ export const RETIRE_CHECKLIST = [
   [false, 'Final settlement', 'Pay to 28/02, unused leave, gratuity per company policy'],
   [false, 'Retirement letter and certificate of service', 'After clearance'],
 ] as [boolean, string, string][]
+
+/* Joy's and Musa's case files (no Figma frame; the same steps as Kunle's) */
+export type StaffCaseId = 'joy' | 'musa'
+export const STAFF_CASES: Record<StaffCaseId, { title: string; memo: string; sent: string; query: string; replied: string; reply: string; file?: [string, string]; minuted: string; minute: string; facts: [string, string][]; hearing?: { when: string; where: string } }> = {
+  joy: {
+    title: 'cash shortage at the front desk', memo: 'MCG/HRM/2026/389', sent: '20/11/2026, 10:10',
+    query: 'The front desk cash count on 18/11/2026 was ₦42,500.00 short at the end of your shift. Please explain the difference in writing by 24/11/2026.',
+    replied: '23/11/2026, 14:35', reply: 'I handed the drawer to a colleague during my break and did not count it when I returned. I should have counted it. I did not take any money.', file: ['Cash sheet 18-11-2026.pdf', 'PDF · 212 KB'],
+    minuted: '24/11/2026, 09:20', minute: 'The handover was not signed, which the cash procedure requires. Joy has had no earlier shortage.',
+    facts: [['Amount', '₦42,500.00'], ['Date and shift', '18/11/2026 · 08:00 – 17:00'], ['Cash handover form', 'Not signed'], ['Earlier cases', 'None']],
+    hearing: { when: 'Tue 08/12/2026, 14:00', where: 'Meeting room, Kano office' },
+  },
+  musa: {
+    title: 'late 6 times in November', memo: 'MCG/HRM/2026/398', sent: '01/12/2026, 11:05',
+    query: 'Our records show that you clocked in late on 6 working days in November 2026. Please explain in writing by 03/12/2026.',
+    replied: '03/12/2026, 16:10', reply: 'My wife was in hospital from 09/11 and I took our children to school each morning. I should have told my manager and asked for a later shift.',
+    minuted: '04/12/2026, 08:50', minute: 'Musa stayed late on four of those days. A later shift is possible until the end of January.',
+    facts: [['Late days', '6 of 21 in November 2026'], ['Average delay', '34 minutes'], ['October', '1 late day'], ['Earlier cases', 'None']],
+  },
+}

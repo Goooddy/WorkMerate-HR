@@ -8,6 +8,10 @@ import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, RadioCards,
 import { useApp } from '../../store/app'
 import { naira, fmtDate, parseDate, TODAY, isWorkingDay } from '../../data/dates'
 import { leaveFor } from '../../data/leave'
+import { contractOf } from '../../data/contracts'
+import { OFFICE } from '../../data/goals'
+import { clinicsFor, hmoLast, hospitalOf, laptopTag, lifeCover, startOf } from '../../data/mine'
+import type { PersonaId } from '../../data/people'
 import { taxOffice } from '../../data/ids'
 import { months2026, sumOf } from '../../data/myPay'
 import { outcomeFor, type Req } from '../../data/requests'
@@ -18,17 +22,21 @@ import { hrDecision } from '../hr/state'
 import { download, review } from '../../docs'
 
 /* ---------------- My assets ---------------- */
-const ASSETS = [
-  { k: 'laptop', title: 'Laptop · HP ProBook 450', sub: 'Tag MCG-IT-0412 · since 06/03/2023', icon: <LaptopIcon /> },
-  { k: 'id', title: 'Staff ID card', sub: 'since 06/03/2023', icon: <IdentificationCardIcon /> },
-  { k: 'headset', title: 'Headset · Jabra Evolve2', sub: 'Tag MCG-IT-0977 · since 02/2025', icon: <HeadsetIcon /> },
-  { k: 'uniform', title: 'Uniform', sub: '2 sets · 06/03/2023', icon: <TShirtIcon /> },
+const assetsOf = (p: PersonaId, since: string) => [
+  { k: 'laptop', title: 'Laptop · HP ProBook 450', sub: `Tag ${laptopTag(p)} · since ${since}`, icon: <LaptopIcon /> },
+  { k: 'id', title: 'Staff ID card', sub: `since ${since}`, icon: <IdentificationCardIcon /> },
+  // Headsets and uniforms are for the staff who serve customers, not the managers and office roles.
+  ...(OFFICE.has(p) ? [] : [
+    { k: 'headset', title: 'Headset · Jabra Evolve2', sub: since.slice(6) < '2025' ? 'Tag MCG-IT-0977 · since 02/2025' : `Tag MCG-IT-0977 · since ${since}`, icon: <HeadsetIcon /> },
+    { k: 'uniform', title: 'Uniform', sub: `2 sets · ${since}`, icon: <TShirtIcon /> },
+  ]),
 ]
 const WHAT = [{ value: 'lost', label: 'Lost' }, { value: 'broken', label: 'Broken' }, { value: 'stolen', label: 'Stolen' }]
 
 export function AssetsPage() {
-  const { person, pflag } = useApp()
+  const { person, pflag, s } = useApp()
   const loading = useLoading()
+  const assets = assetsOf(s.persona, startOf(s))
   const rep = pflag<Record<string, string>>('assets') ?? {}
   return (
     <Page title="My assets" back="/me" backLabel="Me" width="narrow">
@@ -37,7 +45,7 @@ export function AssetsPage() {
           <div className="stack gsm">
             <h2 className="h4">Issued to you</h2>
             <div className="list card flush">
-              {ASSETS.map((a) => (
+              {assets.map((a) => (
                 <Row key={a.k} leadPlain lead={a.icon} chevron={false} title={a.title} sub={<span className="num">{a.k === 'id' ? `${person.staffId} · ${a.sub}` : a.sub}</span>}
                   end={rep[a.k] ? <Badge tone="warning">Reported {rep[a.k]}</Badge> : <Badge tone="success">Issued</Badge>} />
               ))}
@@ -52,7 +60,7 @@ export function AssetsPage() {
 }
 
 export function ReportAsset() {
-  const { pflag, setPflag, toast } = useApp()
+  const { s, pflag, setPflag, toast } = useApp()
   const nav = useNavigate()
   const [item, setItem] = useState<string>()
   const [what, setWhat] = useState<string>()
@@ -69,7 +77,7 @@ export function ReportAsset() {
     <Page title="Report an item" back="/me/assets" backLabel="My assets" width="form" bar={<Btn block onClick={send}>Send to HR and IT</Btn>}>
       <div className="stack gsm">
         <h2 className="label">Which item? <span className="ce">*</span></h2>
-        <RadioCards name="item" value={item} onChange={setItem} options={ASSETS.map((a) => ({ value: a.k, label: a.title }))} />
+        <RadioCards name="item" value={item} onChange={setItem} options={assetsOf(s.persona, startOf(s)).map((a) => ({ value: a.k, label: a.title }))} />
         {tried && !item && <span className="field-help ce">Choose the item.</span>}
       </div>
       <div className="stack gsm">
@@ -78,7 +86,7 @@ export function ReportAsset() {
         {tried && !what && <span className="field-help ce">Choose what happened.</span>}
       </div>
       <Field label="Further details" required multiline maxLength={200} count value={more} onChange={setMore}
-        placeholder="The left ear cup cracked when it fell off the desk on 03/12." error={tried && !more.trim() ? 'Describe what happened.' : undefined} />
+        placeholder={OFFICE.has(s.persona) ? 'The laptop screen cracked when it fell off the desk on 03/12.' : 'The left ear cup cracked when it fell off the desk on 03/12.'} error={tried && !more.trim() ? 'Describe what happened.' : undefined} />
       <Alert tone="info">IT will contact you about a replacement. You will not be charged for normal wear or accidents.</Alert>
     </Page>
   )
@@ -105,12 +113,12 @@ export function InsurancePage() {
         : <Alert tone="error" title={`${dec.name} not added yet`} action={<Btn v="secondary" size="sm" to="/me/insurance/family/outcome">View why</Btn>}>Funke Adeyemi (HR) requires one correction.</Alert>)}
       <div className="stack gsm">
         <h2 className="h4">Group life</h2>
-        <Details variant="stacked-boxed" rows={[['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', <span className="num">₦11,160,000 · 3 × your annual pay</span>], ['Renews', <span className="num">31/12/2026</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Insurer', 'Leadway Assurance · policy MCG-GL-2026'], ['Cover', <span className="num">{lifeCover(contractOf(s.flags, s.persona))} · 3 × your annual pay</span>], ['Renews', <span className="num">31/12/2026</span>]]} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Health (HMO)</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Plan', 'Hygeia HMO · Silver'], ['Member ID', <span className="num">HYG-••••-2281</span>], ['Your hospital', 'Kano Clinic, Zoo Road'], ['Valid until', <span className="num">31/03/2027</span>],
+          ['Plan', 'Hygeia HMO · Silver'], ['Member ID', <span className="num">HYG-••••-{hmoLast(s.persona)}</span>], ['Your hospital', hospitalOf(s.persona)], ['Valid until', <span className="num">31/03/2027</span>],
           fam ? ['Family', <span className="row gsm">{String(fam.data?.name)} <Badge tone={fam.status === 'approved' ? 'success' : fam.status === 'rejected' ? 'error' : 'warning'}>{fam.status === 'approved' ? 'Added' : fam.status === 'rejected' ? 'Not added yet' : 'With HR'}</Badge></span>] : false,
         ]} />
       </div>
@@ -124,18 +132,13 @@ export function InsurancePage() {
 }
 
 const WHO = [{ value: 'Spouse', label: 'Spouse' }, { value: 'Child', label: 'Child under 18' }]
-const CLINICS = [
-  { value: 'Kano Clinic, Zoo Road', label: 'Kano Clinic, Zoo Road', sub: 'Your hospital' },
-  { value: 'Aminu Kano Teaching Hospital', label: 'Aminu Kano Teaching Hospital', sub: 'Zaria Road, Kano' },
-  { value: 'Rasheed Shekoni Hospital', label: 'Rasheed Shekoni Hospital', sub: 'Dutse, Jigawa' },
-]
 export function AddFamily() {
   const { s, addRequest, setFlag } = useApp()
   const nav = useNavigate()
   const [who, setWho] = useState('Spouse')
   const [name, setName] = useState('')
   const [dob, setDob] = useState('')
-  const [clinic, setClinic] = useState('Kano Clinic, Zoo Road')
+  const [clinic, setClinic] = useState(hospitalOf(s.persona))
   const [proof, setProof] = useState<string>()
   const [tried, setTried] = useState(false)
   const d = parseDate(dob)
@@ -158,7 +161,7 @@ export function AddFamily() {
         <Field label="Full name" required value={name} onChange={setName} placeholder="Abdullahi Bello" error={tried && !name.trim() ? 'Enter their full name.' : undefined} />
         <DateField label="Date of birth" required value={dob} onChange={setDob} dob max={TODAY} title="Date of birth"
           error={tried && !d ? 'Enter their date of birth.' : tooOld ? 'Children must be under 18.' : undefined} />
-        <Select label="Their hospital" required value={clinic} onChange={setClinic} options={CLINICS} title="Their hospital" />
+        <Select label="Their hospital" required value={clinic} onChange={setClinic} options={clinicsFor(s.persona)} title="Their hospital" />
         <div className="full"><Upload label="Proof" required hint={who === 'Spouse' ? 'Marriage certificate · PDF or photo' : 'Birth certificate · PDF or photo'} file={proof} onFile={setProof} /></div>
         {tried && !proof && <span className="field-help ce full">Upload the proof.</span>}
       </div>
@@ -168,13 +171,15 @@ export function AddFamily() {
 
 /** E8 · 37 Abdullahi is added, E8 · 38 Abdullahi not added yet. */
 export function FamilyOutcome() {
+  const { s } = useApp()
+  const mine = s.requests.find((x) => x.persona === s.persona && x.data?.kind === 'hmo' && x.status !== 'cancelled')?.data?.clinic
   const d = useHmoDecision()
   if (!d) return <Navigate to="/me/insurance" replace />
   if (d.status === 'approved') {
     return (
       <Page title="HMO family" back="/me/insurance" backLabel="My insurance" width="narrow" noHeading>
         <ResultHead tone="success" icon={<CheckCircleIcon />} title={`${d.name} is added`}>Hygeia texts the member ID within 5 working days.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Plan', 'Hygeia HMO · Silver · Kano Clinic, Zoo Road'], ['Approved by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:45</span>]]} />
+        <Details variant="stacked-boxed" rows={[['Plan', `Hygeia HMO · Silver · ${String(mine ?? hospitalOf(s.persona))}`], ['Approved by', <span className="num">Funke Adeyemi (HR) · 07/12/2026, 09:45</span>]]} />
         <Btn block to="/me/insurance">Back to My insurance</Btn>
       </Page>
     )
@@ -367,16 +372,18 @@ export function ReferPage() {
 }
 
 export function ReferralsPage() {
-  const { pflag } = useApp()
-  const list = [...(pflag<Referral[]>('referrals') ?? []), ...SEEDED]
+  const { s, pflag } = useApp()
+  // The two earlier referrals and the reward are Halima's.
+  const hal = s.persona === 'halima'
+  const list = [...(pflag<Referral[]>('referrals') ?? []), ...(hal ? SEEDED : [])]
   return (
     <Page title="My referrals" back="/me/refer" backLabel="Refer someone" width="narrow">
       <p className="small c2">You see the stage each person is at. Interview notes and reasons stay with HR.</p>
-      <div className="list card flush">
+      {list.length === 0 ? <div className="card"><Empty icon={<UserPlusIcon />} title="No referrals yet">People you refer appear here with the stage they are at.</Empty></div> : <div className="list card flush">
         {list.map((r) => <Row key={r.name + r.date} chevron={false} title={r.name} sub={<span className="num">{r.job} · {r.date}</span>} end={<Badge tone={r.tone}>{r.stage}</Badge>} />)}
-      </div>
-      <Alert tone="success" title="₦50,000 referral reward">For Aisha Lawal, who passed probation on 04/11 · paid with your December pay.</Alert>
-      <Btn block v="secondary" to="/me/refer">Refer someone else</Btn>
+      </div>}
+      {hal && <Alert tone="success" title="₦50,000 referral reward">For Aisha Lawal, who passed probation on 04/11 · paid with your December pay.</Alert>}
+      <Btn block v="secondary" to="/me/refer">{list.length ? 'Refer someone else' : 'Refer someone'}</Btn>
     </Page>
   )
 }

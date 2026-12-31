@@ -1,4 +1,5 @@
 // Letters (E6): My letters, request a letter, sent, ready, and sent back for a change.
+import { issuedLetters } from '../../data/mine'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CertificateIcon, CheckCircleIcon, ArrowUUpLeftIcon, FileTextIcon, HourglassMediumIcon, DownloadSimpleIcon, ShareNetworkIcon, QrCodeIcon } from '@phosphor-icons/react'
@@ -12,11 +13,6 @@ import { letterCode } from '../../docs/catalog/base'
 import { ResultHead } from '../common'
 import { review } from '../../docs'
 
-const ISSUED = [
-  { id: '0098', title: 'Employment letter', ref: 'MCG/HR/2026/0098', date: '12/06/2026', status: 'Valid' },
-  { id: '0311', title: 'Confirmation of appointment', ref: 'MCG/HR/2023/0311', date: '04/09/2023', status: 'Valid' },
-  { id: '0172', title: 'Offer letter', ref: 'MCG/HR/2023/0172', date: '20/02/2023', status: 'Valid' },
-]
 const WITHDRAWN = [{ id: '0061', title: 'Employment letter', ref: 'MCG/HR/2026/0061', note: 'replaced by 0098', status: 'Withdrawn' }]
 
 const KINDS = [
@@ -29,6 +25,7 @@ const kindName = (k: string) => KINDS.find((x) => x.value === k)?.label ?? 'Lett
 
 export function LettersPage() {
   const { s } = useApp()
+  const issued = issuedLetters(s), withdrawn = s.persona === 'halima' ? WITHDRAWN : []
   const mobile = useIsMobile()
   const nav = useNavigate()
   const loading = useLoading()
@@ -38,8 +35,8 @@ export function LettersPage() {
   if (!mobile) {
     const rows = [
       ...mine.map((r) => ({ key: r.id, title: kindName(String(r.data?.kind)), ref: r.status === 'done' ? 'MCG/HR/2026/0145' : '—', date: r.status === 'done' ? '20/11/2026' : String(r.data?.sentAt ?? '').slice(0, 10), status: r.status === 'done' ? 'Valid' : r.status === 'returned' ? 'Returned' : 'With HR', tone: r.status === 'done' ? 'success' : 'warning', to: `/requests/${r.id}` })),
-      ...[...acting, ...ISSUED].map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
-      ...WITHDRAWN.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
+      ...[...acting, ...issued].map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: l.date, status: l.status, tone: 'success', to: `/letters/${l.id}` })),
+      ...withdrawn.map((l) => ({ key: l.id, title: l.title, ref: l.ref, date: '14/01/2026', status: l.status, tone: '', to: '' })),
     ].sort((a, b) => (a.key === '0061' && b.key === '0311' ? -1 : 0))
     const order = ['0098', '0061', '0311', '0172']
     rows.sort((a, b) => (order.indexOf(a.key) === -1 ? -1 : order.indexOf(b.key) === -1 ? 1 : order.indexOf(a.key) - order.indexOf(b.key)))
@@ -80,15 +77,15 @@ export function LettersPage() {
           <div className="stack gsm">
             <h2 className="h4">Issued</h2>
             <div className="list card flush">
-              {[...acting, ...ISSUED].map((l) => <Row key={l.id} to={`/letters/${l.id}`} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.date}</span>} end={<Badge tone="success">{l.status}</Badge>} />)}
+              {[...acting, ...issued].map((l) => <Row key={l.id} to={`/letters/${l.id}`} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.date}</span>} end={<Badge tone="success">{l.status}</Badge>} />)}
             </div>
           </div>
-          <div className="stack gsm">
+          {withdrawn.length > 0 && <div className="stack gsm">
             <h2 className="h4">Withdrawn</h2>
             <div className="list card flush">
-              {WITHDRAWN.map((l) => <Row key={l.id} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.note}</span>} end={<Badge>{l.status}</Badge>} />)}
+              {withdrawn.map((l) => <Row key={l.id} lead={<CertificateIcon />} title={l.title} sub={<span className="num">{l.ref} · {l.note}</span>} end={<Badge>{l.status}</Badge>} />)}
             </div>
-          </div>
+          </div>}
         </>
       )}
     </Page>
@@ -103,7 +100,7 @@ export function IssuedLetter() {
     const d = actingData(act)
     return <LetterView title="Acting appointment" file={`${d.letter.replace(/\//g, '-')}.pdf`} doc={['acting-letter', act.id]} rows={[['Position', `${d.title} · ${d.where}`], ['Period', <span className="num">{period(d)}</span>], ['Acting allowance', <span className="num">{aMonth(d)} on top of your normal pay, from {payMonth(actingMonths(d)[0].pay)} pay. It is taxed.</span>], ['After the period', 'You return to your own position and pay.'], ['Registry number', <span className="num">{d.letter}</span>], ['Issued', <span className="num">{letterDate(d)}</span>]]} />
   }
-  const l = ISSUED.find((x) => x.id === id)
+  const l = issuedLetters(s).find((x) => x.id === id)
   if (!l) return <Page title="Letter" back="/letters" backLabel="Letters"><Alert tone="error">We could not find this letter.</Alert></Page>
   return <LetterView title={l.title} file={`Letter ${l.id}.pdf`} rows={[['Registry number', <span className="num">{l.ref}</span>], ['Issued', <span className="num">{l.date}</span>]]} />
 }

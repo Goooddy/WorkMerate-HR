@@ -90,3 +90,9 @@ export function slips2026(s: Pick<AppState, 'flags' | 'persona'>): Slip[] {
     }
   })
 }
+
+/** The latest payslip, for the "Last net pay" card on each My Space home. */
+export function lastPay(s: Pick<AppState, 'flags' | 'persona'>) {
+  const m = months2026(s)[0]
+  return { net: m ? naira(m.net) : '—', paid: m ? `Paid ${m.paid}` : 'No payslip yet' }
+}

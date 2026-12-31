@@ -1,5 +1,5 @@
 // HR manager · Leave (H4 · 01 – 06) and Attendance (H5 · 01 – 10), from Figma "Role · HR manager · 5".
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CalendarBlankIcon, DownloadSimpleIcon, CaretLeftIcon, CaretRightIcon, CheckCircleIcon, FingerprintIcon, ClockIcon, WarningIcon,
@@ -11,7 +11,8 @@ import { useIsMobile } from '../../components/useIsMobile'
 import {
   ATT_KPIS, ATT_LOOK, BALANCES, CAL_TEAM, DEC_HOLIDAYS, IMPORTS, IMPORT_ROWS, LEAVE_REQS, ROSTER, ROSTER_DAYS, SALES_BALANCES, SALES_SICK_BALANCES, SHIFTS, SICK_BALANCES, TIMESHEET,
 } from '../../data/hrWork'
-import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
+import { InfoCard, RouteTabs, TableFoot, Who, usePages } from './parts'
+import { useDirectory } from './useDirectory'
 import { useHr } from './state'
 import { download, review } from '../../docs'
 
@@ -286,7 +287,9 @@ function Timesheets() {
     const t = setTimeout(() => { set({ ot: true }); h.toast('Bala Usman approved Fatima Bako’s 4 h and Musa Danjuma’s 3 h overtime.') }, Math.max(0, st.reminded + 4000 - Date.now()))
     return () => clearTimeout(t)
   }, [st.reminded, st.ot]) // eslint-disable-line react-hooks/exhaustive-deps
-  const rows = TIMESHEET.map((r) => {
+  const dir = useDirectory()
+  const all = useMemo(() => dir?.timesheetRows() ?? TIMESHEET, [dir])
+  const everyone = all.map((r) => {
     const x = [...r]
     if (st.locked && x[9] !== 'Leaving 31/12') x[9] = 'Ready'
     if (x[0] === 'emeka' && st.absent) x[9] = 'Ready'
@@ -295,6 +298,9 @@ function Timesheets() {
     if (x[0] === 'kunle' && st.locked) x[9] = 'Ready'
     return x
   })
+  const pg = usePages(everyone, 6)
+  const rows = pg.shown
+  const foot = <TableFoot left={`Showing ${pg.range} of 205 · so far: 1,742 days worked, 31 late, 6 absent`} {...pg.foot} />
   const blocked = !st.absent || !st.ot
   const tone = (s: string) => (s === 'Ready' ? 'success' : s.startsWith('Leaving') ? 'neutral' : s.startsWith('Confirm') ? 'error' : 'warning')
   const actions = st.locked ? (
@@ -315,7 +321,7 @@ function Timesheets() {
           </Alert>
         ) : <Alert tone="success">All checks are complete. Lock the timesheet to send it to payroll.</Alert>}
       {loading ? <Skeleton lines={6} kind="table" /> : mobile ? (
-        <div className="list">{rows.map((r) => <div key={r[0]} className="lrow"><Avatar initials={r[1]} size="sm" /><span className="t"><span className="n">{r[2]}</span><span className="s num">{r[4]} days · {r[5]} late · {r[6]} absent{r[7] !== '—' ? ` · overtime ${r[7]}` : ''}{r[8] !== '—' ? ` · waiting ${r[8]}` : ''}</span></span><Badge tone={tone(r[9])}>{r[9]}</Badge></div>)}</div>
+        <div className="list">{rows.map((r) => <div key={r[0]} className="lrow"><Avatar initials={r[1]} size="sm" /><span className="t"><span className="n">{r[2]}</span><span className="s num">{r[4]} days · {r[5]} late · {r[6]} absent{r[7] !== '—' ? ` · overtime ${r[7]}` : ''}{r[8] !== '—' ? ` · waiting ${r[8]}` : ''}</span></span><Badge tone={tone(r[9])}>{r[9]}</Badge></div>)}{foot}</div>
       ) : (
         <div className="table-card">
           <table className="table">
@@ -326,7 +332,7 @@ function Timesheets() {
                 <td>{r[9].startsWith('Confirm') ? <button className="link small" onClick={() => setConfirm(true)}>{r[9]}</button> : <Badge tone={tone(r[9])}>{r[9]}</Badge>}</td></tr>
             ))}</tbody>
           </table>
-          <TableFoot left="Showing 6 of 205 · so far: 1,742 days worked, 31 late, 6 absent" page="Page 1 of 35" onPage={() => h.toast('This prototype shows the first page of the timesheet.')} />
+          {foot}
         </div>
       )}
       {confirm && (
@@ -350,6 +356,8 @@ function Rosters() {
   const mobile = useIsMobile()
   const published = !!h.get('att:roster')
   const [day, setDay] = useState(0)
+  const [adding, setAdding] = useState(false)
+  const added = h.get<string[][]>('att:shifts') ?? []
   const actions = (
     <div className="row gsm wrap-row">
       <Btn v="secondary" icon={<CopyIcon />} onClick={() => h.toast('Last week’s roster copied into this week. Check the gaps before you publish.')}>Copy last week</Btn>
@@ -360,8 +368,8 @@ function Rosters() {
     <>
       <div className="row gsm wrap-row" style={{ justifyContent: 'flex-end' }}>{actions}</div>
       <div className="hr-roster-grid">
-        <InfoCard title="Shifts" end={<button className="link small" onClick={() => h.toast('New shifts are set up by your client admin in this prototype.')}>Add</button>}>
-          <div className="list flush">{SHIFTS.map(([n, t, s]) => <div key={n} className="lrow"><span className="t"><span className="n">{n} · <span className="num">{t}</span></span><span className="s">{s}</span></span></div>)}</div>
+        <InfoCard title="Shifts" end={<button className="link small" onClick={() => setAdding(true)}>Add</button>}>
+          <div className="list flush">{[...SHIFTS, ...added].map(([n, t, s]) => <div key={n} className="lrow"><span className="t"><span className="n">{n} · <span className="num">{t}</span></span><span className="s">{s}</span></span></div>)}</div>
         </InfoCard>
         <section className="card pad-xl stack gmd">
           <div className="row gsm"><h2 className="h3 grow num">Operations · Kano · week of 07/12/2026</h2><Badge tone={published ? 'success' : undefined}>{published ? 'Published' : 'Draft'}</Badge></div>
@@ -382,7 +390,39 @@ function Rosters() {
           <p className="small c2">Staff see their shifts in the app once you publish. Changes after publishing send them a notification.</p>
         </section>
       </div>
+      {adding && <AddShift taken={[...SHIFTS, ...added].map((x) => x[0])} onClose={() => setAdding(false)} onAdd={(x) => { h.put('att:shifts', [...added, x]); setAdding(false); h.toast(`${x[0]} shift added. It can be used from the next roster.`) }} />}
     </>
+  )
+}
+
+const HALF_HOURS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((x) => ({ value: x, label: x }))
+const BREAKS = ['No break', '30 min break', '1 h break'].map((x) => ({ value: x, label: x }))
+const GRACE = ['No grace period', '10 min grace', '15 min grace', '30 min grace'].map((x) => ({ value: x, label: x }))
+/** A new shift for the roster: its name, hours, break and grace period (no Figma frame). */
+function AddShift({ taken, onAdd, onClose }: { taken: string[]; onAdd: (x: string[]) => void; onClose: () => void }) {
+  const [name, setName] = useState('')
+  const [from, setFrom] = useState('08:00')
+  const [to, setTo] = useState('17:00')
+  const [rest, setRest] = useState('1 h break')
+  const [grace, setGrace] = useState('15 min grace')
+  const [tried, setTried] = useState(false)
+  const n = name.trim()
+  const nameErr = !n ? 'Enter a name for the shift.' : taken.some((x) => x.toLowerCase() === n.toLowerCase()) ? 'A shift with this name already exists.' : undefined
+  const timeErr = from === to ? 'The end time must differ from the start time.' : undefined
+  return (
+    <Sheet title="Add a shift" onClose={onClose}>
+      <Field label="Shift name" required value={name} onChange={setName} maxLength={30} placeholder="Evening" error={tried ? nameErr : undefined} />
+      <div className="form-grid">
+        <Select label="Starts" required value={from} onChange={setFrom} options={HALF_HOURS} />
+        <Select label="Ends" required value={to} onChange={setTo} options={HALF_HOURS} error={tried ? timeErr : undefined} help={to < from ? 'Ends the next day' : undefined} />
+        <Select label="Break" required value={rest} onChange={setRest} options={BREAKS} />
+        <Select label="Grace period" required value={grace} onChange={setGrace} options={GRACE} />
+      </div>
+      <div className="stack gsm">
+        <Btn block onClick={() => { setTried(true); if (!nameErr && !timeErr) onAdd([n, `${from} – ${to}`, `${rest} · ${grace}`]) }}>Add shift</Btn>
+        <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
+      </div>
+    </Sheet>
   )
 }
 

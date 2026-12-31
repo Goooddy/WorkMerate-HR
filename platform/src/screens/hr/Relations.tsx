@@ -1,7 +1,7 @@
 // HR manager · Employee relations (Figma "Role · HR manager · 6"): cases, grievances and circulars (H6 · 01, 06, 09),
 // issue a query (H6 · 02, 12), Kunle's case from his reply to the outcome (H6 · 03 – 05, 13 – 17),
 // his appeal to the MD (H6 · 18 – 20) and sending a circular (H6 · 07, 08, 10, 11).
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ChatTextIcon, CheckCircleIcon, DownloadSimpleIcon, FileTextIcon, HourglassMediumIcon, MegaphoneIcon, PaperclipIcon,
@@ -15,7 +15,9 @@ import { HR_APPEAL_ITEM } from '../../data/hr'
 import {
   APPEAL, CASES, CIRCULARS, GRIEVANCES, HEARING, KUNLE_REPLY, NEW_CIRCULAR, NGOZI_MINUTE, NOT_CONFIRMED, PANEL_DECISIONS, QUERY, WARNING_LETTER,
 } from '../../data/hrCases'
-import { InfoCard, RouteTabs, TableFoot, Who } from './parts'
+import { InfoCard, RouteTabs, TableFoot, Who, usePages } from './parts'
+import { caseStep, type StaffCaseState } from './Cases'
+import { useDirectory } from './useDirectory'
 import { mdState, useHr } from './state'
 import { useCircQuestion } from './Questions'
 import { readState, useDrafts } from './Memos'
@@ -28,8 +30,8 @@ type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismi
 interface CaseState { stage: 'replied' | 'hearing' | 'closed'; outcome?: Outcome | 'accepted' | 'nohearing'; when?: string; where?: string }
 const useCase = () => useHr().get<CaseState>('case:kunle') ?? { stage: 'replied' as const }
 /** Half hours in the working day, and a date with its weekday, as the memos write it. */
-const TIMES = Array.from({ length: 19 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((x) => ({ value: x, label: x }))
-const dayDate = (d: string) => { const [a, b, c] = d.split('/').map(Number); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(c, b - 1, a).getDay()]} ${d}` }
+export const TIMES = Array.from({ length: 19 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((x) => ({ value: x, label: x }))
+export const dayDate = (d: string) => { const [a, b, c] = d.split('/').map(Number); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(c, b - 1, a).getDay()]} ${d}` }
 const HEARING_AT = { when: 'Wed 09/12/2026, 10:00', where: 'Board room, Lagos HQ' }
 interface Circ { reminded?: boolean }
 
@@ -51,7 +53,7 @@ export function RelationsPage() {
   const kunle = c.stage === 'replied' ? { next: 'Decide by 07/12', status: 'Replied', tone: 'warning' }
     : c.stage === 'hearing' ? { next: 'Hearing 09/12, 10:00', status: 'Hearing booked', tone: 'info' }
     : { next: '—', status: 'Closed', tone: 'neutral' }
-  const cases = CASES.map((x) => x.id === 'kunle' ? { ...x, ...kunle } : x)
+  const cases = CASES.map((x) => x.id === 'kunle' ? { ...x, ...kunle } : { ...x, ...caseStep(x, h.get<StaffCaseState>(`case:${x.id}`)) })
   const open = cases.filter((x) => x.status !== 'Closed').length
   const actions = (
     <div className="row gsm wrap-row">
@@ -60,8 +62,7 @@ export function RelationsPage() {
     </div>
   )
   const openCase = (id: string) => {
-    if (id === 'kunle') nav(`${P}/kunle`)
-    else h.toast(`${CASES.find((x) => x.id === id)!.who}’s case file is not drawn in this prototype. Kunle Adebisi’s case shows every step.`)
+    nav(`${P}/${id}`)
   }
   const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...CIRCULARS.map((r) => [...r, ''])]
   let body: ReactNode
@@ -202,7 +203,7 @@ export function QuerySent() {
 }
 
 /* ---------------- Kunle's case file (H6 · 03, 04, 05) ---------------- */
-function Event({ initials, who, at, children, file }: { initials: string; who: string; at: string; children: ReactNode; file?: [string, string] }) {
+export function Event({ initials, who, at, children, file }: { initials: string; who: string; at: string; children: ReactNode; file?: [string, string] }) {
   return (
     <li className="row gsm case-event" style={{ alignItems: 'flex-start' }}>
       <Avatar initials={initials} size="sm" />
@@ -523,6 +524,10 @@ export function CircularReads() {
   const c = h.get<Circ>('circ:kano')
   if (!c) return <Navigate to={`${P}?tab=circulars`} replace />
   const remind = () => { h.put('circ:kano', { reminded: true }); h.toast('Reminder sent to the 13 who have not confirmed.') }
+  const dir = useDirectory()
+  const all = useMemo(() => dir?.notConfirmed(NOT_CONFIRMED) ?? NOT_CONFIRMED, [dir])
+  const pg = usePages(all, 4)
+  const foot = <TableFoot left={`Showing ${pg.range} of 13`} {...pg.foot} />
   const btn = <Btn v="secondary" icon={<BellIcon />} disabled={!h.s.online} onClick={remind}>Remind the 13</Btn>
   return (
     <Page title="New closing time for the Kano branch" back={`${P}?tab=circulars`} backLabel="Circulars" sub="Sent 01/12/2026 to 64 staff · confirm by 11/12/2026" actions={!mobile ? btn : undefined}>
@@ -534,16 +539,16 @@ export function CircularReads() {
       {mobile ? (
         <>
           <h2 className="label c2">Not confirmed yet</h2>
-          <div className="list">{NOT_CONFIRMED.map(([i, n, b, d, o]) => <div key={n} className="lrow"><Avatar initials={i} size="sm" /><span className="t"><span className="n">{n}</span><span className="s">{b} · {d}</span><span className="s num">{o}</span></span></div>)}</div>
+          <div className="list">{pg.shown.map(([i, n, b, d, o]) => <div key={n} className="lrow"><Avatar initials={i} size="sm" /><span className="t"><span className="n">{n}</span><span className="s">{b} · {d}</span><span className="s num">{o}</span></span></div>)}{foot}</div>
         </>
       ) : (
         <div className="table-card">
           <table className="table">
             <colgroup><col style={{ width: '34%' }} /><col style={{ width: '24%' }} /><col /></colgroup>
             <thead><tr><th>Not confirmed yet</th><th>Department</th><th>Opened</th></tr></thead>
-            <tbody>{NOT_CONFIRMED.map(([i, n, b, d, o]) => <tr key={n}><td><Who initials={i} name={n} sub={b} /></td><td>{d}</td><td className="num">{o}</td></tr>)}</tbody>
+            <tbody>{pg.shown.map(([i, n, b, d, o]) => <tr key={n}><td><Who initials={i} name={n} sub={b} /></td><td>{d}</td><td className="num">{o}</td></tr>)}</tbody>
           </table>
-          <TableFoot left="Showing 4 of 13" page="Page 1 of 4" onPage={() => h.toast('The other 9 are on the next pages.')} />
+          {foot}
         </div>
       )}
       {mobile && btn}

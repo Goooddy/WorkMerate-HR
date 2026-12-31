@@ -45,7 +45,8 @@ function people(): Person[] {
   const groupOf = (c: Contract): Group => (c.id === 'bello' ? 'ok' : c.id === 'ngozi' ? 'sl' : c.dept === 'Sales' ? (c.branch.includes('Kano') ? 'sk' : 'sl') : c.dept === 'Operations' && c.branch.includes('Kano') ? 'ok' : 'ot')
   const out: Person[] = contractsOf({}).filter((c) => c.status === 'Running' && /^MCG-/.test(c.staffId)).map((c) => { const g = groupOf(c); return { id: c.id, name: c.name, staffId: c.staffId, title: c.title, group: g, dept: g === 'ot' ? `${c.dept} · ${c.branch.includes('Kano') ? 'Kano' : 'Lagos'}` : GROUP_NAME[g], c, w: c.pay ? 0 : 1650 } })
   const more: [string, string, Group, string][] = [['Emeka Obi', 'Store assistant', 'ok', 'MCG-0266'], ['Bisi Alade', 'Sales supervisor', 'sl', 'MCG-0092'], ['Yusuf Garba', 'Sales officer', 'sk', 'MCG-0131'], ['Peter Okon', 'Sales officer', 'sl', 'MCG-0172'], ['Grace Adamu', 'Supervisor', 'ok', 'MCG-0140'], ['Aminat Yusuf', 'Customer service officer', 'ok', 'MCG-0178'], ['Musa Lawal', 'Operations officer', 'ok', 'MCG-0126'], ['Joy Eke', 'Customer service officer', 'ok', 'MCG-0219'], ['Sani Abdullahi', 'Driver', 'ok', 'MCG-0009'], ['Kemi Ojo', 'Accountant', 'ot', 'MCG-0101'], ['Kemi Adebayo', 'Customer service supervisor', 'ot', 'MCG-0088'], ['Tayo Ogunleye', 'Operations supervisor', 'ot', 'MCG-0077']]
-  const used = new Set(out.map((x) => x.staffId))
+  // Numbers of people who have left are never given again (LEFT in src/data/directory.ts).
+  const used = new Set([...out.map((x) => x.staffId), 'MCG-0021', 'MCG-0083', 'MCG-0117', 'MCG-0154', 'MCG-0195', 'MCG-0201'])
   for (const [name, title, group, staffId] of more) if (!out.some((x) => x.name === name)) { used.add(staffId); out.push({ id: staffId, name, title, group, dept: group === 'ot' ? (title === 'Accountant' ? 'Finance · Lagos' : 'Operations · Lagos') : GROUP_NAME[group], staffId, w: 300 + rnd() * 120 }) }
   const names = new Set(out.map((x) => x.name))
   let id = 1

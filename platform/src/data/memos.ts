@@ -34,10 +34,10 @@ export interface MemoQuestion { q: string; at: number; sent: string; reply?: str
 
 /** HR's day in the story. */
 export const HR_TODAY = '07/12/2026'
-export const MEMO_TO: PersonaId[] = ['ngozi', 'bala', 'halima', 'kunle', 'zainab']
+export const MEMO_TO: PersonaId[] = ['ngozi', 'bala', 'halima', 'kunle', 'zainab', 'tolulope', 'ibrahim', 'chidi', 'amaka', 'yetunde', 'chiamaka', 'tunde', 'aisha', 'peace']
 /** People with a login who get a circular. The other staff count as not confirmed yet. */
-const KANO: PersonaId[] = ['bala', 'zainab', 'halima', 'aisha', 'peace']
-const ALL: PersonaId[] = ['ngozi', ...KANO, 'kunle', 'tunde']
+const KANO: PersonaId[] = ['bala', 'zainab', 'halima', 'aisha', 'tunde', 'yetunde']
+const ALL: PersonaId[] = ['ngozi', ...KANO, 'kunle', 'peace', 'tolulope', 'ibrahim', 'chidi', 'amaka', 'chiamaka', 'adebayo', 'olumide']
 export const AUDIENCE = { kano: { label: 'Kano branch', n: 64 }, all: { label: 'All staff', n: 205 } }
 
 export const nameOf = (p: PersonaId) => `${PEOPLE[p].first} ${PEOPLE[p].last}`
@@ -48,9 +48,21 @@ export const audienceLabel = (to: Audience) => (to === 'kano' || to === 'all' ? 
 export const isHod = (p: PersonaId) => p === 'ngozi' || p === 'bala'
 export const docPath = (p: PersonaId, n: string) => (isHod(p) ? `/hod/memos/hr-${n}` : `/memos/hr-${n}`)
 
+/** HR's memo to the recruiter, already sent when the story begins, so there is one to read and confirm (no Figma frame). */
+const TO_RECRUITER: HrDoc = {
+  n: '0169', ref: 'MCG/HR/2026/0169', kind: 'memo', to: 'tolulope', subject: 'Interview records: one scorecard for each candidate', by: '11/12/2026', at: 0, date: '02/12/2026', time: '10:15',
+  body: 'From the Kano sales officer interviews onwards, each interviewer completes a scorecard for each candidate on the day of the interview.\n\nPlease make sure that:\n1. Every panel member can open the scorecard before the first interview.\n2. Notes stay in the candidate’s record and are not sent by email or WhatsApp.\n3. Records of candidates who are not hired are deleted when their consent ends.\n\nPlease confirm that you have read this memo.',
+}
 export function hrDocs(f: Flags): HrDoc[] {
+  return [...sentDocs(f), TO_RECRUITER]
+}
+function sentDocs(f: Flags): HrDoc[] {
   return Object.keys(f).filter((k) => /^hr:memo:\d+$/.test(k) && k !== 'hr:memo:0170' && f[k]).map((k) => f[k] as HrDoc).sort((a, b) => b.n.localeCompare(a.n))
 }
+/** What the recruiter has to confirm or answer: memos and circulars from HR, and the staff survey. */
+export const recMemoCount = (f: Flags) => docsFor(f, 'tolulope').filter((d) => d.by && !readOn(f, d.n, 'tolulope')).length + (f['tolulope:surveyDone'] ? 0 : 1)
+/** The recruiter reads memos in the Recruitment workspace as well as in My Space. */
+export const recPath = (to: string) => (to === '/notifications/survey' ? '/rec/memos/survey' : to.startsWith('/memos/') ? '/rec' + to : to)
 export const hrDoc = (f: Flags, n: string) => hrDocs(f).find((d) => d.n === n)
 export const docsFor = (f: Flags, p: PersonaId) => hrDocs(f).filter((d) => peopleOf(d.to).includes(p))
 /** HR's numbers go up to 0171 in the story's registry, and the letters use some after it, so new ones start at 0201. */

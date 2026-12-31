@@ -41,7 +41,7 @@ export function CircularPage() {
   const [err, setErr] = useState(false)
   if (id === '087') return <Memo087Page from="me" />
   if (id?.startsWith('hr-')) return <HrDocPage n={id.slice(3)} back="/memos" />
-  if (id !== CIRCULAR.id) return <Page title="Internal Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo is not in the prototype yet.</Alert><Btn to="/memos">Back to memos</Btn></Page>
+  if (id !== CIRCULAR.id) return <Page title="Internal Memo" back="/memos" backLabel="Memos"><Alert tone="info">This memo could not be found. It may have been addressed to another person.</Alert><Btn to="/memos">Back to memos</Btn></Page>
   const confirm = () => {
     if (!read) { setErr(true); return }
     setPflag('circularConfirmed', fmtDate(TODAY))

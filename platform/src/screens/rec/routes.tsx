@@ -1,10 +1,14 @@
 // Recruitment workspace routes (Tolulope Ade, HR officer).
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { useApp } from '../../store/app'
 import { Page } from '../../components/Shell'
 import { Alert, Btn } from '../../components/ui'
-import { RecHome, RecMe, RecMemos } from './Home'
+import { HrDocPage } from '../memos/HrDocs'
+import { MemosPage, OldMemo } from '../me/MyFile'
+import { StaffSurvey, SurveyDone } from '../notes/ComesToHer'
+import { recPath } from '../../data/memos'
+import { RecHome, RecMe } from './Home'
 import { HodHire, HodHireDone, HodOffer, HodOfferDone, HodShortlist, HodShortlistDone, KhadijaScorecard, KhadijaScorecardSent } from './Hod'
 import { EditOffer, MakeOffer, OfferPage, OffersPage } from './Offers'
 import { OfferPreview } from './Careers'
@@ -17,6 +21,11 @@ import { StartOnboarding } from './Onboarding'
 import { AiOrder, AiPage, AiSetup, AiSummary, TestResult } from './Ai'
 import { AddCandidate, CandidatePage, CandidateSent, PipelinePage, RejectedPage } from './Pipeline'
 
+function RecMemo() {
+  const { id = '' } = useParams()
+  return id.startsWith('hr-') ? <HrDocPage n={id.slice(3)} back="/rec/memos" /> : <Navigate to="/rec/memos" replace />
+}
+
 function RecOnly({ children }: { children: ReactNode }) {
   const { account } = useApp()
   if (account?.role !== 'rec') return <Navigate to="/no-access" replace />
@@ -27,7 +36,11 @@ const R = (path: string, element: ReactNode) => ({ path, element: <RecOnly>{elem
 export const recRoutes = [
   R('/rec', <RecHome />),
   R('/rec/me', <RecMe />),
-  R('/rec/memos', <RecMemos />),
+  R('/rec/memos', <MemosPage back="/rec/me" path={recPath} />),
+  R('/rec/memos/survey', <StaffSurvey base="/rec/memos" />),
+  R('/rec/memos/survey/done', <SurveyDone base="/rec/memos" />),
+  R('/rec/memos/old/:id', <OldMemo base="/rec/memos" />),
+  R('/rec/memos/:id', <RecMemo />),
   R('/rec/requisitions', <Requisitions />),
   R('/rec/requisitions/029', <Requisition029 />),
   R('/rec/requisitions/supervisor', <RequisitionSupervisor />),
@@ -75,7 +88,7 @@ export const recRoutes = [
   R('/rec/jobs/029/suggested', <AiOrder />),
   R('/rec/candidates/hadiza/test', <TestResult />),
   R('/rec/interviews/summary/khadija', <AiSummary />),
-  R('/rec/*', <RecComingSoon />),
+  R('/rec/*', <RecNotFound />),
 ]
 
 /** Ngozi's hiring-manager pages live in her Head of department workspace. */
@@ -96,10 +109,10 @@ export const recHodRoutes = [
   H('/hod/scorecard/khadija/sent', <KhadijaScorecardSent />),
 ]
 
-function RecComingSoon() {
+function RecNotFound() {
   return (
-    <Page title="Not available in this prototype yet" back="/rec" backLabel="Home" width="narrow">
-      <Alert tone="info" title="Not available in this prototype yet">This part of Recruitment is being built now. Home, the side menu and your account already work.</Alert>
+    <Page title="Page not found" back="/rec" backLabel="Home" width="narrow">
+      <Alert tone="info">This address does not match a page in Recruitment. Return to Home and select the page from the menu.</Alert>
       <Btn to="/rec">Back to Home</Btn>
     </Page>
   )

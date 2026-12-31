@@ -1,5 +1,7 @@
 // Search. Figma has no design for search results yet (RESERVATIONS #38), so this is a modest stand-in:
 // a list under the bar on a computer, a full-screen page on the phone. Searches pages, memos, payslips and her requests.
+import { recPath } from '../data/memos'
+import { docRows } from '../screens/memos/HrDocs'
 import { portalOf } from '../portal/registry'
 import { portalHits } from '../portal/find'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -102,6 +104,8 @@ function recHits(s: AppState, has: (h: string) => boolean): Hit[] {
     const t = timeOf(s.flags, c.id)
     out.push({ group: 'Candidates', title: c.name, sub: `${JOB[c.job]}${st === 'interview' && t ? ` · interview today, ${t}` : ''}`, to: `/rec/candidates/${c.id}`, icon: <UserListIcon />, status: STAGE_WORD[st], tone: STAGE_TONE[st] })
   })
+  ;[...docRows(s, 'tolulope').map((d) => ({ title: d.title, sub: d.meta, to: recPath(d.to) })), { title: 'Staff engagement survey', sub: 'Survey · closes 11/12/2026', to: '/rec/memos/survey' }, { title: 'Christmas closure', sub: 'Circular · MCG/ADM/2026/044', to: '/rec/memos/old/christmas-closure' }, { title: 'Overtime policy', sub: 'Circular · MCG/HR/2026/0158', to: '/rec/memos/old/overtime-policy' }]
+    .forEach((m) => { if (has(`${m.title} ${m.sub} memo circular`)) out.push({ group: 'Memos', ...m, icon: <FileTextIcon /> }) })
   REC_JOBS_SEARCH.forEach((j) => { if (has(`${j.title} ${j.sub} job requisition`)) out.push({ group: 'Jobs', title: j.title, sub: j.sub, to: j.to, icon: <BriefcaseIcon /> }) })
   ;(['khadija', 'aminu'] as const).forEach((w) => {
     const o = offerOf(s.flags, w)
@@ -214,8 +218,8 @@ function allHits(s: AppState, q: string): Hit[] {
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
   const memos = [
     ...(s.persona === 'halima' || s.persona === 'zainab' ? [{ title: CIRCULAR.title, sub: `Circular · ${CIRCULAR.ref}`, to: `/memos/${CIRCULAR.id}`, icon: <MegaphoneIcon /> }] : []),
-    { title: 'Christmas closure', sub: 'Circular · MCG/ADM/2026/196', to: '/memos/old/christmas-closure', icon: <MegaphoneIcon /> },
-    { title: 'Overtime policy', sub: 'Memo · MCG/HR/2026/188', to: '/memos/old/overtime-policy', icon: <FileTextIcon /> },
+    { title: 'Christmas closure', sub: 'Circular · MCG/ADM/2026/044', to: '/memos/old/christmas-closure', icon: <MegaphoneIcon /> },
+    { title: 'Overtime policy', sub: 'Circular · MCG/HR/2026/0158', to: '/memos/old/overtime-policy', icon: <FileTextIcon /> },
   ]
   memos.forEach((m) => { if (has(`${m.title} ${m.sub} memo circular`)) out.push({ group: 'Memos', ...m }) })
   if (s.persona !== 'aisha') [...previews(s), ...paidIn2026(s), ...earlierSlips(s)].forEach((p) => { if (has(`${p.name} ${p.year} payslip pay ${p.net}`)) out.push({ group: 'Payslips', title: `${p.name} ${p.year}`, sub: `${p.preview ? 'Preview · ' : ''}Net pay ${p.net}`, to: `/payslips/${p.id}`, icon: <ReceiptIcon /> }) })

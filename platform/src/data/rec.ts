@@ -379,7 +379,7 @@ export const REC_NOTES = [
 ]
 
 /* ---------------- My space (R15 · 07) and Me ---------------- */
-export const REC_MY = { leave: '7 days', pay: '₦298,450.00', paid: 'Paid 25/11/2026' }
+export const REC_MY = { leave: '7 days' }
 export const REC_SPACE_SUB = 'Jobs, candidates and offers'
 export const REC_COVER = [{ value: 'Hauwa Sani · HR officer', label: 'Hauwa Sani · HR officer' }, { value: 'Funke Adeyemi · HR manager', label: 'Funke Adeyemi · HR manager' }]
 export const REC_LEAVE_NO = 'Khadija Umar starts on 04/01 and you are running her onboarding. Please select dates after 15/01/2027.'

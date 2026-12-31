@@ -1,8 +1,11 @@
 // Recruitment · Home (R4 · 01), Me (R15 · 01, 05, 06), My space Home (R15 · 07, 12) and Memos.
+import { recMemoCount, recPath } from '../../data/memos'
+import { docRows } from '../memos/HrDocs'
+import { lastPay } from '../../data/myPay'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  UserFocusIcon, TrayIcon, BriefcaseIcon, FilePlusIcon, BookmarkSimpleIcon, UserCircleIcon, ReceiptIcon, CalendarBlankIcon, CertificateIcon,
+  UserFocusIcon, TrayIcon, BriefcaseIcon, FilePlusIcon, BookmarkSimpleIcon, FileTextIcon, UserCircleIcon, ReceiptIcon, CalendarBlankIcon, CertificateIcon,
   ArrowsLeftRightIcon, BellIcon, GearIcon, SignOutIcon, MoneyIcon, ClipboardTextIcon, LockIcon,
 } from '@phosphor-icons/react'
 import { Page, useSwitchSpace } from '../../components/Shell'
@@ -30,6 +33,7 @@ export function useWaiting(): Item[] {
   if (r.hireDec?.status === 'agreed' && !k) out.push({ key: 'offer', title: 'Make Khadija Umar’s offer', sub: 'Hire choice agreed by Ngozi Eze on 09/12', age: 'Today', to: '/rec/offers/khadija/new' })
   if (k && (k.stage === 'back-ngozi' || k.stage === 'back-funke')) out.push({ key: 'back', title: 'Change Khadija Umar’s offer', sub: `Returned by ${k.stage === 'back-ngozi' ? 'Ngozi Eze' : 'Funke Adeyemi (HR)'}`, age: 'Today', to: '/rec/offers/khadija' })
   if (k?.stage === 'accepted' && !r.get('onb:khadija')) out.push({ key: 'onb', title: 'Start Khadija Umar’s onboarding', sub: 'She accepted on 11/12/2026 at 08:45', age: 'Today', to: '/rec/onboarding/khadija' })
+  for (const m of docRows(r.s, 'tolulope')) if (m.act) out.push({ key: m.id, title: `Read and confirm: ${m.title}`, sub: `Internal Memo from Funke Adeyemi (HR) · ${m.status.toLowerCase()}`, age: m.date.slice(0, 5), to: recPath(m.to) })
   return out
 }
 
@@ -84,6 +88,7 @@ export function RecHome() {
 /* ---------------- Me (R15 · 01) ---------------- */
 export function RecMe() {
   const r = useRec()
+  const memos = recMemoCount(r.s.flags)
   const go = useSwitchSpace()
   const nav = useNavigate()
   const work: { icon: ReactNode; title: string; sub: string; to: string }[] = [
@@ -98,6 +103,10 @@ export function RecMe() {
         <Avatar initials={r.person.initials} size="lg" />
         <div className="stack g2xs grow" style={{ minWidth: 0 }}><span className="h3">{r.person.first} {r.person.last}</span><span className="small c2 num">{r.person.title} · {r.person.location} · {r.person.staffId}</span></div>
       </div>
+      <section className="stack gsm">
+        <h2 className="label c2">Recruitment</h2>
+        <div className="list"><Row lead={<FileTextIcon />} title="Internal Memos" sub={memos ? `${memos} ${memos === 1 ? 'item' : 'items'} awaiting your action` : 'Memos and circulars sent to you'} to="/rec/memos" /></div>
+      </section>
       <section className="stack gsm">
         <h2 className="label c2">My work</h2>
         <div className="list">{work.map((w) => <Row key={w.title} lead={w.icon} title={w.title} sub={w.sub} onClick={() => go('me', w.to)} />)}</div>
@@ -118,6 +127,7 @@ export function RecMe() {
 /* ---------------- My space Home (R15 · 07) ---------------- */
 export function RecMySpaceHome() {
   const r = useRec()
+  const last = lastPay(r.s)
   const nav = useNavigate()
   const loading = useLoading()
   const go = useSwitchSpace()
@@ -132,7 +142,7 @@ export function RecMySpaceHome() {
         <>
           <div className="kpi-grid">
             <Kpi label="Leave balance" value={<span className="num">{REC_MY.leave}</span>} meta="Annual leave · resets 01/01/2027" icon={<CalendarBlankIcon />} link="View leave" to="/leave" />
-            <Kpi label="Last net pay" value={<span className="num">{REC_MY.pay}</span>} meta={REC_MY.paid} icon={<MoneyIcon />} link="View payslips" to="/payslips" />
+            <Kpi label="Last net pay" value={<span className="num">{last.net}</span>} meta={last.paid} icon={<MoneyIcon />} link="View payslips" to="/payslips" />
             <Kpi label="Requests open" value={<span className="num">{open.length}</span>} meta={open.length ? `${open[0].title} · ${String(open[0].waitingOn ?? 'waiting').replace(/^With /, 'with ')}` : 'No pending items'} icon={<ClipboardTextIcon />} link="View requests" to="/requests" />
           </div>
           <div className="list">
@@ -141,16 +151,6 @@ export function RecMySpaceHome() {
           </div>
         </>
       )}
-    </Page>
-  )
-}
-
-/* ---------------- Memos: not in the recruiter designs ---------------- */
-export function RecMemos() {
-  return (
-    <Page title="Internal Memos" width="narrow" boxed>
-      <Alert tone="info" title="Not designed yet">Memos for the recruiter are not in the designs yet. Requisitions reach you as memos once the MD approves them; you will find those under Requisitions.</Alert>
-      <Btn to="/rec/requisitions">Open Requisitions</Btn>
     </Page>
   )
 }
