@@ -175,7 +175,8 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     const g = def.go?.(label, api)
     if (g !== undefined) return g
     for (const l of [label, norm(label)]) {
-      const a = def.acts[`${f}|${l}`] ?? w.acts[`${f}|${l}`] ?? (ov && f === ov ? undefined : def.acts[`${page.fs[0]}|${l}`]) ?? def.acts[`*|${l}`]
+      // A button named in the definition goes where that says; Figma's frame order is only a guess for the rest.
+      const a = def.acts[`${f}|${l}`] ?? (def.acts[`*|${l}`] === undefined ? w.acts[`${f}|${l}`] : undefined) ?? (ov && f === ov ? undefined : def.acts[`${page.fs[0]}|${l}`]) ?? def.acts[`*|${l}`]
       if (a !== undefined) return a
     }
     if (label === 'OK') return () => setOv(null)
