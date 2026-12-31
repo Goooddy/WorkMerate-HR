@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker, useLocation } from 'react-router-dom'
 import { Btn, Sheet } from './ui'
+import { pageOpened, setFilling } from '../pages/update'
 
 /** Places whose taps leave the current task: menus, bars and "← parent" links. */
 const CHROME = '.sidenav, header.topbar, .bottomnav, .backlink, .popover, .menu, [data-leave]'
@@ -15,6 +16,8 @@ export function LeaveGuard() {
   const fromChrome = useRef(false)
 
   useEffect(() => { setDirty(false) }, [pathname])
+  useEffect(() => { setFilling(dirty) }, [dirty])
+  useEffect(() => { pageOpened() }, [pathname])
 
   useEffect(() => {
     const mark = (e: Event) => {
