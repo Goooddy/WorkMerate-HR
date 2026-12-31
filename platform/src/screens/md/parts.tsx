@@ -31,7 +31,7 @@ export function itemIcon(key: string): ReactNode {
   if (key === 'fatima' || key === 'halima-tf') return <UsersIcon />
   if (key === 'memo087' || key === 'apr') return <FileTextIcon />
   if (key === 'appeal') return <GavelIcon />
-  if (['hauwa', 'yetunde', 'oluwaseun'].includes(key)) return <UserGearIcon />
+  if (['hauwa', 'yetunde', 'oluwaseun'].includes(key) || key.startsWith('inv-')) return <UserGearIcon />
   if (key.startsWith('lv-CN-')) return <HandPalmIcon />
   if (key.endsWith('leave') || key.startsWith('lv-') || key === 'leave') return <CalendarBlankIcon />
   return <FileTextIcon />
@@ -78,7 +78,7 @@ export function DecideSheet({ d, onClose, onDone, danger }: { d: MdDialog; onClo
 
 /** The item for a key: a story item, or a request someone sent from their own login. */
 export function itemFor(s: AppState, key: string): MdItem | undefined {
-  const it = itemOf(key)
+  const it = itemOf(key, s.flags)
   if (it) return it
   if (key.startsWith('lv-')) { const r = s.requests.find((x) => x.id === key.slice(3)); return r ? reqItem(r) : undefined }
   return undefined

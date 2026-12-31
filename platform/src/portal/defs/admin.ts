@@ -1,14 +1,24 @@
 // Company settings (Figma: Role · HR admin, A0–A9). Funke Adeyemi opens them from her HR workspace; there is no separate login.
 import { actingRules, ruleRows } from '../../data/acting'
-import { mapBlocks, norm, setCounts, setRows } from '../lib'
-import type { Api, Block, Cell, PortalDef, Side } from '../types'
+import { inviteOf, invitesOf, requester, sampleReplaced, SAMPLE_INVITE, type Invite } from '../../data/invites'
+import { mapBlocks, norm, setCounts, setRows, swap } from '../lib'
+import type { Api, Block, Cell, PortalDef, RowData, Side } from '../types'
 
 interface MdDec { status: 'approved' | 'rejected'; text?: string; at: string }
 type Who = 'hauwa' | 'yetunde' | 'oluwaseun'
 type A = Pick<Api, 'app'>
 const start = (api: A) => !!api.app.account?.accessStart
-const sent = (api: A, w: Who) => api.app.s.flags['admin:sent:' + w] as number | undefined
-const dec = (api: A, w: Who) => api.app.s.flags['md:dec:' + w] as MdDec | undefined
+const sent = (api: A, w: string) => api.app.s.flags['admin:sent:' + w] as number | undefined
+const dec = (api: A, w: string) => api.app.s.flags['md:dec:' + w] as MdDec | undefined
+/** Keep an invite with what HR typed; an auditor also waits for a super admin. */
+const invite = (api: Api, v: Omit<Invite, 'key' | 't'>) => {
+  const t = Date.now(), key = 'inv-' + t
+  api.app.setFlag('admin:invites', [...invitesOf(api.app.s.flags), { ...v, key, t }])
+  if (v.role === 'auditor') { api.app.setFlag('admin:sent:' + key, t); api.app.setFlag('md:open:' + key, true) }
+  return key
+}
+/** The invite whose page is open (?who=), when it isn't the sample auditor's. */
+const openInvite = (api: A) => inviteOf(api.app.s.flags, new URLSearchParams(window.location.search).get('who'))
 const asked = (api: A, w: Who) => !start(api) || !!sent(api, w)
 const at = (api: A, p: string) => (api.app.s.flags['admin:at:/hr/settings' + p] as { f: string } | undefined)?.f
 
@@ -30,7 +40,12 @@ function users(api: A): Cell[][] {
     [['Ngozi Eze', 'Head of Sales'], 'Employee, head of department, hiring manager', 'Today 07:58', { b: 'Active' }],
     [['Hauwa Sani', 'MCG-0264'], asked(api, 'hauwa') && dec(api, 'hauwa')?.status !== 'rejected' ? 'HR officer · Kano' : 'Employee', asked(api, 'hauwa') ? 'Requested 02/12' : 'Yesterday', { b: st('hauwa') }],
     [['Yetunde Bakare', 'Cooperative secretary'], 'Cooperative secretary · renewal for 2027', 'Requested 01/12', { b: start(api) && !dec(api, 'yetunde') ? 'Waiting for the MD' : st('yetunde') }],
-    ...(asked(api, 'oluwaseun') ? [[['Oluwaseun Adebayo', 'PKF'], 'external auditor (read only)', 'Requested by Chidi 30/11', { b: st('oluwaseun') }] as Cell[]] : []),
+    ...(asked(api, 'oluwaseun') && !sampleReplaced(api.app.s.flags) ? [[['Oluwaseun Adebayo', 'PKF'], 'external auditor (read only)', 'Requested by Chidi 30/11', { b: st('oluwaseun') }] as Cell[]] : []),
+    ...invitesOf(api.app.s.flags).map((i): Cell[] => {
+      const d = dec(api, i.key)
+      return i.role === 'employee' ? [[i.name, i.org], 'Employee', 'Invited 03/12', { b: 'Invited, not activated' }]
+        : [[i.name, i.org], 'External auditor (read only)', `Requested by ${requester(i)} 03/12`, { b: !d ? 'Waiting for the MD' : d.status === 'approved' ? 'Active' : 'Declined by the MD' }]
+    }),
     ...(api.app.s.flags['admin:invite'] === 'gone' ? [] : [[['Emeka Obi', 'MCG-0266'], 'Employee', 'Invited 26/11', { b: 'Invited, not activated' }] as Cell[]]),
     [['Peter Okon', 'MCG-0172'], 'Employee', peter ? 'Reactivated today' : 'Since 28/11', { b: peter ? 'Active' : 'Suspended' }],
     [['Tunde Bakare', 'MCG-0166'], 'Employee', 'Yesterday', { b: 'Ends at exit, 31/12' }],
@@ -114,8 +129,18 @@ export const admin: PortalDef = {
     'A1.14|Send to the MD': (api) => { ask('hauwa')(api); api.show('A1.16') },
     'A1.26|Reactivate account': '@A1.27', 'A1.27|Suspend account': '#A1.25', 'A1.25|Suspend': '@A1.26',
     'A1.30|Add a role': 'toast:Ngozi Eze already has every role a head of department can have.',
-    'A1.32|Next: access end date': (api) => { api.app.setFlag('admin:invitee', { name: api.vals['Full name'], org: api.vals.Organisation }); if (norm(api.vals.Role ?? '') === 'Employee') { api.toast(`Invite sent to ${api.vals['Full name'] ?? 'Oluwaseun Adebayo'}. It lasts 14 days.`); api.nav('/hr/settings/users') } else api.nav('/hr/settings/users/invite/end-date') },
-    'A1.33|Send to the MD': (api) => { ask('oluwaseun')(api); const i = api.app.s.flags['admin:invitee'] as { name?: string; org?: string } | undefined; api.show('A1.35', { ...(i?.name ? { 'Oluwaseun Adebayo': i.name } : {}), ...(i?.org ? { PKF: i.org } : {}) }) },
+    'A1.32|Next: access end date': (api) => {
+      const v = (k: string, d: string) => (api.vals[k] ?? d).trim(), who = { name: v('Full name', SAMPLE_INVITE.name), org: v('Organisation', SAMPLE_INVITE.org), by: v('Requested by', SAMPLE_INVITE.by) }
+      if (norm(api.vals.Role ?? '') === 'Employee') { invite(api, { ...who, role: 'employee' }); api.toast(`Invite sent to ${who.name}. It lasts 14 days.`); api.nav('/hr/settings/users'); return }
+      api.app.setFlag('admin:invitee', who); api.nav('/hr/settings/users/invite/end-date')
+    },
+    'A1.33|Send to the MD': (api) => {
+      const who = { ...SAMPLE_INVITE, ...(api.app.s.flags['admin:invitee'] as Partial<Invite> | undefined), ends: api.vals['Access ends'] ?? SAMPLE_INVITE.ends }
+      api.app.setFlag('admin:invitee', undefined)
+      const sample = (Object.keys(SAMPLE_INVITE) as (keyof typeof SAMPLE_INVITE)[]).every((k) => who[k] === SAMPLE_INVITE[k])
+      if (sample && !sampleReplaced(api.app.s.flags)) { ask('oluwaseun')(api); api.show('A1.35') }
+      else api.nav('/hr/settings/users/auditor?who=' + invite(api, { ...who, role: 'auditor' }))
+    },
     'A1.36|Contact a super admin': 'toast:Sent to Adebayo Okafor and Olumide Bankole. They will reply in the app.',
     'A2.10|HR officer · Kano': '~/roles/kano', 'A2.10|Create a role': '~/roles/new', 'A2.11|Delete role': '#A2.13',
     'A2.11|Save role': (api) => api.show('A2.12', api.vals['Role name'] ? { 'HR officer · Kano': api.vals['Role name'] } : {}),
@@ -147,6 +172,10 @@ export const admin: PortalDef = {
   },
   noFilter: ['Activity', 'When', 'Head', 'Branches'],
   go: (label, api) => {
+    if (['A1.10', 'A1.11', 'A1.22', 'A1.23'].includes(api.frame)) {
+      const i = invitesOf(api.app.s.flags).filter((x) => x.name === label).pop()
+      if (i) return i.role === 'auditor' ? '~/users/auditor?who=' + i.key : `toast:${i.name} · ${i.org} · invited on 03/12/2026. The invite lasts 14 days.`
+    }
     if (api.frame === 'A3.11' && STEPS.includes(label)) return (a) => { a.put('steps', [...(a.get<string[]>('steps') ?? []), label]); a.app.toast({ text: `${label.split(' · ')[0]} removed from the chain. Save to keep it.`, action: { label: 'Undo', onClick: () => a.put('steps', a.get<string[]>('steps') ?? []) } }) }
     if (api.frame === 'A7.10' && /^03\/12\/2026, 10:15/.test(label)) return '~/audit/bank-change'
     if (api.frame === 'A0.02' && label === 'Search settings') return undefined
@@ -174,13 +203,19 @@ export const admin: PortalDef = {
         const rows = f === 'A1.11' || v === 'Waiting' ? all.filter((r) => is(r, 'Waiting')) : v === 'Suspended' ? all.filter((r) => is(r, 'Suspended')) : v === 'Invited' ? all.filter((r) => is(r, 'Invited')) : all
         side = rows.length ? setRows(side, rows, 0, () => 'UserCircle') : { ...side, body: side.body.map((b): Block => b.k === 'table' || b.k === 'list' ? { k: 'state', type: 'empty', icon: 'Users', t: v === 'Suspended' ? 'No suspended accounts' : 'No pending requests', x: v === 'Suspended' ? 'Accounts you suspend show here.' : 'Admin access you request shows here until a super admin decides.' } : b).filter((b) => !(b.k === 'alert' && f === 'A1.11')) }
       } else if (!n.Invited && f !== 'A1.29') side = { ...side, body: side.body.flatMap((b): Block[] => b.k === 'list' ? [{ k: 'state', type: 'empty', icon: 'Users', t: 'No open invites', x: 'People you invite show here until they activate their account.' }] : b.k === 'alert' || b.k === 'buttons' ? [] : [b]) }
+      if (f === 'A1.22' || f === 'A1.23') {
+        const more = invitesOf(api.app.s.flags).filter((i) => i.role === 'employee').map((i): RowData => ({ icon: 'UserCircle', t: i.name, s: `${i.org} · Employee · invited 03/12/2026`, badge: ['neutral', 'Not activated'], chev: 1 }))
+        const gone = api.app.s.flags['admin:invite'] === 'gone'
+        if (more.length) side = { ...side, body: side.body.filter((b) => !gone || (b.k !== 'alert' && b.k !== 'buttons')).map((b): Block => b.k === 'list' ? { ...b, rows: [...(gone ? [] : b.rows), ...more] } : b) }
+      }
       side = setCounts(side, n)
     }
     if (f === 'A1.16' || f === 'A1.18' || f === 'A1.20' || f === 'A1.35') {
-      const w: Who = f === 'A1.35' ? 'oluwaseun' : 'hauwa', d = dec(api, w)
+      const inv = f === 'A1.35' ? openInvite(api) : undefined, d = dec(api, inv?.key ?? (f === 'A1.35' ? 'oluwaseun' : 'hauwa'))
       if (d) body((b) => b.k === 'details' ? { ...b, rows: b.rows.map(([k, v]): [string, string] => /^(Approved by|Decided by)$/.test(k) ? [k, `Adebayo Okafor (MD) · ${d.at}`] : k === 'His reason' && d.text ? [k, d.text] : [k, v]) } : b)
       if (f === 'A1.35' && d) body((b) => b.k === 'hero' ? { ...b, tone: d.status === 'approved' ? 'success' : 'error', icon: d.status === 'approved' ? 'CheckCircle' : 'XCircle', t: d.status === 'approved' ? 'Approved by the MD' : 'Declined by the MD', x: d.status === 'approved' ? 'Oluwaseun Adebayo has been invited. The access is read only and ends on 31/03/2027 automatically.' : `Nothing was sent to Oluwaseun Adebayo.${d.text ? ` “${d.text}”` : ''}` } : b)
       if (f === 'A1.35' && d) side = { ...side, h1: d.status === 'approved' ? 'Approved' : 'Declined', title: d.status === 'approved' ? 'Approved' : 'Declined' }
+      if (inv) side = swap(side, { [SAMPLE_INVITE.name]: inv.name, PKF: inv.org, [SAMPLE_INVITE.ends]: inv.ends!, 'Chidi Nwosu · 30/11/2026': `${requester(inv)} · 03/12/2026` })
     }
     if (f === 'A1.38' && dec(api, 'yetunde')) body((b) => b.k === 'alert' ? { ...b, x: dec(api, 'yetunde')!.status === 'approved' ? `Adebayo Okafor (MD) renewed her secretary access for 2027 on ${dec(api, 'yetunde')!.at}.` : 'The MD did not renew her secretary access. It stops on 31/12/2026 and she keeps her employee access.' } : b)
     if (f === 'A1.26') body((b) => b.k === 'buttons' ? { ...b, items: [{ l: 'Reactivate account', v: 'primary' }, ...b.items] } : b)
@@ -229,13 +264,13 @@ export const admin: PortalDef = {
   },
   onPage: (api) => {
     // The MD answers about 20 seconds later, unless a super admin decides in their own portal first.
-    const w = (['hauwa', 'oluwaseun'] as Who[]).find((x) => sent(api, x) && !dec(api, x))
+    const invites = invitesOf(api.app.s.flags)
+    const w = ['hauwa', 'oluwaseun', ...invites.map((i) => i.key)].find((x) => sent(api, x) && !dec(api, x))
     if (!w || api.here('adebayo') || api.here('olumide')) return
     const no = api.app.account?.md === 'rejected'
     const t = setTimeout(() => {
-      api.app.setFlag('md:dec:' + w, { status: no ? 'rejected' : 'approved', text: no ? (w === 'hauwa' ? 'Give her employee access for her first month, then submit the request again.' : 'Ask PKF for their engagement letter first.') : undefined, at: '03/12/2026, 09:15', t: Date.now() })
-      const p = w === 'hauwa' ? '/users/hauwa' : '/users/auditor'
-      api.reset(p)
+      api.app.setFlag('md:dec:' + w, { status: no ? 'rejected' : 'approved', text: no ? (w === 'hauwa' ? 'Give her employee access for her first month, then submit the request again.' : `Ask ${inviteOf(api.app.s.flags, w)?.org ?? 'PKF'} for their engagement letter first.`) : undefined, at: '03/12/2026, 09:15', t: Date.now() })
+      if (w === 'hauwa' || w === 'oluwaseun') api.reset(w === 'hauwa' ? '/users/hauwa' : '/users/auditor')
     }, Math.max(0, sent(api, w)! + 20000 - Date.now()))
     return () => clearTimeout(t)
   },

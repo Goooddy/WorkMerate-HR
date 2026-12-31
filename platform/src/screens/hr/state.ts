@@ -6,6 +6,7 @@ import { ACCOUNTS } from '../../data/people'
 import { concernReply, decideStep, hrDecided, hrFind, hrItem, hrLive, hrLiveNotes, mdPart, replaced, sentNotes, toldNotes } from '../../data/live'
 import type { Req } from '../../data/requests'
 import { carLoan, storyLoanReq } from '../../data/loans'
+import { invitesOf } from '../../data/invites'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import { actingRules } from '../../data/acting'
 import type { Note } from '../../data/notifications'
@@ -155,7 +156,7 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
   const rules = actingRules(s.flags)
   if (rules.t) { const id = 'hr-acting-rules-' + rules.t; out.push({ id, icon: 'Flag', title: 'Rules for acting appointments changed', sub: `Signed by ${rules.by}`, time: 'Just now', to: '/hr/settings/company-rules', unread: !s.readNotes.includes(id) }) }
   // Super admins' answers on admin accounts.
-  for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor']]) {
+  for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor'], ...invitesOf(s.flags).map((i) => [i.key, i.name, 'auditor?who=' + i.key])]) {
     const d = s.flags['md:dec:' + w] as { status: string; text?: string; t: number } | undefined
     if (!d) continue
     const ok = d.status === 'approved', id = `hr-acc-${w}-${d.t}`

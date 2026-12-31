@@ -2,7 +2,7 @@
 // md:wb, md:nhfReminded, md:tender, md:rule, md:support, md:auditorEnded.
 import type { WbLine } from '../../data/live'
 import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ShieldCheckIcon, GaugeIcon, CertificateIcon, BankIcon, PercentIcon, DownloadSimpleIcon, LockIcon, UsersThreeIcon,
   ChatTextIcon, GlobeIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon,
@@ -16,6 +16,7 @@ import { emekaMd } from '../../data/loans'
 import {
   WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
 } from '../../data/md'
+import { endedFlag, inviteOf, invitesOf, requester, sampleReplaced, SAMPLE_INVITE } from '../../data/invites'
 import { shareVisits, visitRow } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { companies } from '../../data/group'
@@ -373,16 +374,18 @@ export function MdRuleChange() {
 export function MdAdmins() {
   const md = useMd()
   const acc = accountsWaiting(md.s)
-  const ended = md.get<boolean>('auditorEnded')
-  const rows = MD_ADMINS.filter((a) => { const it = itemOf(a.key); return !(it && isWaiting(md.s, it)) && !(it && md.dec(a.key)?.status === 'rejected') })
+  const isEnded = (key: string) => !!md.get<boolean>(endedFlag(key))
+  const invited = invitesOf(md.f).filter((i) => md.dec(i.key)?.status === 'approved').map((i) => ({ key: i.key, name: i.name, title: `Auditor, ${i.org}`, sub: `Read only · until ${i.ends}`, badge: 'Time-limited', tone: 'warning' }))
+  const rows = [...MD_ADMINS.filter((a) => !(a.key === 'oluwaseun' && sampleReplaced(md.f))), ...invited].filter((a) => { const it = itemOf(a.key, md.f); return !(it && isWaiting(md.s, it)) && !(it && md.dec(a.key)?.status === 'rejected') })
   return (
     <Page title="Admin users" sub={`${rows.length} people can see more than their own records. McGeorge must always have at least two super admins.`}>
       <div className="list card flush">
         {rows.map((a) => {
           const you = (a.key === 'adebayo' && !md.olumide) || (a.key === 'olumide' && md.olumide)
-          const sub = a.key === 'adebayo' ? (md.olumide ? 'Client super admin' : a.sub) : a.key === 'olumide' ? (md.olumide ? 'Client super admin · you' : a.sub) : a.key === 'oluwaseun' && ended ? 'Access ended' : a.sub
-          return <Row key={a.key} title={`${a.name} · ${a.title}`} sub={<span className="num">{sub}{you && a.key === 'olumide' ? '' : ''}</span>} end={a.badge && !(a.key === 'oluwaseun' && ended) ? <Badge tone={a.tone}>{a.badge}</Badge> : undefined}
-            to={a.key === 'oluwaseun' ? '/md/admin-users/auditor' : undefined} chevron={a.key === 'oluwaseun'} />
+          const sub = a.key === 'adebayo' ? (md.olumide ? 'Client super admin' : a.sub) : a.key === 'olumide' ? (md.olumide ? 'Client super admin · you' : a.sub) : isEnded(a.key) ? 'Access ended' : a.sub
+          const auditor = a.key === 'oluwaseun' || a.key.startsWith('inv-')
+          return <Row key={a.key} title={`${a.name} · ${a.title}`} sub={<span className="num">{sub}{you && a.key === 'olumide' ? '' : ''}</span>} end={a.badge && !isEnded(a.key) ? <Badge tone={a.tone}>{a.badge}</Badge> : undefined}
+            to={auditor ? '/md/admin-users/auditor' + (a.key === 'oluwaseun' ? '' : '?who=' + a.key) : undefined} chevron={auditor} />
         })}
       </div>
       <section className="stack gsm">
@@ -398,19 +401,22 @@ export function MdAuditor() {
   const md = useMd()
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
-  const ended = md.get<boolean>('auditorEnded')
-  const d = md.dec('oluwaseun') as MdDec | undefined
-  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => md.toast('Oluwaseun opened December payroll and the Kano PAYE schedule this week. Each page is in the audit log.')}>View access activity</Btn></>
+  const [q] = useSearchParams()
+  const inv = inviteOf(md.f, q.get('who'))
+  const a = inv ? { ...inv, by: requester(inv), asked: '03/12/2026', first: inv.name } : { ...SAMPLE_INVITE, key: 'oluwaseun', by: 'Chidi Nwosu', asked: '30/11/2026', first: 'Oluwaseun' }
+  const ended = md.get<boolean>(endedFlag(a.key))
+  const d = md.dec(a.key) as MdDec | undefined
+  const btns = <>{!ended && <Btn block={mobile} v="danger" onClick={() => setOpen(true)}>End access now</Btn>}<Btn block={mobile} v="secondary" onClick={() => md.toast(inv ? `${inv.name} has not opened any page yet. Each page will be in the audit log.` : 'Oluwaseun opened December payroll and the Kano PAYE schedule this week. Each page is in the audit log.')}>View access activity</Btn></>
   return (
-    <Page title="Oluwaseun Adebayo" back="/md/admin-users" backLabel="Admin users" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      {ended && <Alert tone="warning">Access ended. Chidi Nwosu has been notified.</Alert>}
+    <Page title={a.name} back="/md/admin-users" backLabel="Admin users" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+      {ended && <Alert tone="warning">Access ended. {a.by} has been notified.</Alert>}
       <section className="card"><Details variant="stacked" rows={[
-        ['Role', 'Auditor (read only) · PKF'], ['Requested by', <span className="num">Chidi Nwosu · 30/11/2026</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '04/12/2026, 08:40 · by you'}</span>],
-        ['Access ends', <span className="num">{ended ? 'Ended now' : '31/03/2027, then it closes automatically'}</span>], ['Access granted', 'Payroll, accounting and compliance · read only'], ['Cannot do', 'Approve, pay, change or download staff IDs'],
+        ['Role', `Auditor (read only) · ${a.org}`], ['Requested by', <span className="num">{a.by} · {a.asked}</span>], ['Approved', <span className="num">{d ? `${d.at.slice(0, 10)} · by ${d.by === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'}` : '04/12/2026, 08:40 · by you'}</span>],
+        ['Access ends', <span className="num">{ended ? 'Ended now' : `${a.ends}, then it closes automatically`}</span>], ['Access granted', 'Payroll, accounting and compliance · read only'], ['Cannot do', 'Approve, pay, change or download staff IDs'],
       ]} /></section>
       {!mobile && <div className="row gsm">{btns}</div>}
-      {open && <DecideSheet danger d={{ button: 'End access now', title: 'End Oluwaseun’s access?', text: 'They are signed out immediately and cannot sign in again. Chidi Nwosu is notified.', head: '', result: '', rows: [] }}
-        onClose={() => setOpen(false)} onDone={() => { md.put('auditorEnded', true); setOpen(false); md.toast('Access ended for Oluwaseun Adebayo.') }} />}
+      {open && <DecideSheet danger d={{ button: 'End access now', title: `End access for ${a.first}?`, text: 'They are signed out immediately and cannot sign in again. ' + `${a.by} is notified.`, head: '', result: '', rows: [] }}
+        onClose={() => setOpen(false)} onDone={() => { md.put(endedFlag(a.key), true); setOpen(false); md.toast(`Access ended for ${a.name}.`) }} />}
     </Page>
   )
 }
@@ -561,7 +567,7 @@ export function MdAudit() {
   const mine = who === (md.olumide ? 'olumide' : 'adebayo')
   const you = (s: string) => (mine ? s : s.replace(/^You /, `${who === 'olumide' ? 'Olumide Bankole' : 'Adebayo Okafor'} `))
   const live = Object.keys(md.f).filter((k) => k.startsWith('md:dec:')).map((k) => [k.slice(7), md.f[k] as MdDec] as const).filter(([, d]) => d.by === who).sort((a, b) => b[1].t - a[1].t)
-    .map(([k, d]) => { const it = itemOf(k); const soft = it?.reject.tone === 'warning'; return { title: you(`You ${d.status === 'approved' ? (it?.section === 'Memos' ? 'signed' : 'approved') : d.status === 'returned' || soft ? 'returned' : 'did not approve'} ${(it?.title ?? String(md.f['md:lvname:' + k] ?? 'a leave request')).replace(' · ', ': ')}`), sub: d.at } })
+    .map(([k, d]) => { const it = itemOf(k, md.f); const soft = it?.reject.tone === 'warning'; return { title: you(`You ${d.status === 'approved' ? (it?.section === 'Memos' ? 'signed' : 'approved') : d.status === 'returned' || soft ? 'returned' : 'did not approve'} ${(it?.title ?? String(md.f['md:lvname:' + k] ?? 'a leave request')).replace(' · ', ': ')}`), sub: d.at } })
   const decided = (a: { title: string }) => (/Emeka/.test(a.title) && (md.dec('emeka') || emekaMd(md.f) !== 'approved')) || (/appeal/.test(a.title) && md.dec('appeal')) || (/Hauwa/.test(a.title) && md.dec('hauwa'))
   const base = MD_AUDIT.filter((a) => !decided(a)).filter((a) => (a.key === 'rule' ? rule?.by === who : a.key === 'support' ? sp?.status === 'allowed' && who === 'adebayo' : a.key === 'run' ? runMd?.status === 'approved' && who === 'adebayo' : who === 'adebayo'))
     .map((a) => ({ title: a.key === 'rule' && rule ? you(`You changed the one-off payment limit to ₦${rule.oneOff}`) : you(a.title), sub: a.key === 'run' && runMd ? `${runMd.at} · MCG/FIN/2026/471` : a.key === 'rule' && rule ? `${rule.at} · signed` : a.sub }))

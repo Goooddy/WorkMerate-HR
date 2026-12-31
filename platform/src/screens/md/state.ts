@@ -6,6 +6,7 @@ import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { emekaMd, storyLoanReq } from '../../data/loans'
 import { MD_ITEMS, MD_NOTES_BASE, MD_DONE_ORDER, MD_DONE_EXTRA, type MdChoice, type MdItem } from '../../data/md'
+import { inviteItem, inviteOf, invitesOf, sampleReplaced } from '../../data/invites'
 import { HR_MD_ITEMS } from '../../data/hr'
 import { hrDecision, mdAnswer, mdState, type HrDecision } from '../hr/state'
 import { memoLog, stepOf } from '../../data/memos'
@@ -20,7 +21,8 @@ type Flags = AppState['flags']
 export interface MdDec { status: MdChoice; text?: string; at: string; t: number; by: string }
 
 export const mget = <T,>(f: Flags, k: string) => f['md:' + k] as T | undefined
-export const itemOf = (key: string) => MD_ITEMS.find((x) => x.key === key)
+/** An item by its key; with the flags, also someone HR invited (data/invites). */
+export const itemOf = (key: string, f?: Flags): MdItem | undefined => { const i = f && inviteOf(f, key); return i ? inviteItem(i) : MD_ITEMS.find((x) => x.key === key) }
 export const pathOf = (it: Pick<MdItem, 'key' | 'section'>) => it.section === 'Memos' ? `/md/memos/${it.key}` : it.section === 'Admin users' ? `/md/admin-users/${it.key}` : `/md/approvals/${it.key}`
 
 /** Is this item waiting for a super admin now? */
@@ -90,7 +92,7 @@ export function waitingList(s: AppState): Wait[] {
   return out
 }
 /** Admin accounts waiting for a super admin (M3 · 02). */
-export const accountsWaiting = (s: AppState) => MD_ITEMS.filter((it) => it.section === 'Admin users' && isWaiting(s, it))
+export const accountsWaiting = (s: AppState) => [...MD_ITEMS.filter((it) => it.section === 'Admin users' && !(it.key === 'oluwaseun' && sampleReplaced(s.flags))), ...invitesOf(s.flags).filter((i) => i.role === 'auditor').map(inviteItem)].filter((it) => isWaiting(s, it))
 
 /** In the story the MD signed memo 087 on 08/12. That only holds until someone acts on the memo in this demo room:
  *  then it is signed when he (or his stand-in) really signs it. */
@@ -119,7 +121,7 @@ export function doneList(s: AppState): DoneRow[] {
   }
   const decs = Object.keys(f).filter((k) => k.startsWith('md:dec:')).map((k) => [k.slice(7), f[k] as MdDec] as const).sort((a, b) => b[1].t - a[1].t)
   for (const [key, d] of decs) {
-    const it = itemOf(key) ?? (key.startsWith('lv-') ? { title: String((f['md:lvname:' + key] as string) ?? 'Leave'), done: '', section: 'Approvals' } : undefined)
+    const it = itemOf(key, f) ?? (key.startsWith('lv-') ? { title: String((f['md:lvname:' + key] as string) ?? 'Leave'), done: '', section: 'Approvals' } : undefined)
     if (!it) continue
     const memo = 'section' in it && it.section === 'Memos'
     const appeal = key === 'appeal'

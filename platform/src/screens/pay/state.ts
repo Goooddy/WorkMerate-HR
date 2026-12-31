@@ -3,6 +3,7 @@
 // three logins see the same thing on any device in the demo room. A flow is "sent" once per round:
 //   pay:sent:<key> = { round, t, at, out }      pay:dec:<key>:chidi|md = { status, text, at, round }
 // When Chidi or the MD isn't signed in on another device, PayDriver decides for them about 20 seconds later.
+import { endedFlag, invitesOf, requester } from '../../data/invites'
 import { useCallback } from 'react'
 import { useApp, type AppState } from '../../store/app'
 import { ACCOUNTS, type Account } from '../../data/people'
@@ -295,6 +296,7 @@ export function payNotes(s: AppState): N[] {
   const nudge = f['md:nhfReminded'] as { text: string; at: string } | undefined
   if (nudge) push('pn-nudge', { icon: 'Warning', title: 'The MD asked about NHF for November', sub: `“${nudge.text}”`, time: nudge.at.slice(0, 5), to: '/payroll/statutory/nhf' })
   if (persona === 'chidi') {
+    for (const i of invitesOf(f)) if (f['md:' + endedFlag(i.key)] && requester(i) === 'Chidi Nwosu') push('pn-aud-' + i.key, { icon: 'XCircle', title: `The MD ended ${i.name}’s access`, sub: `Auditor (read only) · ${i.org}`, time: 'Just now', to: '/payroll' })
     if (f['md:auditorEnded']) push('pn-aud', { icon: 'XCircle', title: 'The MD ended Oluwaseun Adebayo’s access', sub: 'Auditor (read only) · PKF', time: 'Just now', to: '/payroll' })
     for (const w of waitingFor(s, 'chidi')) push('pn-chidi-' + w.key + (sentOf(f, w.key)?.round ?? 1), { icon: 'Stamp', title: `${w.what}`, sub: `${w.amount === '—' ? w.sub : w.amount} · from ${w.from}`, time: w.since.slice(0, 5), to: w.to })
     if (!pget(f, 'nhf:paid')) push('pn-chidi-nhf5', { icon: 'Warning', title: 'Reminder: NHF for November is due in 5 days', sub: 'Sent to Ibrahim Musa · 20/12, 08:00', time: '20/12', to: '/payroll/statutory/overdue' }, false)
