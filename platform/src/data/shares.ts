@@ -2,17 +2,19 @@
 import type { AppState } from '../store/app'
 
 export interface ShareVisit { t: number; kind: 'open' | 'download' | 'blocked'; email: string }
-const KEY = 'share:fct:'
+/** Each link has its own visits: share:fct:* for the sample pack, share:<pack id>:* for the others. */
+const keyOf = (id: string) => `share:${id}:`
 const KEEP = 20
 
 /** Testers may type their own address and everyone in the room sees it, so most of it is hidden before it is stored. */
 export const maskEmail = (e: string) => e.replace(/^(.)[^@]*/, '$1•••')
 
 /** Newest first. Each visit has its own flag, so two devices trying at once don't overwrite each other. */
-export const shareVisits = (f: AppState['flags']): ShareVisit[] =>
-  Object.keys(f).filter((k) => k.startsWith(KEY) && f[k]).map((k) => f[k] as ShareVisit).sort((a, b) => b.t - a.t)
+export const shareVisits = (f: AppState['flags'], id = 'fct'): ShareVisit[] =>
+  Object.keys(f).filter((k) => k.startsWith(keyOf(id)) && f[k]).map((k) => f[k] as ShareVisit).sort((a, b) => b.t - a.t)
 
-export function withVisit(f: AppState['flags'], v: ShareVisit): AppState['flags'] {
+export function withVisit(f: AppState['flags'], v: ShareVisit, id = 'fct'): AppState['flags'] {
+  const KEY = keyOf(id)
   const next = { ...f, [`${KEY}${v.t}-${Math.random().toString(36).slice(2, 6)}`]: v }
   const old = Object.keys(next).filter((k) => k.startsWith(KEY) && next[k]).sort().slice(0, -KEEP)
   for (const k of old) delete next[k]

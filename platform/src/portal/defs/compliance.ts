@@ -1,11 +1,20 @@
 // Compliance officer (Figma: Role · Compliance officer, K1–K10): Amaka Obi, story day Wednesday 09/12/2026.
 import { TENDER } from '../../data/md'
 import { shareVisits, visitRow } from '../../data/shares'
-import { mapBlocks, norm, setCounts, swap } from '../lib'
+import { PACK_WORD, countText, packDec, packState, packTitle, packUntil, packsOf, readyCount } from '../../data/packs'
+import { INJURIES, claimBy, daysLeft, injuriesOf, injuryBadge, injuryOf, injuryTitle, leftText, nextRef, notifyBy, offText, type Injury } from '../../data/injuries'
+import { parseDate } from '../../data/dates'
+import { blankForm, mapBlocks, norm, setCounts, swap } from '../lib'
 import type { Api, Block, Cell, PortalDef, RowData, Side } from '../types'
 import { docFrame, docSub, docTweak, mySpaceAct, pageFrame, reportsFrame, signOutAct, type Doc } from './common'
 
-const load = () => import('../data/compliance.json')
+/** Everyone who can be reported as hurt; filled when the portal loads, so the staff list stays out of the first download. */
+const WHO: [string, string][] = []
+const load = async () => {
+  const [json, d] = await Promise.all([import('../data/compliance.json'), import('../../data/directory')])
+  if (!WHO.length) WHO.push(...d.directory({}).filter((m) => /^MCG/.test(m.staffId) && !['Left', 'Starting soon'].includes(m.status)).map((m): [string, string] => [`${m.name} · ${m.dept}, ${m.branch}`, `${m.title} · ${m.staffId}`]).sort((a, b) => a[0].localeCompare(b[0])))
+  return json
+}
 type A = Pick<Api, 'app'>
 interface Marked { title: string; file: string }
 /** `files`: the ones the MD marked as wrong while reading the preview. */
@@ -35,6 +44,7 @@ const PAID: Record<string, Doc> = {
   'Pension · 6 PFAs': ['Pension · November 2026', [['Paid to', '6 pension fund administrators (PFAs), through PenCom’s PCRS'], ['Amount', '₦9,240,300.00'], ['Paid', '02/12/2026 by Ibrahim Musa (payroll) · due 04/12/2026'], ['Receipt', 'PCRS-MCG-112026-0417 · confirmed']], 'pdf'],
   'NSITF (employee compensation)': ['NSITF · November 2026', [['Paid to', 'Nigeria Social Insurance Trust Fund (NSITF)'], ['Amount', '₦684,500.00'], ['Paid', '01/12/2026 by Ibrahim Musa (payroll) · due 31/12/2026'], ['Receipt', 'NSITF/ECS/1126/30544 · confirmed']], 'pdf'],
 }
+const LAGOS_TO = 'procurement@health.lagosstate.gov.ng'
 const FROM: Record<string, Doc> = {
   'Certificate of incorporation': ['Certificate of incorporation', [['From', 'Corporate Affairs Commission (CAC) · RC 1184207'], ['Folder', 'Company'], ['Valid until', 'No expiry'], ['File', 'CAC_certificate.pdf · PDF']], 'pdf'],
   'Tax clearance 2026, 2025 and 2024': ['Tax clearance 2026, 2025 and 2024', [['From', 'Lagos State Internal Revenue Service (LIRS)'], ['Folder', 'Tax'], ['Valid until', 'The 2026 certificate is valid until 31/12/2026'], ['Files', '3 files · PDF']], 'pdf'],
@@ -47,7 +57,7 @@ const FROM: Record<string, Doc> = {
   'Group life · GL/2026/00418': ['Group life · GL/2026/00418', [['Insurer', 'Leadway Assurance'], ['Cover', '3 times each person’s annual pay'], ['Covers', '204 of 207 staff'], ['Ends', '31/01/2027']], 'pdf'],
   'Health (HMO)': ['Health (HMO)', [['Provider', 'Hygeia HMO'], ['Cover', 'Silver and Gold plans'], ['Covers', '207 of 207 staff'], ['Ends', '30/06/2027']], 'pdf'],
   'Employer’s liability · EL/2026/1172': ['Employer’s liability · EL/2026/1172', [['Insurer', 'AIICO Insurance'], ['Covers', 'All premises · Lagos HQ and Kano'], ['Ends', '31/12/2026 · renew it from Add a policy']], 'pdf'],
-  'Lagos State Ministry of Health · staffing support': ['Lagos State Ministry of Health', [['Pack', 'Staffing support'], ['Approved', '14/10/2026 by Adebayo Okafor (MD)'], ['Link', 'Expired 31/10/2026']]],
+  'Lagos State Ministry of Health · staffing support': ['Lagos State Ministry of Health', [['Pack', 'Staffing support'], ['Sent to', LAGOS_TO], ['Approved', '14/10/2026 by Adebayo Okafor (MD)'], ['Link', 'Expired 31/10/2026']]],
 }
 const RETURNS: Record<string, Doc> = {
   'ITF · 2026': ['ITF · 2026', [['Description', 'Industrial Training Fund (ITF) · 1% of payroll'], ['Amount', '₦7,890,000.00'], ['Paid', '28/03/2026']], 'pdf'],
@@ -71,13 +81,51 @@ const monthRows = (m: string): Cell[][] => {
 }
 const memo = (title: string, from: string, text: string[], btn: string) => pageFrame('Internal Memo', 'Memos', [{ k: 'card', body: text.map((x): Block => ({ k: 'body', x })) }, { k: 'buttons', items: [{ l: btn, v: 'primary' }] }], { h1: title, sub: from })
 
+const bad = (api: Api, text: string) => api.app.toast({ text, tone: 'error' })
+const num = (d: string) => Number(d.split('/').reverse().join(''))
 const saveCert = (api: Api) => {
-  const v = (k: string, d: string) => api.vals[k] ?? d
-  const c0 = v('Certificate', 'NSITF compliance certificate'), c = c0 === 'Tax clearance certificate' ? TAX : c0 === 'Other' ? 'Other certificate' : c0
-  const until = v('Valid until', '07/12/2027')
-  api.put('certs', { ...certs(api), [c]: { number: v('Number', 'NSITF/ECS/KN/26/0912'), issued: v('Issued', '08/12/2026'), until } })
+  const v = (k: string) => (api.vals[k] ?? '').trim()
+  const c0 = v('Certificate'), c = c0 === 'Tax clearance certificate' ? TAX : c0 === 'Other' ? v('Certificate name') : c0
+  const until = v('Valid until')
+  if (num(until) <= num(v('Issued'))) return bad(api, 'Valid until must be after the date it was issued.')
+  api.put('certs', { ...certs(api), [c]: { number: v('Number'), issued: v('Issued'), until } })
   api.put('renew', renewing(api).filter((x) => x !== c))
   api.toast(`${c.replace(' compliance', '')} saved. Valid until ${until}.`); api.nav('/compliance/certificates')
+}
+const caseId = () => new URLSearchParams(window.location.search).get('id')
+const saveInjury = (api: Api) => {
+  const v = (k: string) => (api.vals[k] ?? '').trim()
+  const date = v('Date it happened'), from = v('First day off work'), to = v('Last day off work')
+  if (num(date) > 20261209) return bad(api, 'The date it happened cannot be after today, 09/12/2026.')
+  if ((from && num(from) < num(date)) || (to && !from) || (from && to && num(to) < num(from))) return bad(api, 'Check the days off work: they start on or after the injury, and end after they start.')
+  const [name, unit] = v('Who was hurt').split(' · '), F = api.app.s.flags
+  const x: Injury = { id: Date.now().toString(36), ref: nextRef(F), name, unit, branch: v('Branch'), place: v('Where in the branch'), witness: v('Witness'), date, time: v('Time it happened'), what: v('Description of the incident'), care: v('Treatment'), hospital: v('Hospital or clinic'), from, to, note: v('Doctor’s note'), photo: v('Photo of the place') }
+  api.app.setFlag(INJURIES, [...injuriesOf(F), x])
+  api.nav(`/compliance/injuries/case?id=${x.id}`)
+}
+const notified = (api: Api) => { api.app.setFlag(INJURIES, injuriesOf(api.app.s.flags).map((x) => (x.id === caseId() ? { ...x, notified: '09/12/2026' } : x))); api.toast('The accident notice is marked as submitted.') }
+/** The page of a case Amaka reported herself. */
+const caseSide = (side: Side, x: Injury, phone: boolean): Side => {
+  const d = (s: string) => s.slice(0, 5), t = injuryTitle(x), sub = [x.place ? `${x.branch} · ${x.place}` : x.branch, offText(x), `case ${x.ref}`].filter(Boolean).join(' · ')
+  const file = { l: 'Download file', v: 'secondary' }, send = { l: 'Mark the notice as submitted', v: 'primary' }
+  const row = (n: string, s: string, l: string, chev?: 1): RowData => ({ icon: 'FileText', t: n, s, badge: [l === 'Done' ? 'success' : 'warning', l], chev })
+  return {
+    ...side, h1: t, sub, acts: phone ? undefined : [file],
+    body: [
+      ...(phone ? [{ k: 'h3', x: t } as Block, { k: 'body2', x: sub } as Block] : []),
+      { k: 'steps', items: [
+        { t: 'Reported', s: 'Amaka Obi · 09/12', st: 'done', n: '' },
+        x.notified ? { t: 'NSITF notified', s: `Notice submitted · ${d(x.notified)}`, st: 'done', n: '' } : { t: 'Notify NSITF', s: `By ${d(notifyBy(x))} · ${leftText(notifyBy(x))}`, st: 'now', n: '2' },
+        { t: 'Claim sent', s: `Due ${d(claimBy(x))}`, st: x.notified ? 'now' : 'todo', n: '3' }, { t: 'NSITF decides', s: 'Usually within 30 days', st: 'todo', n: '4' }] },
+      { k: 'label', x: 'For the claim (ECS.CCF02)' },
+      { k: 'list', rows: [
+        row('Accident notice', x.notified ? `Submitted ${d(x.notified)}` : 'ECS.CCF01 · ready', x.notified ? 'Done' : 'To submit', 1),
+        row('Doctor’s note', x.note || 'Not received yet', x.note ? 'Done' : 'Waiting'), row('Medical report', x.hospital ? `To be requested from ${x.hospital}` : 'Not requested yet', 'Waiting'), row(`Statement from ${x.name}`, 'Form sent in the app', 'Waiting')] },
+      { k: 'label', x: 'The report' },
+      { k: 'details', rows: ([['Name', `${x.name} · ${x.unit}`], ['When', `${x.date}, ${x.time}`], ['Description', x.what], ['Witness', x.witness], ['Treatment', [x.care, x.hospital].filter(Boolean).join(' · ')], ['Days off work', x.from ? `${x.from}${x.to ? ` – ${x.to}` : ''}` : ''], ['Photo of the place', x.photo]] as [string, string][]).filter(([, y]) => y) },
+      ...(x.notified ? (phone ? [{ k: 'buttons', items: [file] } as Block] : []) : [{ k: 'buttons', items: phone ? [send, file] : [send] } as Block]),
+    ],
+  }
 }
 const sendPack = (api: Api) => {
   const s = sent(api)
@@ -119,6 +167,7 @@ export const compliance: PortalDef = {
     { p: '/shared-links/pack', fs: ['K-LINK'] },
     { p: '/injuries', fs: ['K7.01'], top: true },
     { p: '/injuries/report', fs: ['K7.03'] },
+    { p: '/injuries/case', fs: ['K-CASE'] },
     { p: '/injuries/emeka', fs: ['K7.09'] },
     { p: '/injuries/emeka/file', fs: ['K-INJ'] },
     { p: '/insurance', fs: ['K8.01', 'K8.03'], top: true },
@@ -136,6 +185,7 @@ export const compliance: PortalDef = {
   ],
   extra: {
     'K-PAID': docFrame('Remittances'), 'K-RET': docFrame('Annual returns'), 'K-CERT': docFrame('Certificates'), 'K-VAULT': docFrame('Document vault'), 'K-LINK': docFrame('Shared links'), 'K-INJ': docFrame('Injury case'), 'K-POL': docFrame('Insurance'),
+    'K-CASE': pageFrame('Injury case', 'Work injuries', []),
     'K-PAST': pageFrame('October 2026', 'Contribution passport', [{ k: 'list', rows: [] }], { h1: 'Contribution passport · October 2026' }),
     'K-MEMO1': memo('NHF for November is due on 25/12', 'From Ibrahim Musa, payroll officer · 08/12/2026', ['The National Housing Fund (NHF) payment for November is ₦640,500.00. It is due on 25/12/2026, which is Christmas Day, so it should be paid by 24/12.', 'It is with Chidi Nwosu (finance) to approve the payment.'], 'View the NHF payment'),
     'K-MEMO2': memo('New starters on 04/01/2027: add to group life', 'From Funke Adeyemi, HR manager · 07/12/2026', ['Ifeoma Chukwu (accountant, Lagos HQ) and Khadija Umar (sales officer, Kano) start on 04/01/2027.', 'Please send their names to Leadway Assurance with Hauwa Sani’s, so that they are covered from their first day.'], 'View insurance cover'),
@@ -153,9 +203,9 @@ export const compliance: PortalDef = {
     'K2.25|Form H1 · Lagos State (2026)': 'toast:Ibrahim Musa is preparing it. You will see the receipt here once it is filed.', 'K2.25|Form H1 · Kano State (2026)': 'toast:Ibrahim Musa is preparing it. You will see the receipt here once it is filed.',
     '*|Add a certificate': '~/certificates/upload', 'K3.03|Save certificate': saveCert,
     'K3.11|Mark as renewing': (api) => { const t = window.location.pathname.endsWith('tax') ? TAX : PEN; api.put('renew', [...new Set([...renewing(api), t])]); api.toast('Marked as renewing. We will remind you on 28/12 if it has not arrived.'); api.nav('/compliance/certificates') },
-    'K4.01|Upload': '~/vault/upload', '*|Build a tender pack': '~/tender-packs/fct',
+    'K4.01|Upload': '~/vault/upload', '*|Build a tender pack': '~/tender-packs/new',
     'K4.03|File too large': '@K4.07', 'K4.07|File too large': '@K4.07', 'K4.07|Choose another file': (api) => api.reset('/vault/upload'), 'K4.07|Upload': (api) => api.reset('/vault/upload'),
-    'K4.03|Upload': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const n = v('Document name', 'BPP registration (IRR) 2027'); api.put('docs', [...(api.get<Cell[][]>('docs') ?? []), [n, 'Uploaded by Amaka Obi', v('Folder', 'Tenders'), v('Valid until', '01/02/2028') || 'No expiry']]); api.toast(`${n} is in the vault.`); api.nav('/compliance/vault') },
+    'K4.03|Upload': (api) => { const v = (k: string) => (api.vals[k] ?? '').trim(); const n = v('Document name'); api.put('docs', [...(api.get<Cell[][]>('docs') ?? []), [n, 'Uploaded by Amaka Obi', v('Folder'), v('Valid until') || 'No expiry']]); api.toast(`${n} is in the vault.`); api.nav('/compliance/vault') },
     'K5.01|Save draft': (api) => { api.put('draft:K5.01', { ...api.vals }); api.toast('Draft saved.'); api.nav('/compliance/tender-packs') }, 'K5.11|Save draft': (api) => { api.put('draft:K5.11', { ...api.vals }); api.toast('Draft saved.'); api.nav('/compliance/tender-packs') },
     'K5.01|Send to the MD for approval': sendPack, 'K5.11|Resubmit to the MD': sendPack, 'K5.11|Send to the MD for approval': sendPack,
     'K5.09|Change the accounts file': (api) => { api.put('tender', { ...(sent(api) ?? { t: 0, round: 1 }), fixed: true }); api.toast('Audited 2025 accounts added. Resubmit it to the MD.') },
@@ -163,10 +213,10 @@ export const compliance: PortalDef = {
     'K5.07|View who opens it': '~/shared-links/fct',
     '*|FCT Water Board': (api) => api.nav('/compliance' + (api.frame === 'K6.07' ? '/shared-links/fct' : '/tender-packs/fct')),
     'K6.01|Withdraw link': '#K6.03', 'K6.03|Withdraw link': (api) => { api.app.setFlag('md:tender', { ...(md(api) ?? { status: 'approved', at: TENDER.at }), withdrawn: true, by: 'amaka' }); api.close() },
-    '*|Report a work injury': '~/injuries/report', 'K7.01|Emeka Obi': '~/injuries/emeka', 'K7.03|Save and prepare the notice': '@K7.09',
+    '*|Report a work injury': '~/injuries/report', 'K7.01|Emeka Obi': '~/injuries/emeka', 'K7.03|Save and prepare the notice': saveInjury, 'K-CASE|Mark the notice as submitted': notified, 'K-CASE|Download file': (api) => api.review('injury', caseId() ?? undefined), 'K-CASE|Accident notice': (api) => api.review('injury', caseId() ?? undefined),
     'K7.09|Download file': 'review:injury',
     'K8.01|Send list to Leadway': '@K8.03', '*|Add a policy': '~/insurance/add',
-    'K8.05|Save policy': (api) => { const v = (k: string, d: string) => api.vals[k] ?? d; const t = v('Type', 'Employer’s liability'), y = v('Starts', '01/01/2027').slice(-4); api.put('policies', [...(api.get<Cell[][]>('policies') ?? []), [`${t} · ${v('Policy number', 'EL/2027/01182')}`, v('Insurer', 'AIICO Insurance'), v('Covers', 'All 207 staff, Lagos HQ and Kano'), v('Ends', '31/12/2027'), { b: `Starts ${v('Starts', '01/01/2027')}` }]]); api.toast(`${t} for ${y} saved. We will remind you 60, 30 and 7 days before it ends.`); api.nav('/compliance/insurance') },
+    'K8.05|Save policy': (api) => { const v = (k: string) => (api.vals[k] ?? '').trim(); if (num(v('Ends')) <= num(v('Starts'))) { bad(api, 'The policy must end after it starts.'); return } api.put('policies', [...(api.get<Cell[][]>('policies') ?? []), [`${v('Type')} · ${v('Policy number')}`, v('Insurer'), v('Covers') || '—', v('Ends'), { b: num(v('Starts')) > 20261209 ? `Starts ${v('Starts')}` : 'Active' }]]); api.toast(`${v('Type')} saved. We will remind you 60, 30 and 7 days before it ends on ${v('Ends')}.`); api.nav('/compliance/insurance') },
     'K9.01|November 2026': '~/passport/november', 'K9.01|October 2026': (api) => api.show('K-PAST', { 'October 2026': 'October 2026' }), 'K9.01|September 2026': (api) => api.show('K-PAST', { 'October 2026': 'September 2026' }),
     'K10.01|NHF for November is due on 25/12': (api) => { api.put('memoRead', true); api.nav('/compliance/memos/nhf') }, 'K10.01|New starters on 04/01/2027: add to group life': '~/memos/starters',
     'K-MEMO1|View the NHF payment': '~/remittances/nhf', 'K-MEMO2|View insurance cover': '~/insurance',
@@ -175,12 +225,18 @@ export const compliance: PortalDef = {
     '*|Download': (api) => api.record('The download is in the audit log.'),
   },
   opts: {
+    'K7.03|Who was hurt': WHO,
     Branch: ['Kano', 'Lagos HQ'], 'First reminder': ['7 days before', '5 days before', '3 days before'], 'Second reminder': ['3 days before', '2 days before', '1 day before'], 'Who is reminded': ['Ibrahim Musa, Chidi Nwosu and me', 'Ibrahim Musa and Chidi Nwosu', 'Only me'],
     Downloads: ['Allowed · every open and download is recorded', 'View only · no downloads'],
   },
   noFilter: ['Month'],
   go: (label, api) => {
     const f = api.frame
+    if (['K1.01', 'K6.07', 'K6.09'].includes(f)) {
+      // A pack Amaka built opens as itself.
+      const p = packsOf(api.app.s.flags).find((x) => packTitle(api.app.s.flags, x) === label)
+      if (p) return go2(`/${f === 'K6.07' ? 'shared-links' : 'tender-packs'}/${p.id}`)
+    }
     if (f === 'K-REP' && ['Remittance register', 'Certificates and expiry dates', 'Shared links and downloads', 'Work injuries 2026', 'Insurance cover'].includes(label)) return `download:compliance-report:${label}`
     if (f === 'K2.01' && MONTHS[api.vals.Month]) {
       const r = monthRows(api.vals.Month).find((x) => (x[0] as string[])[0] === label)
@@ -194,6 +250,7 @@ export const compliance: PortalDef = {
     if (f === 'K4.01' && /compliance certificate$/.test(label)) return (a) => a.show('K-VAULT', docSub(certDoc(a, label)))
     const own = f === 'K4.01' ? (api.get<Cell[][]>('docs') ?? []).find((r) => r[0] === label) : f.startsWith('K8.0') ? (api.get<Cell[][]>('policies') ?? []).find((r) => r[0] === label) : undefined
     if (own) return (a) => a.show(f === 'K4.01' ? 'K-VAULT' : 'K-POL', docSub(f === 'K4.01' ? [label, [['From', 'Uploaded by Amaka Obi · 09/12/2026'], ['Folder', String(own[2])], ['Valid until', String(own[3])]], 'pdf'] : [label, [['Insurer', String(own[1])], ['Covers', String(own[2])], ['Ends', String(own[3])]], 'pdf']))
+    if (f === 'K7.01') { const x = injuriesOf(api.app.s.flags).find((y) => injuryTitle(y) === label); if (x) return go2(`/injuries/case?id=${x.id}`) }
     const d = DOCS[f], hit = d?.docs[label]
     return hit ? (a) => a.show(d.f, docSub(hit)) : undefined
   },
@@ -248,6 +305,46 @@ export const compliance: PortalDef = {
       if (f === 'K5.09' && d?.text) body((b) => b.k === 'alert' ? { ...b, x: `${d.at}: “${d.text}” Nothing was sent.` } : b)
     }
     if (f === 'K6.09') { const l: Record<string, string> = { 'K5.05': 'With the MD', 'K5.07': md(api)?.withdrawn ? 'Withdrawn' : 'Sent', 'K5.09': 'Rejected', 'K5.11': 'To correct' }; if (l[T]) badge(TENDER.title, l[T], `${l[T] === 'With the MD' ? 'Sent to Adebayo Okafor 09/12/2026' : l[T] === 'Sent' ? 'Approved 09/12/2026 · link works until 18/12/2026' : l[T] === 'Withdrawn' ? 'Approved 09/12/2026 · link withdrawn' : 'Rejected by the MD 09/12/2026'} · tender closes 15/12/2026`) }
+    // Packs Amaka built from the empty form, above the sample ones.
+    const F = api.app.s.flags, packs = packsOf(F)
+    if (f === 'K6.09' && packs.length) {
+      const own = packs.map((p): RowData => {
+        const st = packState(F, p), d = packDec(F, p), end = p.closes ? ` · tender closes ${p.closes}` : ''
+        const s = st === 'draft' ? `Draft · ${p.reqs.length ? `${readyCount(F, p)} of ${countText(p.reqs.length, 'document')} ready` : 'no requirements yet'}${end}` : st === 'waiting' ? `Sent to Adebayo Okafor ${p.sent!.at.slice(0, 10)}${end}` : st === 'rejected' ? `Rejected by the MD ${d!.at.slice(0, 10)}${end}` : `Approved ${d!.at.slice(0, 10)} · ${st === 'withdrawn' ? 'link withdrawn' : `link works until ${packUntil(p)}`}${end}`
+        return { icon: 'Files', t: packTitle(F, p), s, badge: ['neutral', PACK_WORD[st]], chev: 1 }
+      })
+      body((b) => b.k === 'list' ? { ...b, rows: [...own, ...b.rows] } : b)
+    }
+    // Every form for something new opens empty.
+    if (f === 'K3.03') {
+      side = blankForm(side, ['Number', 'File'])
+      body((b) => b.k === 'alert' ? { ...b, x: 'The certificate it replaces moves to Past years. Tender packs use the new one immediately.' } : b.k === 'select' && b.l === 'Certificate' && api.vals.Certificate === 'Other' ? [b, { k: 'field', l: 'Certificate name', v: '', req: 1 }] : b)
+    }
+    if (f === 'K4.03') side = blankForm(side, ['File'])
+    if (f === 'K8.05') side = blankForm(side, ['Insurer', 'Policy number'])
+    const own = injuriesOf(F)
+    if (f === 'K7.03') {
+      side = blankForm(side, ['Branch'])
+      const day = api.vals['Date it happened'], ok = !!parseDate(day)
+      body((b) => b.k === 'details' ? { ...b, rows: [['Notify NSITF by', ok ? `${notifyBy({ date: day })} · ${leftText(notifyBy({ date: day }))}` : '7 days after the injury'], ['Claim by', ok ? claimBy({ date: day }) : '21 days after the injury']] } : b.k === 'small' ? { ...b, x: b.x.replace('His days off are', 'Days off are') } : b)
+    }
+    if (f === 'K-CASE') { const x = injuryOf(F, caseId()); if (x) side = caseSide(side, x, api.mobile); else side = { ...side, body: [{ k: 'body2', x: 'This case is not on file.' }] } }
+    if (own.length) {
+      if (f === 'K7.01') body((b) => b.k === 'list' ? { ...b, rows: [...[...own].reverse().map((x): RowData => ({ icon: 'FirstAidKit', t: injuryTitle(x), s: `Case ${x.ref} · ${x.notified ? `NSITF notified ${x.notified.slice(0, 5)}` : `notify NSITF by ${notifyBy(x).slice(0, 5)}`} · claim due ${claimBy(x).slice(0, 5)}`, badge: [!x.notified && daysLeft(notifyBy(x)) < 0 ? 'error' : 'warning', injuryBadge(x)], chev: 1 })), ...b.rows] } : b)
+      const wait = own.filter((x) => !x.notified).length, open = own.length + 1
+      if (f === 'K1.01') body((b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => x.l === 'Work injuries' ? { ...x, v: `${open} open`, m: wait ? countText(wait, 'notice') + ' to send' : x.m } : x) } : b.k === 'list' ? { ...b, rows: b.rows.map((y) => y.t === 'Work injuries' ? { ...y, s: `${open} open cases` } : y) } : b)
+      if (f === 'K-REP') body((b) => b.k === 'list' ? { ...b, rows: b.rows.map((y) => y.t === 'Work injuries 2026' ? { ...y, s: (y.s ?? '').replace('1 open case', `${open} open cases`) } : y) } : b)
+    }
+    if (f === 'K1.01' && packs.length) {
+      const by = (st: string) => packs.filter((p) => packState(F, p) === st)
+      const act = [...by('rejected'), ...by('draft')]
+      const parts = [[act.length - by('rejected').length + (T === 'K5.01' ? 1 : 0), 'to build'], [by('rejected').length + (T === 'K5.09' || T === 'K5.11' ? 1 : 0), 'to correct'], [by('waiting').length + (T === 'K5.05' ? 1 : 0), 'with the MD'], [by('approved').length + (T === 'K5.07' && !md(api)?.withdrawn ? 1 : 0), 'sent']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`)
+      const more = act.map((p): RowData => packState(F, p) === 'draft' ? { icon: 'Files', t: packTitle(F, p), s: `Tender pack draft · ${readyCount(F, p)} of ${countText(p.reqs.length, 'document')} ready${p.closes ? ` · closes ${p.closes}` : ''}`, badge: ['warning', 'Draft'], chev: 1 } : { icon: 'Files', t: packTitle(F, p), s: `Rejected by the MD · “${packDec(F, p)?.text ?? ''}”`, badge: ['error', 'To correct'], chev: 1 })
+      let first = true
+      body((b) => b.k === 'kpis' ? { ...b, items: b.items.map((x) => x.l === 'Tender packs' ? { ...x, v: parts[0] ?? 'None open', m: parts.slice(1).join(' · ') || countText(packs.length + 2, 'pack') } : x) }
+        : b.k === 'label' && b.x.startsWith('Requires your attention') ? { ...b, x: `Requires your attention · ${4 + more.length}` }
+          : b.k === 'list' ? { ...b, rows: first ? (first = false, [...b.rows, ...more]) : b.rows.map((r) => (r.t === 'Tender packs' ? { ...r, s: parts.join(' · ') } : r)) } : b)
+    }
     // Real visits to the link in this demo room, above the sample ones, newest first.
     const visits = shareVisits(api.app.s.flags)
     if ((f === 'K6.01' || f === 'K6.03') && visits.length) body((b) => b.k === 'list' ? { ...b, rows: [...visits.map(visitRow), ...[...b.rows].reverse()] } : b)
@@ -255,6 +352,11 @@ export const compliance: PortalDef = {
     if (f === 'K6.07') {
       if (T !== 'K5.07' && !visits.length) body((b) => b.k === 'table' ? { ...b, rows: b.rows.filter((r) => r[0] !== TENDER.title) } : b.k === 'list' ? { ...b, rows: b.rows.filter((r) => r.t !== TENDER.title) } : b)
       else if (md(api)?.withdrawn) badge(TENDER.title, 'Withdrawn', 'Withdrawn 12/12/2026, 09:15')
+    }
+    if (f === 'K6.07') {
+      const out = packs.filter((p) => ['approved', 'withdrawn'].includes(packState(F, p)))
+      if (out.length) body((b) => b.k === 'table' ? { ...b, rows: [...out.map((p): Cell[] => { const w = packState(F, p) === 'withdrawn'; return [packTitle(F, p), p.to, w ? `Withdrawn ${packDec(F, p)!.withdrawn!.at.slice(0, 10)}` : `Until ${packUntil(p)}`, { b: w ? 'Withdrawn' : 'Active' }] }), ...b.rows] }
+        : b.k === 'list' ? { ...b, rows: [...out.map((p): RowData => { const w = packState(F, p) === 'withdrawn', n = shareVisits(F, p.id).filter((v) => v.kind === 'open').length; return { icon: 'ShareNetwork', t: packTitle(F, p), s: `${p.to} · ${n ? `opened ${n === 1 ? 'once' : `${n} times`}` : 'not opened yet'} · ${w ? 'Withdrawn' : `Until ${packUntil(p)}`}`, badge: ['neutral', w ? 'Withdrawn' : 'Active'], chev: 1 } }), ...b.rows] } : b)
     }
     if (f === 'K8.01' || f === 'K8.03') {
       if (listSent(api)) { badge('Group life · GL/2026/00418', '3 sent'); body((b) => b.k === 'label' && b.x === 'Not on group life yet' ? { ...b, x: 'Sent to Leadway, waiting for them to confirm' } : b.k === 'buttons' ? { ...b, items: b.items.filter((x) => !x.l.startsWith('Send list')) } : b); side = { ...side, sub: side.sub ?? 'Group life cover is required by the Pension Reform Act 2014: at least 3 times each person’s annual pay.', acts: api.mobile ? undefined : [{ l: 'Add a policy', v: 'secondary' }] }; if (api.mobile && !side.body.some((b) => b.k === 'buttons')) side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Add a policy', v: 'secondary' }] }] } }

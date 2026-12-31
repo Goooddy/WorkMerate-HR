@@ -129,11 +129,12 @@ export function usePopPlace(open: boolean, anchor: React.RefObject<HTMLElement |
   } as React.CSSProperties
 }
 
-export function Select({ label, value, onChange, options, placeholder = 'Choose', required, help, error, className, title, display }: {
-  display?: string; label: ReactNode; value?: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string; required?: boolean; help?: ReactNode; error?: ReactNode; className?: string; title?: string
+export function Select({ label, value, onChange, options, placeholder = 'Choose', required, help, error, className, title, display, search }: {
+  /** a box that narrows a long list */ search?: boolean; display?: string; label: ReactNode; value?: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string; required?: boolean; help?: ReactNode; error?: ReactNode; className?: string; title?: string
 }) {
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
+  const [find, setFind] = useState('')
   const box = useRef<HTMLDivElement>(null)
   const fid = useId()
   const cur = options.find((o) => o.value === value)
@@ -146,18 +147,23 @@ export function Select({ label, value, onChange, options, placeholder = 'Choose'
     document.addEventListener('mousedown', h); document.addEventListener('keydown', k)
     return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k) }
   }, [open, mobile])
+  const shown = search && find.trim() ? options.filter((o) => `${typeof o.label === 'string' ? o.label : o.value} ${o.sub ?? ''}`.toLowerCase().includes(find.trim().toLowerCase())) : options
   const list = (
+    <>
+    {search && <div className="select-find"><Field label="Search" value={find} onChange={setFind} /></div>}
     <div role="listbox" aria-labelledby={fid}>
-      {options.map((o) => (
+      {shown.map((o) => (
         <button key={o.value} type="button" role="option" aria-selected={o.value === value} disabled={o.disabled}
           className={cx('menu-item', o.value === value && 'on')}
-          onClick={() => { onChange(o.value); setOpen(false) }}>
+          onClick={() => { onChange(o.value); setOpen(false); setFind('') }}>
           {o.icon}
           <span className="grow stack"><span>{o.label}</span>{o.sub && <span className="small c2">{o.sub}</span>}</span>
           {o.value === value && <CheckIcon className="check-mark" />}
         </button>
       ))}
+      {!shown.length && <p className="small c2 select-find">Nothing matches.</p>}
     </div>
+    </>
   )
   return (
     <div className={cx('field', error && 'error', className)} ref={box} style={{ position: 'relative' }}>

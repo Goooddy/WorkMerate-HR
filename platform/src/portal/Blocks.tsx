@@ -6,7 +6,7 @@ import { AccountToPay } from '../components/AccountToPay'
 import { useIsMobile } from '../components/useIsMobile'
 import { TableFoot, usePages } from '../components/pages'
 import { menuName } from '../components/menuNames'
-import { allText, cellText, isEmail, norm, rowKeys, toneOf } from './lib'
+import { allText, cellText, isEmail, isSearch, norm, rowKeys, toneOf } from './lib'
 import { ICONS } from './icons'
 import type { Block, BtnData, Cell } from './types'
 
@@ -41,7 +41,7 @@ const Pre = ({ children }: { children: string }) => <span className="num pre">{c
 const DATE = /^\d{2}\/\d{2}\/\d{4}$/
 const FILE = /\.(pdf|jpg|jpeg|png|xlsx|csv)\b/i
 const isFile = (l: string, v: string) => FILE.test(v) && !/^(name|title)/i.test(l)
-export const isSearch = (l: string) => /^search/i.test(l)
+export { isSearch }
 
 function PButton({ b, block, first }: { b: BtnData; block?: boolean; first?: boolean }) {
   const c = useB()
@@ -64,9 +64,9 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
   if (b.k === 'select') {
     const o = c.options(b.l)
     const has = o.some((x) => norm(x.value) === norm(v))
-    return <Select label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={has ? o.find((x) => norm(x.value) === norm(v))!.value : v} options={has || !v ? o : [{ value: v, label: v }, ...o]} onChange={(x) => c.pick(b.l, x)} />
+    return <Select search={o.length > 20} label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={has ? o.find((x) => norm(x.value) === norm(v))!.value : v} options={has || !v ? o : [{ value: v, label: v }, ...o]} onChange={(x) => c.pick(b.l, x)} />
   }
-  if (b.k === 'field' && DATE.test(b.v)) return <DateField label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={v} onChange={(x) => c.setVal(b.l, x)} />
+  if (b.k === 'field' && (b.as === 'date' || DATE.test(b.v))) return <DateField label={b.l} required={!!b.req} help={b.help} error={c.errs[b.l]} value={v} onChange={(x) => c.setVal(b.l, x)} />
   const span = b.k === 'field' && /^(\d{2}\/\d{2}\/\d{4}) – (\d{2}\/\d{2}\/\d{4})$/.exec(v)
   if (span) return (
     <div className="portal-span" role="group" aria-label={b.l}>
@@ -74,7 +74,7 @@ function PField({ b }: { b: Extract<Block, { k: 'field' | 'area' | 'select' }> }
       <DateField label="To" value={span[2]} onChange={(x) => c.setVal(b.l, `${span[1]} – ${x || span[2]}`)} />
     </div>
   )
-  if (b.k === 'field' && isFile(b.l, b.v)) {
+  if (b.k === 'field' && (b.as === 'file' || isFile(b.l, b.v))) {
     return (
       <div className={cx('field', err && 'error')}>
         <Upload label={b.l} required={!!b.req} hint="PDF, JPG or PNG · up to 10 MB" file={gone && c.vals[b.l] === undefined ? undefined : v || undefined}
@@ -256,7 +256,7 @@ export function Blocks({ body, flat }: { body: Block[]; flat?: boolean }) {
 /** Fields: one under the other on the phone, two to a row on the computer; an odd one out, text areas and files take the full width. */
 function FormGrid({ items }: { items: Block[] }) {
   const flat = items.flatMap((b) => (b.k === 'frow' ? b.items : [b]))
-  const wide = (b: Block) => b.k === 'area' || b.k === 'tick' || b.k === 'radio' || (b.k === 'field' && isFile(b.l, b.v))
+  const wide = (b: Block) => b.k === 'area' || b.k === 'tick' || b.k === 'radio' || (b.k === 'field' && (b.as === 'file' || isFile(b.l, b.v)))
   if (items.length === 1 && items[0].k === 'frow' && items[0].items.length > 2) return <div className="portal-form four" data-nodirty>{flat.map((b, i) => <One key={i} b={b} />)}</div>
   const cells: ReactNode[] = []
   let run = 0

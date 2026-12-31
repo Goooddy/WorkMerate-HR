@@ -22,6 +22,7 @@ export function toneOf(l: string): string | undefined {
 
 /** A field that takes one email address, by its label. */
 export const isEmail = (label: string) => /\bemail$/i.test(label)
+export const isSearch = (l: string) => /^search/i.test(l)
 export const isLeaf = (b: Block): b is Extract<Block, { k: 'field' | 'area' | 'select' }> => b.k === 'field' || b.k === 'area' || b.k === 'select'
 
 export function* walk(bs: Block[]): Generator<Block> {
@@ -57,6 +58,10 @@ export function swap<T>(v: T, sub: Record<string, string>): T {
   }
   return go(v) as T
 }
+
+const DAY = /^\d{2}\/\d{2}\/\d{4}$/, FILES = /\.(pdf|jpg|jpeg|png|xlsx|csv)\b/i
+/** A form drawn with sample answers, opened to add something new: every field empty. `need` marks more fields as required. */
+export const blankForm = (side: Side, need: string[] = []): Side => ({ ...side, body: mapBlocks(side.body, (b) => (!isLeaf(b) || isSearch(b.l) ? b : { ...b, v: '', req: b.req ?? (need.includes(b.l) ? 1 : undefined), as: b.k !== 'field' ? undefined : DAY.test(b.v) ? 'date' : FILES.test(b.v) && !/^(name|title)/i.test(b.l) ? 'file' : undefined })) })
 
 export const listOf = (rows: Cell[][]): RowData[] => rows.map((r) => {
   const badge = r.find((c) => typeof c === 'object' && !Array.isArray(c)) as { b: string } | undefined

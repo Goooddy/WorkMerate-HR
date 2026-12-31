@@ -1,4 +1,6 @@
 // What the search bar finds in each portal drawn from Figma frames: its pages, and the records people look for.
+import { PACK_WORD, packState, packTitle, packsOf } from '../data/packs'
+import { injuriesOf, injuryTitle } from '../data/injuries'
 import { PORTALS, type PortalRole } from './registry'
 
 export interface Found { group: string; title: string; sub: string; to: string }
@@ -19,14 +21,16 @@ const RECORDS: Record<PortalRole, Record<string, R[]>> = {
     Records: [['Halima Bello', 'Customer service officer · Operations · Kano · MCG-0187', '/staff/halima'], ['December 2026 pay run', 'MCG/FIN/2026/471', '/log/december-pay-run', 'approved'], ['November 2026 pay run', 'MCG/FIN/2026/412', '/pay-runs/november'], ['PAYE · Kano · November 2026', 'KIRS/PAYE/1126/88210', '/remittances/kano'], ['Audit pack · November 2026', '18.4 MB', '/pack/november']],
   },
   platform: {
-    Clients: [['McGeorge Consulting Ltd', 'Compliance plan · 207 active', '/clients/mcgeorge'], ['Zaria Agro Processing Ltd', 'Growth plan · setting up', '/clients/new']],
+    Clients: [['McGeorge Consulting Ltd', 'Compliance plan · 207 active', '/clients/mcgeorge'], ['Zaria Agro Processing Ltd', 'Growth plan · setting up', '/clients/zaria']],
     'Tickets and tables': [['WM-SUP-20418', 'McGeorge · the Kano PAYE Excel file is missing two columns', '/support/ask', 'ticket ibrahim musa'], ['Tax tables 2027.1', 'Draft · goes live 01/01/2027', '/tax-tables/check', 'kaduna'], ['Tax table versions', '2027.1, 2026.4 and 2026.1', '/tax-tables/versions']],
   },
 }
-export function portalHits(role: PortalRole, has: (hay: string) => boolean): Found[] {
+export function portalHits(role: PortalRole, has: (hay: string) => boolean, f: Record<string, unknown> = {}): Found[] {
   const P = PORTALS[role]
   const out: Found[] = []
   for (const [group, rows] of Object.entries(RECORDS[role])) for (const [title, sub, to, words] of rows) if (has(`${title} ${sub} ${words ?? ''}`)) out.push({ group, title, sub, to: P.base + to })
+  if (role === 'compliance') for (const p of packsOf(f)) if (has(`${packTitle(f, p)} tender pack ${p.ref}`)) out.push({ group: 'Certificates and packs', title: packTitle(f, p), sub: `Tender pack · ${PACK_WORD[packState(f, p)]}`, to: `${P.base}/tender-packs/${p.id}` })
+  if (role === 'compliance') for (const x of injuriesOf(f)) if (has(`${injuryTitle(x)} ${x.ref} nsitf claim`)) out.push({ group: 'Cover and injuries', title: injuryTitle(x), sub: x.ref, to: `${P.base}/injuries/case?id=${x.id}` })
   for (const g of P.nav) for (const i of g.items) if (has(i.label)) out.push({ group: 'Pages', title: i.label, sub: g.group ?? P.label, to: i.to })
   return out
 }

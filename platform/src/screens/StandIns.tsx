@@ -10,6 +10,8 @@ import type { PersonaId } from '../data/people'
 import type { Req, ReqStatus } from '../data/requests'
 import { HR_MD_ITEMS } from '../data/hr'
 import { hrDecision, mdAnswer } from './hr/state'
+import { decKey, packDec, packsOf, type PackDecision } from '../data/packs'
+import { stampOn } from '../data/dates'
 import { hrIdOf, sentState, useWorkNotes, type Sent } from './hod/state'
 
 /** Requests: decided on the device of whoever sent them, or moved along on the device of someone further down the line. */
@@ -72,6 +74,12 @@ export function FakeSeniors() {
         const a = mdAnswer(cur, it, d, d.mdOut ?? 'approved')
         flags['hr:dec:' + it.id] = a.dec
         if (a.req) reqs[a.req.id] = a.req.p
+      }
+      // Amaka's own tender packs (the FCT Water Board one is answered on her pages, see portal/defs/compliance).
+      if (cur.persona === 'amaka' && !here('adebayo', 'olumide')) for (const p of packsOf(cur.flags)) {
+        if (!p.sent || packDec(cur.flags, p) || now < p.sent.t + 20000) continue
+        const no = !!account?.packNo && p.sent.round === 1
+        flags[decKey(p.id)] = { status: no ? 'rejected' : 'approved', round: p.sent.round, at: stampOn('09/12/2026'), ...(no ? { text: `Check the document for “${p.reqs[0].t}” before this goes out.`, files: [{ title: p.reqs[0].t, file: '', req: 1 }] } : {}) } satisfies PackDecision
       }
       if (account?.role === 'hod') for (const key of ['probation', 'requisition', 'appraisal', 'transfer']) {
         const k = `hod:${cur.accountEmail}:sent:${key}`, x = cur.flags[k] as Sent | undefined

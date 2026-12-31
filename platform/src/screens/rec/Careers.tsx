@@ -13,6 +13,7 @@ import { Alert, Badge, Btn, Check, DateField, Details, Field, Select, TextLink, 
 import { Logo } from '../../components/Logo'
 import { useIsMobile } from '../../components/useIsMobile'
 import { COMPANY } from '../../data/people'
+import { packState, packsOf } from '../../data/packs'
 import { KEEP_UNTIL, OFFER_REF, payFor } from '../../data/rec'
 import { LetterResult } from './Verify'
 import { JOBS, jobFacts, type JobId } from './Apply'
@@ -78,6 +79,7 @@ export function CareersHub() {
             <Hub to={`/verify/${OFFER_REF.khadija.code}`} title="Scan the QR on Khadija’s offer letter" sub="What her bank sees" />
             <Hub to="/verify" title="Check a letter" sub="Halima’s employment letter: code K7Q4PX. Withdrawn: H2W9LD. Any other code is not genuine" />
             <Hub to="/shared/fct" title="Open the FCT Water Board tender pack" sub="procurement@fctwaterboard.gov.ng opens it; any other email is stopped" />
+            {packsOf(r.s.flags).filter((p) => packState(r.s.flags, p) === 'approved').map((p) => <Hub key={p.id} to={`/shared/${p.id}`} title={`Open the ${p.buyer} tender pack`} sub={`${p.to} opens it; any other email is stopped`} />)}
             <Hub to="/shared/fct-late" title="Open the pack after 18/12/2026" sub="The link has expired" />
           </div>
         </div>

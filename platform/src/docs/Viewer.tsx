@@ -12,7 +12,7 @@ import './docs.css'
 const KIND = { pdf: 'PDF', sheet: 'Excel', text: 'Text file', zip: 'ZIP', image: 'Photo' }
 const kindOf = (d: Doc) => (d.kind === 'text' && d.file.endsWith('.csv') ? 'CSV' : KIND[d.kind])
 
-export default function Viewer({ doc, onClose, onSave }: { doc: Doc; onClose: () => void; onSave: (d: Doc) => Promise<void> }) {
+export default function Viewer({ doc, viewOnly, onClose, onSave }: { doc: Doc; viewOnly?: boolean; onClose: () => void; onSave: (d: Doc) => Promise<void> }) {
   const mobile = useIsMobile()
   const box = useRef<HTMLDivElement>(null)
   const [inner, setInner] = useState<Doc | null>(null)
@@ -59,10 +59,10 @@ export default function Viewer({ doc, onClose, onSave }: { doc: Doc; onClose: ()
         <div className="docv-body" tabIndex={0} aria-label="Document" key={d.file}>
           {d.kind === 'pdf' ? <PdfPages d={d} onPages={setPages} onFile={setPdf} /> : d.kind === 'zip' ? <Files d={d} open={setInner} /> : d.kind === 'image' ? <Photo d={d} /> : <Rows d={d} />}
         </div>
-        <footer className="docv-foot">
+        {!viewOnly && <footer className="docv-foot">
           {!mobile && d.kind === 'pdf' && <Btn v="secondary" icon={<PrinterIcon />} disabled={!pdf} onClick={print}>Print</Btn>}
           <Btn block={mobile} icon={<DownloadSimpleIcon />} loading={busy} onClick={dl}>{d.kind === 'zip' ? 'Download all (ZIP)' : `Download ${d.kind === 'text' ? 'file' : d.kind === 'image' ? 'photo' : kindOf(d)}`}</Btn>
-        </footer>
+        </footer>}
       </div>
     </div>,
     document.body,

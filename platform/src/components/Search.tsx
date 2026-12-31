@@ -3,6 +3,7 @@
 import { recPath } from '../data/memos'
 import { docRows } from '../screens/memos/HrDocs'
 import { portalOf } from '../portal/registry'
+import { packTitle, packsOf } from '../data/packs'
 import { portalHits } from '../portal/find'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -180,6 +181,7 @@ function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
   if (has('Resignation Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Resignation · Tunde Bakare', sub: 'Accepted by Ngozi Eze · 02/12/2026', to: '/md/memos', icon: <FileTextIcon /> })
   if (has('Sales team end-of-year review day memo MCG/SAL/2026/031')) out.push({ group: 'Memos', title: 'Sales team end-of-year review day', sub: 'MCG/SAL/2026/031 · signed for you', to: '/md/memos/031', icon: <FileTextIcon /> })
   if (has('New closing time Kano branch circular MCG/ADM/2026/208')) out.push({ group: 'Memos', title: 'New closing time for the Kano branch', sub: 'Circular MCG/ADM/2026/208 · 87 of 89', to: '/md/memos/circular', icon: <MegaphoneIcon /> })
+  packsOf(s.flags).filter((p) => p.sent).forEach((p) => { if (has(`${packTitle(s.flags, p)} tender pack ${p.ref}`)) out.push({ group: 'Tender packs', title: packTitle(s.flags, p), sub: `From Amaka Obi · closes ${p.closes}`, to: `/md/tender-packs/${p.id}`, icon: <FileTextIcon /> }) })
   MD_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
   return out
 }
@@ -212,7 +214,7 @@ function allHits(s: AppState, q: string): Hit[] {
   if (s.flags.space === 'md') return mdHits(s, has)
   if (isGroup(s.flags.space)) return groupHits(s, has)
   const portal = portalOf(s.flags.space as string)
-  if (portal) return portalHits(portal.id, has).map((h) => ({ ...h, icon: <ArrowRightIcon /> }))
+  if (portal) return portalHits(portal.id, has, s.flags).map((h) => ({ ...h, icon: <ArrowRightIcon /> }))
   const full = s.plan === 'full'
   const out: Hit[] = []
   PAGES.filter((p) => p[4] !== 'full' || full).forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k ?? ''}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })

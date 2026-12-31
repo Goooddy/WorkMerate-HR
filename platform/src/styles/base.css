@@ -358,6 +358,7 @@ button.lrow:hover, a.lrow:hover { background: var(--color-bg-surface-hover); }
 .sheet-title { display: flex; align-items: center; gap: var(--gap-sm); }
 .sheet-title .h3 { flex: 1; }
 .menu-item { display: flex; align-items: center; gap: var(--gap-md); width: 100%; min-height: 48px; border: 0; background: none; text-align: left; padding: 0 var(--inset-sm); border-radius: var(--radius-md); font-size: var(--font-size-body-medium); }
+.select-find { padding: var(--inset-xs) var(--inset-sm); }
 .menu-item:hover { background: var(--color-bg-surface-hover); }
 .menu-item svg { width: 20px; height: 20px; color: var(--color-icon-secondary); flex: none; }
 .menu-item .check-mark { margin-left: auto; color: var(--color-icon-brand); }

@@ -2,10 +2,10 @@
 // md:wb, md:nhfReminded, md:tender, md:rule, md:support, md:auditorEnded.
 import type { WbLine } from '../../data/live'
 import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ShieldCheckIcon, GaugeIcon, CertificateIcon, BankIcon, PercentIcon, DownloadSimpleIcon, LockIcon, UsersThreeIcon,
-  ChatTextIcon, GlobeIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon,
+  ChatTextIcon, GlobeIcon, MoneyIcon, ChartBarIcon, FilesIcon, ReceiptIcon, WarningIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, Details, Empty, Field, FilterChip, Kpi, Row, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
@@ -14,12 +14,12 @@ import { ResultPage, PayTable } from '../pay/parts'
 import { flowState } from '../pay/state'
 import { emekaMd } from '../../data/loans'
 import {
-  WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
+  WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, supportUntil,
 } from '../../data/md'
 import { endedFlag, inviteOf, invitesOf, requester, sampleReplaced, SAMPLE_INVITE } from '../../data/invites'
 import { invoices, type Invoice } from '../../data/invoices'
 import { naira as n2 } from '../../data/dates'
-import { shareVisits, visitRow } from '../../data/shares'
+import { visitRow } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { companies } from '../../data/group'
 import { ACTING_ROLES, actingRules } from '../../data/acting'
@@ -27,7 +27,8 @@ import { ActingRulesCard, ActingRulesEdit } from './ActingRules'
 import { DecideSheet, KV, Trail } from './parts'
 import { accountsWaiting, isWaiting, itemOf, pathOf, useMd, type MdDec } from './state'
 import { download, review } from '../../docs'
-import { TenderSheets, type Tender } from './TenderPreview'
+import { TenderSheets } from './TenderPreview'
+import { mdPack, mdPacks, packVisits, type MdPack } from './tender'
 
 const MD_NAME = (olumide: boolean) => (olumide ? 'Olumide Bankole' : 'Adebayo Okafor')
 const MD_ROLE = (olumide: boolean) => (olumide ? 'Executive Director' : 'Managing Director')
@@ -236,76 +237,85 @@ export function MdNhfReminded() {
 }
 
 /* ================= Tender packs (M6) ================= */
+const PACKS = '/md/tender-packs'
 export function MdTenders() {
   const md = useMd()
-  const t = md.get<Tender>('tender')
-  const waiting = !!md.get('open:tender') && !t
-  const row = <Row lead={<FilesIcon />} leadPlain title={TENDER.title} sub={<span className="num">{t ? (t.status === 'approved' ? `Approved ${t.at.slice(0, 10)} · link works until ${TENDER.until}${t.withdrawn ? ' · withdrawn' : ''}` : `Rejected ${t.at.slice(0, 10)} · with Amaka Obi to correct`) : 'From Amaka Obi · 09/12/2026 · tender closes 15/12'}</span>}
-    end={<Badge tone={waiting ? 'warning' : t?.status === 'approved' && !t.withdrawn ? 'success' : t ? 'error' : undefined}>{waiting ? 'Waiting' : t?.status === 'approved' ? (t.withdrawn ? 'Withdrawn' : 'Sent') : t ? 'Rejected' : 'Waiting'}</Badge>}
-    to={t?.status === 'approved' ? '/md/tender-packs/fct/activity' : t ? '/md/tender-packs/fct/done' : '/md/tender-packs/fct'} />
+  const all = mdPacks(md.f), waiting = all.filter((p) => p.waiting), rest = all.filter((p) => !p.waiting)
+  const row = (p: MdPack) => {
+    const t = p.t, sent = t?.status === 'approved' && !t.withdrawn
+    return <Row key={p.id} lead={<FilesIcon />} leadPlain title={p.title} sub={<span className="num">{t ? (t.status === 'approved' ? `Approved ${t.at.slice(0, 10)} · link works until ${p.until}${t.withdrawn ? ' · withdrawn' : ''}` : `Rejected ${t.at.slice(0, 10)} · with Amaka Obi to correct`) : `From Amaka Obi · ${p.from} · tender closes ${p.closes}`}</span>}
+      end={<Badge tone={p.waiting ? 'warning' : sent ? 'success' : t ? 'error' : undefined}>{!t ? 'Waiting' : t.status === 'approved' ? (t.withdrawn ? 'Withdrawn' : 'Sent') : 'Rejected'}</Badge>}
+      to={`${PACKS}/${p.id}${t?.status === 'approved' ? '/activity' : t ? '/done' : ''}`} />
+  }
   return (
     <Page title="Tender packs" sub="Packs Amaka Obi builds from the compliance vault. You approve before a link goes out.">
-      {waiting && <section className="stack gsm"><h2 className="label c2 num">Awaiting your action · 1</h2><div className="list card flush">{row}</div></section>}
+      {waiting.length > 0 && <section className="stack gsm"><h2 className="label c2 num">Awaiting your action · {waiting.length}</h2><div className="list card flush">{waiting.map(row)}</div></section>}
       <section className="stack gsm">
         <h2 className="label c2">Earlier</h2>
         <div className="list card flush">
-          {!waiting && row}
+          {rest.map(row)}
           <Row lead={<FilesIcon />} leadPlain title="Lagos State Ministry of Health · staffing support" sub={<span className="num">Approved 14/10/2026 · link expired 31/10/2026</span>} end={<Badge>Expired</Badge>} chevron={false} />
         </div>
       </section>
     </Page>
   )
 }
-const tenderRows = (): [ReactNode, ReactNode][] => [['Tender', TENDER.title], ['Goes to', TENDER.to], ['Link works until', <span className="num">{TENDER.until}</span>], ['Documents', '7 items, 11 files · watermarked · downloads allowed']]
+/** The pack in the address, or undefined when there is none. */
+const usePack = () => { const { id } = useParams(); const md = useMd(); return { md, p: mdPack(md.f, id) } }
 export function MdTender() {
-  const md = useMd()
+  const { md, p } = usePack()
   const mobile = useIsMobile()
   const [open, setOpen] = useState<'approve' | 'reject' | null>(null)
-  const t = md.get<Tender>('tender')
-  if (t) return <Navigate to="/md/tender-packs/fct/done" replace />
+  if (!p) return <Navigate to={PACKS} replace />
+  if (p.t) return <Navigate to={`${PACKS}/${p.id}/done`} replace />
   const btns = <><Btn block={mobile} onClick={() => setOpen('approve')} disabled={!md.s.online}>Approve</Btn><Btn block={mobile} v="danger" onClick={() => setOpen('reject')} disabled={!md.s.online}>Reject</Btn></>
   return (
-    <Page title="Tender pack · FCT Water Board" back="/md/tender-packs" backLabel="Tender packs" sub="From Amaka Obi · 09/12/2026 · tender closes 15/12/2026" bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
-      <section className="card"><Details variant="stacked" rows={tenderRows().map(([a, b]) => [a, <span className="num">{b}</span>])} /></section>
+    <Page title={`Tender pack · ${p.buyer}`} back={PACKS} backLabel="Tender packs" sub={`From Amaka Obi · ${p.from} · tender closes ${p.closes}`} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+      <section className="card"><Details variant="stacked" rows={[['Tender', p.title], ['Goes to', p.to], ['Link works until', p.until], ['Documents', p.documents]].map(([a, b]) => [a, <span className="num">{b}</span>])} /></section>
       <section className="card stack gsm" aria-label="Checks">
-        {['All 7 requirements met', 'Nothing expires before the tender closes', 'NSITF renewed 08/12/2026'].map((x) => (
-          <div key={x} className="row gsm"><span className="ring sm success"><ShieldCheckIcon weight="fill" /></span><span className="body num">{x}</span></div>
+        {p.checks.map((x) => (
+          <div key={x.t} className="row gsm"><span className={`ring sm ${x.ok ? 'success' : 'warning'}`}>{x.ok ? <ShieldCheckIcon weight="fill" /> : <WarningIcon weight="fill" />}</span><span className="body num">{x.t}</span></div>
         ))}
       </section>
-      <div><Btn v="secondary" block={mobile} to="/md/tender-packs/fct/preview">Preview the pack</Btn></div>
+      <div><Btn v="secondary" block={mobile} to={`${PACKS}/${p.id}/preview`}>Preview the pack</Btn></div>
       {!mobile && <div className="row gsm">{btns}</div>}
-      {open && <TenderSheets open={open} files={[]} onClose={() => setOpen(null)} />}
+      {open && <TenderSheets pack={p} open={open} files={[]} onClose={() => setOpen(null)} />}
     </Page>
   )
 }
 export function MdTenderDone() {
-  const md = useMd()
-  const t = md.get<Tender>('tender')
-  if (!t) return <Navigate to="/md/tender-packs/fct" replace />
-  if (t.status === 'approved') return <ResultPage title="Tender pack approved" head="Tender pack approved" text={`The link has gone to ${TENDER.to}. You will see every time it is opened.`} rows={[['Tender', TENDER.title], ['Approved', t.at], ['Link works until', TENDER.until]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" second="Who opened the link" secondTo="/md/tender-packs/fct/activity" />
-  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been notified and can correct the pack." rows={[['Your reason', t.text ?? ''], ...(t.files?.length ? [[t.files.length === 1 ? 'File to correct' : 'Files to correct', t.files.map((f) => f.title).join(', ')] as [string, string]] : []), ['Decided', t.at]]} back="/md/tender-packs" backLabel="Tender packs" button="Back to tender packs" />
+  const { p } = usePack()
+  if (!p) return <Navigate to={PACKS} replace />
+  const t = p.t
+  if (!t) return <Navigate to={`${PACKS}/${p.id}`} replace />
+  if (t.status === 'approved') return <ResultPage title="Tender pack approved" head="Tender pack approved" text={`The link has gone to ${p.to}. You will see every time it is opened.`} rows={[['Tender', p.title], ['Approved', t.at], ['Link works until', p.until]]} back={PACKS} backLabel="Tender packs" button="Back to tender packs" second="Who opened the link" secondTo={`${PACKS}/${p.id}/activity`} />
+  return <ResultPage title="Tender pack rejected" tone="error" head="Tender pack rejected" text="Nothing was sent. Amaka Obi has been notified and can correct the pack." rows={[['Tender', p.title], ['Your reason', t.text ?? ''], ...(t.files?.length ? [[t.files.length === 1 ? 'File to correct' : 'Files to correct', t.files.map((f) => f.title).join(', ')] as [string, string]] : []), ['Decided', t.at]]} back={PACKS} backLabel="Tender packs" button="Back to tender packs" />
 }
 export function MdTenderActivity() {
-  const md = useMd()
-  const t = md.get<Tender>('tender')
-  const visits = shareVisits(useApp().s.flags)
+  const { md, p } = usePack()
   const [open, setOpen] = useState(false)
-  if (t?.status !== 'approved') return <Navigate to="/md/tender-packs" replace />
+  const t = p?.t
+  if (!p || t?.status !== 'approved') return <Navigate to={PACKS} replace />
+  const visits = packVisits(md.f, p.id), sample = p.id === 'fct'
   return (
-    <Page title="FCT Water Board pack" back="/md/tender-packs" backLabel="Tender packs">
-      <section className="card"><Details variant="stacked" rows={[['Sent to', TENDER.to], ['Link works until', <span className="num">{t.withdrawn ? 'Withdrawn' : TENDER.until}</span>]]} /></section>
+    <Page title={`${p.buyer} pack`} back={PACKS} backLabel="Tender packs">
+      <section className="card"><Details variant="stacked" rows={[['Sent to', p.to], ['Link works until', <span className="num">{t.withdrawn ? 'Withdrawn' : p.until}</span>]]} /></section>
       <section className="stack gsm">
         <h2 className="label c2">Activity</h2>
-        <div className="list card flush">
-          {visits.map((v) => { const r = visitRow(v); return <Row key={v.t} title={r.t} sub={<span className="num">{r.s}</span>} end={<Badge tone={r.badge[0]}>{r.badge[1]}</Badge>} chevron={false} /> })}
-          <Row title="Someone else tried the forwarded link" sub={<span className="num">11/12/2026, 14:30 · stopped: not the named email</span>} end={<Badge tone="error">Blocked</Badge>} chevron={false} />
-          <Row title="Downloaded all files (ZIP)" sub={<span className="num">10/12/2026, 10:07 · Abuja</span>} chevron={false} />
-          <Row title={`Opened by ${TENDER.to}`} sub={<span className="num">10/12/2026, 10:05 · Abuja</span>} end={<Badge tone="success">Allowed</Badge>} chevron={false} />
-        </div>
+        {!sample && !visits.length ? <div className="card"><p className="body c2">No one has opened the link yet. Every visit is listed here.</p></div> : (
+          <div className="list card flush">
+            {visits.map((v) => { const r = visitRow(v); return <Row key={v.t} title={r.t} sub={<span className="num">{r.s}</span>} end={<Badge tone={r.badge[0]}>{r.badge[1]}</Badge>} chevron={false} /> })}
+            {sample && <>
+              <Row title="Someone else tried the forwarded link" sub={<span className="num">11/12/2026, 14:30 · stopped: not the named email</span>} end={<Badge tone="error">Blocked</Badge>} chevron={false} />
+              <Row title="Downloaded all files (ZIP)" sub={<span className="num">10/12/2026, 10:07 · Abuja</span>} chevron={false} />
+              <Row title={`Opened by ${p.to}`} sub={<span className="num">10/12/2026, 10:05 · Abuja</span>} end={<Badge tone="success">Allowed</Badge>} chevron={false} />
+            </>}
+          </div>
+        )}
       </section>
       {!t.withdrawn && <div><Btn v="danger" onClick={() => setOpen(true)}>Withdraw link</Btn></div>}
       {open && <DecideSheet danger d={{ button: 'Withdraw link', title: 'Withdraw the link?', text: 'No one can open the pack after this, even the named email. Amaka Obi is notified.', head: '', result: '', rows: [] }}
-        onClose={() => setOpen(false)} onDone={() => { md.put('tender', { ...t, withdrawn: true, by: 'md' }); setOpen(false); md.toast('Link withdrawn. No one can open the pack now.') }} />}
+        onClose={() => setOpen(false)} onDone={() => { md.setFlag(...p.withdraw()); setOpen(false); md.toast('Link withdrawn. No one can open the pack now.') }} />}
     </Page>
   )
 }

@@ -1,9 +1,12 @@
 // Company papers: certificates, the tender pack, MD and auditor logs, the cooperative's books, and the pages of the smaller portals.
 import { TENDER, MD_REPORTS } from '../../data/md'
+import { claimBy, injuriesOf, injuryBadge } from '../../data/injuries'
 import { PRICE, invoices } from '../../data/invoices'
+import { packOf, packUntil, reqDoc, type Pack } from '../../data/packs'
+import { swap } from '../../portal/lib'
 import type { Cell } from '../../portal/types'
 import type { Block, Doc, PdfDoc, SheetDoc, TextDoc, ZipDoc } from '../types'
-import { CHIDI, MD, facts, h, minus, n2, num, outside, p, slug, type Make, type Pair } from './base'
+import { CHIDI, MD, facts, h, minus, n2, num, outside, p, slug, type DocCtx, type Make, type Pair } from './base'
 import { coopStatement } from './employee'
 import { NOV_RECEIPTS, PAY, receipt } from './pay'
 import { roster } from './roster'
@@ -38,23 +41,52 @@ const accounts = (y: number): PdfDoc => {
     ],
   }
 }
-const marked = (d: PdfDoc): PdfDoc => ({ ...d, watermark: MARK })
+const marked = (d: PdfDoc, mark = MARK): PdfDoc => ({ ...d, watermark: mark })
 /** What sits behind each of the 7 requirements. */
 export const TENDER_FILES: [string, () => PdfDoc[]][] = [
   ['Certificate of incorporation', () => [NAIJA.cac()]], ['Tax clearance 2024–2026', () => [2024, 2025, 2026].map(tcc)], ['PenCom compliance certificate', () => [NAIJA.pencom()]], ['NSITF compliance certificate', () => [NAIJA.nsitf()]], ['ITF compliance certificate', () => [NAIJA.itf()]], ['BPP registration (IRR)', () => [NAIJA.bpp()]], ['Audited accounts 2023–2025', () => [2023, 2024, 2025].map(accounts)],
 ]
+interface PackFacts { buyer: string; title: string; ref: string; closes: string; until: string; mark: string; contents: [string, PdfDoc[]][] }
 /** The front page and the contents. `draft`: the MD is still reading it, so it isn't approved yet. */
-const cover = (draft: boolean): PdfDoc => marked({
-  kind: 'pdf', look: 'report', file: 'Cover_and_contents.pdf', title: 'Tender documents', sub: TENDER.title, ref: 'FCTWB/PS/2026/044',
+const cover = (x: PackFacts, draft: boolean): PdfDoc => marked({
+  kind: 'pdf', look: 'report', file: 'Cover_and_contents.pdf', title: 'Tender documents', sub: x.title, ref: x.ref,
   blocks: [
-    facts([['From', 'McGeorge Consulting Ltd · RC 1184207'], ['To', 'FCT Water Board, procurement'], ['Tender', TENDER.title], ['Tender closes', '15/12/2026'], ['Prepared by', 'Amaka Obi, Compliance officer'], ['Approved by', draft ? 'Waiting for the Managing Director' : 'Adebayo Okafor, Managing Director'], ['Link works until', TENDER.until]]),
+    facts([['From', 'McGeorge Consulting Ltd · RC 1184207'], ['To', x.buyer], ['Tender', x.title], ['Tender closes', x.closes], ['Prepared by', 'Amaka Obi, Compliance officer'], ['Approved by', draft ? 'Waiting for the Managing Director' : 'Adebayo Okafor, Managing Director'], ['Link works until', x.until]]),
     p('These documents are for this tender only. Please do not copy them or pass them on for any other use.'), { k: 'break' },
-    h('Pack contents'), { k: 'table', cols: [{ t: 'No.', w: 0.4 }, { t: 'What you requested', w: 2.4 }, { t: 'File', w: 2.6 }], rows: TENDER_FILES.flatMap(([t, f], i) => f().map((d, j) => [j ? '' : String(i + 1), j ? '' : t, d.file])) },
+    h('Pack contents'), { k: 'table', cols: [{ t: 'No.', w: 0.4 }, { t: 'What you requested', w: 2.4 }, { t: 'File', w: 2.6 }], rows: x.contents.flatMap(([t, f], i) => f.map((d, j) => [j ? '' : String(i + 1), j ? '' : t, d.file])) },
   ],
-})
-const tenderPack: Make = (_a, view): ZipDoc => ({ kind: 'zip', file: 'McGeorge_tender_pack_FCTWB-PS-2026-044.zip', title: 'Tender pack · FCT Water Board', files: [{ path: '', doc: cover(view === 'preview') }, ...TENDER_FILES.flatMap(([t, f], i) => f().map((d) => ({ path: `${i + 1} ${t}/`, doc: marked(d) })))] })
-const tenderFile: Make = (_a, t): Doc => {
-  const fs = (TENDER_FILES.find((x) => x[0] === t) ?? TENDER_FILES[0])[1]().map(marked)
+}, x.mark)
+const VAULT_KEYS = ['cac', 'tcc', 'pencom', 'nsitf', 'itf', 'bpp', 'accounts']
+/** A renewed certificate carries its new number and dates. */
+const renewed = (f: DocCtx['s']['flags'], key: string, ds: PdfDoc[]): PdfDoc[] => {
+  const [name, no, issued, until] = ({ tcc: ['Tax clearance certificate 2026', 'LIRS/TCC/2026/330915', '20/01/2026', '31/12/2026'], pencom: ['Pension compliance certificate', 'PENCOM/CC/2026/18842', '12/01/2026', '31/12/2026'], nsitf: ['NSITF compliance certificate', 'NSITF/ECS/KN/26/0912', '08/12/2026', '07/12/2027'], itf: ['ITF compliance certificate', 'ITF/CC/LAG/2026/7714', '15/04/2026', '31/03/2027'] } as Record<string, string[]>)[key] ?? []
+  const c = name ? (f['compliance:certs'] as Record<string, { number: string; issued: string; until: string }> | undefined)?.[name] : undefined
+  return c ? swap(ds, { [no]: c.number, [issued]: c.issued, [until]: c.until }) : ds
+}
+/** The files behind each requirement of a pack Amaka built. A file she added herself is drawn as a stand-in. */
+const packFacts = (f: DocCtx['s']['flags'], x: Pack): PackFacts => {
+  const used = new Set<string>()
+  const own = (d: PdfDoc): PdfDoc => { let file = d.file, n = 2; while (used.has(file)) file = d.file.replace(/(\.\w+)?$/, `_${n++}$1`); used.add(file); return { ...d, file } }
+  const contents = x.reqs.map((r): [string, PdfDoc[]] => {
+    const i = VAULT_KEYS.indexOf(r.doc ?? ''), d = reqDoc(f, r)
+    const ds = i >= 0 && !r.up ? renewed(f, VAULT_KEYS[i], TENDER_FILES[i][1]()) : d ? [{
+      kind: 'pdf', look: 'report', file: r.up ? d.t.replace(/\.\w+$/, '') + '.pdf' : `${slug(d.t)}.pdf`, title: r.up ? r.t : d.t, sub: 'McGeorge Consulting Ltd', mark: 'Sample page',
+      blocks: [facts([['Requirement', r.t], ['Uploaded by', 'Amaka Obi, Compliance officer'], ['Valid until', d.until ?? 'No expiry']]), p('This page stands in for the uploaded file. In the live system, the file itself appears here.')],
+    } satisfies PdfDoc] : []
+    return [r.t, ds.map(own)]
+  })
+  return { buyer: x.buyer, title: `${x.buyer} · ${x.service}`, ref: x.ref, closes: x.closes, until: packUntil(x), mark: x.mark, contents }
+}
+const FCT = (): PackFacts => ({ buyer: 'FCT Water Board, procurement', title: TENDER.title, ref: 'FCTWB/PS/2026/044', closes: '15/12/2026', until: TENDER.until, mark: MARK, contents: TENDER_FILES.map(([t, f]) => [t, f()]) })
+const factsOf = (a: DocCtx, id: string) => { const x = packOf(a.s.flags, id); return x ? packFacts(a.s.flags, x) : FCT() }
+/** `arg`: the pack's id ('fct' is the sample), then ':preview' while the MD is still reading it. */
+const tenderPack: Make = (a, arg): ZipDoc => {
+  const [id, view] = arg.split(':'), x = factsOf(a, id)
+  return { kind: 'zip', file: `McGeorge_tender_pack_${x.ref.replace(/[^\w]+/g, '-')}.zip`, title: `Tender pack · ${id === 'fct' ? 'FCT Water Board' : x.buyer}`, files: [{ path: '', doc: cover(x, view === 'preview') }, ...x.contents.flatMap(([t, f], i) => f.map((d) => ({ path: `${i + 1} ${t.replace(/[/\\]/g, '-')}/`, doc: marked(d, x.mark) })))] }
+}
+/** `arg`: the pack's id, then the number of the requirement. */
+const tenderFile: Make = (a, arg): Doc => {
+  const [id, n] = arg.split(':'), x = factsOf(a, id), [t, f] = x.contents[Number(n)] ?? x.contents[0], fs = f.map((d) => marked(d, x.mark))
   return fs.length === 1 ? fs[0] : { kind: 'zip', file: `${slug(t)}.zip`, title: t, files: fs.map((doc) => ({ path: '', doc })) }
 }
 const nsitfCert: Make = () => NAIJA.nsitf()
@@ -116,7 +148,11 @@ const REPORTS: Record<string, () => SheetDoc['sheets'][0]> = {
   'Work injuries 2026': () => ({ name: 'Work injuries', cols: [{ t: 'Case' }, { t: 'Name' }, { t: 'Injury' }, { t: 'Injured on' }, { t: 'NSITF notified' }, { t: 'Claim due' }, { t: 'Status' }], rows: [['MCG/CMP/2026/011', 'Emeka Obi', 'Wrist', '02/12/2026', '04/12/2026', '23/12/2026', 'Claim due']] }),
   'Insurance cover': () => ({ name: 'Insurance', cols: [{ t: 'Policy' }, { t: 'Insurer' }, { t: 'Covers' }, { t: 'Ends' }, { t: 'Status' }], rows: [['Group life · GL/2026/00418', 'Leadway Assurance', '204 of 207 staff', '31/01/2027', '3 to add: Hauwa Sani, Ifeoma Chukwu, Khadija Umar'], ['Health (HMO)', 'Hygeia HMO', '207 of 207 staff', '30/06/2027', 'Covered'], ['Employer’s liability · EL/2026/1172', 'AIICO Insurance', 'All premises', '31/12/2026', 'Renew']] }),
 }
-const complianceReport: Make = (_a, t): SheetDoc => ({ kind: 'sheet', file: `${slug(t)}.xlsx`, title: t, sheets: [{ heading: t, ...REPORTS[t]() }] })
+const complianceReport: Make = (a, t): SheetDoc => {
+  const s = REPORTS[t]()
+  if (t === 'Work injuries 2026') s.rows = [...injuriesOf(a.s.flags).map((x) => [x.ref, x.name, x.what, x.date, x.notified ?? 'Not yet', claimBy(x), injuryBadge(x)]), ...s.rows]
+  return { kind: 'sheet', file: `${slug(t)}.xlsx`, title: t, sheets: [{ heading: t, ...s }] }
+}
 const mdReport: Make = (a, i) => PAY.report(a, MD_REPORTS[Number(i)]?.[0] ?? 'Payroll register')
 
 const invoiceDoc: Make = (_a, no): PdfDoc => {

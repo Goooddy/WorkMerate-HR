@@ -5,6 +5,7 @@ import { CaretRightIcon, FileTextIcon, ScanIcon, ShieldCheckIcon, WarningIcon, W
 import { Alert, Btn, Details, Empty, Field, Hero } from '../../components/ui'
 import { COMPANY } from '../../data/people'
 import { TENDER } from '../../data/md'
+import { packDec, packOf, packState, packUntil, reqDoc } from '../../data/packs'
 import { maskEmail, withVisit, type ShareVisit } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { actingData, appointments, letterDate } from '../../data/acting'
@@ -75,17 +76,20 @@ export function SharedPack() {
   const [email, setEmail] = useState('')
   const [err, setErr] = useState<string>()
   const [at, setAt] = useState<'ask' | 'open' | 'blocked'>('ask')
+  const own = packOf(s.flags, id), st = own && packState(s.flags, own), dec = own && packDec(s.flags, own)
   const pack = s.flags['md:tender'] as { withdrawn?: boolean } | undefined
-  const to = ((s.flags['compliance:tender'] as { to?: string } | undefined)?.to ?? TENDER.to).toLowerCase()
-  const record = (kind: ShareVisit['kind']) => set((p) => ({ flags: withVisit(p.flags, { t: Date.now(), kind, email: kind === 'blocked' ? maskEmail(email.trim().toLowerCase()) : to }) }))
+  const to = (own?.to ?? (s.flags['compliance:tender'] as { to?: string } | undefined)?.to ?? TENDER.to).toLowerCase()
+  const buyer = own?.buyer ?? 'FCT Water Board', until = own ? packUntil(own) : TENDER.until, key = own?.id ?? 'fct'
+  const files: [string, string][] = own ? own.reqs.map((r) => { const d = reqDoc(s.flags, r); return [r.t, [d && d.files > 1 ? `${d.files} files` : '1 file', d?.until && `valid until ${d.until}`].filter(Boolean).join(' · ')] }) : FILES
+  const record = (kind: ShareVisit['kind']) => set((p) => ({ flags: withVisit(p.flags, { t: Date.now(), kind, email: kind === 'blocked' ? maskEmail(email.trim().toLowerCase()) : to }, key) }))
   if (id === 'fct-late') return <Stop title="This link has expired" text={`It worked until ${TENDER.until}. If you still need the documents, ask McGeorge Consulting Ltd for a new link.`} />
-  if (id !== 'fct' || pack?.withdrawn) return <Stop title="This link no longer works" text={id === 'fct' ? 'McGeorge Consulting Ltd withdrew it on 12/12/2026. If you still need the documents, ask them for a new link.' : 'Check the link in your email, or ask McGeorge Consulting Ltd for a new one.'} />
+  if (own ? st !== 'approved' : id !== 'fct' || pack?.withdrawn) return <Stop title="This link no longer works" text={id === 'fct' || st === 'withdrawn' ? `McGeorge Consulting Ltd withdrew it on ${dec?.withdrawn?.at.slice(0, 10) ?? '12/12/2026'}. If you still need the documents, ask them for a new link.` : 'Check the link in your email, or ask McGeorge Consulting Ltd for a new one.'} />
   if (at === 'blocked') return <Stop title="This link is not for you" text="It only opens for the email McGeorge Consulting Ltd sent it to. They have been notified someone else tried it." again={() => { setEmail(''); setAt('ask') }} />
   if (at === 'ask') {
     const open = () => { const e = email.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) { setErr('Enter an email address like name@example.com.'); return } const ok = e === to; record(ok ? 'open' : 'blocked'); setAt(ok ? 'open' : 'blocked') }
     return (
       <CareersShell page pack>
-        <div className="stack g2xs"><h1 className="h2">Tender pack for FCT Water Board</h1><p className="body c2">Shared by McGeorge Consulting Ltd. Enter the email this link was sent to.</p></div>
+        <div className="stack g2xs"><h1 className="h2">Tender pack for {buyer}</h1><p className="body c2">Shared by McGeorge Consulting Ltd. Enter the email this link was sent to.</p></div>
         {!s.online && <Alert tone="warning" title="You are offline">Connect to open the pack.</Alert>}
         <Field label="Your email" required type="email" value={email} onChange={(v) => { setEmail(v); setErr(undefined) }} error={err} autoComplete="email" />
         <Btn block onClick={open} disabled={!s.online}>Open the pack</Btn>
@@ -94,16 +98,16 @@ export function SharedPack() {
   }
   return (
     <CareersShell page pack>
-      <div className="stack g2xs"><h1 className="h2">Tender pack for FCT Water Board</h1><p className="body c2 num">Works until {TENDER.until} · your visits are recorded</p></div>
+      <div className="stack g2xs"><h1 className="h2">Tender pack for {buyer}</h1><p className="body c2 num">Works until {until} · your visits are recorded</p></div>
       <div className="list card flush">
-        {FILES.map(([t, sub]) => (
-          <button type="button" key={t} className="lrow" onClick={() => review('tender-file', t)}>
+        {files.map(([t, sub], i) => (
+          <button type="button" key={i} className="lrow" onClick={() => review('tender-file', `${key}:${i}`, undefined, own?.viewOnly)}>
             <span className="lead plain"><FileTextIcon /></span><span className="t"><span className="n num">{t}</span><span className="s num">{sub}</span></span><CaretRightIcon className="c2" aria-hidden />
           </button>
         ))}
       </div>
-      <p className="small c2 num">Every page is watermarked “For FCT Water Board tender FCTWB/PS/2026/044 only”.</p>
-      <Btn block onClick={() => { record('download'); download('tender-pack') }}>Download all (ZIP)</Btn>
+      <p className="small c2 num">Every page is watermarked “{own?.mark ?? 'For FCT Water Board tender FCTWB/PS/2026/044 only'}”.</p>
+      {own?.viewOnly ? <p className="small c2">These documents can be read here. Downloads are not allowed.</p> : <Btn block onClick={() => { record('download'); download('tender-pack', key) }}>Download all (ZIP)</Btn>}
     </CareersShell>
   )
 }

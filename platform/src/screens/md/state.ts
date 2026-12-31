@@ -13,6 +13,7 @@ import { memoLog, stepOf } from '../../data/memos'
 import { decOf, flowState, liveApproval, liveInfo, liveKeys, sentOf } from '../pay/state'
 import { rget } from '../rec/state'
 import type { Offer } from '../rec/story'
+import { packDec, packState, packsOf } from '../../data/packs'
 import type { Note } from '../../data/notifications'
 import type { Req } from '../../data/requests'
 import { concernNote, concernReplied, concernReply, decideStep, holderOf, mdItem, mdLive, toldNotes } from '../../data/live'
@@ -163,6 +164,13 @@ export function mdNotes(s: AppState): (Note & { unread: boolean; group?: string 
   }
   const pack = f['compliance:tender'] as { t: number; fixed?: boolean } | undefined
   if (!f['md:tender'] && !pack?.fixed) ask('tender', pack?.t, { icon: 'Stamp', title: 'Tender pack · FCT Water Board is awaiting your action', sub: 'From Amaka Obi · tender closes 15/12/2026', to: '/md/tender-packs/fct' })
+  // Packs Amaka built from an empty form.
+  const tell = (id: string, n: Pick<Note, 'icon' | 'title' | 'sub' | 'to'>) => out.push({ ...n, id, time: 'Today', unread: !s.readNotes.includes(id), group: 'Today' })
+  for (const p of packsOf(f)) {
+    const st = packState(f, p)
+    if (st === 'waiting') tell(`md-n-pack-${p.id}-${p.sent!.round}`, { icon: 'Stamp', title: `Tender pack · ${p.buyer} is awaiting your action`, sub: `From Amaka Obi · tender closes ${p.closes}`, to: `/md/tender-packs/${p.id}` })
+    if (st === 'withdrawn' && packDec(f, p)?.withdrawn?.by === 'amaka') tell(`md-n-pack-${p.id}-off`, { icon: 'XCircle', title: `Amaka Obi withdrew the ${p.buyer} link`, sub: 'No one can open the pack now', to: `/md/tender-packs/${p.id}/activity` })
+  }
   if (!f['md:support']) ask('support', (f['platform:support'] as { t: number } | undefined)?.t, { icon: 'Stamp', title: 'WorkMerate support is requesting access', sub: 'Tolu Adewale · ticket WM-SUP-20418', to: '/md/support' })
   for (const it of accountsWaiting(s)) ask(it.key, f['admin:sent:' + it.key] as number | undefined, { icon: 'Stamp', title: `${it.title} is awaiting your action`, sub: it.line, to: pathOf(it) })
   const wd = f['md:tender'] as { withdrawn?: boolean; by?: string } | undefined

@@ -2,6 +2,7 @@
 import { useApp, type AppState } from '../store/app'
 import type { Note } from '../data/notifications'
 import { shareVisits, visitTime } from '../data/shares'
+import { packDec, packState, packTitle, packsOf } from '../data/packs'
 import { coopQueue, societyPays } from './coopState'
 import { kano, tenderAt } from './defs/compliance'
 import { supportAt, taxAt } from './defs/platform'
@@ -28,6 +29,13 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
     if (d?.withdrawn && d.by === 'md') push('kn-wd-' + n, { icon: 'XCircle', title: 'The MD withdrew the FCT Water Board link', sub: 'No one can open the pack now', time: 'Just now', to: '/compliance/shared-links/fct' })
     if (T === 'K5.07') push('kn-ok-' + n, { icon: 'CheckCircle', title: 'The MD approved the FCT Water Board pack', sub: 'The link has gone to the tender board', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
     if (T === 'K5.09') push('kn-no-' + n, { icon: 'XCircle', title: 'The MD rejected the FCT Water Board pack', sub: d!.text ? `“${d!.text}”` : 'Use the audited 2025 accounts, not the draft', time: d!.at.slice(-5), to: '/compliance/tender-packs/fct' })
+    for (const p of packsOf(s.flags)) {
+      const st = packState(s.flags, p), x = packDec(s.flags, p), k = `${p.id}-${p.sent?.round ?? 0}`, name = packTitle(s.flags, p), link = `/compliance/shared-links/${p.id}`
+      for (const v of shareVisits(s.flags, p.id).filter((y) => y.kind === 'blocked').slice(0, 5)) push(`kn-try-${p.id}-${v.t}`, { icon: 'Warning', title: `Someone else tried the ${p.buyer} link`, sub: `${v.email} · stopped: not the named email`, time: visitTime(v.t).replace('Today, ', ''), to: link })
+      if (st === 'withdrawn' && x?.withdrawn?.by === 'md') push('kn-wd-' + k, { icon: 'XCircle', title: `The MD withdrew the ${p.buyer} link`, sub: 'No one can open the pack now', time: x.withdrawn.at.slice(-5), to: link })
+      if (st === 'approved') push('kn-ok-' + k, { icon: 'CheckCircle', title: `The MD approved the ${p.buyer} pack`, sub: name, time: x!.at.slice(-5), to: `/compliance/tender-packs/${p.id}` })
+      if (st === 'rejected') push('kn-no-' + k, { icon: 'XCircle', title: `The MD rejected the ${p.buyer} pack`, sub: `“${x!.text ?? ''}”`, time: x!.at.slice(-5), to: `/compliance/tender-packs/${p.id}` })
+    }
     push('kn-kano', { icon: 'Bank', title: 'Kano PAYE is paid: check the receipt', sub: 'From Ibrahim Musa · ₦2,148,750.00', time: '09:40', to: '/compliance/remittances/kano' }, !kano(a))
     push('kn-nhf', { icon: 'FileText', title: 'NHF for November is due on 25/12', sub: 'Memo from Ibrahim Musa (payroll)', time: '08/12', to: '/compliance/memos/nhf' }, !s.flags['compliance:memoRead'])
     push('kn-life', { icon: 'FileText', title: 'New starters on 04/01/2027: add to group life', sub: 'Memo from Funke Adeyemi (HR)', time: '07/12', to: '/compliance/memos/starters' }, false)

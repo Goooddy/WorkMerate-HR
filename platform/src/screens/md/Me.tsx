@@ -20,6 +20,7 @@ import { MD_CIRCULAR, MD_ADMINS } from '../../data/md'
 import { DelegAlert } from './Approvals'
 import { DecideSheet } from './parts'
 import { isWaiting, itemOf, useMd } from './state'
+import { packsWaiting } from './tender'
 import { review } from '../../docs'
 
 /* ================= Memos (M1 · 24, 27, 29, 31) ================= */
@@ -113,13 +114,12 @@ export function MdMe() {
   const md = useMd()
   const go = useSwitchSpace()
   const nav = useNavigate()
-  const tenderWaits = !!md.get('open:tender') && !md.get('tender')
   const d = md.deleg
   const p = md.person
   const company: [typeof UsersThreeIcon, string, string, string][] = [
     [UsersThreeIcon, 'People', 'Everyone at McGeorge, reports of wrongdoing', '/md/people'],
     [MoneyIcon, 'Payroll', 'Pay runs and payslips, view only', '/md/payroll'],
-    [FilesIcon, 'Tender Packs', tenderWaits ? '1 waiting' : 'No pending items', '/md/tender-packs'],
+    [FilesIcon, 'Tender Packs', packsWaiting(md.f) || 'No pending items', '/md/tender-packs'],
     [ChartBarIcon, 'Reports', 'Headcount, payroll cost, turnover', '/md/reports'],
     [FlagIcon, 'Company Rules', 'Second approvers and limits', '/md/rules'],
     [UserGearIcon, 'Admin Users', `${MD_ADMINS.length} people`, '/md/admin-users'],

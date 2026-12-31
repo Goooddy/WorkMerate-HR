@@ -17,7 +17,7 @@ function save(blob: Blob, name: string) {
 export function DocHost() {
   const app = useApp()
   const latest = useRef(app); latest.current = app
-  const [open, setOpen] = useState<{ doc: Doc; note?: string } | null>(null)
+  const [open, setOpen] = useState<{ doc: Doc; note?: string; viewOnly?: boolean } | null>(null)
   const saveDoc = useCallback(async (doc: Doc, note?: string, view = true) => {
     const { makeFile } = await import('./make')
     save(await makeFile(doc), doc.file)
@@ -29,7 +29,7 @@ export function DocHost() {
     try {
       const { buildDoc } = await import('./catalog')
       const doc = buildDoc(r.key, latest.current, r.arg)
-      if (r.review) setOpen({ doc, note: r.note })
+      if (r.review) setOpen({ doc, note: r.note, viewOnly: r.viewOnly })
       else await saveDoc(doc, r.note)
     } catch (e) {
       console.error(e)
@@ -38,5 +38,5 @@ export function DocHost() {
   }), [saveDoc])
   const close = useCallback(() => setOpen(null), [])
   if (!open) return null
-  return <Suspense fallback={null}><Viewer doc={open.doc} onClose={close} onSave={(d) => saveDoc(d, open.note, false)} /></Suspense>
+  return <Suspense fallback={null}><Viewer doc={open.doc} viewOnly={open.viewOnly} onClose={close} onSave={(d) => saveDoc(d, open.note, false)} /></Suspense>
 }

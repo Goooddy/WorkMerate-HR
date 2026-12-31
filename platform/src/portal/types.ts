@@ -16,7 +16,7 @@ export type Block =
   | { k: 'table'; cols: { l: string; w: number; r?: 1 }[]; rows: Cell[][] }
   | { k: 'steps'; items: { t: string; s: string; st: 'done' | 'now' | 'todo'; n: string }[] }
   | { k: 'tabs'; items: string[]; on: string }
-  | { k: 'field' | 'area' | 'select'; l: string; v: string; req?: 1; help?: string; count?: number; prefix?: string; err?: 1 }
+  | { k: 'field' | 'area' | 'select'; l: string; v: string; req?: 1; help?: string; count?: number; prefix?: string; err?: 1; /** an empty date or file field: the sample value no longer says which it is */ as?: 'date' | 'file' }
   | { k: 'tick'; l: string; s: string; on: boolean }
   | { k: 'radio'; items: string[]; on: string | null }
   | { k: 'checks'; items: { ok: boolean; t: string; s: string }[] }

@@ -1,6 +1,7 @@
 // HR, head of department and recruitment files: staff lists, records, letters, the case file, memos and CVs.
 import { contractOf, grossOf, newStaff, noticeText, type Contract } from '../../data/contracts'
 import { LEFT, directory, hrReport, timesheetRows, type HrReportKind } from '../../data/directory'
+import { claimBy, injuryOf, injuryTitle, notifyBy, type Injury } from '../../data/injuries'
 import { MEMO_087 } from '../../data/hod'
 import { fullTeam } from '../../data/hodRoster'
 import { APPEAL, CERT_TEXT, HEARING, KUNLE_REPLY, NGOZI_MINUTE, QUERY } from '../../data/hrCases'
@@ -225,7 +226,17 @@ const offer: Make = (a: DocCtx, arg): PdfDoc => {
 }
 
 /* ---------------- Work injury case file ---------------- */
-const injury: Make = (): PdfDoc => ({
+/** A case Amaka reported from the empty form. */
+const ownInjury = (x: Injury): PdfDoc => ({
+  kind: 'pdf', look: 'report', file: `Case_file_${x.ref.replace(/\//g, '-')}.pdf`, title: 'Work injury case file', sub: injuryTitle(x), ref: x.ref, mark: 'Confidential · health details',
+  blocks: [
+    facts([['Name', `${x.name} · ${x.unit}`], ['Where', [x.branch, x.place].filter(Boolean).join(' · ')], ['Injured', `${x.date}, ${x.time}`], ['Days off', x.from ? `${x.from}${x.to ? ` – ${x.to}` : ''}` : 'None recorded'], ['Hospital or clinic', x.hospital || 'None recorded'], ['Handled by', 'Amaka Obi, Compliance officer']], 2),
+    { k: 'table', cols: [{ t: 'Step', w: 1.6 }, { t: 'When', w: 1.4 }, { t: 'Where it is', w: 1.6 }], rows: [['Reported in WorkMerate HR', '09/12/2026', 'Done'], ['NSITF notified (within 7 days)', x.notified ?? `Due ${notifyBy(x)}`, x.notified ? 'Done' : 'To submit'], ['Claim sent (within 21 days)', `Due ${claimBy(x)}`, 'Waiting'], ['NSITF decides', 'Usually within 30 days', 'Not started']] },
+    { k: 'break' }, h('Accident notice (ECS.CCF01)'), facts([['Employer', 'McGeorge Consulting Ltd · RC 1184207'], ['Description of the incident', x.what], ['Witness', x.witness || 'None recorded'], ['Treatment', x.care || 'None recorded'], ['Notice sent to', `Nigeria Social Insurance Trust Fund (NSITF), ${x.branch.replace(' HQ', '')}`]]), { k: 'sign', who: [{ name: 'Amaka Obi', role: 'Compliance officer', when: x.notified ?? 'Not submitted yet' }] },
+  ],
+})
+const injury: Make = (a, id) => { const x = injuryOf(a.s.flags, id); return x ? ownInjury(x) : emekaCase() }
+const emekaCase = (): PdfDoc => ({
   kind: 'pdf', look: 'report', file: 'Case_file_MCG-CMP-2026-011.pdf', title: 'Work injury case file', sub: 'Emeka Obi · wrist injury on 02/12/2026', ref: 'MCG/CMP/2026/011', mark: 'Confidential · health details',
   blocks: [
     facts([['Name', 'Emeka Obi'], ['Where', 'Kano store room'], ['Injured', '02/12/2026'], ['Days off', '7 (03/12 – 09/12/2026)'], ['Doctor', 'Aminu Kano Teaching Hospital'], ['Handled by', 'Amaka Obi, Compliance officer']], 2),
