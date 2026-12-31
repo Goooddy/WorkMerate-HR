@@ -145,6 +145,14 @@ h2.body, h3.body { font-weight: 400; }
 .form-grid > .full { grid-column: 1 / -1; }
 @media (max-width: 959px) { .form-grid { grid-template-columns: minmax(0, 1fr); gap: var(--gap-lg); } }
 .form-stack { display: flex; flex-direction: column; gap: var(--gap-lg); }
+/* On a computer, a one-line field that has a wide card or page to itself (over 660px) does not stretch across it:
+   400px on its own, or one column when it is the odd field left over in a two-column form. The second value in max()
+   switches the limit off when the space is 660px or less, so form pages keep their designed width.
+   Text boxes and search keep the full width. */
+@media (min-width: 960px) {
+  .field:has(.field-box):not(:has(textarea, .field-box > svg:first-child)) { max-width: max(var(--field-alone, 400px), (661px - 100%) * 9999); }
+  .form-grid > .full, .portal-form > .full { --field-alone: calc(50% - var(--gap-xl) / 2); }
+}
 
 /* Selection controls */
 .check { display: flex; gap: var(--gap-sm); align-items: flex-start; cursor: pointer; min-height: 24px; }

@@ -12,13 +12,14 @@ import './styles/md.css'
 import './portal/portal.css'
 import App from './App'
 import { firstPage, warmUp } from './pages'
+import { versionSaved, watchForUpdates } from './pages/update'
 import { registerSW } from 'virtual:pwa-register'
 
-// Pick up a new deploy without a manual hard refresh: check when the tab comes back into view, and every 10 minutes.
-// With autoUpdate the page reloads onto the new version once it's installed.
-// It also saves the whole portal for offline use, several megabytes, so it waits until the page and what follows it are in.
+// Pick up a new deploy without a manual hard refresh (see pages/update.ts).
+// The copy for offline use is several megabytes, so it is saved once the page and what follows it are in.
 const startSaving = () => registerSW({
   immediate: true,
+  onNeedReload: () => { void versionSaved() },
   onRegisteredSW(_url, reg) {
     if (!reg) return
     const check = () => { if (navigator.onLine) reg.update().catch(() => {}) }
@@ -26,6 +27,7 @@ const startSaving = () => registerSW({
     setInterval(check, 10 * 60 * 1000)
   },
 })
+if (import.meta.env.PROD) watchForUpdates()
 window.addEventListener('load', () => { void warmUp().then(startSaving) }, { once: true })
 
 window.addEventListener('beforeinstallprompt', (e) => {
