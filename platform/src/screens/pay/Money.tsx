@@ -6,6 +6,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { HandCoinsIcon, PiggyBankIcon, LockIcon, MoneyIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, Kpi, Select, Skeleton, Tabs, Upload, useLoading } from '../../components/ui'
+import { AccountToPay } from '../../components/AccountToPay'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useMoreRows } from '../../components/useMoreRows'
 import { DECIDE_TEXT, decOf, flowState, halimaRent, usePay } from './state'
@@ -49,7 +50,7 @@ const HALIMA_LOAN: LoanCfg = {
   who: 'halima', flow: 'loan', name: 'Halima Bello', kind: 'Staff loan', job: 'Customer service · Kano', amount: '₦600,000.00',
   terms: '₦600,000.00 over 12 months · ₦50,000.00 a month · no interest', bank: 'Access Bank ••••7781',
   months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m, i) => [`${m} 2027`, 50000, 550000 - i * 50000]),
-  aside: [['Pay into', 'Access Bank ••••7781 · HALIMA BELLO'], ['Bank name check', 'The name matches her record · checked 09/12/2026'], ['Reason for this account', 'Her new account, approved by the Managing Director (MD) on 04/12']],
+  aside: [['Pay into', <AccountToPay id="loan" />], ['Bank name check', 'The name matches her record · checked 09/12/2026'], ['Reason for this account', 'Her new account, approved by the Managing Director (MD) on 04/12']],
   approvals: [['Bala Usman · head of department', '04/12/2026, 11:02'], ['Funke Adeyemi · HR manager', '07/12/2026, 09:30'], ['Adebayo Okafor · Managing Director', '08/12/2026, 16:40']],
   approvedMd: 'MD · 08/12/2026',
 }
@@ -57,7 +58,7 @@ const EMEKA_ADV: LoanCfg = {
   who: 'emeka', flow: 'emeka', name: 'Emeka Obi', kind: 'Salary advance', job: 'Operations · Kano', amount: '₦150,000.00',
   terms: '₦150,000.00 over 3 months · ₦50,000.00 a month · no interest', bank: 'First Bank ••••5521',
   months: [['January 2027', 50000, 100000], ['February 2027', 50000, 50000], ['March 2027', 50000, 0]],
-  aside: [['Pay into', 'First Bank ••••5521 · EMEKA OBI'], ['Bank name check', 'The name matches his record · checked 21/12/2026'], ['Other advance', 'June 2026 advance · ₦50,000.00 outstanding']],
+  aside: [['Pay into', <AccountToPay id="emeka" />], ['Bank name check', 'The name matches his record · checked 21/12/2026'], ['Other advance', 'June 2026 advance · ₦50,000.00 outstanding']],
   approvals: [['Bala Usman · head of department', '15/12/2026, 10:05'], ['Funke Adeyemi · HR manager', '16/12/2026, 14:10'], ['Adebayo Okafor · Managing Director', '18/12/2026, 14:20']],
   approvedMd: 'MD · 18/12/2026',
 }
@@ -236,7 +237,7 @@ function LoanSent({ c }: { c: LoanCfg }) {
   const p = usePay()
   return <ResultPage title="Sent for second approval" tone="info" head="Sent to Chidi Nwosu for second approval"
     text={`${p.sent(c.flow)?.at}. Nothing is paid until he approves. ${c.who === 'halima' ? 'Halima' : 'Emeka'} sees “Waiting for payout”.`}
-    rows={[[c.kind, `${c.name} · ${c.amount}`], ['Pay into', c.bank]]} back="/payroll/loans" backLabel="Loans and advances" button="Back to loans" />
+    rows={[[c.kind, `${c.name} · ${c.amount}`], ['Pay into', <AccountToPay id={c.flow} />]]} back="/payroll/loans" backLabel="Loans and advances" button="Back to loans" />
 }
 
 function LoanPaid({ c }: { c: LoanCfg }) {
@@ -471,6 +472,7 @@ export function SocietyRecord() {
   return (
     <Page title="Pay McGeorge Staff Cooperative" back="/payroll/cooperative" backLabel="Cooperative" width="form" sub={<span className="num">November 2026 remittance · ₦1,335,000.00</span>} bar={mobile ? btn : undefined}>
       <Alert tone="success" title={`Approved by Chidi Nwosu on ${d.at}`}>Pay the society, then record it here with the bank’s receipt.</Alert>
+      <Details variant="stacked-boxed" rows={[['Pay to', <AccountToPay id="society" />], ['Amount', <span className="num">₦1,335,000.00</span>]]} />
       <div className="form-grid">
         <DateField label="Date paid" required value={date} onChange={setDate} />
         <Field label="Bank reference" required value={ref} onChange={setRef} error={tried && !ref.trim() ? 'Enter the bank reference.' : undefined} />
@@ -679,7 +681,7 @@ export function KunleExpense() {
   const mobile = useIsMobile()
   if (st === 'none') return <Navigate to="/payroll/expenses" replace />
   if (st === 'chidi') return <ResultPage title="Sent for second approval" tone="info" head="Sent to Chidi Nwosu for second approval" text={`${p.sent('expense')?.at}. Nothing is paid until he approves.`}
-    rows={[['Pay to', 'Kunle Adebisi · Zenith Bank ••••2045'], ['Amount', '₦120,000.00 · hotel refund']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
+    rows={[['Pay to', <AccountToPay id="expense" />], ['Amount', '₦120,000.00 · hotel refund']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
   if (st === 'approved') return <ResultPage title="Expense paid" head="Kunle Adebisi’s claim is paid" text="₦120,000.00 was sent to Zenith Bank ••••2045 on 08/12/2026 and posted to Workmerate ERP. He has been notified."
     rows={[['Second approval', `Chidi Nwosu · ${d?.at}`], ['Bank reference', 'NIP 000057261208140512'], ['Journal', 'JV-2026-0329 · 6105 Travel · hotels'], ['His December payslip', 'Not affected (refunds are not pay)']]} back="/payroll/expenses" backLabel="Expenses" button="Back to expenses" />
   return (
