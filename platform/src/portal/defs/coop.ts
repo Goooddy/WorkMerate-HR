@@ -205,6 +205,7 @@ export const coop: PortalDef = {
       if (api.mobile) side = { ...side, body: [...side.body, { k: 'buttons', items: [{ l: 'Edit settings', v: 'secondary' }] }] }
     }
     if (f === 'C8.01') side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Dividends and joining fees', s: '2026 surplus so far ₦1,762,400.00 · declared at the annual general meeting (AGM)', icon: 'PiggyBank' }] }] }
+    if (f === 'C6.07' && !api.mobile) side = { ...side, sub: undefined, body: [...side.body, { k: 'body2', x: 'Records of members who left are kept for 6 years.' }] }
     if (f === 'C6.01' && api.mobile) side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Members who left · 3', s: 'Records are kept for 6 years', icon: 'UserMinus' }] }] }
     if (f === 'C1.11' && T) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'list' ? { ...b, rows: b.rows.map((r) => r.t === 'Yetunde Bakare' ? { ...r, t: 'Chiamaka Okeke', s: 'Cooperative treasurer · McGeorge Staff Cooperative' } : r) } : b) }
     if (f.startsWith('C9.0') && T && f !== 'C9.07') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'table' ? { ...b, rows: b.rows.map((r) => r.map((x) => typeof x === 'string' ? x.replace('You sent this', 'Yetunde Bakare sent this') : x)) } : b.k === 'list' ? { ...b, rows: b.rows.map((r) => ({ ...r, s: r.s?.replace('You sent this', 'Yetunde Bakare sent this') })) } : b) }

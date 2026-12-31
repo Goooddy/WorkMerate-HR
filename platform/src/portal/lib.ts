@@ -167,3 +167,11 @@ export function wire(def: PortalDef, data: PortalData): Wiring {
   }
   return { acts, opts, pageOf }
 }
+
+const isTabs = (b: Block) => b.k === 'tabs' || (b.k === 'select' && /^(show|showing|status)$/i.test(b.l))
+/** Gives a tab the line, summary cards and (if asked) buttons that its page has above the tabs. */
+export function sameTop(side: Side, base: Side, acts: boolean): Side {
+  const at = side.body.findIndex(isTabs), end = base.body.findIndex(isTabs), mine = at < 0 ? [] : side.body.slice(0, at)
+  const add = at < 0 || end < 0 ? [] : base.body.slice(0, end).filter((b) => (b.k === 'body2' || b.k === 'kpis' || (acts && b.k === 'buttons')) && !mine.some((x) => x.k === b.k))
+  return { ...side, sub: side.sub ?? base.sub, acts: side.acts ?? (acts ? base.acts : undefined), body: add.length ? [...add, ...side.body] : side.body }
+}

@@ -84,7 +84,7 @@ export const admin: PortalDef = {
   pages: [
     { p: '', fs: ['A0.02'], offline: 'A0.10', top: true },
     { p: '/search', fs: ['A0.04'] },
-    { p: '/users', fs: ['A1.10'], tabs: ['A1.11', 'A1.22', 'A1.23', 'A1.29'] },
+    { p: '/users', fs: ['A1.10'], sameActs: true, tabs: ['A1.11', 'A1.22', 'A1.23', 'A1.29'] },
     { p: '/users/hauwa', fs: ['A1.12', 'A1.16', 'A1.18', 'A1.20'], live: true, start: (api) => (dec(api, 'hauwa') ? (dec(api, 'hauwa')!.status === 'approved' ? 'A1.18' : 'A1.20') : start(api) && !sent(api, 'hauwa') ? 'A1.12' : 'A1.16') },
     { p: '/users/hauwa/role', fs: ['A1.14'] },
     { p: '/users/peter', fs: ['A1.26', 'A1.27', 'A1.25'] },
@@ -101,7 +101,7 @@ export const admin: PortalDef = {
     { p: '/approval-rules', fs: ['A3.10'] },
     { p: '/approval-rules/staff-loan', fs: ['A3.11', 'A3.12', 'A3.13'] },
     { p: '/company-rules', fs: ['A3.14'] },
-    { p: '/templates', fs: ['A4.10'], tabs: ['A4.11', 'A4.18', 'A4.21'] },
+    { p: '/templates', fs: ['A4.10'], sameActs: true, tabs: ['A4.11', 'A4.18', 'A4.21'] },
     { p: '/templates/reference', fs: ['A4.12', 'A4.15', 'A4.16'] },
     { p: '/templates/new', fs: ['A4.12', 'A4.15', 'A4.16'] },
     { p: '/templates/reference/preview', fs: ['A4.13'] },

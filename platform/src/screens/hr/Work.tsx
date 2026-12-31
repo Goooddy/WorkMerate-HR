@@ -31,7 +31,7 @@ export function HrLeavePage() {
   const exportBtn = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('leave-list', tab)}>Export</Btn>
   const actions = (
     <div className="row gsm">
-      {tab !== 'balances' && <Btn v="secondary" icon={<CalendarBlankIcon />} onClick={() => setAdd(true)}>Add public holiday</Btn>}
+      <Btn v="secondary" icon={<CalendarBlankIcon />} onClick={() => setAdd(true)}>Add public holiday</Btn>
       {exportBtn}
     </div>
   )

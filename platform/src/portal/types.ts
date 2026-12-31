@@ -83,6 +83,8 @@ export interface PageDef {
   fs: string[]
   /** frames for the page's other tabs, matched on the tab that is active in them */
   tabs?: string[]
+  /** The buttons beside the title are the same on every tab. */
+  sameActs?: boolean
   /** shown when everything in the first list has been dealt with */
   empty?: string
   offline?: string
