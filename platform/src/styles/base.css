@@ -627,3 +627,7 @@ fieldset.plain > legend:not(.sr-only) { margin-bottom: var(--gap-sm); }
   .ap-grid > :first-child > .tabs { position: sticky; top: -4px; z-index: 2; background: var(--color-bg-canvas); }
 }
 @media (max-width: 959px) { .file-row .link { min-height: 48px; padding-inline: var(--inset-xs); } }
+/* The account a payment goes to, with Show and Copy for the person who pays */
+.acct { display: flex; flex-direction: column; gap: var(--gap-2xs); min-width: 0; }
+.acct-acts { display: flex; flex-wrap: wrap; column-gap: var(--gap-md); }
+@media (max-width: 959px) { .acct-acts .link { min-height: 48px; } }

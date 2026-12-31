@@ -8,6 +8,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { MagnifyingGlassIcon, MoneyIcon, DownloadSimpleIcon, ArrowCounterClockwiseIcon, WarningCircleIcon, CheckCircleIcon, PaperclipIcon, LockIcon, UserMinusIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Row, Select, Skeleton, Tabs, Upload, pickFile, useLoading } from '../../components/ui'
+import { AccountToPay } from '../../components/AccountToPay'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { BANKS, LEAVERS, LOOK_AT, ONE_OFFS, PAST_RUNS, PFAS, REGISTER, RUN_NOTE, RUN_TOTALS } from '../../data/pay'
@@ -612,7 +613,7 @@ export function OneOffSent() {
     )
   }
   if (st === 'approved') return <ResultPage title="One-off payment approved" head="One-off payment approved" text={`Musa Danjuma is paid on 09/12/2026 with its own payslip.`} back="/payroll/runs/oneoff" backLabel="One-off payments" button="Back to one-off payments"
-    rows={[['Registry number', 'MCG/FIN/2026/429'], ['Journal', 'JV-2026-0331'], ['Approved', `Chidi Nwosu · ${d?.at}`]]} />
+    rows={[['Pay into', <AccountToPay id="oneoff" />], ['Registry number', 'MCG/FIN/2026/429'], ['Journal', 'JV-2026-0331'], ['Approved', `Chidi Nwosu · ${d?.at}`]]} />
   return <ResultPage title="One-off payment sent" tone="info" head="Sent to Chidi Nwosu for second approval" text={`${p.sent('oneoff')?.at}. Nothing is paid until he approves.`} back="/payroll/runs/oneoff" backLabel="One-off payments" button="Back to one-off payments"
     rows={[['Staff', 'Musa Danjuma'], ['Amount', amt === '₦80,000.00' ? '₦80,000.00 · he receives ₦65,600.00' : amt], ['Pay on', '09/12/2026']]} />
 }
@@ -687,7 +688,7 @@ export function TundeSent() {
     )
   }
   if (st === 'approved') return <ResultPage title="Final settlement approved" head="Final settlement approved" text="You pay ₦212,290.91 to Tunde Bakare on 14/01/2027. Tunde sees it on his phone." back="/payroll/runs/leavers" backLabel="Leavers" button="Back to leavers"
-    rows={[['Registry number', 'MCG/FIN/2026/478'], ['Signed', `Adebayo Okafor · ${d?.at}`], ['Into', 'Zenith Bank ••••6620 · his salary account']]} />
+    rows={[['Registry number', 'MCG/FIN/2026/478'], ['Signed', `Adebayo Okafor · ${d?.at}`], ['Into', <AccountToPay id="settle" note="his salary account" />]]} />
   return <ResultPage title="Sent for second approval" tone="info" head="Waiting for Adebayo Okafor’s second approval" text={`Sent ${p.sent('settle')?.at}. Tunde sees “Waiting for second approval” on his phone.`} back="/payroll/runs/leavers" backLabel="Leavers" button="Back to leavers"
     rows={[['Net to pay', '₦212,290.91 by 15/01/2027'], ['Into', 'Zenith Bank ••••6620 · his salary account']]} />
 }

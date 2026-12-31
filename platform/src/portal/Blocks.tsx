@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { CheckCircleIcon, CheckIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon, type IconProps } from '@phosphor-icons/react'
 import { Alert, Badge, Btn, Check, DateField, Details, Empty, Field, Hero, Kpi, RadioCards, Row, Select, Skeleton, Tabs, Upload, cx, type Opt } from '../components/ui'
+import { AccountToPay } from '../components/AccountToPay'
 import { useIsMobile } from '../components/useIsMobile'
 import { TableFoot, usePages } from '../components/pages'
 import { menuName } from '../components/menuNames'
@@ -176,7 +177,7 @@ function One({ b }: { b: Block }) {
     case 'kpis': return <div className="kpi-grid portal-kpis">{b.items.map((k) => <Kpi key={k.l} label={k.l} value={<span className="num">{k.v}</span>} meta={k.m} icon={<Ico n={k.icon} />} />)}</div>
     case 'list': return <PList b={b} />
     case 'table': return <PTable b={b} />
-    case 'details': return <Details variant="stacked-boxed" rows={b.rows.map(([k, v]) => [k, /^(waiting|active|suspended|approved|published)$/i.test(v) ? <Badge tone={toneOf(v)}>{v}</Badge> : <Pre>{v}</Pre>])} />
+    case 'details': return <Details variant="stacked-boxed" rows={b.rows.map(([k, v]) => [k, b.pay?.row === k ? <AccountToPay id={b.pay.id} note={b.pay.note} /> : /^(waiting|active|suspended|approved|published)$/i.test(v) ? <Badge tone={toneOf(v)}>{v}</Badge> : <Pre>{v}</Pre>])} />
     case 'amounts': return <div className="card pad-md"><Details rows={b.rows.map(([k, v, t]) => t ? [k, <b className="num">{v}</b>, 'total'] : [k, <span className="num">{v}</span>])} /></div>
     case 'steps': return <PSteps b={b} />
     case 'tabs': return <Tabs value={b.on} onChange={(v) => c.pick('=tab', v)} tabs={b.items.map((x) => ({ value: x, label: <span className="num">{x}</span> }))} />

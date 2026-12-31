@@ -1,6 +1,7 @@
 // Portals built from their Figma frames. `data/<portal>.json` holds what each phone and computer frame shows (layout blocks,
 // wording, figures); `defs/<portal>.ts` says which page a frame lives on, what every control does and how decisions change it.
 import type { DocKey } from '../docs/catalog'
+import type { PayTo, PayToId } from '../data/payTo'
 import type { useApp } from '../store/app'
 
 export interface RowData { t: string; s?: string; icon?: string; badge?: [string, string]; end?: string; chev?: 1; on?: 1 }
@@ -10,7 +11,7 @@ export type Block =
   | { k: 'small' | 'label' | 'strong' | 'body' | 'body2' | 'h1' | 'h3' | 'link'; x: string }
   | { k: 'kpis'; items: { l: string; v: string; m: string; icon: string }[] }
   | { k: 'list'; rows: RowData[]; long?: 1 /* the second line shows in full: a phone has nowhere else to read it */ }
-  | { k: 'details'; rows: [string, string][] }
+  | { k: 'details'; rows: [string, string][]; /** the row that holds an account someone pays by hand */ pay?: { row: string; id: PayToId | PayTo; note?: string } }
   | { k: 'amounts'; rows: ([string, string] | [string, string, 1])[] }
   | { k: 'table'; cols: { l: string; w: number; r?: 1 }[]; rows: Cell[][] }
   | { k: 'steps'; items: { t: string; s: string; st: 'done' | 'now' | 'todo'; n: string }[] }

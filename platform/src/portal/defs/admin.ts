@@ -1,5 +1,6 @@
 // Company settings (Figma: Role · HR admin, A0–A9). Funke Adeyemi opens them from her HR workspace; there is no separate login.
 import { actingRules, ruleRows } from '../../data/acting'
+import { accountViews } from '../../data/payTo'
 import { inviteOf, invitesOf, requester, roleAsks, sampleReplaced, SAMPLE_INVITE, type Invite } from '../../data/invites'
 import { mapBlocks, norm, setCounts, setRows, swap } from '../lib'
 import type { Entry } from '../auditLog'
@@ -234,7 +235,7 @@ export const admin: PortalDef = {
     'Start again': ['At 0001 every January', 'Never · keep counting'],
     Head: ['Funke Adeyemi · HR manager', 'Bala Usman · Head of Operations', 'Ngozi Eze · Head of Sales', 'Chidi Nwosu · Finance manager'],
     'Fiscal year': ['January to December', 'April to March'], Pay: ['Full pay', 'Half pay', 'No pay'], 'Applies to': ['Everyone', 'Lagos HQ', 'Kano branch'],
-    'A7.10|Name': ['Anyone', 'Funke Adeyemi', 'Ibrahim Musa', 'Adebayo Okafor', 'Chidi Nwosu', 'Ngozi Eze', 'Bala Usman', 'Tolulope Ade', 'Halima Bello'], When: ['01/11 – 03/12/2026', '03/12/2026', '01/12 – 03/12/2026'],
+    'A7.10|Name': ['Anyone', 'Funke Adeyemi', 'Ibrahim Musa', 'Chiamaka Okeke', 'Adebayo Okafor', 'Chidi Nwosu', 'Ngozi Eze', 'Bala Usman', 'Tolulope Ade', 'Halima Bello'], When: ['01/11 – 31/12/2026', '03/12/2026', '01/12 – 03/12/2026'],
   },
   noFilter: ['Activity', 'When', 'Head', 'Branches'],
   go: (label, api) => {
@@ -361,9 +362,12 @@ export const admin: PortalDef = {
       side = { ...side, body: [...side.body, { k: 'alert', tone: 'info', x: 'Anyone with approved leave that day has the day credited, and they are notified.' }] }
     }
     if (f === 'A7.10') {
+      // Account numbers shown to the people who pay by hand, newest first.
+      const views = accountViews(api.app.s.flags).map((v): Entry => { const [when, who, what, rec, why] = v as [string, [string, string], string, string, string]; return [when, who[0], who[1], what, rec, why] })
+      body((b) => b.k === 'select' && b.l === 'When' ? { ...b, v: b.v.replace('03/12/2026', '31/12/2026') } : b)
       const re = WHAT[api.vals.Activity ?? ''], when = api.vals.When
       const day = when === '03/12/2026' ? /^03\/12/ : when?.startsWith('01/12') ? /^0[1-3]\/12/ : undefined
-      const rows = [...((api.app.s.flags[LOG] as Entry[] | undefined) ?? []), ...AL.auditLog(FIRST_LOG, D.directory({}))].filter((r) => (!re || re.test(r[3])) && (!day || day.test(r[0])))
+      const rows = [...views, ...((api.app.s.flags[LOG] as Entry[] | undefined) ?? []), ...AL.auditLog(FIRST_LOG, D.directory({}))].filter((r) => (!re || re.test(r[3])) && (!day || day.test(r[0])))
       body((b) => b.k === 'table' ? { ...b, rows: rows.map((r): Cell[] => [r[0], [r[1], r[2]], r[3], r[4], r[5]]) }
         : b.k === 'list' ? { ...b, rows: rows.map((r): RowData => ({ icon: 'ClockCounterClockwise', t: r[3], s: `${r[0]} · ${r[1]} · ${r[4]}${r[5] ? ` · “${r[5]}”` : ''}` })) }
         : b.k === 'body2' && b.x.startsWith('Showing') ? null : b)
