@@ -177,19 +177,19 @@ export function AishaDocuments() {
 export function RecordAsset() {
   const nav = useNavigate()
   const { set } = useOnb()
-  const [item, setItem] = useState(ASSET_ITEMS[0])
-  const [tag, setTag] = useState('MCG-IT-0533')
-  const [on, setOn] = useState('04/05/2026')
-  const [cond, setCond] = useState('New')
+  const [item, setItem] = useState('')
+  const [tag, setTag] = useState('')
+  const [on, setOn] = useState('')
+  const [cond, setCond] = useState('')
   const [tried, setTried] = useState(false)
-  const save = () => { setTried(true); if (!item || !tag.trim() || !on) return; set({ asset: { item, tag: tag.trim(), on, cond } }); nav('/hr/onboarding/aisha/asset/done', { replace: true }) }
+  const save = () => { setTried(true); if (!item || !tag.trim() || !on || !cond) return; set({ asset: { item, tag: tag.trim(), on, cond } }); nav('/hr/onboarding/aisha/asset/done', { replace: true }) }
   return (
     <Page title="Record assets issued" back="/hr/onboarding/aisha/documents" backLabel="Aisha Lawal" width="form" sub="Aisha Lawal · Sales officer · Kano">
       <div className="form-grid">
-        <Select label="Item" required value={item} onChange={setItem} options={ASSET_ITEMS.map((x) => ({ value: x, label: x }))} />
+        <Select label="Item" required value={item} onChange={setItem} options={ASSET_ITEMS.map((x) => ({ value: x, label: x }))} error={tried && !item ? 'Select the item.' : undefined} />
         <Field label="Tag number" required value={tag} onChange={setTag} error={tried && !tag.trim() ? 'Enter the tag number.' : undefined} />
-        <DateField label="Issued on" required value={on} onChange={setOn} />
-        <Select label="Condition" value={cond} onChange={setCond} options={['New', 'Good', 'Fair'].map((x) => ({ value: x, label: x }))} />
+        <DateField label="Issued on" required value={on} onChange={setOn} error={tried && !on ? 'Select the date.' : undefined} />
+        <Select label="Condition" required value={cond} onChange={setCond} options={['New', 'Good', 'Fair'].map((x) => ({ value: x, label: x }))} error={tried && !cond ? 'Select the condition.' : undefined} />
       </div>
       <Alert tone="info">It shows in her My assets, and it is on her clearance list if she ever leaves.</Alert>
       <Btn onClick={save}>Record asset</Btn>
@@ -219,8 +219,8 @@ export function RecruitmentPage() {
   const loading = useLoading()
   const [q] = useSearchParams()
   const tab = (q.get('tab') as RecTab) || 'jobs'
-  const posted = !!h.get('job:posted')
-  const JOBS = JOBS0.map((j) => (posted && j.post ? { ...j, ...JOB_029_LIVE } : j))
+  const live = h.get<boolean | { closes: string }>('job:posted'), posted = !!live
+  const JOBS = JOBS0.map((j) => (posted && j.post ? { ...j, ...JOB_029_LIVE, ...(typeof live === 'object' ? { closes: live.closes } : {}) } : j))
   const REC_KPIS = REC_KPIS0.map((k, i) => (i === 0 && posted ? [k[0], '3', k[2]] : k))
   // Ngozi's requisition 029 follows Funke's decision, then the MD's.
   const d029 = h.dec('req-029'), m029 = mdState(d029)
@@ -334,6 +334,7 @@ function CriterionSheet({ taken, onClose, onDone }: { taken: string[]; onClose: 
   )
 }
 
+/** The title, place, type and pay come from the approved requisition. The advert itself starts empty. */
 export function PostJob() {
   const h = useHr()
   const nav = useNavigate()
@@ -345,13 +346,13 @@ export function PostJob() {
   const [low, setLow] = useState(d.low ?? '200,000')
   const [high, setHigh] = useState(d.high ?? '280,000')
   const payBad = amountOf(low) > amountOf(high)
-  const [closes, setCloses] = useState(d.closes ?? '23/12/2026')
+  const [closes, setCloses] = useState(d.closes ?? '')
   const [showPay, setShowPay] = useState(d.showPay ?? true)
-  const [about, setAbout] = useState(d.about ?? JOB_POST.about)
-  const [need, setNeed] = useState(d.need ?? JOB_POST.need)
+  const [about, setAbout] = useState(d.about ?? '')
+  const [need, setNeed] = useState(d.need ?? '')
   const [send, setSend] = useState(d.send ?? { certs: true, licence: false, cover: false })
-  const [screen, setScreen] = useState(d.screen ?? 'Can you start within 4 weeks?')
-  const [crit, setCrit] = useState(d.crit ?? JOB_POST.criteria)
+  const [screen, setScreen] = useState(d.screen ?? '')
+  const [crit, setCrit] = useState(d.crit ?? [])
   const [listed, setListed] = useState(d.listed ?? true)
   const [team, setTeam] = useState<TeamMember[]>(d.team ?? [])
   const [sheet, setSheet] = useState<'team' | 'criterion' | null>(null)
@@ -359,9 +360,9 @@ export function PostJob() {
   const req = (v: string) => (tried && !v.trim() ? 'This is needed.' : undefined)
   const post = () => {
     setTried(true)
-    if (![title, loc, type, low, high, closes, about, need].every((v) => v.trim()) || payBad) return
+    if (![title, loc, type, low, high, closes, about, need].every((v) => v.trim()) || payBad || !crit.length) return
     navigator.clipboard?.writeText(CAREERS_LINK).catch(() => {})
-    h.put('job:posted', true)
+    h.put('job:posted', { closes })
     h.put('job:draft', undefined)
     h.toast({ text: `Job posted. Link copied: ${CAREERS_LINK}`, action: { label: 'Open job', onClick: () => nav('/hr/recruitment') } })
     nav('/hr/recruitment')
@@ -378,7 +379,7 @@ export function PostJob() {
           <Select label="Job type" required value={type} onChange={setType} options={['Full-time', 'Part-time', 'Contract'].map((x) => ({ value: x, label: x }))} />
           <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help="Grade 4 band" error={req(low)} />
           <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
-          <DateField label="Applications close" required value={closes} onChange={setCloses} help="At least 14 days from posting" />
+          <DateField label="Applications close" required value={closes} onChange={setCloses} help="At least 14 days from posting" error={req(closes)} />
           <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
           <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
           <div className="full"><Field label="What you need" required multiline value={need} onChange={setNeed} maxLength={1000} count error={req(need)} /></div>
@@ -395,7 +396,8 @@ export function PostJob() {
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Interview scorecard</h2>
         <p className="small c2">The panel scores each candidate from 1 to 5 on these.</p>
-        <div className="list flush">{crit.map((c) => <div key={c} className="lrow"><span className="t"><span className="n">{c}</span></span><button className="link small" onClick={() => setCrit(crit.filter((x) => x !== c))}>Remove</button></div>)}</div>
+        {tried && !crit.length && <p className="small ce" role="alert">Add at least one criterion.</p>}
+        {crit.length > 0 && <div className="list flush">{crit.map((c) => <div key={c} className="lrow"><span className="t"><span className="n">{c}</span></span><button className="link small" onClick={() => setCrit(crit.filter((x) => x !== c))}>Remove</button></div>)}</div>}
         <Btn v="secondary" size="sm" icon={<PlusIcon />} onClick={() => setSheet('criterion')}>Add criterion</Btn>
       </section>
       <section className="card pad-xl stack gmd">

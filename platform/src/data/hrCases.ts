@@ -16,10 +16,7 @@ export const CIRCULARS = [
   ['Overtime policy from 01/12/2026', 'MCG/HR/2026/0158', 'All staff · 205', '19/11/2026', '205 of 205', 'All confirmed', 'success'],
   ['Kano generator hours', 'Read only', 'Kano branch · 89', '10/11/2026', '—', 'Sent', 'neutral'],
 ]
-export const NEW_CIRCULAR = {
-  title: 'New closing time for the Kano branch from 04/01/2027',
-  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay does not change. Speak to your head of department if this causes a problem for you.',
-}
+export { NEW_CIRCULAR } from './memos'
 export const NOT_CONFIRMED = [
   ['ML', 'Musa Lawal', 'Kano branch', 'Customer service', 'Opened 02/12, not confirmed'],
   ['JE', 'Joy Eke', 'Kano branch', 'Customer service', 'Not opened'],
@@ -50,7 +47,7 @@ export const APPEAL = {
 export const EXITS = [
   { id: 'tunde', who: 'Tunde Bakare', role: 'Sales officer · Kano', how: 'Resignation', last: '31/12/2026', settle: '₦212,290.91 · draft', status: 'Clearance 4 of 6', tone: 'warning' as Tone, to: '/hr/exit/tunde' },
   { id: 'sani', who: 'Sani Abdullahi', role: 'Driver · Kano', how: 'Retirement at 60', last: '28/02/2027', settle: 'Not started', status: 'Starts 01/01/2027', tone: 'info' as Tone, to: '/hr/exit/sani' },
-  { id: 'peter', who: 'Peter Okon', role: 'Sales officer · Lagos', how: 'Dismissal', last: 'Pending panel', settle: '—', status: 'Panel 15/12/2026', tone: 'error' as Tone, to: '/hr/exit/start' },
+  { id: 'peter', who: 'Peter Okon', role: 'Sales officer · Lagos', how: 'Dismissal', last: 'Pending panel', settle: '—', status: 'Panel 15/12/2026', tone: 'error' as Tone, to: '/hr/exit/start?who=MCG-0172' },
   { id: 'chika', who: 'Chika Nnamdi', role: 'Contract driver · Lagos', how: 'Contract ended', last: '30/11/2026', settle: '₦96,400.00 · paid', status: 'Closed', tone: 'neutral' as Tone, to: '' },
 ]
 export const CLEARANCE = [

@@ -372,20 +372,20 @@ export function DelegatePage() {
   const hrm = h.s.persona === 'funke'
   const base = hrm ? '/hr' : '/hod'
   const people = hrm ? ACTING_HR : ACTING[h.me]
-  const [who, setWho] = useState(people[0].value)
-  const [from, setFrom] = useState('15/12/2026')
-  const [to, setTo] = useState('02/01/2027')
+  const [who, setWho] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [scopes, setScopes] = useState(Object.fromEntries(ACTING_SCOPES.map((x) => [x.key, x.on])))
   const [tell, setTell] = useState(true)
   const [tried, setTried] = useState(false)
-  const first = who.split(' ')[0]
+  const first = who ? who.split(' ')[0] : 'The acting officer'
   const a = parseDate(from), b = parseDate(to)
   const bad = !a || !b || b < a
   const none = !Object.values(scopes).some(Boolean)
   if (h.plan !== 'full') return <Navigate to={base + '/approvals'} replace />
   const submit = () => {
     setTried(true)
-    if (bad || none) return
+    if (!who || bad || none) return
     const can = ACTING_SCOPES.filter((x) => scopes[x.key]).map((x) => x.label.replace(/^Approve (and sign )?/, ''))
     h.put('delegation', { who, from, to, can, not: ACTING_SCOPES.filter((x) => !scopes[x.key]).map((x) => x.label.replace(/^Approve /, '')) })
     nav(base + '/delegate/done', { replace: true })
@@ -395,7 +395,7 @@ export function DelegatePage() {
       sub={`Choose someone to act for you while you are away. What they approve shows “on behalf of ${h.person.first} ${h.person.last}”.`}
       bar={<><Btn v="secondary" onClick={() => nav(base + '/approvals')}>Cancel</Btn><Btn onClick={submit}>Start delegation</Btn></>}>
       <div className="form-grid">
-        <Select className="full" label="Acting officer" required value={who} onChange={setWho} options={people} help="They must already have access to the areas below." />
+        <Select className="full" label="Acting officer" required value={who} onChange={setWho} options={people} help="They must already have access to the areas below." error={tried && !who ? 'Select the acting officer.' : undefined} />
         <DateField label="From" required value={from} onChange={setFrom} error={tried && !a ? 'Select a date.' : undefined} />
         <DateField label="To" required value={to} onChange={setTo} error={tried && (!b || bad) ? 'Select a date after the start.' : undefined}
           help={!bad ? <span className="num">{workingDays(a, b)} working days</span> : undefined} />
@@ -406,7 +406,7 @@ export function DelegatePage() {
         {tried && none && <p className="small ce">Select at least one permission.</p>}
       </fieldset>
       <Alert tone="info" icon={<InfoIcon />}>{first} only sees what comes to you as {hrm ? 'HR manager' : 'head of department'}. Your own requests stay with you.</Alert>
-      <Toggle checked={tell} onChange={setTell} label={`Notify ${first} by email and text message`} />
+      <Toggle checked={tell} onChange={setTell} label={`Notify ${who ? first : 'them'} by email and text message`} />
     </Page>
   )
 }

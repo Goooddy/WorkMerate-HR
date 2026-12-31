@@ -18,6 +18,7 @@ function useInvite() {
   const job = (j === '093' ? '093' : '029') as PoolJob
   const facts = POOL_FACTS[id]
   const inv: PoolInvite = r.get<PoolInvite>(inviteKey(job, id)) ?? { at: `${r.day}/2026, 10:05`, text: inviteText(job), status: 'sent' }
+  const ad = job === '029' ? r.get<{ about?: string; need?: string }>('posted029') : undefined
   const closes = (job === '029' ? r.get<string>('date029') ?? r.get<{ closes?: string }>('posted029')?.closes : undefined) ?? POOL_JOBS[job].closes
   const removed = r.get('pool:' + id) === 'removed'
   const entry = poolPeople(r.s.flags).find((p) => p.id === id)
@@ -25,11 +26,11 @@ function useInvite() {
   const save = (w: Record<string, unknown>) => r.act('09/12', { ...(job === '029' && !r.posted029 ? { posted029: { at: '09/12/2026, 09:30', closes } } : {}), ...w })
   const put = (x: Partial<PoolInvite>, more: Record<string, unknown> = {}) => save({ [inviteKey(job, id)]: { ...inv, on: `${Number(r.day.slice(0, 2)) < 9 ? '09/12' : r.day}/2026`, ...x }, ...more })
   const again = () => save({ [inviteKey(job, id)]: { at: inv.at, text: inv.text, status: 'sent' } satisfies PoolInvite, [`rej:${id}-${job}`]: undefined, ['pool:' + id]: undefined })
-  return { r, job, id, facts, inv, closes, removed, entry, put, again, j: POOL_JOBS[job], shut: job === '093' && !!r.get('closed093') && inv.status === 'sent' }
+  return { r, ad, job, id, facts, inv, closes, removed, entry, put, again, j: POOL_JOBS[job], shut: job === '093' && !!r.get('closed093') && inv.status === 'sent' }
 }
 
 export function InvitePage() {
-  const { r, job, id, facts, inv, closes, removed, entry, put, again, j, shut } = useInvite()
+  const { r, ad, job, id, facts, inv, closes, removed, entry, put, again, j, shut } = useInvite()
   const [no, setNo] = useState(false)
   const [del, setDel] = useState(false)
   const [keep, setKeep] = useState('keep')
@@ -77,10 +78,10 @@ export function InvitePage() {
       </section>
       <section className="stack gxs">
         <h2 className="h4">The job</h2>
-        <p className="body c2">{j.about}</p>
+        <p className="body c2">{ad?.about || j.about}</p>
         <Details variant="stacked-boxed" rows={[['Location', 'Kano'], ['Type', 'Full-time'], ['Pay', <span className="num">{j.pay}</span>], ['Applications close', <span className="num">{closes}</span>]]} />
       </section>
-      <section className="stack gxs"><h2 className="h4">What you need</h2><ul className="careers-list body c2">{j.need.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      <section className="stack gxs"><h2 className="h4">What you need</h2>{ad?.need ? <p className="body c2 pool-text">{ad.need}</p> : <ul className="careers-list body c2">{j.need.map((x) => <li key={x}>{x}</li>)}</ul>}</section>
       <section className="stack gxs">
         <h2 className="h4">Why you received this</h2>
         <p className="body c2 num">You applied to McGeorge Consulting before and agreed that we may keep your details until {entry?.untilDate} to contact you about other jobs. Declining does not affect future applications.</p>

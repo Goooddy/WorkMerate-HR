@@ -32,7 +32,7 @@ export function ChangeSaving() {
   const { s, addRequest, toast } = useApp()
   const nav = useNavigate()
   const c = useCoop()
-  const [v, setV] = useState('30,000')
+  const [v, setV] = useState('')
   const [tried, setTried] = useState(false)
   if (!c) return <Navigate to="/cooperative" replace />
   const p = PAY[s.persona]
@@ -64,7 +64,7 @@ export function ChangeSaving() {
         <Details variant="stacked-boxed" rows={[
           ['Society limits', <span className="num">₦5,000 – ₦100,000 a month{ok(inRange)}</span>],
           ['How often', <span className="num">Once a quarter · last change {c.since} ✓</span>],
-          ['All deductions', <span className={underThird ? 'num' : 'num ce'}>{n0(all)} of {n0(p.third)} (one-third of your pay){ok(underThird)}</span>],
+          ['All deductions', <span className={underThird ? 'num' : 'num ce'}>{a ? <>{n0(all)} of {n0(p.third)} (one-third of your pay){ok(underThird)}</> : 'Enter an amount to check'}</span>],
           ['Starts', 'January 2027 pay, if approved by 15/12'],
         ]} />
       </div>
@@ -90,10 +90,10 @@ export function Borrow() {
   const editId = (useLocation().state as { edit?: string } | null)?.edit
   const editing = s.requests.find((r) => r.id === editId)
   const ed = editing?.data ?? {}
-  const [amount, setAmount] = useState(ed.amount ? groupDigits(String(ed.amount)) : '200,000')
-  const [months, setMonths] = useState(String(ed.months ?? '10'))
-  const [g1, setG1] = useState(String(ed.g1 ?? (person.first === 'Zainab' ? 'Fatima Bako' : 'Zainab Ibrahim')))
-  const [g2, setG2] = useState(editing ? '' : 'Fatima Bako')
+  const [amount, setAmount] = useState(ed.amount ? groupDigits(String(ed.amount)) : '')
+  const [months, setMonths] = useState(String(ed.months ?? ''))
+  const [g1, setG1] = useState(String(ed.g1 ?? ''))
+  const [g2, setG2] = useState('')
   const [tried, setTried] = useState(false)
   if (!c) return <Navigate to="/cooperative" replace />
   const p = PAY[s.persona]
@@ -107,11 +107,11 @@ export function Borrow() {
   const underThird = all <= p.third
   const gErr = (g: string, other: string) => (!g ? 'Choose a guarantor.' : CANT(g) ? 'This person cannot guarantee your loan. Please select another person.' : g === other ? 'Choose two different people.' : g === `${person.first} ${person.last}` ? 'You cannot guarantee your own loan.' : undefined)
   const e1 = gErr(g1, g2), e2 = gErr(g2, g1)
-  const blocked = !within2x || !underThird || !!e1 || !!e2
+  const blocked = !within2x || !m || !underThird || !!e1 || !!e2
   const monthOpts = [3, 6, 10, 12, 18, 24].map((n) => {
     const mo = Math.round((a + Math.round(a * 0.05)) / n)
     const tot = p.other + c.monthly + mo
-    return { value: String(n), label: `${n} months`, sub: tot <= p.third ? `${n0(mo)} a month · within your limits` : `${n0(mo)} a month · over by ${n0(tot - p.third)}` }
+    return { value: String(n), label: `${n} months`, sub: !a ? undefined : tot <= p.third ? `${n0(mo)} a month · within your limits` : `${n0(mo)} a month · over by ${n0(tot - p.third)}` }
   })
   const send = () => {
     setTried(true)
@@ -138,16 +138,16 @@ export function Borrow() {
         <Field label="Loan amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => { setAmount(groupDigits(v)); setTried(false) }}
           error={tried && !within2x ? `Up to ${n0(maxBorrow)}, twice your savings.` : undefined} />
         <Select label="Repayment period" required value={months} onChange={setMonths} options={monthOpts} title="Repayment period"
-          error={tried && !underThird ? `Over your one-third limit. Choose more months.` : undefined} />
+          error={tried && !m ? 'Select the repayment period.' : tried && !underThird ? `Over your one-third limit. Choose more months.` : undefined} />
         <Select label="First guarantor" required value={g1} onChange={setG1} options={GUARANTORS} title="First guarantor" error={tried ? e1 : undefined} />
         <Select label="Second guarantor" required value={g2} onChange={setG2} options={GUARANTORS} title="Second guarantor" error={tried ? e2 : undefined} help={editing ? `${String(ed.g2)} declined. Please select another person.` : undefined} />
       </div>
       <div className="stack gsm">
         <h2 className="h4">Checks</h2>
         <Details variant="stacked-boxed" rows={[
-          ['Interest', <span className="num">5% flat · {n0(interest)}</span>],
-          ['Monthly repayment', <span className="num">{n0(monthly)} from January 2027 pay</span>],
-          ['Twice your savings', <span className={within2x ? 'num' : 'num ce'}>{n0(a)} of {n0(maxBorrow)}{ok(within2x)}</span>],
+          ['Interest', <span className="num">5% flat{a ? ` · ${n0(interest)}` : ''}</span>],
+          ['Monthly repayment', <span className="num">{monthly ? `${n0(monthly)} from January 2027 pay` : 'Enter an amount and a period'}</span>],
+          ['Twice your savings', <span className={within2x || !a ? 'num' : 'num ce'}>{n0(a)} of {n0(maxBorrow)}{ok(within2x)}</span>],
           ['All deductions', <span className={underThird ? 'num' : 'num ce'}>{n0(all)} of {n0(p.third)} (one-third of pay){ok(underThird)}</span>],
           ['Active society loan', 'None ✓'],
         ]} />
@@ -183,7 +183,7 @@ export function JoinForm() {
   const { s, person, addRequest } = useApp()
   const nav = useNavigate()
   const prev = coopReq(s, 'join')
-  const [v, setV] = useState(prev?.data?.amount ? groupDigits(String(prev.data.amount)) : '15,000')
+  const [v, setV] = useState(prev?.data?.amount ? groupDigits(String(prev.data.amount)) : '')
   const [agree, setAgree] = useState(false)
   const [sign, setSign] = useState('')
   const [tried, setTried] = useState(false)

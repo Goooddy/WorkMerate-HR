@@ -129,6 +129,7 @@ export function RequisitionSupervisor() {
 
 /* ---------------- Post a job (R5 · 03 – 05) ---------------- */
 const parseD = (s: string) => { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d) }
+/** The title, branch, type, places and pay come from the approved requisition. The advert itself starts empty. */
 export function PostJob({ sup }: { sup?: boolean }) {
   const r = useRec()
   const nav = useNavigate()
@@ -140,18 +141,18 @@ export function PostJob({ sup }: { sup?: boolean }) {
   const d = r.get<{ title: string; branch: string; office: string; type: string; places: string; low: string; high: string; closes: string; showPay: boolean; about: string; need: string; send: { certs: boolean; nysc: boolean; cover: boolean }; q: string }>(key)
   const [title, setTitle] = useState(d?.title ?? (sup ? 'Sales supervisor' : 'Sales officer'))
   const [branch, setBranch] = useState(d?.branch ?? (sup ? 'Lagos HQ' : 'Kano'))
-  const [office, setOffice] = useState(d?.office ?? (sup ? '' : 'Bompai Road'))
+  const [office, setOffice] = useState(d?.office ?? '')
   const [type, setType] = useState(d?.type ?? 'Full-time')
   const [places, setPlaces] = useState(d?.places ?? '1')
   const [low, setLow] = useState(d?.low ?? (sup ? '380,000' : '200,000'))
   const [high, setHigh] = useState(d?.high ?? (sup ? '450,000' : '280,000'))
   const payBad = amountOf(low) > amountOf(high)
-  const [closes, setCloses] = useState(d?.closes ?? (sup ? '05/01/2027' : '23/12/2026'))
+  const [closes, setCloses] = useState(d?.closes ?? '')
   const [showPay, setShowPay] = useState(d?.showPay ?? true)
-  const [about, setAbout] = useState(d?.about ?? P.about)
-  const [need, setNeed] = useState(d?.need ?? P.need)
+  const [about, setAbout] = useState(d?.about ?? '')
+  const [need, setNeed] = useState(d?.need ?? '')
   const [send, setSend] = useState(d?.send ?? { certs: true, nysc: true, cover: false })
-  const [q, setQ] = useState(d?.q ?? POST_029.question)
+  const [q, setQ] = useState(d?.q ?? '')
   const [tried, setTried] = useState(false)
   if (sup ? state.d?.status !== 'approved' || state.posted : r.locked) return <Navigate to={home} replace />
   if (!sup && r.posted029) return <JobPosted />
@@ -161,8 +162,8 @@ export function PostJob({ sup }: { sup?: boolean }) {
   const post = () => {
     setTried(true)
     if (![title, office, type, places, low, high, closes, about, need].every((v) => v.trim()) || tooSoon || payBad) return
-    if (sup) { r.put('postedSup', { at: '22/12/2026, 11:30', closes }); r.toast('Job posted. Ngozi Eze has been notified.'); nav(home, { replace: true }); return }
-    r.put('posted029', { at: '09/12/2026, 09:30', closes, by: 'Tolulope Ade' })
+    if (sup) { r.put('postedSup', { at: '22/12/2026, 11:30', closes, about: about.trim(), need: need.trim() }); r.toast('Job posted. Ngozi Eze has been notified.'); nav(home, { replace: true }); return }
+    r.put('posted029', { at: '09/12/2026, 09:30', closes, about: about.trim(), need: need.trim(), by: 'Tolulope Ade' })
     nav('/rec/jobs/029/posted', { replace: true })
   }
   const buttons = <><Btn block={mobile} onClick={post}>Post job</Btn><Btn block={mobile} v="secondary" onClick={() => { r.put(key, { title, branch, office, type, places, low, high, closes, showPay, about, need, send, q }); r.toast('Saved as a draft. Only you and Ngozi can see it.'); nav(home) }}>Save as draft</Btn></>
@@ -177,7 +178,7 @@ export function PostJob({ sup }: { sup?: boolean }) {
         <Field label="Lowest pay a month" required prefix="₦" inputMode="numeric" value={low} onChange={(v) => setLow(groupDigits(v))} help={sup ? 'Grade 6 band' : 'Grade 4 band'} error={req(low)} />
         <Field label="Highest pay a month" required prefix="₦" inputMode="numeric" value={high} onChange={(v) => setHigh(groupDigits(v))} error={req(high) ?? (tried && payBad ? 'This must be at least the lowest pay.' : undefined)} />
         <Field label="Places" required value={places} onChange={(v) => setPlaces(v.replace(/\D/g, ''))} inputMode="numeric" error={req(places)} />
-        <DateField label="Applications close" required value={closes} onChange={setCloses} min={earliest} help="At least 14 days from posting" error={tried && tooSoon ? 'Select a date at least 14 days from today.' : undefined} />
+        <DateField label="Applications close" required value={closes} onChange={setCloses} min={earliest} help="At least 14 days from posting" error={tried && !closes ? 'Select the closing date.' : tried && tooSoon ? 'Select a date at least 14 days from today.' : undefined} />
         <div className="full"><Check checked={showPay} onChange={setShowPay}>Show the pay range on the careers page</Check></div>
         <div className="full"><Field label="About the role" required multiline value={about} onChange={setAbout} maxLength={1000} count error={req(about)} /></div>
         <div className="full"><Field label="What you need" required multiline value={need} onChange={setNeed} maxLength={1000} count error={req(need)} /></div>
@@ -202,7 +203,7 @@ export function PostJob({ sup }: { sup?: boolean }) {
           <div className="lrow"><Who initials="TA" name="Tolulope Ade" sub="HR · you" /></div>
         </div>
       </section>
-      <Alert><span className="num">{sup ? 'Once it is posted, Ngozi is notified.' : 'Once it is posted, the link works and Ngozi is notified.'} Applications close automatically on {closes}.</span></Alert>
+      <Alert><span className="num">{sup ? 'Once it is posted, Ngozi is notified.' : 'Once it is posted, the link works and Ngozi is notified.'}{closes && ` Applications close automatically on ${closes}.`}</span></Alert>
       {!mobile && <div className="stack gsm">{buttons}</div>}
     </Page>
   )
@@ -335,6 +336,7 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
   if (r.locked) return <RecLocked title="Jobs" />
   if (job === '029' && !r.posted029) return <Navigate to="/rec/requisitions/029" replace />
   const j = JOBS[job]
+  const ad = job === '029' ? r.get<{ about?: string; need?: string }>('posted029') : undefined
   const closed093 = r.get<{ at: string; why: string }>('closed093')
   let rows: [ReactNode, ReactNode][] = []
   let btns: ReactNode
@@ -368,6 +370,7 @@ export function JobAbout({ job }: { job: '021' | '093' | '029' }) {
     <Page title={j.title} back="/rec/jobs" backLabel="Jobs" width="form" sub={<span className="num">{j.line} · {j.places} · {j.ref}</span>} bar={mobile ? btns : undefined}>
       {changed && <Alert tone="success"><span className="num">Closes on {close029(r)} now. Ngozi has been notified.</span></Alert>}
       <Details variant="stacked-boxed" rows={rows.map(([k, v]) => [k, typeof v === 'string' ? <span className="num">{v}</span> : v])} />
+      {ad?.about && <Details variant="stacked-boxed" rows={[['About the role', <span className="wrap-any">{ad.about}</span>], ['What you need', <span className="wrap-any">{ad.need}</span>]]} />}
       <PoolStrip job={job} />
       {!mobile && <div className="row gsm">{btns}</div>}
       {closing && <CloseSheet onClose={() => setClosing(false)} onDone={(why) => { r.put('closed093', { at: '09/12/2026, 11:40', why }); nav('/rec/jobs/093/closed', { replace: true }) }} />}

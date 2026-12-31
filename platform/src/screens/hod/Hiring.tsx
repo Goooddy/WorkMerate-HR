@@ -93,7 +93,7 @@ export function Requisition() {
   const [position, setPosition] = useState(prev?.position ?? '')
   const [why, setWhy] = useState(prev?.reason ?? '')
   const [from, setFrom] = useState(prev?.from ?? '')
-  const [notes, setNotes] = useState(prev?.notes ?? (st === 'returned' || h.me === 'bala' ? '' : 'Must speak Hausa and have field sales experience in Kano markets.'))
+  const [notes, setNotes] = useState(prev?.notes ?? '')
   const [tried, setTried] = useState(false)
   if (st === 'waiting' || st === 'approved') return <Navigate to="/hod/hiring" replace />
   const p = pos(position)

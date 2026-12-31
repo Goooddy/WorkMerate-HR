@@ -244,9 +244,9 @@ export function ClaimExpense() {
   const [receipt, setReceipt] = useState<Receipt>({ sample: true })
   // Release the photo when it is replaced or the page closes.
   useEffect(() => () => { if (receipt.url) URL.revokeObjectURL(receipt.url) }, [receipt.url])
-  const [type, setType] = useState(String(d.type ?? 'Hotel'))
-  const [amount, setAmount] = useState(d.amount ? groupDigits(String(d.amount)) : '120,000')
-  const [date, setDate] = useState(String(d.date ?? '02/12/2026'))
+  const [type, setType] = useState(String(d.type ?? ''))
+  const [amount, setAmount] = useState(d.amount ? groupDigits(String(d.amount)) : '')
+  const [date, setDate] = useState(String(d.date ?? ''))
   const was = splitPurpose(String(d.purpose ?? ''), d.purposeKind as string | undefined)
   const [kind, setKind] = useState(was.kind)
   const [event, setEvent] = useState(was.event)
@@ -256,11 +256,15 @@ export function ClaimExpense() {
   const purpose = events ? [kind, event].filter(Boolean).join(' · ') : other.trim()
   const [tried, setTried] = useState(false)
   const amt = parseNaira(amount)
-  const t = EXP_TYPES.find((x) => x.value === type) ?? EXP_TYPES[0]
+  const t = EXP_TYPES.find((x) => x.value === type)
   const per = type === 'Hotel' ? amt / 2 : amt
-  const over = t.limit > 0 && per > t.limit
+  const over = !!t && t.limit > 0 && per > t.limit
   const big = amt > 100000
-  if (step === 'add') return <AddReceipt onPick={(r) => { setReceipt(r); setStep('check') }} />
+  if (step === 'add') return <AddReceipt onPick={(r) => {
+    setReceipt(r); setStep('check')
+    // The sample receipt is read like a real one. A person's own photo cannot be read here, so its details start empty.
+    if (!editing) { setType(r.sample ? 'Hotel' : ''); setAmount(r.sample ? '120,000' : ''); setDate(r.sample ? '02/12/2026' : '') }
+  }} />
   if (step === 'check') {
     const photo = receipt.sample || !!receipt.url
     return (
@@ -270,15 +274,15 @@ export function ClaimExpense() {
           <Btn className="grow" onClick={() => setStep('form')}>{photo ? 'Use this photo' : 'Use this file'}</Btn>
         </div>}>
         <ReceiptPreview r={receipt} guest={`${person.first} ${person.last}`} />
-        <div className="card pad-md stack g2xs"><span className="label">Read from the receipt</span><span className="small c2 num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></div>
-        {!receipt.sample && <Alert tone="info">This prototype cannot read a real receipt, so these are sample details. You can change them on the next screen. Your {receipt.url ? 'photo' : 'file'} stays on this device.</Alert>}
+        {receipt.sample && <div className="card pad-md stack g2xs"><span className="label">Read from the receipt</span><span className="small c2 num">Sahel Suites · 02/12/2026 · ₦120,000.00 · receipt SS-0041287</span></div>}
+        {!receipt.sample && <Alert tone="info">This prototype cannot read a real receipt, so enter the details on the next screen. Your {receipt.url ? 'photo' : 'file'} stays on this device.</Alert>}
       </Page>
     )
   }
   const send = () => {
     setTried(true)
-    if (!amt || !date || !kind || (events ? !event : !other.trim()) || over) return
-    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: 'SS-0041287', sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
+    if (!t || !amt || !date || !kind || (events ? !event : !other.trim()) || over) return
+    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: String(d.receipt ?? (receipt.sample ? 'SS-0041287' : receipt.name)), sentAt: '03/12/2026, 18:20', big, autoDecide: outcomeFor(s.persona) }
     const sub = `${naira(amt)} · ${purpose}`
     if (editing) {
       updateRequest(editing.id, { status: 'waiting', sub, title: `${type} · ${naira(amt)}`, to: `/requests/${editing.id}`, data: { ...data, decideAt: Date.now() + 20000 }, waitingOn: m.name })
@@ -294,8 +298,8 @@ export function ClaimExpense() {
   }
   const saveDraft = () => {
     const t = new Date(); const at = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
-    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: 'SS-0041287', savedAt: at, big }
-    const title = `${type}${data.purpose ? ' · ' + data.purpose.split(' · ')[0] : ''}`
+    const data = { type, amount: amt, date, purpose, purposeKind: kind, receipt: String(d.receipt ?? (receipt.sample ? 'SS-0041287' : receipt.name)), savedAt: at, big }
+    const title = `${type || 'Expense'}${data.purpose ? ' · ' + data.purpose.split(' · ')[0] : ''}`
     if (editing) updateRequest(editing.id, { status: 'draft', title, sub: `Not sent · saved ${at}`, data })
     else addRequest({ id: 'EX-' + Date.now().toString().slice(-4), persona: s.persona, type: 'expense', title, sub: `Not sent · saved ${at}`, status: 'draft', to: undefined, rejectReason: 'FCT Water Board paid for this hotel, so McGeorge cannot refund it as well.', data })
     toast({ text: `Draft saved on this phone at ${at}. If your network drops, no information is lost.`, tone: 'success' })
@@ -305,8 +309,8 @@ export function ClaimExpense() {
     <Page title="New expense" back="/requests" backLabel="Requests" width="form" bar={<Btn block onClick={send} disabled={over}>Send claim</Btn>}>
       {editing?.status === 'draft' && <Alert tone="info">Draft saved on this phone at {String(d.savedAt)}. If your network drops, no information is lost.</Alert>}
       <div className="form-grid">
-        <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" />
-        <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help="From the receipt · change it if it is incorrect"
+        <Select label="Type" required value={type} onChange={setType} options={EXP_TYPES} title="Type" error={tried && !type ? 'Select the type of expense.' : undefined} />
+        <Field label="Amount" required prefix="₦" inputMode="numeric" value={amount} onChange={(v) => setAmount(groupDigits(v))} help={receipt.sample && !editing ? 'From the receipt · change it if it is incorrect' : 'The total on the receipt'}
           error={tried && !amt ? 'Enter the amount.' : undefined} />
         <DateField label="Date on the receipt" required value={date} onChange={setDate} max={new Date(2026, 11, 4)} title="Date on the receipt" error={tried && !date ? 'Select the date.' : undefined} />
         <Select label="Purpose of the expense" required value={kind} onChange={(v) => { if (v !== kind) { setKind(v); setEvent(''); setTried(false) } }} options={EXP_FOR} title="Purpose of the expense" error={tried && !kind ? 'Select the purpose of the expense.' : undefined} />
@@ -314,7 +318,7 @@ export function ClaimExpense() {
         {kind === 'Something else' && <Field className="full" label="Briefly state the purpose" required value={other} onChange={setOther} maxLength={80} error={tried && !other.trim() ? 'State the purpose of the expense.' : undefined} />}
       </div>
       <div className="list flush checks">
-        {t.limit > 0 && (
+        {t && amt > 0 && t.limit > 0 && (
           <Row lead={over ? <XCircleIcon weight="fill" className="ce" /> : <CheckCircleIcon weight="fill" className="cs" />}
             title={over ? `Over the ${type.toLowerCase()} limit` : `Within the ${type.toLowerCase()} limit`}
             sub={<span className="num">{naira(t.limit, 0)} {t.per} · you spent {naira(Math.round(per), 0)}{type === 'Hotel' ? ' a night' : ''}</span>} />
@@ -378,7 +382,7 @@ export function ExpenseStatus({ r }: { r: Req }) {
         ...(d.big ? [{ title: 'Chidi Nwosu (Finance)', sub: 'Over ₦100,000, so Finance checks it too', state: d.managerApproved ? 'now' as const : 'todo' as const }] : []),
         { title: 'Paid', sub: 'With December pay on 24/12, or by transfer', state: 'todo' },
       ]} />
-      <Details variant="auto" rows={[['Type', d.type === 'Hotel' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />
+      <Details variant="auto" rows={[['Type', d.type === 'Hotel' && (d.receipt ?? 'SS-0041287') === 'SS-0041287' ? 'Hotel · Sahel Suites, Abuja' : String(d.type)], ['For', String(d.purpose)], ['Receipt', `${String(d.receipt ?? 'SS-0041287')} · photo attached`]]} />
       <Btn block v="secondary" onClick={withdraw}>Withdraw claim</Btn>
     </Page>
   )

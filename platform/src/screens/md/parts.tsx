@@ -22,7 +22,7 @@ export function itemIcon(key: string): ReactNode {
   if (key === 'run') return <MoneyIcon />
   if (key === 'settle') return <UserMinusIcon />
   if (key === 'grade' || key.startsWith('rule-')) return <StackIcon />
-  if (key.startsWith('slip-')) return <MoneyIcon />
+  if (/^(slip|once)-/.test(key)) return <MoneyIcon />
   if (key === 'loan') return <HandCoinsIcon />
   if (key === 'emeka') return <WalletIcon />
   if (key === 'bank') return <BankIcon />

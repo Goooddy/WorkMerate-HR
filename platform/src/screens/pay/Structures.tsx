@@ -33,7 +33,7 @@ export function PayStructures() {
   const loading = useLoading()
   const st = p.state('grade')
   const d = p.dec('grade', 'md')
-  const g13 = !!p.get('grade13')
+  const mine = p.get<NewGrade[]>('grades') ?? []
   const can = !p.chidi && !p.md
   const g5 = st === 'approved' ? ['Changes 01/04/2027 · approved', 'success'] : st === 'md' ? ['Change with the MD', 'info'] : st === 'rejected' ? ['Change not approved', 'error'] : p.get('grade5:draft') ? ['Draft change from 01/04/2027', 'warning'] : null
   const actions = can ? <div className={mobile ? 'stack gsm' : 'row gsm'}><Btn v="secondary" block={mobile} to="/payroll/structures/rules">Salary rules</Btn><Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn><Btn block={mobile} to="/payroll/structures/new">Add a grade</Btn></div> : <div className="row gsm"><Btn v="secondary" block={mobile} to="/payroll/structures/rules">Salary rules</Btn><Btn v="secondary" block={mobile} to="/payroll/structures/tax">Tax rules</Btn></div>
@@ -45,8 +45,8 @@ export function PayStructures() {
       <Alert tone="info">PAYE uses the Nigeria Tax Act 2025 rules from 01/01/2026. Earlier months keep the old rules, so correcting a 2025 payslip still uses the Personal Income Tax Act (PITA).</Alert>
       {loading ? <Skeleton kind="table" lines={6} /> : (
         <PayTable cols={[{ label: 'Grade', w: '24%' }, { label: 'Steps', right: true, w: '8%' }, { label: 'Monthly gross', right: true }, { label: 'Staff', right: true, w: '8%' }, { label: 'In use since', w: '26%' }]}
-          rows={[...GRADES, ...(g13 ? [['Grade 13', 'Senior management', '3', '₦950,000 – ₦1,050,000', '0', 'Waiting for the MD']] : [])].map((r) => {
-            const extra = r[0] === 'Grade 5' && g5 ? <Badge tone={g5[1]}>{g5[0]}</Badge> : r[0] === 'Grade 13' ? <Badge tone="info">Waiting for the MD</Badge> : undefined
+          rows={[...mine.map((g) => [g.name, 'New grade', g.steps, `From ${ngn(g.gross).replace('.00', '')}`, '0', 'Waiting for the MD']), ...GRADES].map((r) => {
+            const extra = r[0] === 'Grade 5' && g5 ? <Badge tone={g5[1]}>{g5[0]}</Badge> : r[5] === 'Waiting for the MD' ? <Badge tone="info">Waiting for the MD</Badge> : undefined
             return {
               key: r[0], to: r[0] === 'Grade 5' && can ? '/payroll/structures/grade5' : undefined, title: r[0], sub: `${r[1]} · ${r[3]} · ${r[4]} staff`, end: extra,
               cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], extra ?? r[5]],
@@ -137,20 +137,23 @@ export function MdGradeDone() {
 /* ================= Add a grade (F2 · 03) and tax rules (F2 · 14) ================= */
 const num = (v: string) => Number(v.replace(/[₦,\s]/g, '')) || 0
 const ngn = (n: number) => '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+interface NewGrade { name: string; steps: string; gross: number }
 export function AddGrade() {
   const p = usePay()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [name, setName] = useState('Grade 13')
-  const [steps, setSteps] = useState('3')
-  const [basic, setBasic] = useState('520,000.00')
-  const [housing, setHousing] = useState('260,000.00')
-  const [transport, setTransport] = useState('104,000.00')
-  const [other, setOther] = useState('66,000.00')
+  const [name, setName] = useState('')
+  const [steps, setSteps] = useState('')
+  const [basic, setBasic] = useState('')
+  const [housing, setHousing] = useState('')
+  const [transport, setTransport] = useState('')
+  const [other, setOther] = useState('')
   const [tried, setTried] = useState(false)
   if (p.chidi || p.md) return <Navigate to="/payroll/structures" replace />
   const b = num(basic), h = num(housing), t = num(transport), o = num(other)
-  const go = () => { setTried(true); if (!name.trim() || !b || !h || !t) return; p.put('grade13', true); p.toast(`${name.trim()} sent to Adebayo Okafor for second approval.`); nav('/payroll/structures', { replace: true }) }
+  const mine = p.get<NewGrade[]>('grades') ?? []
+  const nameErr = !name.trim() ? 'Enter a name.' : [...GRADES.map((g) => g[0]), ...mine.map((g) => g.name)].some((x) => x.toLowerCase() === name.trim().toLowerCase()) ? 'This grade already exists. Enter another name.' : ''
+  const go = () => { setTried(true); if (nameErr || !steps || !b || !h || !t) return; p.put('grades', [...mine, { name: name.trim(), steps, gross: b + h + t + o } satisfies NewGrade]); p.toast(`${name.trim()} sent to Adebayo Okafor for second approval.`); nav('/payroll/structures', { replace: true }) }
   const btns = <><Btn v="secondary" block={mobile} to="/payroll/structures">Cancel</Btn><Btn block={mobile} onClick={go}>Send for second approval</Btn></>
   const req = (v: number) => (tried && !v ? 'Enter an amount.' : undefined)
   return (
@@ -158,8 +161,8 @@ export function AddGrade() {
       <TwoCol main={
         <div className="card stack gmd">
           <div className="form-grid">
-            <Field label="Grade name" required value={name} onChange={setName} error={tried && !name.trim() ? 'Enter a name.' : undefined} />
-            <Select label="Number of steps" required value={steps} onChange={setSteps} options={['1', '2', '3', '4', '5'].map((x) => ({ value: x, label: x }))} />
+            <Field label="Grade name" required value={name} onChange={setName} error={tried && nameErr ? nameErr : undefined} />
+            <Select label="Number of steps" required value={steps} onChange={setSteps} options={['1', '2', '3', '4', '5'].map((x) => ({ value: x, label: x }))} error={tried && !steps ? 'Select the number of steps.' : undefined} />
             <Field label="Step 1 · basic" required prefix="₦" inputMode="decimal" value={basic} onChange={setBasic} error={req(b)} />
             <Field label="Step 1 · housing" required prefix="₦" inputMode="decimal" value={housing} onChange={setHousing} error={req(h)} />
             <Field label="Step 1 · transport" required prefix="₦" inputMode="decimal" value={transport} onChange={setTransport} error={req(t)} />

@@ -1,7 +1,7 @@
 // HR manager · Exit (Figma "Role · HR manager · 6"): everyone leaving (H14 · 01, 04), Tunde's exit case (H7 · 01),
 // his pension notice (H7 · 03, 04) and certificate of service (H7 · 02), starting an exit (H14 · 03) and Sani's retirement (H14 · 02).
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { CalendarCheckIcon, CheckCircleIcon, CircleIcon, DownloadSimpleIcon, HourglassMediumIcon, LockIcon, NotePencilIcon, SignatureIcon, UserMinusIcon, BankIcon, CertificateIcon, CaretRightIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Field, Select, Sheet, Skeleton, useLoading } from '../../components/ui'
@@ -11,9 +11,12 @@ import { HR_SETTLE_SANI, HR_SETTLE_TUNDE } from '../../data/hr'
 import { ACCESS_ENDS, CERT_TEXT, CLEARANCE, EXITS, RETIRE_CHECKLIST } from '../../data/hrCases'
 import { InfoCard, ReasonSheet, TickList } from './parts'
 import { mdState, useHr, type HrDecision } from './state'
+import { useDirectory } from './useDirectory'
 import { review } from '../../docs'
 
 const P = '/hr/exit'
+/** An exit HR started from the empty form (flag exit:own). */
+interface OwnExit { id: string; who: string; role: string; how: string; last: string; notes: string }
 interface TundeState { interview?: boolean; accessEnded?: boolean; pension?: boolean; cert?: boolean }
 const useTunde = () => useHr().get<TundeState>('exit:tunde') ?? {}
 
@@ -30,8 +33,9 @@ export function ExitPage() {
   const loading = useLoading()
   const tunde = settleStatus(h.dec(HR_SETTLE_TUNDE.id))
   const sani = settleStatus(h.dec(HR_SETTLE_SANI.id))
-  const peter = h.get<boolean>('exit:peter')
-  const rows = EXITS.map((r) => r.id === 'tunde' && tunde ? { ...r, ...tunde } : r.id === 'sani' && sani ? { ...r, ...sani } : r.id === 'peter' && peter ? { ...r, last: '15/12/2026', status: 'Exit started · panel 15/12', tone: 'warning' as const } : r)
+  const peter = h.get<boolean | { last: string; how: string }>('exit:peter')
+  const own = (h.get<OwnExit[]>('exit:own') ?? []).map((x) => ({ ...x, settle: 'Not started', status: 'Exit started', tone: 'warning' as const, to: `/hr/staff/${x.id}` }))
+  const rows = [...own, ...EXITS.map((r) => r.id === 'tunde' && tunde ? { ...r, ...tunde } : r.id === 'sani' && sani ? { ...r, ...sani } : r.id === 'peter' && peter ? { ...r, ...(typeof peter === 'object' ? peter : { last: '15/12/2026' }), status: typeof peter === 'object' && peter.how !== 'Dismissal' ? 'Exit started' : 'Exit started · panel 15/12', tone: 'warning' as const, to: '/hr/staff/MCG-0172' } : r)]
   const open = (to: string) => to ? nav(to) : nav('/hr/staff/chika')
   const action = <Btn icon={<UserMinusIcon />} onClick={() => nav(`${P}/start`)}>Start an exit</Btn>
   return (
@@ -196,30 +200,46 @@ export function Certificate() {
 }
 
 /* ---------------- Start an exit (H14 · 03) ---------------- */
+/** Opened from Peter Okon's row, the form is about him. From the button, it starts empty. */
 const HOW = ['Resignation', 'Dismissal', 'Retirement', 'Contract ended', 'Redundancy', 'Death in service']
 export function StartExit() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const [how, setHow] = useState('Dismissal')
-  const [last, setLast] = useState('15/12/2026')
-  const [notes, setNotes] = useState('Panel to sit on 15/12/2026. Start the case now so clearance is ready if the outcome is dismissal.')
-  const start = () => { h.put('exit:peter', true); h.toast('Exit started for Peter Okon. His clearance checklist is ready.'); nav(P) }
+  const [sp] = useSearchParams()
+  const dir = useDirectory()
+  const [who, setWho] = useState(sp.get('who') ?? '')
+  const [how, setHow] = useState('')
+  const [last, setLast] = useState('')
+  const [notes, setNotes] = useState('')
+  const [tried, setTried] = useState(false)
+  const own = h.get<OwnExit[]>('exit:own') ?? []
+  const leaving = [...EXITS.filter((x) => x.id !== 'peter' || h.get('exit:peter')).map((x) => x.who), ...own.map((x) => x.who)]
+  const people = (dir?.directory(h.s.flags) ?? []).filter((x) => !leaving.includes(x.name) && !['Left', 'Starting soon'].includes(x.status) && x.id !== 'funke')
+  const person = people.find((x) => x.staffId === who)
+  const peter = person?.name === 'Peter Okon'
+  const start = () => {
+    setTried(true)
+    if (!person || !how || !last) return
+    if (peter) h.put('exit:peter', { last, how })
+    else h.put('exit:own', [{ id: person.id, who: person.name, role: `${person.title} · ${person.branch.replace(' HQ', '')}`, how, last, notes: notes.trim() } satisfies OwnExit, ...own])
+    h.toast(`Exit started for ${person.name}. The clearance checklist is ready.`); nav(P)
+  }
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
       <Btn block={mobile} v="secondary" onClick={() => nav(P)}>Cancel</Btn>
-      <Btn block={mobile} icon={<UserMinusIcon />} disabled={!h.s.online || !last} onClick={start}>Start exit</Btn>
+      <Btn block={mobile} icon={<UserMinusIcon />} disabled={!h.s.online} onClick={start}>Start exit</Btn>
     </div>
   )
   return (
     <Page title="Start an exit" back={P} backLabel="Leaving" width="form" sub="Select the type of exit. The checklist, letters and settlement change to match.">
       <section className="card pad-xl stack gmd">
-        <Select label="Staff member" required value="peter" onChange={() => undefined} options={[{ value: 'peter', label: 'Peter Okon · Sales officer · MCG-0172' }]} />
+        <Select label="Staff member" required search value={who} onChange={setWho} options={people.map((x) => ({ value: x.staffId, label: x.name, sub: `${x.title} · ${x.branch} · ${x.staffId}` }))} error={tried && !person ? 'Select the staff member.' : undefined} />
         <div className="form-grid">
-          <Select label="Type of exit" required value={how} onChange={setHow} options={HOW.map((x) => ({ value: x, label: x }))} />
-          <DateField label="Last working day" required value={last} onChange={setLast} />
+          <Select label="Type of exit" required value={how} onChange={setHow} options={HOW.map((x) => ({ value: x, label: x }))} error={tried && !how ? 'Select the type of exit.' : undefined} />
+          <DateField label="Last working day" required value={last} onChange={setLast} error={tried && !last ? 'Select the last working day.' : undefined} />
         </div>
-        {how === 'Dismissal' && <Select label="Based on" required value="panel" onChange={() => undefined} options={[{ value: 'panel', label: 'Disciplinary panel outcome, 15/12/2026' }]} />}
+        {how === 'Dismissal' && peter && <Select label="Based on" required value="panel" onChange={() => undefined} options={[{ value: 'panel', label: 'Disciplinary panel outcome, 15/12/2026' }]} />}
         <Field label="Notes for the file (HR only)" multiline value={notes} onChange={setNotes} maxLength={1000} count />
         {how === 'Dismissal' && <Alert tone="info">For a dismissal, the outcome letter comes from the panel. Pay ends on the last day, plus anything owed.</Alert>}
       </section>

@@ -26,6 +26,7 @@ export function HrLeavePage() {
   const [q] = useSearchParams()
   const tab = (q.get('tab') as LeaveTab) || 'calendar'
   const [add, setAdd] = useState(false)
+  const own = h.get<Holiday[]>('leave:holidays') ?? []
   const holiday = !!h.get('leave:holiday31')
   const tabs = <RouteTabs value={tab} base="/hr/leave" tabs={[{ value: 'calendar', label: 'Calendar' }, { value: 'requests', label: 'Requests', count: h.decided['lv-aisha'] ? 3 : 4 }, { value: 'balances', label: 'Balances' }]} />
   const exportBtn = <Btn v="secondary" icon={<DownloadSimpleIcon />} onClick={() => download('leave-list', tab)}>Export</Btn>
@@ -38,24 +39,29 @@ export function HrLeavePage() {
   return (
     <Page title="Leave" sub="Staff on leave, pending requests and leave balances." actions={!mobile ? actions : undefined}>
       {tabs}
-      {tab === 'calendar' ? <LeaveCalendar holiday={holiday} /> : tab === 'requests' ? <LeaveRequests /> : <LeaveBalances holiday={holiday} />}
+      {tab === 'calendar' ? <LeaveCalendar holiday={holiday} own={own} /> : tab === 'requests' ? <LeaveRequests /> : <LeaveBalances holiday={holiday} />}
       {mobile && actions}
-      {add && <HolidaySheet onClose={() => setAdd(false)} onDone={() => {
-        h.put('leave:holiday31', true); setAdd(false)
-        h.toast('Federal Government holiday added for 31/12/2026. 4 people were credited 1 day and have been notified.')
+      {add && <HolidaySheet onClose={() => setAdd(false)} taken={[...own.map((x) => x.date), ...DEC_HOLIDAYS.map((d) => `${d}/12/2026`)]} onDone={(x) => {
+        const credit = x.date === '31/12/2026' && x.where !== 'Lagos'
+        h.put('leave:holidays', [...own, x]); if (credit) h.put('leave:holiday31', true)
+        setAdd(false)
+        h.toast(`${x.name} added for ${x.date}${x.where ? ` in ${x.where} State` : ''}. ${credit ? '4 people were credited 1 day and have been notified.' : 'Staff see it in their calendars.'}`)
       }} />}
     </Page>
   )
 }
 
-function LeaveCalendar({ holiday }: { holiday: boolean }) {
+interface Holiday { name: string; date: string; /** a state, or empty for every branch */ where: string }
+function LeaveCalendar({ holiday, own }: { holiday: boolean; own: Holiday[] }) {
   const mobile = useIsMobile()
   const loading = useLoading()
   const [month, setMonth] = useState(11)
   const dec = month === 11
   const days = new Date(2026, month + 1, 0).getDate()
   const dows = Array.from({ length: days }, (_, i) => new Date(2026, month, i + 1).getDay())
-  const hol = dec ? [...DEC_HOLIDAYS, ...(holiday ? [31] : [])] : []
+  // The calendar shows the Kano team, so a holiday only for Lagos is not marked on it.
+  const mine = own.filter((x) => x.where !== 'Lagos' && Number(x.date.slice(3, 5)) === month + 1 && x.date.endsWith('/2026'))
+  const hol = [...(dec ? DEC_HOLIDAYS : []), ...mine.map((x) => Number(x.date.slice(0, 2)))]
   const head = (
     <div className="row gsm wrap-row">
       <div className="row gsm grow">
@@ -70,7 +76,7 @@ function LeaveCalendar({ holiday }: { holiday: boolean }) {
     </div>
   )
   const alert = dec && <Alert tone="success" title="Bala Usman approved leave for Halima Bello · 04/12, 14:20">Annual leave, 22/12 – 31/12/2026, {holiday ? '5' : '6'} working days. Her balance is now {holiday ? '9' : '8'} days. Memo MCG/HRM/2026/389 is filed in her staff file.</Alert>
-  const note = <p className="small c2">{dec ? `25/12 Christmas Day · 28/12 Boxing Day (moved from Saturday 26/12)${holiday ? ' · 31/12 Federal Government holiday' : ''}. ` : ''}Days off on public holidays are not taken from anyone’s balance.</p>
+  const note = <p className="small c2">{dec ? `25/12 Christmas Day · 28/12 Boxing Day (moved from Saturday 26/12)${mine.map((x) => ` · ${x.date.slice(0, 5)} ${x.name}`).join('')}. ` : mine.length ? `${mine.map((x) => `${x.date.slice(0, 5)} ${x.name}`).join(' · ')}. ` : ''}Days off on public holidays are not taken from anyone’s balance.</p>
   if (loading) return <Skeleton lines={7} kind="table" />
   if (mobile) {
     const rows = CAL_TEAM.flatMap((p) => (dec ? p.bars : []).map((b) => ({ p, b })))
@@ -197,20 +203,25 @@ function SelectChip({ value, onChange, options }: { value: string; onChange: (v:
   )
 }
 
-function HolidaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [name, setName] = useState('Federal Government holiday')
-  const [date, setDate] = useState('31/12/2026')
+function HolidaySheet({ taken, onClose, onDone }: { taken: string[]; onClose: () => void; onDone: (x: Holiday) => void }) {
+  const [name, setName] = useState('')
+  const [date, setDate] = useState('')
   const [where, setWhere] = useState('all')
+  const [state, setState] = useState('')
+  const [tried, setTried] = useState(false)
+  const dup = taken.includes(date)
+  const add = () => { setTried(true); if (name.trim() && date && !dup && (where === 'all' || state)) onDone({ name: name.trim(), date, where: where === 'all' ? '' : state }) }
   return (
     <Sheet title="Add a public holiday" onClose={onClose}>
-      <Field label="Name" required value={name} onChange={setName} />
-      <DateField label="Date" required value={date} onChange={setDate} />
+      <Field label="Name" required value={name} onChange={setName} maxLength={60} error={tried && !name.trim() ? 'Enter the name of the holiday.' : undefined} />
+      <DateField label="Date" required value={date} onChange={setDate} error={tried && !date ? 'Select the date.' : dup ? 'This date is already a public holiday.' : undefined} />
       <fieldset className="plain stack gsm"><legend className="label">Where it applies</legend>
-        <RadioCards name="where" value={where} onChange={setWhere} options={[{ value: 'all', label: 'All branches' }, { value: 'some', label: 'Only some states' }]} />
+        <RadioCards name="where" value={where} onChange={setWhere} options={[{ value: 'all', label: 'All branches' }, { value: 'some', label: 'One state only' }]} />
       </fieldset>
-      {date === '31/12/2026' && <Alert tone="warning" title="4 approved leave requests include 31/12">Each person has 1 day credited to their balance and is notified by app and email. Halima Bello goes from 8 to 9 days.</Alert>}
+      {where === 'some' && <Select label="State" required value={state} onChange={setState} options={['Kano', 'Lagos'].map((x) => ({ value: x, label: `${x} State` }))} error={tried && !state ? 'Select the state.' : undefined} />}
+      {date === '31/12/2026' && !dup && (where === 'all' || state === 'Kano') && <Alert tone="warning" title="4 approved leave requests include 31/12">Each person has 1 day credited to their balance and is notified by app and email. Halima Bello goes from 8 to 9 days.</Alert>}
       <div className="stack gsm">
-        <Btn block disabled={!name.trim() || !date} onClick={onDone}>Add holiday</Btn>
+        <Btn block onClick={add}>Add holiday</Btn>
         <Btn block v="tertiary" onClick={onClose}>Cancel</Btn>
       </div>
     </Sheet>

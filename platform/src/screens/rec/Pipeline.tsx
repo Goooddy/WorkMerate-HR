@@ -393,12 +393,12 @@ export function AddCandidate() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const jobs = useMemo(() => OPEN_JOBS.filter((o) => (o.value === '029' ? r.posted029 : !r.get('closed093'))).map((o) => o.value === '029' ? { ...o, sub: `Closes ${r.get<string>('date029') ?? '23/12/2026'}` } : o), [r])
-  const [name, setName] = useState('Bashir Aliyu')
-  const [phone, setPhone] = useState('+234 803 551 7419')
-  const [email, setEmail] = useState('bashir.aliyu@gmail.com')
-  const [src, setSrc] = useState('Walked in to the Kano office')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [src, setSrc] = useState('')
   const [by, setBy] = useState('')
-  const [job, setJob] = useState(jobs[0]?.value ?? '')
+  const [job, setJob] = useState('')
   const [tried, setTried] = useState(false)
   if (r.locked) return <RecLocked title="Candidates" />
   const phoneOk = phone.replace(/\D/g, '').length >= 13
@@ -418,12 +418,12 @@ export function AddCandidate() {
         <Field label="Full name" required value={name} onChange={setName} error={tried && !name.trim() ? 'Enter their name.' : undefined} />
         <Field label="Phone" required type="tel" inputMode="tel" value={phone} onChange={setPhone} error={tried && !phoneOk ? 'Enter a phone number starting with +234.' : undefined} />
         <Field label="Email" type="email" value={email} onChange={setEmail} />
-        <Select label="Source" required value={src} onChange={setSrc} options={SOURCES} />
+        <Select label="Source" required value={src} onChange={setSrc} options={SOURCES} error={tried && !src ? 'Select the source.' : undefined} />
         {src === 'Referred by a member of staff' && <Select label="Who referred them" required value={by} onChange={setBy} options={STAFF_REF} error={tried && !by ? 'Choose who referred them.' : undefined} />}
-        <Select label="Job" required value={job} onChange={setJob} options={jobs} help="Only jobs open to applications" />
+        <Select label="Job" required value={job} onChange={setJob} options={jobs} help="Only jobs open to applications" error={tried && !job ? 'Select the job.' : undefined} />
         <Field label="Stage" value="Applied" onChange={() => {}} readOnly />
       </div>
-      <Alert>We will text and email him a link to upload his CV and agree to how we keep his details. He is added once he agrees.</Alert>
+      <Alert>We will send them a link by text message, and by email if you enter one, to upload their CV and agree to how we keep their details. They are added once they agree.</Alert>
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
@@ -441,7 +441,7 @@ export function CandidateSent() {
   return (
     <Page title="Link sent" back="/rec/candidates" backLabel="Candidates" width="narrow" noHeading bar={mobile ? btns : undefined}>
       <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Link sent to ${w.name}`}>
-        He is added to {job} as soon as he uploads his CV and agrees to how we keep his details.
+        They are added to {job} as soon as they upload their CV and agree to how we keep their details.
       </ResultHead>
       <Details variant="stacked-boxed" rows={[
         ['Sent to', <span className="num">{masked}{w.email ? ` and ${w.email}` : ''}</span>],

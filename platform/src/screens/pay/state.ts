@@ -40,14 +40,14 @@ export const FLOWS: Record<string, Who[]> = {
 /** Flows people make in the prototype: salary rules (MD), single payslips and their reversals (Chidi, and the MD from
  *  ₦250,000.00, like one-off payments). */
 export const MD_FROM = 250000
-const isLive = (key: string) => /^(rule|slip|slipback)-/.test(key)
+const isLive = (key: string) => /^(rule|slip|slipback|once)-/.test(key)
 export const liveKeys = (f: Flags) => Object.keys(f).filter((k) => k.startsWith('pay:sent:') && isLive(k.slice(9))).map((k) => k.slice(9))
 export const flowKeys = (f: Flags) => [...Object.keys(FLOWS), ...liveKeys(f)]
 export function approversOf(f: Flags, key: string): Who[] {
   if (FLOWS[key]) return FLOWS[key]
   if (key.startsWith('rule-')) return ['md']
   if (key.startsWith('slipback-')) return ['chidi']
-  if (key.startsWith('slip-')) return Number(sentOf(f, key)?.data?.net) >= MD_FROM ? ['chidi', 'md'] : ['chidi']
+  if (key.startsWith('slip-') || key.startsWith('once-')) return Number(sentOf(f, key)?.data?.net) >= MD_FROM ? ['chidi', 'md'] : ['chidi']
   return []
 }
 /** What a live flow is about, for the approval lists, the bell and the stand-ins' messages. */
@@ -59,10 +59,17 @@ export function liveInfo(f: Flags, key: string): LiveInfo | undefined {
     const stop = !!sentOf(f, key)?.data?.stop
     return r && { what: `${stop ? 'Stop a salary rule' : 'Salary rule'} · ${r.name}`, sub: `${r.kind} · ${whoText(r.who)} · from ${stop ? 'the next pay run' : r.from}`, amount: ruleText(r), word: `${stop ? 'stopping ' : ''}the “${r.name}” rule`, to: `/payroll/structures/rules/${id}` }
   }
+  const o = onceOf(f, key)
+  if (o) return { what: `One-off payment · ${o.name}`, sub: ONCE_KIND[o.type], amount: naira(o.amount), word: `${o.name}’s one-off payment`, to: `/payroll/runs/oneoff/p/${key}` }
   const s = slipsOf(f).find((x) => x.id === id)
   const back = key.startsWith('slipback-')
   return s && { what: `${back ? 'Reverse a payslip' : 'Single payslip'} · ${slipName(f, s)}`, sub: `${MONTHS[s.month].label} · ${slipRef(id)}`, amount: naira(s.calc.net), word: `${back ? 'reversing ' : ''}${slipName(f, s)}’s single payslip`, to: `/payroll/runs/payslips/${id}` }
 }
+/** One-off payments Ibrahim types in, for anyone (flow "once-<id>"). Musa Danjuma's arrears keep the designed screens (flow "oneoff"). */
+export interface Once { who: string; name: string; staffId: string; dept: string; type: string; amount: number; date: string; why: string; net: number }
+export const ONCE_KIND: Record<string, string> = { arrears: 'Arrears · pay owed for past months', allowance: 'One-off allowance or bonus' }
+export const onceTax = (n: number) => (n === 80000 ? 14400 : Math.round(n * 0.18 * 100) / 100)
+export const onceOf = (f: Flags, key: string) => (key.startsWith('once-') ? (sentOf(f, key)?.data as unknown as Once | undefined) : undefined)
 export const liveApproval = (key: string, who: Who) => `/${who === 'md' ? 'md' : 'payroll'}/approvals/live/${key}`
 
 /** What the stand-in decides and writes (Figma wording). */
@@ -313,7 +320,7 @@ export function payNotes(s: AppState): N[] {
       if (!d) continue
       const name = who === 'md' ? 'Adebayo Okafor' : 'Chidi Nwosu'
       const ok = d.status === 'approved'
-      push(`pn-${k}-${who}-${d.round}-${d.status}`, { icon: ok ? 'CheckCircle' : d.status === 'returned' ? 'ArrowUUpLeft' : 'XCircle', title: ok ? `${name} approved ${WORD[k]}` : d.status === 'returned' ? `${name} returned ${WORD[k]}` : `${name} did not approve ${WORD[k]}`, sub: d.text ? `“${d.text}”` : (k.startsWith('slip-') && who === 'chidi' && approversOf(f, k).length > 1 ? 'Sent to the Managing Director for second approval' : k === 'run' && who === 'chidi' ? 'Sent to the Managing Director for second approval' : 'Open to view the next step'), time: d.at.slice(0, 5), to: TO[k] })
+      push(`pn-${k}-${who}-${d.round}-${d.status}`, { icon: ok ? 'CheckCircle' : d.status === 'returned' ? 'ArrowUUpLeft' : 'XCircle', title: ok ? `${name} approved ${WORD[k]}` : d.status === 'returned' ? `${name} returned ${WORD[k]}` : `${name} did not approve ${WORD[k]}`, sub: d.text ? `“${d.text}”` : (/^(slip|once)-/.test(k) && who === 'chidi' && approversOf(f, k).length > 1 ? 'Sent to the Managing Director for second approval' : k === 'run' && who === 'chidi' ? 'Sent to the Managing Director for second approval' : 'Open to view the next step'), time: d.at.slice(0, 5), to: TO[k] })
     }
   }
   const base: [string, Omit<Note, 'id'>][] = [

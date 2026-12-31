@@ -14,7 +14,7 @@ import {
 } from './Approvals'
 import {
   PayRuns, StartRun, RunPage, FixBello, FixHauwa, Register, SubmitRun, MarkPaid, RunComplete, Reverse, ReverseSent, NovRun, JanRun,
-  OneOffs, NewOneOff, OneOffSent, Leavers, TundeSettlement, TundeSent,
+  OneOffs, NewOneOff, OncePage, OneOffSent, Leavers, TundeSettlement, TundeSent,
 } from './Runs'
 import {
   PayLoans, LoanPage, OwnAdvance, PayoutApproval, PayoutNo, PayoutDone, PayCooperative, PaySociety, SocietySent, SocietyRecord, SocietyDone, CoopDecember,
@@ -72,6 +72,7 @@ export const payRoutes = [
   R('/payroll/runs/oneoff', <OneOffs />),
   R('/payroll/runs/oneoff/new', <NewOneOff />),
   R('/payroll/runs/oneoff/sent', <OneOffSent />),
+  R('/payroll/runs/oneoff/p/:key', <OncePage />),
   R('/payroll/runs/leavers', <Leavers />),
   R('/payroll/runs/leavers/tunde', <TundeSettlement />),
   R('/payroll/runs/leavers/tunde/sent', <TundeSent />),

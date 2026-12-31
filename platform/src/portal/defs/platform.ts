@@ -187,6 +187,7 @@ export const platform: PortalDef = {
       const rows = [...own].reverse()
       body((b) => b.k === 'table' ? { ...b, rows: [...rows.map((c): Cell[] => [c.name, `${c.plan} · ${c.state}`, c.staff ? `${c.staff} staff` : '—', `From ${c.start}`, { b: 'Setting up' }]), ...b.rows] } : b.k === 'list' ? { ...b, rows: [...rows.map((c): RowData => ({ t: c.name, s: `${c.plan} · ${c.state}${c.staff ? ` · ${c.staff} staff` : ''} · billing from ${c.start}`, icon: 'Buildings', chev: 1, badge: ['neutral', 'Setting up'] })), ...b.rows] } : b)
     }
+    if (f === 'P4.03') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'area' ? { ...b, v: '', req: 1 } : b) }
     if (f === 'P2.05' && window.location.pathname.endsWith('/clients/new')) side = blankForm(side, ['State edition'])
     if (f === 'P3.01') side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Versions', s: 'Live, replaced and waiting to be checked', icon: 'Percent', chev: 1 }] }] }
     if (f === 'P3.03' && vs.length) { const rows = [...vs].reverse(); body((b) => b.k === 'table' ? { ...b, rows: [...rows.map((x): Cell[] => [x.v, x.what, x.dec?.ok ? `Published · goes live ${x.live}` : `Draft · goes live ${x.live}`, { b: word(x) }]), ...b.rows] } : b.k === 'list' ? { ...b, rows: [...rows.map((x): RowData => ({ t: `Version ${x.v}`, s: `${x.what} · ${x.dec?.ok ? 'Goes live' : 'Draft · goes live'} ${x.live}`, icon: 'Percent', chev: 1, badge: ['neutral', word(x)] })), ...b.rows] } : b) }

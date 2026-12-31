@@ -85,7 +85,6 @@ export function GroupCompanies() {
   )
 }
 
-const SAMPLE = { name: 'McGeorge Facilities Ltd', rc: 'RC 1842650', state: 'Kaduna', tin: '2203145518', bank: 'Access Bank ••••3316' }
 /** A company's own prefix for registry numbers: "McGeorge EPC Ltd" → EPC, "McGeorge Facilities Ltd" → FAC. */
 function prefixFor(name: string, taken: string[]) {
   const word = name.replace(/[^\p{L}\d ]/gu, '').split(/\s+/).filter((w) => w && !/^(mcgeorge|ltd|limited|plc)$/i.test(w))[0] ?? 'CO'
@@ -101,8 +100,7 @@ export function AddCompany() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const list = companies(s.flags)
-  const first = !list.some((c) => c.name === SAMPLE.name)
-  const [f, setF] = useState(first ? SAMPLE : { name: '', rc: '', state: '', tin: '', bank: '' })
+  const [f, setF] = useState({ name: '', rc: '', state: '', tin: '', bank: '' })
   const [approver, setApprover] = useState(APPROVERS[0])
   const [copy, setCopy] = useState<string[]>(COPY.slice(0, 4))
   const [tried, setTried] = useState(false)

@@ -503,23 +503,22 @@ export function SendCircular() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const { draft, save, done } = useDrafts()
-  // The first circular opens filled in as in Figma. Once it has been sent, a new one starts empty.
-  const story = !draft && !h.get<Circ>('circ:kano')
-  const [title, setTitle] = useState(draft?.subject ?? (story ? NEW_CIRCULAR.title : ''))
-  const [body, setBody] = useState(draft?.body ?? (story ? NEW_CIRCULAR.body : ''))
-  const [who, setWho] = useState(draft?.to === 'all' ? 'all' : 'some')
-  const [by, setBy] = useState(draft?.by ?? '11/12/2026')
+  // A new circular starts empty. The Kano closing time from Figma waits in Memos › Drafts.
+  const [title, setTitle] = useState(draft?.subject ?? '')
+  const [body, setBody] = useState(draft?.body ?? '')
+  const [who, setWho] = useState(draft ? (draft.to === 'all' ? 'all' : 'some') : '')
+  const [by, setBy] = useState(draft?.by ?? '')
   const [confirm, setConfirm] = useState(draft ? draft.type === 'confirm' : true)
   const [tried, setTried] = useState(false)
   // The MD approved this wording for Kano. Anything else is HR's own circular, with its own number.
   const approved = who === 'some' && title.trim() === NEW_CIRCULAR.title && body.trim() === NEW_CIRCULAR.body && !h.get<Circ>('circ:kano')
   const to = who === 'all' ? 'all' as const : 'kano' as const
-  const n = countOf(to)
+  const n = who ? countOf(to) : 0
   const no = nextNumber(h.s.flags)
   const ref = approved ? 'MCG/ADM/2026/208' : `MCG/HR/2026/${no}`
   const send = () => {
     setTried(true)
-    if (!title.trim() || !body.trim() || (confirm && !by)) return
+    if (!title.trim() || !body.trim() || !who || (confirm && !by)) return
     if (approved) h.put('circ:kano', { reminded: false })
     else h.put(`memo:${no}`, { n: no, ref, kind: 'circular', to, subject: title.trim(), body: body.trim(), by: confirm ? by : '', at: Date.now(), date: HR_TODAY, time: nowTime() } satisfies HrDoc)
     done()
@@ -529,7 +528,7 @@ export function SendCircular() {
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
       <Btn v="secondary" block={mobile} onClick={() => save({ kind: 'circular', to, subject: title.trim(), body: body.trim(), type: confirm ? 'confirm' : 'info', by })}>Save draft</Btn>
-      <Btn block={mobile} icon={<MegaphoneIcon />} disabled={!h.s.online} onClick={send}>{`Send to ${n} staff`}</Btn>
+      <Btn block={mobile} icon={<MegaphoneIcon />} disabled={!h.s.online} onClick={send}>{who ? `Send to ${n} staff` : 'Send circular'}</Btn>
     </div>
   )
   return (
@@ -541,6 +540,7 @@ export function SendCircular() {
           <div className="stack gsm">
             <span className="label">Recipients</span>
             <RadioCards name="who" value={who} onChange={setWho} options={[{ value: 'all', label: 'All staff · 205' }, { value: 'some', label: 'Some groups' }]} />
+            {tried && !who && <span className="small ce" role="alert">Select the recipients.</span>}
           </div>
           {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 89 staff' }]} />}
           <div className="form-grid">

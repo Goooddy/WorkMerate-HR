@@ -10,7 +10,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { contractOf, contractsOf, GRADE_STEPS } from '../../data/contracts'
 import { groupDigits, naira, parseDate, stampOn } from '../../data/dates'
 import { MONTHS, RULE_TONE, inGroup, nextRuleId, ruleState, ruleText, rulesOf, slipRef, slipsOf, whoText, workOut, type Rule, type RuleBase, type RuleKind } from '../../data/payroll'
-import { approversOf, liveInfo, usePay, type Who } from './state'
+import { approversOf, liveInfo, ONCE_KIND, onceOf, onceTax, usePay, type Once, type Who } from './state'
 import { DecisionPage, PayTable, ResultPage, Section, Two, TwoCol } from './parts'
 import { SlipLines, SlipJournal } from './Slips'
 
@@ -160,6 +160,19 @@ export function RulePage() {
   )
 }
 
+/** What a one-off payment is, for the person who sent it and the people who approve it. */
+export function OnceRows({ o, review }: { o: Once; review?: string }) {
+  return (
+    <>
+      <Details variant="stacked-boxed" rows={([['Staff', `${o.name} · ${o.staffId} · ${o.dept}`], ['Payment type', ONCE_KIND[o.type]], ['Pay on', o.date], ['Reason', o.why], ...(review ? [['Finance review', review]] : [])] as [string, string][]).map(([k, v]) => [k, <span className="num">{v}</span>])} />
+      <section className="stack gsm">
+        <h2 className="label c2">Into the salary account on file</h2>
+        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{naira(o.amount)}</span>], ['PAYE (income tax)', <span className="num">−{naira(onceTax(o.amount))}</span>], [<b>Net payment</b>, <b className="num">{naira(o.amount - onceTax(o.amount))}</b>]]} />
+      </section>
+    </>
+  )
+}
+
 /* ================= Chidi and the MD decide: salary rules, single payslips, reversals ================= */
 export function LiveApproval({ who, step }: { who: Who; step?: 'no' | 'done' }) {
   const { key = '' } = useParams()
@@ -176,7 +189,7 @@ export function LiveApproval({ who, step }: { who: Who; step?: 'no' | 'done' }) 
     const ok = d.status === 'approved'
     const next = ok && who === 'chidi' && approversOf(p.f, key).includes('md')
     return <ResultPage title={ok ? 'Approved' : 'Not approved'} tone={ok ? 'success' : 'error'} head={ok ? 'Approved' : 'Not approved'} back={root} backLabel="Approvals" button="Back to approvals"
-      text={!ok ? 'Nothing changes. Ibrahim Musa has your reason.' : next ? 'Adebayo Okafor (Managing Director) gives the second approval next.' : key.startsWith('rule-') ? 'Ibrahim Musa has been notified. New payslips follow it.' : key.startsWith('slipback-') ? 'The payslip is reversed and the journal is posted. The employee has been notified.' : 'The payslip is sent and the journal is posted. Ibrahim Musa has been notified.'}
+      text={!ok ? 'Nothing changes. Ibrahim Musa has your reason.' : next ? 'Adebayo Okafor (Managing Director) gives the second approval next.' : key.startsWith('rule-') ? 'Ibrahim Musa has been notified. New payslips follow it.' : key.startsWith('slipback-') ? 'The payslip is reversed and the journal is posted. The employee has been notified.' : key.startsWith('once-') ? 'It is paid with its own payslip. Ibrahim Musa has been notified.' : 'The payslip is sent and the journal is posted. Ibrahim Musa has been notified.'}
       rows={[['Description', i.what], ['Amount', i.amount], ...(d.text ? [[ok ? 'Your minute' : 'Your reason', d.text] as [ReactNode, ReactNode]] : []), ['Decided', d.at]]} />
   }
   if (d) return <Navigate to={`${at}/done`} replace />
@@ -185,7 +198,8 @@ export function LiveApproval({ who, step }: { who: Who; step?: 'no' | 'done' }) 
     text="Ibrahim Musa sees your reason. Nothing changes for staff." onDone={(t) => { p.decide(key, who, 'rejected', t); nav(`${at}/done`, { replace: true }) }} />
   const id = key.slice(key.indexOf('-') + 1)
   const rule = key.startsWith('rule-') ? rulesOf(p.f).find((x) => x.id === id) : undefined
-  const slip = rule ? undefined : slipsOf(p.f).find((x) => x.id === id)
+  const once = onceOf(p.f, key)
+  const slip = rule || once ? undefined : slipsOf(p.f).find((x) => x.id === id)
   const stop = !!p.sent(key)?.data?.stop
   const why = String(p.sent(key)?.data?.why ?? '')
   const first = who === 'md' ? p.dec(key, 'chidi') : undefined
@@ -197,6 +211,7 @@ export function LiveApproval({ who, step }: { who: Who; step?: 'no' | 'done' }) 
         <Details variant="stacked-boxed" rows={ruleRows(rule).map(([k, v]) => [k, <span className="num">{v}</span>])} />
         <p className="small c2 num">{(() => { const n = contractsOf(p.f).filter((c) => c.status === 'Running' && inGroup(rule, c)).length; return `${n} ${n === 1 ? 'person' : 'people'} in the contracts list ${n === 1 ? 'is' : 'are'} in this group.` })()}</p>
       </>}
+      {once && <OnceRows o={once} review={first && `Chidi Nwosu · ${first.at}`} />}
       {slip && <TwoCol main={<SlipLines calc={slip.calc} />} aside={<>
         <Details variant="stacked-boxed" rows={([['Staff', `${contractOf(p.f, slip.who)?.name} · ${contractOf(p.f, slip.who)?.staffId}`], ['Payslip', `${slipRef(slip.id)} · ${MONTHS[slip.month].label}`], ['Pay on', slip.payOn], [key.startsWith('slipback-') ? 'Reason for reversal' : 'Reason for paying outside the pay run', why || slip.why], ...(first ? [['Finance review', `Chidi Nwosu · ${first.at}`]] : [])] as [string, string][]).map(([k, v]) => [k, <span className="num">{v}</span>])} />
         <SlipJournal s={slip} back={key.startsWith('slipback-')} />

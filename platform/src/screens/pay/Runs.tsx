@@ -4,7 +4,7 @@
 // (F7 · 19, F1 · 50–62), November and January (F1 · 66, 64), one-off payments (F3) and leavers (F7 · 03, F4).
 import { loanLedger } from './LoanBook'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MagnifyingGlassIcon, MoneyIcon, DownloadSimpleIcon, ArrowCounterClockwiseIcon, WarningCircleIcon, CheckCircleIcon, PaperclipIcon, LockIcon, UserMinusIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
 import { Alert, Badge, Btn, DateField, Details, Empty, Field, FilterChip, Row, Select, Skeleton, Tabs, Upload, pickFile, useLoading } from '../../components/ui'
@@ -12,7 +12,10 @@ import { AccountToPay } from '../../components/AccountToPay'
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { BANKS, LEAVERS, LOOK_AT, ONE_OFFS, PAST_RUNS, PFAS, REGISTER, RUN_NOTE, RUN_TOTALS } from '../../data/pay'
-import { usePay } from './state'
+import { liveKeys, onceOf, onceTax, usePay, type Once } from './state'
+import { OnceRows } from './Rules'
+import { contractsOf } from '../../data/contracts'
+import { stampOn } from '../../data/dates'
 import { slipName, slipState, slipsOf } from '../../data/payroll'
 import { Issue, PayTable, ResultPage, Section, Stepper, Totals, Two, TwoCol, runSteps } from './parts'
 import { usePayLists } from './usePayLists'
@@ -541,7 +544,8 @@ export function OneOffs() {
   const mobile = useIsMobile()
   const loading = useLoading()
   const st = p.state('oneoff')
-  const musa = st === 'none' ? [] : [{ name: 'Musa Danjuma', dept: 'Operations · Kano', what: 'Arrears · acting allowance October–November', amount: '₦80,000.00', on: '09/12/2026', status: st === 'approved' ? 'Approved · to pay' : st === 'rejected' ? 'Not approved' : 'Waiting for second approval', to: '/payroll/runs/oneoff/sent' }]
+  const musa = st === 'none' ? [] : [{ key: 'musa', name: 'Musa Danjuma', dept: 'Operations · Kano', what: 'Arrears · acting allowance October–November', amount: '₦80,000.00', on: '09/12/2026', status: st === 'approved' ? 'Approved · to pay' : st === 'rejected' ? 'Not approved' : 'Waiting for second approval', to: '/payroll/runs/oneoff/sent' }]
+  const own = liveKeys(p.f).filter((k) => onceOf(p.f, k)).sort().reverse().map((k) => { const o = onceOf(p.f, k)!, x = p.state(k); return { name: o.name, key: k, dept: o.dept, what: `${o.type === 'arrears' ? 'Arrears' : 'Allowance or bonus'} · ${o.why}`, amount: fmtNaira(o.amount), on: o.date, status: x === 'approved' ? 'Approved · to pay' : x === 'rejected' ? 'Not approved' : x === 'md' ? 'Waiting for the MD' : 'Waiting for second approval', to: `/payroll/runs/oneoff/p/${k}` } })
   const tone = (s: string) => s.startsWith('Paid') || s.startsWith('Approved') ? 'success' : s === 'Not approved' ? 'error' : 'info'
   return (
     <Page title="One-off payments" tab sub="Arrears, corrections and allowances paid outside the monthly run. Each receives its own payslip and a second approval."
@@ -550,53 +554,88 @@ export function OneOffs() {
       {mobile && <Btn block to="/payroll/runs/oneoff/new">New one-off payment</Btn>}
       {loading ? <Skeleton kind="table" lines={3} /> : (
         <PayTable cols={[{ label: 'Staff', w: '20%' }, { label: 'Description', w: '32%' }, { label: 'Amount', right: true }, { label: 'Pay on' }, { label: 'Status', w: '22%' }]}
-          rows={[...musa, ...ONE_OFFS.map((x) => ({ ...x, to: undefined as string | undefined }))].map((x) => ({ key: x.name, to: x.to, title: x.name, sub: `${x.what} · ${x.amount} · ${x.on}`, end: <Badge tone={tone(x.status)}>{x.status}</Badge>,
+          rows={[...own, ...musa, ...ONE_OFFS.map((x) => ({ ...x, key: undefined as string | undefined, to: undefined as string | undefined }))].map((x) => ({ key: x.key ?? x.name, to: x.to, title: x.name, sub: `${x.what} · ${x.amount} · ${x.on}`, end: <Badge tone={tone(x.status)}>{x.status}</Badge>,
             cells: [<Two a={x.name} b={x.dept} />, x.what, x.amount, x.on, <Badge tone={tone(x.status)}>{x.status}</Badge>] }))} />
       )}
     </Page>
   )
 }
 
+const fmtNaira = (x: number) => '₦' + x.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export function NewOneOff() {
   const p = usePay()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const again = p.state('oneoff') === 'rejected'
-  const [type, setType] = useState('arrears')
-  const [staff, setStaff] = useState('musa')
-  const [amount, setAmount] = useState(again ? '61,333.33' : '80,000.00')
-  const [date, setDate] = useState('09/12/2026')
-  const [why, setWhy] = useState('Acting supervisor in Operations, Kano, until Grace Adamu was promoted to the vacant position. Approved by HR and the MD (memo MCG/HRM/2026/398).')
+  // A new payment starts empty. One that was not approved opens with what was sent, to amend it.
+  const [q] = useSearchParams()
+  const edit = q.get('edit') ?? ''
+  const again = p.state(edit) === 'rejected'
+  const was = again ? (edit === 'oneoff' ? MUSA_ONCE : onceOf(p.f, edit)) : undefined
+  const [type, setType] = useState(was?.type ?? '')
+  const [staff, setStaff] = useState(was?.who ?? '')
+  const [amount, setAmount] = useState(was ? (edit === 'oneoff' ? '61,333.33' : was.amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })) : '')
+  const [date, setDate] = useState(was?.date ?? '')
+  const [why, setWhy] = useState(was?.why ?? '')
   const [tried, setTried] = useState(false)
+  if (p.chidi || p.md) return <Navigate to="/payroll/runs/oneoff" replace />
+  const people = contractsOf(p.f).filter((c) => c.pay && c.status === 'Running')
+  const c = people.find((x) => x.id === staff)
   const n = Number(amount.replace(/[^\d.]/g, '')) || 0
-  const tax = Math.round(n * 0.18 * 100) / 100
-  const fmt = (x: number) => '₦' + x.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const tax = onceTax(n), fmt = fmtNaira
   const over = n >= 250000
-  if (type === 'correction') { /* a correction goes through the reversal screen */ }
-  const go = () => { setTried(true); if (!n || !why.trim()) return; if (type === 'correction') { nav('/payroll/runs/dec/reverse'); return } p.send('oneoff', '08/12/2026, 15:40', { amount: fmt(n) }); nav('/payroll/runs/oneoff/sent', { replace: true }) }
-  const btns = <><Btn v="secondary" block={mobile} to="/payroll/runs/oneoff">Cancel</Btn><Btn block={mobile} onClick={go}>Send for second approval</Btn></>
+  const correction = type === 'correction'
+  const go = () => {
+    setTried(true)
+    if (correction) { nav('/payroll/runs/dec/reverse'); return }
+    if (!type || !c || !n || !date || !why.trim()) return
+    // Musa Danjuma's two months of arrears are the designed example, with its own screens.
+    if (edit === 'oneoff' || (c.id === 'musa' && n === 80000 && type === 'arrears' && date === '09/12/2026' && p.state('oneoff') === 'none')) { p.send('oneoff', '08/12/2026, 15:40', { amount: fmt(n), why: why.trim() }); nav('/payroll/runs/oneoff/sent', { replace: true }); return }
+    const key = was ? edit : `once-${Date.now()}`
+    p.send(key, stampOn('08/12/2026'), { who: c.id, name: c.name, staffId: c.staffId, dept: `${c.dept}, ${c.branch.replace(' HQ', '')}`, type, amount: n, date, why: why.trim(), net: n } satisfies Once)
+    nav(`/payroll/runs/oneoff/p/${key}`, { replace: true })
+  }
+  const btns = <><Btn v="secondary" block={mobile} to="/payroll/runs/oneoff">Cancel</Btn><Btn block={mobile} onClick={go}>{correction ? 'Continue to the correction' : 'Send for second approval'}</Btn></>
   return (
-    <Page title="New one-off payment" back="/payroll/runs/oneoff" backLabel="One-off payments" width="form" sub="Paid outside the monthly run. Tax works the same way." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
+    <Page title={was ? 'Amend the one-off payment' : 'New one-off payment'} back="/payroll/runs/oneoff" backLabel="One-off payments" width="form" sub="Paid outside the monthly run. Tax works the same way." bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <div className="form-grid">
         <Select label="Payment type" required value={type} onChange={setType} options={[
           { value: 'arrears', label: 'Arrears · pay owed for past months', sub: 'Pay owed for past months' },
           { value: 'correction', label: 'Correction', sub: 'Correct a past payslip (more or less) · reversal and correction run' },
           { value: 'allowance', label: 'One-off allowance or bonus', sub: 'Taxed in the month it is paid' },
-        ]} />
-        <Select label="Staff" required value={staff} onChange={setStaff} options={[{ value: 'musa', label: 'Musa Danjuma · MCG-0207 · Operations, Kano' }]} />
-        <Field label="Amount" required prefix="₦" inputMode="decimal" value={amount} onChange={setAmount} help={n === 80000 ? 'Acting allowance, ₦40,000.00 × October and November' : undefined} error={tried && !n ? 'Enter the amount.' : undefined} />
-        <DateField label="Pay on" required value={date} onChange={setDate} />
+        ]} error={tried && !type ? 'Select the payment type.' : undefined} />
+        <Select label="Staff" required search value={staff} onChange={setStaff} options={people.map((x) => ({ value: x.id, label: x.name, sub: `${x.staffId} · ${x.dept}, ${x.branch.replace(' HQ', '')}` }))} error={tried && !correction && !c ? 'Select a person.' : undefined} />
+        <Field label="Amount" required prefix="₦" inputMode="decimal" value={amount} onChange={setAmount} error={tried && !correction && !n ? 'Enter the amount.' : undefined} />
+        <DateField label="Pay on" required value={date} onChange={setDate} error={tried && !correction && !date ? 'Select the pay day.' : undefined} />
       </div>
-      <Field label="Reason (on the payslip and in the audit log)" required multiline value={why} onChange={setWhy} error={tried && !why.trim() ? 'Enter a reason.' : undefined} />
-      <Section title="Into Zenith Bank ••••3318">
-        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{fmt(n)}</span>], ['PAYE (income tax)', <span className="num">−{fmt(n === 80000 ? 14400 : tax)}</span>], [<b>Net payment</b>, <b className="num">{fmt(n - (n === 80000 ? 14400 : tax))}</b>]]} />
-      </Section>
-      <p className="small c2">{over ? '₦250,000.00 or more, so it also goes to the Managing Director (MD) after Chidi Nwosu.' : 'Under ₦250,000.00, so the Managing Director (MD) does not need to see it. Second approver: Chidi Nwosu.'}</p>
+      <Field label="Reason (on the payslip and in the audit log)" required multiline value={why} onChange={setWhy} maxLength={300} count error={tried && !correction && !why.trim() ? 'Enter a reason.' : undefined} />
+      {n > 0 && <Section title={staff === 'musa' ? 'Into Zenith Bank ••••3318' : 'Into the salary account on file'}>
+        <Details variant="stacked-boxed" rows={[['Amount', <span className="num">{fmt(n)}</span>], ['PAYE (income tax)', <span className="num">−{fmt(tax)}</span>], [<b>Net payment</b>, <b className="num">{fmt(n - tax)}</b>]]} />
+      </Section>}
+      {n > 0 && <p className="small c2">{over ? '₦250,000.00 or more, so it also goes to the Managing Director (MD) after Chidi Nwosu.' : 'Under ₦250,000.00, so the Managing Director (MD) does not need to see it. Second approver: Chidi Nwosu.'}</p>}
       {!mobile && <div className="row gsm">{btns}</div>}
     </Page>
   )
 }
 
+const MUSA_ONCE: Pick<Once, 'who' | 'type' | 'date' | 'why' | 'amount'> = { who: 'musa', type: 'arrears', amount: 80000, date: '09/12/2026', why: 'Acting supervisor in Operations, Kano, until Grace Adamu was promoted to the vacant position. Approved by HR and the MD (memo MCG/HRM/2026/398).' }
+/** A one-off payment Ibrahim typed in: where it is, and what was sent. */
+export function OncePage() {
+  const { key = '' } = useParams()
+  const p = usePay()
+  const o = onceOf(p.f, key)
+  if (!o) return <Navigate to="/payroll/runs/oneoff" replace />
+  const st = p.state(key), md = p.dec(key, 'md'), ch = p.dec(key, 'chidi'), last = md ?? ch
+  const by = md ? 'Adebayo Okafor (Managing Director)' : 'Chidi Nwosu'
+  return (
+    <Page title={`One-off payment · ${o.name}`} back="/payroll/runs/oneoff" backLabel="One-off payments" width="form" sub={<span className="num">Sent {p.sent(key)?.at}</span>}>
+      {st === 'approved' ? <Alert tone="success" title="Approved"><span className="num">{by} · {last?.at}. {o.name} is paid on {o.date} with a separate payslip.</span></Alert>
+        : st === 'rejected' ? <Alert tone="error" title={`${by} did not approve this payment`}><span className="num">“{last?.text}” · {last?.at}</span></Alert>
+        : <Alert tone="info" title={st === 'md' ? 'With Adebayo Okafor (Managing Director) for second approval' : 'With Chidi Nwosu for second approval'}>Nothing is paid until it is approved.</Alert>}
+      <OnceRows o={o} />
+      {st === 'rejected' && !p.chidi && !p.md && <div><Btn to={`/payroll/runs/oneoff/new?edit=${key}`}>Amend and resubmit</Btn></div>}
+    </Page>
+  )
+}
 export function OneOffSent() {
   const p = usePay()
   const st = p.state('oneoff')
@@ -608,7 +647,7 @@ export function OneOffSent() {
       <Page title="One-off payments" back="/payroll/runs/oneoff" backLabel="One-off payments" width="narrow">
         <Alert tone="error" title="Chidi Nwosu did not approve Musa Danjuma’s arrears"><span className="num">“{d?.text}” · {d?.at}</span></Alert>
         <p className="body c2">Change the amount to cover the memo dates and resubmit it.</p>
-        <div><Btn to="/payroll/runs/oneoff/new">Amend and resubmit</Btn></div>
+        <div><Btn to="/payroll/runs/oneoff/new?edit=oneoff">Amend and resubmit</Btn></div>
       </Page>
     )
   }

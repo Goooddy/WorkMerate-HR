@@ -194,12 +194,12 @@ export function Transfer() {
   const [to, setTo] = useState(prev?.to ?? '')
   const [manager, setManager] = useState(prev?.manager ?? '')
   const [from, setFrom] = useState(prev?.from ?? '')
-  const [allowance, setAllowance] = useState(prev?.allowance ?? '150,000.00')
+  const [allowance, setAllowance] = useState(prev?.allowance ?? '')
   const sales = h.me === 'ngozi'
   const STAFF = sales ? TRANSFER_STAFF_SALES : TRANSFER_STAFF
   const MOVES = sales ? MOVE_TO_SALES : MOVE_TO
   const MANAGERS = sales ? NEW_MANAGER_SALES : NEW_MANAGER
-  const [why, setWhy] = useState(prev?.why ?? (sales ? '' : 'Lagos customer desk is two people short; Fatima asked to move to be nearer family.'))
+  const [why, setWhy] = useState(prev?.why ?? '')
   const [tried, setTried] = useState(false)
   const [trSt] = useState(h.stateOf('transfer'))
   if (trSt === 'waiting') return <Navigate to="/hod/performance/transfer/outcome" replace />

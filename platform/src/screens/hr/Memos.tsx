@@ -10,7 +10,7 @@ import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead, nowTime } from '../common'
 import { OLD_HOD_MEMOS } from '../../data/hod'
 import { PEOPLE, type PersonaId } from '../../data/people'
-import { HR_TODAY, MEMO_TO, STEP_WORD, audienceLabel, countOf, draftsOf, hrDoc, hrDocs, nameOf, nextNumber, peopleOf, questionOf, readOn, type HrDoc, type HrDraft } from '../../data/memos'
+import { HR_TODAY, MEMO_0170, MEMO_TO, STEP_WORD, audienceLabel, countOf, draftsOf, hrDoc, hrDocs, nameOf, nextNumber, peopleOf, questionOf, readOn, type HrDoc, type HrDraft } from '../../data/memos'
 import { useMemo087 } from '../memos/Memo087'
 import { RouteTabs, Who } from './parts'
 import { mdState, useHr, type HrDecision } from './state'
@@ -19,10 +19,6 @@ import { download } from '../../docs'
 const P = '/hr/memos'
 const NGOZI = 'hod:ngozi.eze@mcgeorgeconsulting.com:memoConfirmed'
 const CONFIRM_AFTER = 20000
-export const MEMO_0170 = {
-  subject: 'Appraisal outcomes 2026: Sales',
-  body: 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please do not discuss individual ratings with your team before then. You can see their ratings under Performance.',
-}
 const DATE_OPTS = [
   { value: 'any', label: 'At any time', sub: 'All memos' },
   { value: '7d', label: 'Last 7 days', sub: 'Since 27/11/2026' },
@@ -167,7 +163,7 @@ function Drafts() {
       <div className="list">
         {list.map((d) => (
           <div key={d.id} className="lrow">
-            <span className="t"><span className="n ellipsis">{d.subject || 'No subject yet'}</span><span className="s num">{d.kind === 'memo' ? 'HR memo' : 'Circular'} · to {audienceLabel(d.to)} · saved {d.saved}</span></span>
+            <span className="t"><span className="n ellipsis">{d.subject || 'No subject yet'}</span><span className="s num">{d.kind === 'memo' ? 'HR memo' : 'Circular'} · to {d.to ? audienceLabel(d.to) : 'no one yet'} · saved {d.saved}</span></span>
             <button className="icon-btn" aria-label={`Delete the draft ${d.subject}`} onClick={() => setDel(d)}><TrashIcon /></button>
             <Btn v="secondary" size={mobile ? 'md' : 'sm'} onClick={() => open(d)}>Continue</Btn>
           </div>
@@ -210,21 +206,20 @@ export function WriteMemo() {
   const nav = useNavigate()
   const mobile = useIsMobile()
   const { draft, save, done } = useDrafts()
-  // The first memo opens filled in as in Figma. Once it has been sent, a new memo starts empty.
-  const story = !draft && !h.get('memo:0170')
-  const [to, setTo] = useState<PersonaId>((draft?.to as PersonaId) ?? 'ngozi')
-  const [subject, setSubject] = useState(draft?.subject ?? (story ? MEMO_0170.subject : ''))
-  const [body, setBody] = useState(draft?.body ?? (story ? MEMO_0170.body : ''))
+  // A new memo starts empty. The memo from Figma waits in Memos › Drafts.
+  const [to, setTo] = useState<PersonaId | ''>((draft?.to as PersonaId) ?? '')
+  const [subject, setSubject] = useState(draft?.subject ?? '')
+  const [body, setBody] = useState(draft?.body ?? '')
   const [type, setType] = useState<string>(draft?.type ?? 'confirm')
-  const [by, setBy] = useState(draft?.by ?? '11/12/2026')
+  const [by, setBy] = useState(draft?.by ?? '')
   const [file, setFile] = useState<string | undefined>(draft?.file)
   const [tried, setTried] = useState(false)
   const unchanged = to === 'ngozi' && subject.trim() === MEMO_0170.subject && body.trim() === MEMO_0170.body && !file && !h.get('memo:0170')
   const n = unchanged ? '0170' : nextNumber(h.s.flags)
-  const first = PEOPLE[to].first
+  const first = to ? PEOPLE[to].first : 'The recipient'
   const send = () => {
     setTried(true)
-    if (!subject.trim() || !body.trim() || (type === 'confirm' && !by)) return
+    if (!to || !subject.trim() || !body.trim() || (type === 'confirm' && !by)) return
     const due = type === 'confirm' ? by : ''
     if (unchanged) h.put('memo:0170', { at: Date.now(), subject: subject.trim(), by: due })
     else h.put(`memo:${n}`, { n, ref: `MCG/HR/2026/${n}`, kind: 'memo', to, subject: subject.trim(), body: body.trim(), by: due, file, at: Date.now(), date: HR_TODAY, time: nowTime() } satisfies HrDoc)
@@ -234,7 +229,7 @@ export function WriteMemo() {
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
       <Btn block={mobile} icon={<PaperPlaneTiltIcon />} disabled={!h.s.online} onClick={send}>Send memo</Btn>
-      <Btn block={mobile} v="secondary" onClick={() => save({ kind: 'memo', to, subject: subject.trim(), body: body.trim(), type: type as 'confirm' | 'info', by, file })}>Save draft</Btn>
+      <Btn block={mobile} v="secondary" onClick={() => save({ kind: 'memo', to: to as PersonaId, subject: subject.trim(), body: body.trim(), type: type as 'confirm' | 'info', by, file })}>Save draft</Btn>
     </div>
   )
   return (
@@ -242,7 +237,7 @@ export function WriteMemo() {
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
           <div className="form-grid">
-            <Select label="To" required value={to} onChange={(v) => setTo(v as PersonaId)} options={MEMO_TO.map((p) => ({ value: p, label: `${nameOf(p)} · ${PEOPLE[p].title}` }))} />
+            <Select label="To" required value={to} onChange={(v) => setTo(v as PersonaId)} options={MEMO_TO.map((p) => ({ value: p, label: `${nameOf(p)} · ${PEOPLE[p].title}` }))} error={tried && !to ? 'Select the recipient.' : undefined} />
             <Select label="Type" required value={type} onChange={setType} options={[{ value: 'confirm', label: 'Ask them to confirm', sub: 'They confirm that they have read it' }, { value: 'info', label: 'For information only', sub: 'No confirmation requested' }]} />
           </div>
           <Field label="Subject" required value={subject} onChange={setSubject} maxLength={120} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
@@ -253,7 +248,7 @@ export function WriteMemo() {
         </section>
         <section className="card pad-xl stack gmd">
           <h2 className="h3">When you send</h2>
-          <Details className="hr-kv" rows={[['Number', `MCG/HR/2026/${n} (on sending)`], ['Signed as', 'Funke Adeyemi, HR manager'], [`${first} is notified`, 'App and email'], ['Filed in', `HR › Memos, and ${first}’s file › Memos`]]} />
+          <Details className="hr-kv" rows={[['Number', `MCG/HR/2026/${n} (on sending)`], ['Signed as', 'Funke Adeyemi, HR manager'], [`${first} is notified`, 'App and email'], ['Filed in', to ? `HR › Memos, and ${first}’s file › Memos` : 'HR › Memos, and their file › Memos']]} />
         </section>
       </div>
     </Page>

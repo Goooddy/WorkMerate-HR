@@ -71,7 +71,20 @@ export const docsFor = (f: Flags, p: PersonaId) => hrDocs(f).filter((d) => peopl
 export const nextNumber = (f: Flags) => String(Math.max(200, ...hrDocs(f).map((d) => Number(d.n))) + 1).padStart(4, '0')
 export const readOn = (f: Flags, n: string, p: PersonaId) => f[`read:${n}:${p}`] as string | undefined
 export const questionOf = (f: Flags, n: string, p: PersonaId) => f[`memoq:${n}:${p}`] as MemoQuestion | undefined
-export const draftsOf = (f: Flags) => (f['hr:drafts'] as HrDraft[] | undefined) ?? []
+export const NEW_CIRCULAR = {
+  title: 'New closing time for the Kano branch from 04/01/2027',
+  body: 'From Monday 04/01/2027 the Kano branch will close at 17:30 instead of 17:00, Monday to Friday. Shift times change to 08:30 – 17:30. Your pay does not change. Speak to your head of department if this causes a problem for you.',
+}
+export const MEMO_0170 = {
+  subject: 'Appraisal outcomes 2026: Sales',
+  body: 'HR has balanced the 2026 ratings across departments. Your team’s results go to the MD for approval and are shared with each person on 12/01/2027. Please do not discuss individual ratings with your team before then. You can see their ratings under Performance.',
+}
+/** Two messages of the story wait as drafts, because every new memo and circular starts empty. */
+const STORY_DRAFTS: HrDraft[] = [
+  { id: 'story-circular', kind: 'circular', to: 'kano', subject: NEW_CIRCULAR.title, body: NEW_CIRCULAR.body, type: 'confirm', by: '11/12/2026', saved: '02/12/2026, 16:20' },
+  { id: 'story-memo', kind: 'memo', to: 'ngozi', subject: MEMO_0170.subject, body: MEMO_0170.body, type: 'confirm', by: '11/12/2026', saved: '02/12/2026, 10:05' },
+]
+export const draftsOf = (f: Flags) => (f['hr:drafts'] as HrDraft[] | undefined) ?? STORY_DRAFTS
 export const DEFAULT_REPLY = 'Thank you for asking. I will call you today so we can go through it together.'
 
 /* ---------------- Memo 087: who has it, and what each person did ---------------- */
