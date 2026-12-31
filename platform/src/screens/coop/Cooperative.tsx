@@ -1,4 +1,5 @@
 // Cooperative statement (E5 · 04), withdraw part of savings (E5 · 05) and the request sent (E5 · 07).
+import { societyPaid } from '../../data/payTo'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { PiggyBankIcon, CheckCircleIcon, HourglassMediumIcon, XCircleIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
@@ -41,11 +42,12 @@ export function CooperativePage() {
   const [amount, setAmount] = useState('')
   const [err, setErr] = useState('')
   if (!full) return <Page title="Cooperative" back="/" backLabel="Home"><div className="card"><Empty icon={<PiggyBankIcon />} title="Not on your company’s plan">Loans and the cooperative are not part of McGeorge’s WorkMerate plan.</Empty></div></Page>
+  const leftPaid = leaving && societyPaid(s.flags, leaving.id)
   if (!c && leaving?.status === 'approved') {
     return (
       <Page title="Cooperative" back="/me" backLabel="Me" section="Loans & Cooperative" width="narrow" noHeading>
-        <ResultHead tone="success" icon={<CheckCircleIcon />} title="You have left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} is paid into {currentBank(s)} by 19/12, and no more cooperative deductions from January 2027.</ResultHead>
-        <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents']]} />
+        <ResultHead tone="success" icon={<CheckCircleIcon />} title="You have left the cooperative">Yetunde Bakare approved it. {n0(Number(leaving.data?.amount))} {leftPaid ? `was paid into ${currentBank(s)} on ${leftPaid.date}` : `is paid into ${currentBank(s)} by 19/12`}, and no more cooperative deductions from January 2027.</ResultHead>
+        <Details variant="stacked-boxed" rows={[['Final statement', 'Sent to your email · filed in Documents'], ...(leftPaid ? [['Bank reference', leftPaid.ref] as [string, string]] : [])]} />
         <Btn block icon={<DownloadSimpleIcon />} onClick={() => download('coop', 'final')}>Download final statement</Btn>
       </Page>
     )
@@ -203,14 +205,15 @@ export function CooperativePage() {
 
 /** E5 · 07 withdrawal sent, and its outcome. */
 export function WithdrawalStatus({ r }: { r: Req }) {
+  const paid = societyPaid(useApp().s.flags, r.id)
   const d = r.data ?? {}
   const a = Number(d.amount)
   const bal = Number(d.balance)
-  const rows: [React.ReactNode, React.ReactNode][] = [['Withdrawing', <span className="num">{naira(a)}</span>], ['Left in savings', <span className="num">{naira(bal - a)}</span>], ['Minimum to keep', <span className="num">{naira(MIN_KEEP)}</span>]]
+  const rows: [React.ReactNode, React.ReactNode][] = [...(paid ? [['Bank reference', <span className="num">{paid.ref}</span>] as [React.ReactNode, React.ReactNode]] : []), ['Withdrawing', <span className="num">{naira(a)}</span>], ['Left in savings', <span className="num">{naira(bal - a)}</span>], ['Minimum to keep', <span className="num">{naira(MIN_KEEP)}</span>]]
   return (
     <Page title="Savings withdrawal" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
       {r.status === 'waiting' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Request sent">The cooperative secretary reviews it. Chiamaka Okeke (treasurer) pays it within 14 days of approval.</ResultHead>}
-      {r.status === 'approved' && <ResultHead tone="success" icon={<CheckCircleIcon />} title="Withdrawal approved">Yetunde Bakare approved it. Chiamaka Okeke (treasurer) pays {naira(a)} into your bank account within 14 days.</ResultHead>}
+      {r.status === 'approved' && <ResultHead tone="success" icon={<CheckCircleIcon />} title={paid ? 'Withdrawal paid' : 'Withdrawal approved'}>{paid ? `Chiamaka Okeke (treasurer) paid ${naira(a)} into your bank account on ${paid.date}.` : `Yetunde Bakare approved it. Chiamaka Okeke (treasurer) pays ${naira(a)} into your bank account within 14 days.`}</ResultHead>}
       {r.status === 'rejected' && <ResultHead tone="error" icon={<XCircleIcon />} title="Withdrawal not approved">Yetunde Bakare did not approve it: {r.rejectReason} Your savings are unchanged.</ResultHead>}
       {r.status === 'cancelled' && <ResultHead tone="neutral" icon={<HourglassMediumIcon />} title="Request cancelled" />}
       <Details variant="stacked-boxed" rows={rows} />

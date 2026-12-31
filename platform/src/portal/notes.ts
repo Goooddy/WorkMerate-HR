@@ -2,7 +2,7 @@
 import { useApp, type AppState } from '../store/app'
 import type { Note } from '../data/notifications'
 import { shareVisits, visitTime } from '../data/shares'
-import { coopQueue } from './coopState'
+import { coopQueue, societyPays } from './coopState'
 import { kano, tenderAt } from './defs/compliance'
 import { supportAt, taxAt } from './defs/platform'
 import type { PortalRole } from './registry'
@@ -16,6 +16,7 @@ export function portalNotes(s: AppState, role: PortalRole): N[] {
     const q = coopQueue(s)
     for (const r of q.waiting) push('cn-' + r.key, { icon: 'HourglassMedium', title: `${r.what} · ${r.who} is awaiting your action`, sub: r.detail, time: r.received.slice(0, 5), to: r.to })
     if (s.persona === 'yetunde') {
+      for (const x of societyPays(s)) if (x.paid) push('cn-paid-' + x.key, { icon: 'CheckCircle', title: `Chiamaka Okeke paid ${x.who}`, sub: `₦${x.amount.toLocaleString('en-NG')} · ${x.paid.ref}`, time: x.paid.date.slice(0, 5), to: '/coop-officer/requests?tab=Done' })
       push('cn-dec', { icon: 'FileText', title: 'December deductions: payroll pays on 24/12', sub: 'From Ibrahim Musa (payroll) · confirm you have read it', time: '03/12', to: '/coop-officer/memos/december' }, !s.flags['coop:at:/coop-officer/memos'])
       push('cn-nov', { icon: 'CheckCircle', title: 'November month-end closed', sub: '102 member statements sent', time: '30/11', to: '/coop-officer/month-end' }, false)
     }

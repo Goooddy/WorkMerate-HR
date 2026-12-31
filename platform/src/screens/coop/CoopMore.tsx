@@ -1,4 +1,5 @@
 // Cooperative: change monthly saving (E5 · 09 – 12), borrow (E5 · 13 – 21), leave (E5 · 22 – 25) and join (E5 · 01 – 03, 08).
+import { societyPaid } from '../../data/payTo'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { CheckCircleIcon, XCircleIcon, HourglassMediumIcon, PiggyBankIcon, HandCoinsIcon, ArrowCounterClockwiseIcon, DownloadSimpleIcon, FileTextIcon } from '@phosphor-icons/react'
@@ -226,6 +227,7 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   const nav = useNavigate()
   const d = r.data ?? {}
   const bank = currentBank(s)
+  const paid = societyPaid(s.flags, r.id)
   const cancel = () => { updateRequest(r.id, { status: 'cancelled', data: { ...d, autoDecide: undefined, decideAt: undefined } }); toast({ text: 'Request cancelled.', undo: () => updateRequest(r.id, { status: 'waiting', data: d }) }) }
 
   if (d.kind === 'saving') {
@@ -283,8 +285,8 @@ export function CoopRequestStatus({ r }: { r: Req }) {
   const title = `${n0(Number(d.amount))} over ${String(d.months)} months`
   if (r.status === 'approved') return (
     <Page title="Cooperative loan" back="/cooperative" backLabel="Cooperative" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Cooperative loan approved">{SEC} approved {n0(Number(d.amount))}. It is paid into {bank} by 10/12, and {n0(Number(d.monthly))} is deducted from your pay from January 2027.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Yetunde’s minute', 'Approved. Both guarantors accepted.']]} />
+      <ResultHead tone="success" icon={<CheckCircleIcon />} title="Cooperative loan approved">{SEC} approved {n0(Number(d.amount))}. It {paid ? `was paid into ${bank} on ${paid.date}` : `is paid into ${bank} by 10/12`}, and {n0(Number(d.monthly))} is deducted from your pay from January 2027.</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Yetunde’s minute', 'Approved. Both guarantors accepted.'], ...(paid ? [['Bank reference', paid.ref] as [string, string]] : [])]} />
       <Btn block to="/cooperative">View statement</Btn>
     </Page>
   )

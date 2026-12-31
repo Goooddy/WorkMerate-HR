@@ -1,6 +1,7 @@
 // What waits for the society's two officers: the story's requests plus any an employee sends from their own login.
 import { ACCOUNTS, PEOPLE } from '../data/people'
 import { asksZainab, stageOf } from '../data/live'
+import { maskedAccount, memberAccount, PAY_TO, societyPaid, type PayTo, type SocietyPaid } from '../data/payTo'
 import type { Req } from '../data/requests'
 import type { AppState } from '../store/app'
 
@@ -45,7 +46,10 @@ export function coopQueue(s: AppState): { waiting: CoopRow[]; treasurer: CoopRow
   }
   const kano = 'Operations · Kano', cs = 'Customer service · Kano'
   if (s.persona === 'chiamaka') {
-    if (at(s, '/loans/request') !== 'C4.13') put('/loans/pay', { key: 'pay-loan', what: 'Pay a loan', who: 'Halima Bello', role: cs, detail: '₦200,000 to GTBank ••••4412 · approved by Yetunde Bakare', received: '07/12/2026', icon: 'Coins' }, 'To pay')
+    const pays = societyPays(s)
+    for (const x of pays) (x.paid ? done : waiting).push({ key: x.key, what: x.what, who: x.who, role: x.role, detail: `${n0(x.amount)} to ${maskedAccount(x.acct)} · approved by Yetunde Bakare`, received: '07/12/2026', badge: x.paid ? 'Paid' : 'To pay', tone: x.paid ? 'success' : 'warning', to: `${B}${x.kind === 'loan' ? '/loans/pay-member' : '/requests/pay'}?item=${x.key}`, icon: ICON[x.kind] })
+    // Halima's own loan request takes the place of the sample one.
+    if (at(s, '/loans/request') !== 'C4.13' && (at(s, '/loans/pay') || !pays.some((x) => x.kind === 'loan' && x.who === 'Halima Bello'))) put('/loans/pay', { key: 'pay-loan', what: 'Pay a loan', who: 'Halima Bello', role: cs, detail: '₦200,000 to GTBank ••••4412 · approved by Yetunde Bakare', received: '07/12/2026', icon: 'Coins' }, 'To pay')
     put('/requests/payout', { key: 'pay-tunde', what: 'Pay a leaver', who: 'Tunde Bakare', role: 'Sales officer · Kano', detail: '₦145,000.00 · pay on 05/01/2027', received: '27/11/2026', icon: 'UserMinus' })
     put('/requests/yetunde', { key: 'sav-yetunde', what: 'Change saving', who: 'Yetunde Bakare', role: 'Cooperative secretary', detail: '₦15,000 → ₦25,000 a month from January', received: '03/12/2026', icon: 'PiggyBank' })
     return { waiting, treasurer, done }
@@ -99,4 +103,46 @@ export function liveSub(r: Req, k: CoopKind): Record<string, string> {
     if (a !== 200000) set('₦101,000 of ₦103,333 with her staff loan and ₦30,000 saving', 'Within the limit when they requested')
   }
   return o
+}
+
+/** Approved payments to members, which the treasurer makes from the society's account. */
+export interface SocietyPay { key: string; kind: 'withdraw' | 'leave' | 'loan'; what: string; who: string; first: string; role: string; amount: number; left?: number; monthly?: number; acct: PayTo; paid?: SocietyPaid }
+const PAY_WHAT = { withdraw: 'Pay a withdrawal', leave: 'Pay a leaver', loan: 'Pay a loan' }
+const PAY_WHY = { withdraw: 'To pay a savings withdrawal', leave: 'To pay out society savings', loan: 'To pay a society loan' }
+export function societyPays(s: AppState): SocietyPay[] {
+  const out: SocietyPay[] = []
+  const add = (x: Omit<SocietyPay, 'what' | 'paid'>) => out.push({ ...x, what: PAY_WHAT[x.kind], paid: societyPaid(s.flags, x.key) })
+  for (const r of s.requests) {
+    const kind = kindOf(r)
+    if (!/^C[A-Z]-\d/.test(r.id) || r.status !== 'approved' || (kind !== 'withdraw' && kind !== 'leave' && kind !== 'loan')) continue
+    const p = PEOPLE[r.persona], d = r.data ?? {}, amount = Number(d.amount)
+    add({ key: r.id, kind, who: `${p.first} ${p.last}`, first: p.first, role: `${p.dept} · ${p.location.replace(/^Head office, | branch$| HQ$/g, '')}`, amount, left: kind === 'withdraw' ? Number(d.balance) - amount : undefined, monthly: kind === 'loan' ? Number(d.monthly) : undefined, acct: memberAccount(s, r.persona, PAY_WHY[kind]) })
+  }
+  const halima = { who: 'Halima Bello', first: 'Halima', role: 'Customer service · Kano' }
+  const acct = (kind: SocietyPay['kind']): PayTo => ({ ...PAY_TO['coop-loan'], why: PAY_WHY[kind] })
+  if (at(s, '/requests/withdraw') === 'C2.31') add({ key: 'musa', kind: 'withdraw', who: 'Musa Lawal', first: 'Musa', role: 'Operations · Kano', amount: 80000, left: 230000, acct: { ...acct('withdraw'), bank: 'Access Bank', number: '0061753094', name: 'MUSA LAWAL', staff: 'Musa Lawal' } })
+  if (at(s, '/requests/withdraw-halima') === 'C2.31') add({ key: 'withdraw-halima', kind: 'withdraw', ...halima, amount: 100000, left: 160000, acct: acct('withdraw') })
+  if (at(s, '/requests/leave') === 'C2.41') add({ key: 'leave-halima', kind: 'leave', ...halima, amount: 260000, acct: acct('leave') })
+  return out
+}
+/** The payment a treasurer's page shows: the one in the link, otherwise the one the page was last at, otherwise the first to pay. */
+export function payShown(s: AppState): SocietyPay | undefined {
+  const loan = window.location.pathname.startsWith(B + '/loans/'), all = societyPays(s).filter((x) => (x.kind === 'loan') === loan)
+  const last = s.flags[`coop:at:${B}${loan ? '/loans/pay-member' : '/requests/pay'}`] as { key?: string } | undefined
+  const by = (k?: string | null) => (k ? all.find((x) => x.key === k) : undefined)
+  return by(new URLSearchParams(window.location.search).get('item')) ?? by(last?.key) ?? all.find((x) => !x.paid) ?? all[0]
+}
+/** Its wording and figures, in place of Halima's sample loan. */
+export function paySub(x: SocietyPay): Record<string, string> {
+  const amt = '₦' + x.amount.toLocaleString('en-NG', { minimumFractionDigits: 2 }), loan = x.kind === 'loan'
+  const word = { withdraw: 'withdrawal', leave: 'savings', loan: 'loan' }[x.kind]
+  const after = loan ? `${n0(x.monthly)} a month is deducted from pay from January 2027.` : x.kind === 'leave' ? 'No more cooperative deductions from January 2027.' : `${n0(x.left)} stays in savings.`
+  const own = String(5121 + [...x.key].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 4000, 0))
+  return {
+    'Pay a loan': x.what, 'Pay Halima Bello’s loan': `Pay ${x.who}’s ${word}`, 'Loan paid': { withdraw: 'Withdrawal paid', leave: 'Savings paid out', loan: 'Loan paid' }[x.kind],
+    'Halima Bello': x.who, Halima: x.first, '₦200,000.00': amt, 'GTBank ••••4412': maskedAccount(x.acct),
+    '₦21,000 is deducted from her pay from January 2027.': after, 'Yetunde Bakare · 07/12/2026, 09:20': 'Yetunde Bakare · 07/12/2026',
+    '08/12/2026': x.paid?.date ?? '08/12/2026', 'ZEN/TRF/08122026/5120': x.paid?.ref ?? `ZEN/TRF/08122026/${own}`,
+    ...(loan ? {} : { 'Loan disbursed': x.kind === 'leave' ? 'Savings paid out' : 'Savings withdrawn', 'Society loans': 'Requests', 'Back to society loans': 'Back to requests' }),
+  }
 }

@@ -4,9 +4,9 @@ import { useApp } from '../store/app'
 import { logAccountView, maskedAccount, PAY_TO, type PayTo, type PayToId } from '../data/payTo'
 
 /** The account a payment goes to. The person who makes the transfer can show and copy the full number for 60 seconds. */
-export function AccountToPay({ id, note }: { id: PayToId; note?: string }) {
+export function AccountToPay({ id, note }: { id: PayToId | PayTo; note?: string }) {
   const { s, person, setFlag, toast } = useApp()
-  const a: PayTo = PAY_TO[id]
+  const a: PayTo = typeof id === 'string' ? PAY_TO[id] : id
   const [shown, setShown] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])

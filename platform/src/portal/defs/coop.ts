@@ -1,5 +1,5 @@
 // Cooperative officer (Figma: Role · Cooperative officer, C1–C9): Yetunde Bakare (secretary) and Chiamaka Okeke (treasurer).
-import { coopQueue, kindOf, LIVE_PATH, liveReq, liveSub, type CoopKind, type CoopRow } from '../coopState'
+import { coopQueue, kindOf, LIVE_PATH, liveReq, liveSub, payShown, paySub, type CoopKind, type CoopRow } from '../coopState'
 import { dropBlock, mapBlocks, norm, setCounts, setGroup, setRows } from '../lib'
 import type { Api, Block, Cell, PageDef, PortalDef, Side } from '../types'
 
@@ -18,6 +18,10 @@ const live: PageDef[] = (Object.keys(FRAMES) as CoopKind[]).map((k) => ({ p: LIV
 
 const MUSA = { 'Halima Bello': 'Musa Lawal', Halima: 'Musa', 'Customer service officer · Kano': 'Operations · Kano', '₦260,000.00': '₦310,000.00', '₦100,000.00': '₦80,000.00', '₦100,000': '₦80,000', '₦160,000.00': '₦230,000.00', 'Requested 07/12/2026 · she stays a member': 'Requested 30/11/2026 · he stays a member', 'GTBank ••••4412': 'his salary account', 'her account with the society': 'the account on his staff record', '₦20,000 a month': '₦25,000 a month', '₦60,000': '₦30,000' }
 const ZAINAB = { 'Halima Bello': 'Zainab Ibrahim', Halima: 'Zainab' }
+
+/** The loan payment page, for every other payment the secretary approved. */
+const pay: Omit<PageDef, 'p'> = { fs: ['C4.19', 'C4.23'], live: true, start: ({ app }) => (payShown(app.s)?.paid ? 'C4.23' : 'C4.19'), item: ({ app }) => { const x = payShown(app.s); return x ? { key: x.key, sub: paySub(x) } : undefined } }
+const onPay = () => /\/coop-officer\/(loans\/pay-member|requests\/pay)$/.test(window.location.pathname)
 
 /** November's month-end, when it is still to do: open → sent → not approved → corrected → payment short → asked → matched → closed. */
 type Month = { st: 'open' | 'sent' | 'no' | 'again' | 'short' | 'asked' | 'match' | 'closed'; t: number }
@@ -58,6 +62,8 @@ export const coop: PortalDef = {
     { p: '/loans/request', fs: FRAMES.loan },
     { p: '/loans/declined', fs: ['C4.17'] },
     { p: '/loans/pay', fs: ['C4.19', 'C4.23'] },
+    { p: '/loans/pay-member', ...pay },
+    { p: '/requests/pay', ...pay },
     ...live,
     { p: '/members', fs: ['C6.01'], tabs: ['C6.07'], top: true },
     { p: '/members/halima', fs: ['C6.05'] },
@@ -114,6 +120,11 @@ export const coop: PortalDef = {
     return undefined
   },
   reach: (f, api, sub) => {
+    if (f === 'C4.23' && onPay()) {
+      const x = payShown(api.app.s)
+      if (x && !x.paid) { const o = paySub(x); api.put('paid:' + x.key, { date: api.vals['Date paid'] || o['08/12/2026'], ref: api.vals['Bank reference'] || o['ZEN/TRF/08122026/5120'] }) }
+      return
+    }
     // An employee's own request gets the officer's answer.
     const k = (Object.keys(FRAMES) as CoopKind[]).find((x) => window.location.pathname === '/coop-officer' + LIVE_PATH[x])
     const r = k && liveReq(api.app.s, k)
@@ -208,7 +219,9 @@ export const coop: PortalDef = {
     if (f === 'C6.07' && !api.mobile) side = { ...side, sub: undefined, body: [...side.body, { k: 'body2', x: 'Records of members who left are kept for 6 years.' }] }
     if (f === 'C6.01' && api.mobile) side = { ...side, body: [...side.body, { k: 'list', rows: [{ t: 'Members who left · 3', s: 'Records are kept for 6 years', icon: 'UserMinus' }] }] }
     // The treasurer makes these transfers at the bank, so the account can be shown in full to them.
-    if (f === 'C4.19' || f === 'C4.21') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, pay: { row: 'Into', id: 'coop-loan' } } : b) }
+    const paying = onPay() && f === 'C4.19' ? payShown(s) : undefined
+    if (paying) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, pay: { row: 'Into', id: paying.acct } } : b) }
+    else if (f === 'C4.19' || f === 'C4.21') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, pay: { row: 'Into', id: 'coop-loan' } } : b) }
     if (T && f === 'C2.53') side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, rows: [['Pay into', 'Zenith Bank ••••6620 · his salary account'], ...b.rows] } : b) }
     if (T && ['C2.49', 'C2.51', 'C2.53'].includes(f)) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'details' ? { ...b, pay: { row: 'Pay into', id: 'coop-tunde', note: 'his salary account' } } : b) }
     if (f === 'C1.11' && T) side = { ...side, body: mapBlocks(side.body, (b) => b.k === 'list' ? { ...b, rows: b.rows.map((r) => r.t === 'Yetunde Bakare' ? { ...r, t: 'Chiamaka Okeke', s: 'Cooperative treasurer · McGeorge Staff Cooperative' } : r) } : b) }

@@ -1,4 +1,5 @@
 // Bell notifications. Figma S3 · 04 (Home › Bell). Items with `to` open the matching flow.
+import { societyPaid } from './payTo'
 import type { AppState } from '../store/app'
 import { PEOPLE, type PersonaId } from './people'
 import { actingData, appointments, isActing, period } from './acting'
@@ -68,6 +69,11 @@ export function notesFor(s: AppState): (Note & { unread: boolean })[] {
   const live: (Note & { unread: boolean })[] = [...guar]
   const push = (n: Note) => live.push({ ...n, unread: !s.readNotes.includes(n.id) })
   for (const r of appointments(s.requests, s.persona)) { const d = actingData(r); push({ id: `acting-${r.id}`, icon: 'Certificate', title: `You are appointed to act as ${d.title}`, sub: `${period(d)} · your letter is ready`, time: 'Just now', to: `/letters/acting-${r.id}` }) }
+  // The society's treasurer paid what the secretary approved.
+  for (const r of s.requests) if (r.persona === s.persona) {
+    const paid = societyPaid(s.flags, r.id)
+    if (paid) push({ id: `coop-paid-${r.id}`, icon: 'CheckCircle', title: `The society paid you ₦${Number(r.data?.amount).toLocaleString('en-NG')}`, sub: `Paid by Chiamaka Okeke (treasurer) on ${paid.date}`, time: 'Just now', to: r.to ?? '/requests/' + r.id })
+  }
   // Each reply on a grievance or report sent with a name, and its outcome.
   for (const r of s.requests) if (r.persona === s.persona && r.type === 'concern') {
     const lines = concernLines(r).filter((x) => x.by === 'handler'), last = lines[lines.length - 1], to = r.to ?? '/requests/' + r.id
