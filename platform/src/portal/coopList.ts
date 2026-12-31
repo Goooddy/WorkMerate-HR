@@ -1,6 +1,6 @@
 // The society's 103 members and 24 active loans, for the cooperative officer's lists.
 // Figma draws the first rows only; the others are staff from the directory, so names, jobs and IDs match HR and payroll.
-// Totals follow the screens: ₦48,600,000.00 saved, ₦1,035,000.00 a month from December, ₦12,450,000.00 owed on loans, 62 members in Kano and 41 in Lagos.
+// Totals follow the screens: ₦48,600,000.00 saved, ₦1,035,000.00 a month from December, ₦4,000,000.00 owed on loans repaid at ₦320,000.00 a month, 62 members in Kano and 41 in Lagos.
 import type { AppState } from '../store/app'
 import { directory } from '../data/directory'
 import { roster } from '../docs/catalog/roster'
@@ -22,7 +22,7 @@ const KNOWN: [string, string, string, number, number, Loan?, boolean?][] = [
   ['Joy Eke', 'Customer service · Kano', '02/2023', 10000, 295000], ['Zainab Ibrahim', 'Customer service · Kano', '08/2023', 15000, 340000], ['Yetunde Bakare', 'Cooperative secretary · Kano', '01/2019', 15000, 1240000], ['Chiamaka Okeke', 'Cooperative treasurer · Kano', '01/2019', 15000, 1105000],
 ]
 /** The other 20 loans: lent with interest, months, months left. */
-const LOANS: [number, number, number][] = [[1260000, 18, 17], [1102500, 15, 13], [1050000, 20, 19], [1050000, 15, 13], [1050000, 20, 10], [1050000, 20, 12], [1050000, 15, 14], [945000, 15, 14], [945000, 12, 8], [840000, 24, 21], [630000, 15, 11], [630000, 15, 14], [630000, 12, 8], [630000, 18, 16], [480000, 15, 9], [420000, 15, 11], [420000, 20, 17], [330000, 12, 10], [315000, 18, 13], [315000, 15, 7]]
+const LOANS: [number, number, number][] = [[420000, 24, 22], [420000, 24, 18], [367500, 14, 7], [315000, 21, 19], [315000, 20, 13], [315000, 18, 15], [262500, 10, 8], [210000, 21, 19], [210000, 21, 17], [210000, 21, 14], [210000, 20, 18], [210000, 20, 18], [210000, 20, 15], [210000, 15, 12], [157500, 21, 19], [157500, 15, 8], [105000, 21, 20], [105000, 15, 12], [105000, 14, 13], [105000, 14, 8]]
 const MONTHLY = 1035000, SAVED = 48600000, KANO = 62, ALL = 103
 /** Staff who are not members: they join, ask or are named as non-members in the story. */
 const NOT = ['Aminat Yusuf', 'Kunle Adebisi', 'Aisha Lawal', 'Bello Sule', 'Peter Okon', 'Sani Abdullahi']

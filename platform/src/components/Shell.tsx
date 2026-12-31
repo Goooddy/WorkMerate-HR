@@ -349,7 +349,7 @@ function useWorkspaces(): Workspace[] {
     ]
   }
   if (account?.role !== 'hod') return []
-  const staff = person.id === 'ngozi' ? '90 staff' : '41 staff'
+  const staff = person.id === 'ngozi' ? '93 staff' : '87 staff'
   return [
     { id: 'hod', label: 'Head of Department', sub: `${person.dept} · ${staff}`, icon: <UsersThreeIcon />, to: '/hod' },
     { id: 'me', label: 'My Space', sub: 'Your payslips, leave and requests', icon: <UserCircleIcon />, to: '/' },

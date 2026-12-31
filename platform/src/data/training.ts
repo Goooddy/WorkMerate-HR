@@ -46,11 +46,11 @@ const BASE: PlanCourse[] = [
   { id: 'leadership', course: 'Leadership for new heads', provider: 'Lagos Business School', who: '2 heads of department', aud: { people: ['Ngozi Eze', 'Bala Usman'] }, when: 'May 2027', month: 'May 2027', cost: 855000, evidence: 'Upload certificate after', line: 'Lagos Business School · May 2027', short: 'Lagos Business School' },
 ]
 
-export const LAGOS_ALL = 'All Lagos HQ staff · 148'
-export const KANO_ALL = 'All Kano branch staff · 57'
+export const LAGOS_ALL = 'All Lagos HQ staff · 118'
+export const KANO_ALL = 'All Kano branch staff · 89'
 export const ONE_DEPT = 'One department'
 export const CHOSEN = 'Chosen people'
-export const DEPTS = ['Finance', 'Human resources', 'Management', 'Operations', 'Sales']
+export const DEPTS = ['Administration', 'Finance', 'Human resources', 'Management', 'Operations', 'Sales']
 
 const KEY = 'hr:course:'
 /** The plan as it stands: the approved courses, then the ones HR added, oldest first. */

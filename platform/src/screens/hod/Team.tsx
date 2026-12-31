@@ -22,6 +22,7 @@ import { useTeam } from './useTeam'
 import { TableFoot, usePages } from '../../components/pages'
 import { download } from '../../docs'
 
+const people = (n: number) => (n === 1 ? '1 person' : `${n} people`)
 const count = (n: number) => <span className="count-pill num">{n}</span>
 
 /* ---------------- Team list ---------------- */
@@ -44,15 +45,14 @@ export function TeamPage() {
     .filter((m) => status === 'all' || (status === 'Leaving' ? m.status.startsWith('Leaving') : m.status === status))
   const pg = usePages(rows, 12, `${q}|${branch}|${status}`)
   const foot = rows.length > 12 && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />
-  const intro = `${D.dept} · ${D.staff.all} staff · ${D.order}. Pay and bank details are not shown to heads of department.`
+  const intro = `${D.dept} · ${D.staff.all} staff, including you · ${D.order}. Pay and bank details are not shown to heads of department.`
   const filters = (
     <div className="filter-bar">
       <label className="filter-search"><MagnifyingGlassIcon size={16} /><input placeholder={mobile ? 'Search your team' : 'Search by name or staff ID'} aria-label="Search your team" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches', sub: `${D.staff.all} staff` }, ...(['Lagos HQ', 'Kano'] as const).map((b) => ({ value: b, label: b, sub: D.staff[b] ? `${D.staff[b]} staff` : undefined }))]} />
+      <FilterChip label="Branch" value={branch} onChange={setBranch} options={[{ value: 'all', label: 'All branches', sub: people(team.length) }, ...(['Lagos HQ', 'Kano'] as const).map((b) => ({ value: b, label: b, sub: people(team.filter((m) => m.branch === b).length) }))]} />
       <FilterChip label="Status" value={status} onChange={setStatus} options={[
-        { value: 'all', label: 'All', sub: `${D.staff.all} people` }, { value: 'Active', label: 'Active', sub: `${D.active + (confirmed ? 1 : 0)} people` },
-        ...(confirmed || !ngozi ? [] : [{ value: 'On probation', label: 'On probation', sub: '1 person' }]),
-        { value: 'On leave today', label: 'On leave today', sub: D.onLeave === 1 ? '1 person' : `${D.onLeave} people` }, ...(ngozi ? [{ value: 'Leaving', label: 'Leaving', sub: '1 person' }] : [])]} />
+        { value: 'all', label: 'All', sub: people(team.length) },
+        ...['Active', 'On probation', 'On leave today', 'Suspended', 'Leaving'].map((x) => ({ value: x, label: x, sub: people(team.filter((m) => m.status.startsWith(x)).length) })).filter((x) => x.sub !== people(0))]} />
     </div>
   )
   const empty = <div className="card"><Empty icon={<UsersThreeIcon />} title="No one matches">Try another name or clear the filters.</Empty></div>

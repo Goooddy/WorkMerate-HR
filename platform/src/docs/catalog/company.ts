@@ -1,5 +1,6 @@
 // Company papers: certificates, the tender pack, MD and auditor logs, the cooperative's books, and the pages of the smaller portals.
 import { TENDER, MD_REPORTS } from '../../data/md'
+import { PRICE, invoices } from '../../data/invoices'
 import type { Cell } from '../../portal/types'
 import type { Block, Doc, PdfDoc, SheetDoc, TextDoc, ZipDoc } from '../types'
 import { CHIDI, MD, facts, h, minus, n2, num, outside, p, slug, type Make, type Pair } from './base'
@@ -118,6 +119,16 @@ const REPORTS: Record<string, () => SheetDoc['sheets'][0]> = {
 const complianceReport: Make = (_a, t): SheetDoc => ({ kind: 'sheet', file: `${slug(t)}.xlsx`, title: t, sheets: [{ heading: t, ...REPORTS[t]() }] })
 const mdReport: Make = (a, i) => PAY.report(a, MD_REPORTS[Number(i)]?.[0] ?? 'Payroll register')
 
+const invoiceDoc: Make = (_a, no): PdfDoc => {
+  const v = invoices().find((x) => x.no === no) ?? invoices()[0]
+  return outside(`${v.no.replace(/\//g, '-')}.pdf`, 'Invoice', 'WorkMerate', 'WorkMerate HR · Compliance plan', [
+    { k: 'figure', label: 'Amount', value: n2(v.amount), sub: v.month },
+    facts([['Billed to', 'McGeorge Consulting Ltd · RC 1184207'], ['Address', 'Victoria Island, Lagos'], ['Invoice number', v.no], ['Issued', v.issued], ['Status', `Paid ${v.paid} by bank transfer`]]),
+    { k: 'table', cols: [{ t: 'Description', w: 3 }, { t: 'Active employees', r: true }, { t: 'Price', r: true }, { t: 'Amount', r: true, w: 1.4 }], rows: [[`Compliance plan · ${v.month}`, String(v.staff), n2(PRICE), n2(v.amount)]], total: ['Total', '', '', n2(v.amount)] },
+  ], { ref: v.no, date: v.issued })
+}
+
 export const COMPANY_DOCS = {
+  invoice: invoiceDoc,
   'tender-pack': tenderPack, 'tender-file': tenderFile, 'nsitf-cert': nsitfCert, 'audit-csv': auditCsv, 'coop-remittance': remittance, 'coop-halima': halimaCoop, 'page-sheet': pageSheet, 'page-record': pageRecord, 'compliance-report': complianceReport, 'md-report': mdReport,
 } satisfies Record<string, Make>

@@ -200,7 +200,8 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
     if (/^back to /i.test(label) || label === 'Cancel') return ov ? () => setOv(null) : parent.to
     return undefined
   }
-  const parent = parentOf(def, page)
+  const up = parentOf(def, page), who = q.get('who')
+  const parent = page.keepWho && who ? { ...up, to: `${up.to}?who=${encodeURIComponent(who)}` } : up
   const run = (a: Act, label: string) => {
     if (typeof a === 'function') { a(api, label); return }
     if (a.startsWith('#')) { setErrs({}); setOv(a.slice(1)) }
@@ -216,7 +217,8 @@ function Ready({ def, page, data, w, loading, wrap }: { def: PortalDef; page: Pa
   }
   const overlay = ov ? data.frames[ov] : undefined
   const ovRaw = overlay && ((mobile ? overlay.m : overlay.d) ?? overlay.d ?? overlay.m)?.ov
-  const ovSide = ovRaw && item ? swap(ovRaw, item.sub) : ovRaw
+  const words = ov ? item?.sub ?? def.ovWords?.(ov, api) : undefined
+  const ovSide = ovRaw && words ? swap(ovRaw, words) : ovRaw
   const leaves = [...walk(ov ? ovSide?.body ?? [] : side.body)].filter(isLeaf)
   const act = (label: string, main?: boolean) => {
     if (label === 'Cancel') { if (ov) setOv(null); else api.nav(parent.to); return }

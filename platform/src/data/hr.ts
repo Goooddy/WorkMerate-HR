@@ -328,7 +328,7 @@ export const HR_APPROVALS: HrItem[] = [
       { t: 'head', label: 'Transfer · from 01/02/2027', value: 'Kano → Lagos HQ', sub: 'Requested by Bala Usman · memo MCG/HRM/2026/437' },
       { t: 'section', title: 'What changes on 01/02/2027', rows: [['Branch and department', 'Operations · Kano → Operations · Lagos HQ'], ['Line manager', 'Bala Usman → Kemi Adebayo'], ['Income tax (PAYE)', 'Stays with Kano State Internal Revenue Service until she updates her home address to Lagos'], ['Clock-in site', 'Kano branch, Bompai Road → Lagos HQ, Victoria Island'], ['Leave approver', 'Kemi Adebayo · requests still waiting move too'], ['Pay', 'Grade 5 · Step 1 · no change · plus ₦150,000.00 relocation allowance with January pay']] },
       { t: 'checks', title: 'Checks', items: [
-        { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '55 of 57 filled' },
+        { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '30 of 32 filled' },
         { ok: true, title: 'Same grade and pay', sub: 'Grade 5 · Step 1' },
         { ok: false, title: 'Her leave on 14/12 – 18/12 is still waiting', sub: 'Bala can approve it separately' },
       ] },
@@ -353,7 +353,7 @@ export const HR_APPROVALS: HrItem[] = [
       { t: 'head', label: 'Transfer · from 01/02/2027', value: 'Kano → Lagos HQ', sub: 'Requested by Bala Usman · memo MCG/HRM/2026/438' },
       { t: 'section', title: 'What changes on 01/02/2027', rows: [['Branch and department', 'Operations · Kano → Operations · Lagos HQ'], ['Line manager', 'Bala Usman → Kemi Adebayo'], ['Income tax (PAYE)', 'Stays with Kano State Internal Revenue Service until she updates her home address to Lagos'], ['Clock-in site', 'Kano branch, Bompai Road → Lagos HQ, Victoria Island'], ['Leave approver', 'Kemi Adebayo · requests still waiting move too'], ['Pay', 'Grade 5 · Step 2 · no change']] },
       { t: 'checks', title: 'Checks', items: [
-        { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '56 of 57 filled, counting Fatima' },
+        { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '31 of 32 filled, counting Fatima' },
         { ok: true, title: 'Same grade and pay', sub: 'Grade 5 · Step 2' },
         { ok: true, title: 'Her leave 22/12 – 31/12 is recorded', sub: 'It stays as it is' },
       ] },

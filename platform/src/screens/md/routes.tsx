@@ -7,7 +7,7 @@ import { useApp } from '../../store/app'
 import { MdHome, MdApprovals, MdAccountsWaiting, MdItemRoute, MdOutcomeRoute } from './Approvals'
 import {
   MdPeople, MdWb, MdWbReplied, MdWbClosed, MdPayroll, MdCompliance, MdCertificate, MdRisk, MdNhfOverdue, MdNhfReminded,
-  MdTenders, MdTender, MdTenderDone, MdTenderActivity, MdRules, MdRuleChange, MdActingRules, MdAdmins, MdAuditor, MdPlan, MdLocked,
+  MdTenders, MdTender, MdTenderDone, MdTenderActivity, MdRules, MdRuleChange, MdActingRules, MdAdmins, MdAuditor, MdPlan, MdInvoices, MdLocked,
   MdSupport, MdSupportDone, MdReports, MdCostReport, MdAudit,
 } from './Company'
 import { MdTenderPreview } from './TenderPreview'
@@ -55,6 +55,7 @@ export const mdRoutes = [
   R('/md/admin-users/auditor', <MdAuditor />),
   R('/md/admin-users/:key', <MdItemRoute />),
   R('/md/plan', <MdPlan />),
+  R('/md/plan/invoices', <MdInvoices />),
   R('/md/plan/companies', <MdLocked />),
   R('/md/support', <MdSupport />),
   R('/md/support/done', <MdSupportDone />),

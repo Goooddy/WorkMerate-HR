@@ -17,14 +17,14 @@ export const STAFF: StaffRow[] = [
   { id: 'zainab', initials: 'ZI', name: 'Zainab Ibrahim', title: 'Customer service supervisor', staffId: 'MCG-0158', dept: 'Operations', branch: 'Kano', grade: 'Grade 5 · Step 1', joined: '11/09/2022', status: 'Active', tone: 'success' },
   { id: 'ibrahim', initials: 'IM', name: 'Ibrahim Musa', title: 'Payroll officer', staffId: 'MCG-0112', dept: 'Finance', branch: 'Lagos HQ', grade: 'Grade 6 · Step 2', joined: '14/09/2021', status: 'Active', tone: 'success' },
   { id: 'kunle', initials: 'KA', name: 'Kunle Adebisi', title: 'Sales officer', staffId: 'MCG-0149', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 4 · Step 4', joined: '20/07/2022', status: 'Active', tone: 'success' },
-  { id: 'ngozi', initials: 'NE', name: 'Ngozi Eze', title: 'Head of Sales', staffId: 'MCG-0062', dept: 'Sales', branch: 'Kano', grade: 'Grade 9 · Step 1', joined: '11/04/2018', status: 'Active', tone: 'success' },
+  { id: 'ngozi', initials: 'NE', name: 'Ngozi Eze', title: 'Head of Sales', staffId: 'MCG-0062', dept: 'Sales', branch: 'Lagos HQ', grade: 'Grade 9 · Step 1', joined: '11/04/2018', status: 'Active', tone: 'success' },
   { id: 'tunde', initials: 'TB', name: 'Tunde Bakare', title: 'Sales officer', staffId: 'MCG-0166', dept: 'Sales', branch: 'Kano', grade: 'Grade 4 · Step 3', joined: '05/12/2022', status: 'Leaving 31/12', tone: 'neutral' },
 ]
 
 /** H2 · 06: joined this month. Bello Sule is the person added in H2 · 13. */
 export const STAFF_NEW: StaffRow[] = [
   { id: 'hauwa', initials: 'HS', name: 'Hauwa Sani', title: 'HR officer', staffId: 'MCG-0264', dept: 'Human resources', branch: 'Kano', grade: 'Grade 5 · Step 1', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
-  { id: 'bello', initials: 'BS', name: 'Bello Sule', title: 'Driver', staffId: 'MCG-0265', dept: 'Operations', branch: 'Lagos HQ', grade: 'Grade 3 · Step 2', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
+  { id: 'bello', initials: 'BS', name: 'Bello Sule', title: 'Driver', staffId: 'MCG-0265', dept: 'Operations', branch: 'Kano', grade: 'Grade 3 · Step 2', joined: '01/12/2026', status: 'On probation', tone: 'warning' },
 ]
 
 /** H2 · 07 */
@@ -134,10 +134,11 @@ export const HALIMA_HISTORY: { when: string; what: string; change: string; by: s
 export const ORG = {
   md: ['Adebayo Okafor', 'Managing Director · Lagos HQ', 'adebayo'],
   depts: [
-    { name: 'Sales · 90', people: [['Ngozi Eze', 'Head of Sales · Lagos', 'ngozi'], ['Bisi Alade', 'Sales supervisor · Lagos', '']] },
-    { name: 'Operations · 71', people: [['Bala Usman', 'Head of Operations · Kano', 'bala'], ['Zainab Ibrahim', 'Customer service supervisor · Kano', '']] },
+    { name: 'Sales · 93', people: [['Ngozi Eze', 'Head of Sales · Lagos', 'ngozi'], ['Bisi Alade', 'Sales supervisor · Lagos', '']] },
+    { name: 'Operations · 87', people: [['Bala Usman', 'Head of Operations · Kano', 'bala'], ['Zainab Ibrahim', 'Customer service supervisor · Kano', '']] },
     { name: 'Finance · 12', people: [['Chidi Nwosu', 'Finance manager · Lagos', 'chidi'], ['Ibrahim Musa', 'Payroll officer · Lagos', 'ibrahim']] },
-    { name: 'Human resources · 6', people: [['Funke Adeyemi (you)', 'HR manager · Lagos', 'funke'], ['Tolulope Ade', 'HR officer · Lagos', '']] },
+    { name: 'Human resources · 4', people: [['Funke Adeyemi (you)', 'HR manager · Lagos', 'funke'], ['Tolulope Ade', 'HR officer · Lagos', '']] },
+    { name: 'Administration · 9', people: [['Amaka Obi', 'Compliance officer · Lagos', '']] },
   ],
 }
 
@@ -157,7 +158,7 @@ export const ACC_DECLINED = [
 ]
 export const ACC_INVITED = [
   ['IC', 'Ifeoma Chukwu', 'Accountant · Lagos HQ', 'Invited 02/12/2026'],
-  ['BS', 'Bello Sule', 'Driver · Lagos HQ', 'Invited 01/12/2026'],
+  ['BS', 'Bello Sule', 'Driver · Kano', 'Invited 01/12/2026'],
 ]
 export const ACC_DECLINE_REASON = 'Your date of birth did not match. Please visit HR with your ID so we can check your record.'
 

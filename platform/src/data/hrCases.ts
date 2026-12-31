@@ -14,7 +14,7 @@ export const CIRCULARS = [
   ['Staff engagement survey', 'Answer by 11/12/2026', 'All staff · 205', '01/12/2026', '138 answered', 'Open', 'info'],
   ['Christmas closure: 24/12 to 01/01', 'MCG/ADM/2026/044', 'All staff · 205', '25/11/2026', '198 of 205', '7 not yet', 'warning'],
   ['Overtime policy from 01/12/2026', 'MCG/HR/2026/0158', 'All staff · 205', '19/11/2026', '205 of 205', 'All confirmed', 'success'],
-  ['Kano generator hours', 'Read only', 'Kano branch · 64', '10/11/2026', '—', 'Sent', 'neutral'],
+  ['Kano generator hours', 'Read only', 'Kano branch · 89', '10/11/2026', '—', 'Sent', 'neutral'],
 ]
 export const NEW_CIRCULAR = {
   title: 'New closing time for the Kano branch from 04/01/2027',

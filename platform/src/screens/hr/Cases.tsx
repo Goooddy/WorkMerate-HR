@@ -8,6 +8,7 @@ import { Alert, Badge, Btn, DateField, Details, Field, RadioCards, Select } from
 import { useIsMobile } from '../../components/useIsMobile'
 import { ResultHead } from '../common'
 import { CASES, STAFF_CASES, type StaffCaseId } from '../../data/hrCases'
+import { queryOf, replyOf, type StaffQuery } from '../../data/queries'
 import { Event, TIMES, dayDate } from './Relations'
 import { InfoCard } from './parts'
 import { useHr } from './state'
@@ -21,6 +22,21 @@ export function caseStep(x: (typeof CASES)[number], st?: StaffCaseState): { next
   if (st?.stage === 'hearing') return { next: `Hearing ${st.when!.slice(4, 9)}, ${st.when!.slice(-5)}`, status: 'Hearing booked', tone: 'info' }
   return { next: x.next, status: x.status, tone: x.tone }
 }
+/** A case that starts with a query HR issued here, as a row like the designed ones. */
+export const queryRow = (q: StaffQuery, replied: boolean): (typeof CASES)[number] => ({ id: q.id, initials: q.initials, who: q.who, where: `${q.role} · ${q.branch}`, kind: 'Query', about: q.subject, next: replied ? 'Decide the next steps' : `Reply due ${q.by.slice(4, 9)}, ${q.by.slice(-5)}`, status: replied ? 'Replied' : 'Waiting for the reply', tone: replied ? 'warning' : 'info' })
+type CaseFile = Omit<(typeof STAFF_CASES)[StaffCaseId], 'title'> & { title: string; head: string }
+function useFile(id: string): { c: (typeof CASES)[number]; d: CaseFile; q?: StaffQuery } | undefined {
+  const h = useHr()
+  const c = CASES.find((x) => x.id === id), own = STAFF_CASES[id as StaffCaseId]
+  if (c && own) return { c, d: { ...own, head: 'Bala Usman' } }
+  const q = queryOf(h.s.flags, id)
+  if (!q) return undefined
+  const r = replyOf(h.s.flags, id)
+  return { c: queryRow(q, !!r), q, d: { title: 'Query', memo: q.ref, sent: q.sent, query: q.what, replied: r?.at ?? '', reply: r?.text ?? '', minuted: '', minute: '', head: q.copy.split(' · ')[0],
+    facts: [['Subject', q.subject], ['Staff ID', q.staffId], ['Department', q.dept], ['Reply by', q.by], ['Copy to', q.copy], ['Evidence', q.file ?? 'None attached']] } }
+}
+/** Three people, never the person the case is about. */
+const panelFor = (who: string) => `${who === 'Chidi Nwosu' ? 'Olumide Bankole' : 'Chidi Nwosu'} (chair), ${who === 'Ngozi Eze' ? 'Bala Usman' : 'Ngozi Eze'}, Funke Adeyemi (secretary)`
 const OUTCOMES = [
   { value: 'No action', label: 'No action', sub: 'The case is closed and nothing goes on the record' },
   { value: 'Written warning', label: 'Written warning', sub: 'Stays on the record for 12 months' },
@@ -29,10 +45,11 @@ const OUTCOMES = [
 
 export function StaffCase() {
   const { id = '' } = useParams()
-  const c = CASES.find((x) => x.id === id), d = STAFF_CASES[id as StaffCaseId]
+  const file = useFile(id)
   const h = useHr()
   const mobile = useIsMobile()
-  if (!c || !d) return <Navigate to={P} replace />
+  if (!file) return <Navigate to={P} replace />
+  const { c, d, q } = file
   const saved = h.get<StaffCaseState>(`case:${id}`)
   const st = saved ?? (d.hearing ? { stage: 'hearing' as const, ...d.hearing } : undefined)
   const step = caseStep(c, saved)
@@ -45,8 +62,8 @@ export function StaffCase() {
             <h2 className="h3">Case history</h2>
             <ul className="stack glg" role="list">
               <Event initials="FA" who="Funke Adeyemi issued the query" at={d.sent}>{d.query}</Event>
-              <Event initials={c.initials} who={`${c.who} replied`} at={d.replied} file={d.file}>{d.reply}</Event>
-              <Event initials="BU" who="Bala Usman added a minute" at={d.minuted}>{d.minute}</Event>
+              {d.reply && <Event initials={c.initials} who={`${c.who} replied`} at={d.replied} file={d.file}>{d.reply}</Event>}
+              {d.minute && <Event initials="BU" who="Bala Usman added a minute" at={d.minuted}>{d.minute}</Event>}
               {st?.stage === 'closed' && <Event initials="FA" who={`Funke Adeyemi closed the case: ${st.outcome!.toLowerCase()}`} at="07/12/2026, 16:20">{st.found}</Event>}
             </ul>
           </section>
@@ -58,20 +75,26 @@ export function StaffCase() {
             <Details rows={[['Decision', st.outcome!], ['Reason', st.found!], ['Record', st.outcome === 'No action' ? 'Nothing on file' : 'On file for 12 months']]} />
             <Alert tone="info">{first} was notified by app, email and SMS (text message){st.outcome === 'No action' ? '.' : ', and can appeal to the Managing Director within 5 working days.'}</Alert>
           </section>
-        ) : st ? <Decide id={id} first={first} st={st} /> : <NextStep id={id} first={first} />}
+        ) : st ? <Decide id={id} first={first} st={st} panel={panelFor(c.who)} /> : q && !d.reply ? (
+          <section className="card pad-xl stack gmd">
+            <h2 className="h3">Waiting for the reply</h2>
+            <p className="body num">{first} has until {q.by} to reply in the app. You decide the next steps here once the reply is in.</p>
+            <Alert tone="info">{d.head} has a copy of the query.</Alert>
+          </section>
+        ) : <NextStep id={id} first={first} room={q && q.branch !== 'Kano' ? 'Board room, Lagos HQ' : 'Meeting room, Kano office'} />}
       </div>
     </Page>
   )
 }
 
 /** The reply is in: accept it, give a warning, or book a hearing. */
-function NextStep({ id, first }: { id: string; first: string }) {
+function NextStep({ id, first, room }: { id: string; first: string; room: string }) {
   const h = useHr()
   const nav = useNavigate()
   const [choice, setChoice] = useState('warn')
   const [date, setDate] = useState('10/12/2026')
   const [time, setTime] = useState('10:00')
-  const [where, setWhere] = useState('Meeting room, Kano office')
+  const [where, setWhere] = useState(room)
   const [why, setWhy] = useState('')
   const [tried, setTried] = useState(false)
   const go = () => {
@@ -106,7 +129,7 @@ function NextStep({ id, first }: { id: string; first: string }) {
 }
 
 /** After the hearing: what the panel found and decided. */
-function Decide({ id, first, st }: { id: string; first: string; st: StaffCaseState }) {
+function Decide({ id, first, st, panel }: { id: string; first: string; st: StaffCaseState; panel: string }) {
   const h = useHr()
   const nav = useNavigate()
   const [outcome, setOutcome] = useState('Written warning')
@@ -120,7 +143,7 @@ function Decide({ id, first, st }: { id: string; first: string; st: StaffCaseSta
   }
   return (
     <div className="stack glg">
-      <InfoCard title="Panel hearing" rows={[['When', st.when], ['Where', st.where], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)']]} />
+      <InfoCard title="Panel hearing" rows={[['When', st.when], ['Where', st.where], ['Panel', panel]]} />
       <section className="card pad-xl stack gmd">
         <h2 className="h3">Record the decision</h2>
         <p className="small c2">Complete this after the hearing.</p>
@@ -135,16 +158,17 @@ function Decide({ id, first, st }: { id: string; first: string; st: StaffCaseSta
 export function StaffCaseDone() {
   const { id = '' } = useParams()
   const h = useHr()
-  const c = CASES.find((x) => x.id === id), st = h.get<StaffCaseState>(`case:${id}`)
-  if (!c || !st || !(id in STAFF_CASES)) return <Navigate to={P} replace />
+  const file = useFile(id), st = h.get<StaffCaseState>(`case:${id}`)
+  if (!file || !st) return <Navigate to={P} replace />
+  const { c, d } = file
   const first = c.who.split(' ')[0]
   const hearing = st.stage === 'hearing'
   return (
     <Page title={c.who} back={`${P}/${id}`} backLabel="Case file" width="narrow" noHeading>
       <ResultHead tone="success" icon={hearing ? <CalendarCheckIcon /> : <CheckCircleIcon weight="fill" />} title={hearing ? 'Hearing booked' : 'Case closed'}>
-        {first} has been notified by app, email and SMS (text message).{hearing ? ' They can bring a colleague and speak at the hearing.' : ''} Bala Usman receives a copy.
+        {first} has been notified by app, email and SMS (text message).{hearing ? ' They can bring a colleague and speak at the hearing.' : ''} {d.head} receives a copy.
       </ResultHead>
-      <Details variant="stacked-boxed" rows={hearing ? [['When', <span className="num">{st.when}</span>], ['Where', st.where], ['Panel', 'Chidi Nwosu (chair), Ngozi Eze, Funke Adeyemi (secretary)']] : [['Decision', st.outcome], ['Reason', st.found]]} />
+      <Details variant="stacked-boxed" rows={hearing ? [['When', <span className="num">{st.when}</span>], ['Where', st.where], ['Panel', panelFor(c.who)]] : [['Decision', st.outcome], ['Reason', st.found]]} />
       <div className="stack gsm"><Btn block to={`${P}/${id}`}>Open the case file</Btn><Btn block v="secondary" to={P}>Back to employee relations</Btn></div>
     </Page>
   )

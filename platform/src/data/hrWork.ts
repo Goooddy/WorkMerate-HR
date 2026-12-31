@@ -84,13 +84,13 @@ export const PROBATION = [
 ]
 export const APR_KPIS = [['In this cycle', '198'], ['Self-reviews sent', '131'], ['Manager reviews done', '64'], ['Not started', '65']]
 export const APR_DEPTS = [
-  ['Sales', '86', '58 of 86', '22 of 86', 'Ngozi Eze', 'Behind', 'warning'], ['Operations', '91', '60 of 91', '38 of 91', 'Bala Usman', 'On track', 'success'],
-  ['Finance', '13', '8 of 13', '2 of 13', 'Chidi Nwosu', 'Behind', 'warning'], ['Human resources', '6', '5 of 6', '2 of 6', 'Funke Adeyemi', 'On track', 'success'],
+  ['Sales', '89', '58 of 89', '22 of 89', 'Ngozi Eze', 'Behind', 'warning'], ['Operations', '83', '56 of 83', '36 of 83', 'Bala Usman', 'On track', 'success'],
+  ['Finance', '12', '8 of 12', '2 of 12', 'Chidi Nwosu', 'Behind', 'warning'], ['Administration', '9', '6 of 9', '3 of 9', 'Olumide Bankole', 'On track', 'success'], ['Human resources', '3', '3 of 3', '1 of 3', 'Funke Adeyemi', 'On track', 'success'],
   ['Management', '2', '—', '—', 'Board', 'Reviewed by the board', 'neutral'],
 ]
 export const SPREAD = [
-  ['Sales', 1, 6, 38, 29, 12, '3.5', 'Close to company'], ['Operations', 0, 2, 17, 46, 26, '4.1', 'Higher than others'], ['Finance', 0, 1, 7, 4, 1, '3.4', 'Close to company'],
-  ['Human resources', 0, 0, 3, 2, 1, '3.7', 'Close to company'], ['Company', 1, 9, 65, 81, 40, '3.8', ''],
+  ['Sales', 1, 6, 39, 31, 12, '3.5', 'Close to company'], ['Operations', 0, 2, 16, 39, 26, '4.1', 'Higher than others'], ['Finance', 0, 1, 6, 4, 1, '3.4', 'Close to company'],
+  ['Administration', 0, 0, 3, 5, 1, '3.8', 'Close to company'], ['Human resources', 0, 0, 1, 2, 0, '3.7', 'Close to company'], ['Company', 1, 9, 65, 81, 40, '3.8', ''],
 ] as const
 export const RATING_WORDS: Record<number, string> = { 1: 'Well below expectations', 2: 'Below expectations', 3: 'Meets expectations', 4: 'Exceeds expectations', 5: 'Outstanding' }
 export const BALANCE_ROWS = [
@@ -109,8 +109,8 @@ export const SKILLS: [string, string, string[]][] = [
   ['Emeka Obi', 'Store assistant', ['1', '1', '1', '0 · needs 1', '1 · needs 2']],
   ['Grace Adamu', 'Supervisor', ['3', '3', '3', '2', '0']],
 ]
-export const NEW_COURSE = { course: 'Fire safety and evacuation', provider: 'Lagos State Fire Service', who: 'All Lagos HQ staff · 148', when: 'March 2027', cost: '210000', evidence: 'Attendance list after' }
+export const NEW_COURSE = { course: 'Fire safety and evacuation', provider: 'Lagos State Fire Service', who: 'All Lagos HQ staff · 118', when: 'March 2027', cost: '210000', evidence: 'Attendance list after' }
 export const SURVEY = [
-  ['Operations · Kano', '29 of 38', '2.9', '3.1', '3.8'], ['Operations · Lagos', '40 of 55', '3.4', '3.9', '4.0'], ['Sales', '52 of 90', '3.2', '3.6', '3.7'],
-  ['Finance', '11 of 14', '3.6', '4.2', '4.1'], ['Human resources', '4 of 6', 'Fewer than 5 · hidden', '—', '—'], ['Everyone', '138 of 205', '3.2', '3.6', '3.9'],
+  ['Operations · Kano', '36 of 56', '2.9', '3.1', '3.8'], ['Operations · Lagos', '24 of 30', '3.4', '3.9', '4.0'], ['Sales', '56 of 93', '3.2', '3.6', '3.7'],
+  ['Finance', '10 of 12', '3.6', '4.2', '4.1'], ['Administration', '7 of 9', '3.4', '3.8', '4.0'], ['Human resources', '3 of 3', 'Fewer than 5 · hidden', '—', '—'], ['Everyone', '138 of 205', '3.2', '3.6', '3.9'],
 ]

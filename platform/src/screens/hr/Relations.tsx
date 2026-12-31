@@ -8,7 +8,7 @@ import {
   SignatureIcon, CalendarCheckIcon, BellIcon, XCircleIcon, QrCodeIcon, UsersThreeIcon,
 } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
-import { Alert, Avatar, Badge, Btn, DateField, Details, Field, Kpi, RadioCards, Select, Skeleton, useLoading, Check } from '../../components/ui'
+import { Alert, Avatar, Badge, Btn, DateField, Details, Field, Kpi, RadioCards, Select, Skeleton, Upload, useLoading, Check } from '../../components/ui'
 import { useIsMobile } from '../../components/useIsMobile'
 import { useMoreRows } from '../../components/useMoreRows'
 import { ResultHead, nowTime } from '../common'
@@ -17,7 +17,8 @@ import {
   APPEAL, CASES, CIRCULARS, GRIEVANCES, HEARING, KUNLE_REPLY, NEW_CIRCULAR, NGOZI_MINUTE, NOT_CONFIRMED, PANEL_DECISIONS, QUERY, WARNING_LETTER,
 } from '../../data/hrCases'
 import { InfoCard, RouteTabs, TableFoot, Who, usePages } from './parts'
-import { caseStep, type StaffCaseState } from './Cases'
+import { HEADS, headFor, personaOf, queriesOf, queryOf, replyOf, type StaffQuery } from '../../data/queries'
+import { caseStep, queryRow, type StaffCaseState } from './Cases'
 import { useDirectory } from './useDirectory'
 import { mdState, useHr } from './state'
 import { useCircQuestion } from './Questions'
@@ -26,6 +27,7 @@ import { HR_TODAY, audienceLabel, countOf, hrDocs, nextNumber, type HrDoc } from
 import { review } from '../../docs'
 
 const P = '/hr/relations'
+const KUNLE = 'MCG-0149'
 type Outcome = 'none' | 'warning' | 'final' | 'suspension' | 'demotion' | 'dismissal'
 /** Kunle's case: replied (H6 · 03) → hearing booked (H6 · 16) → closed with an outcome (H6 · 05, 14, 17). */
 interface CaseState { stage: 'replied' | 'hearing' | 'closed'; outcome?: Outcome | 'accepted' | 'nohearing'; when?: string; where?: string }
@@ -54,7 +56,7 @@ export function RelationsPage() {
   const kunle = c.stage === 'replied' ? { next: 'Decide by 07/12', status: 'Replied', tone: 'warning' }
     : c.stage === 'hearing' ? { next: 'Hearing 09/12, 10:00', status: 'Hearing booked', tone: 'info' }
     : { next: '—', status: 'Closed', tone: 'neutral' }
-  const cases = CASES.map((x) => x.id === 'kunle' ? { ...x, ...kunle } : { ...x, ...caseStep(x, h.get<StaffCaseState>(`case:${x.id}`)) })
+  const cases = [...queriesOf(h.s.flags).map((x) => queryRow(x, !!replyOf(h.s.flags, x.id))), ...CASES].map((x) => x.id === 'kunle' ? { ...x, ...kunle } : { ...x, ...caseStep(x, h.get<StaffCaseState>(`case:${x.id}`)) })
   const open = cases.filter((x) => x.status !== 'Closed').length
   const actions = (
     <div className="row gsm wrap-row">
@@ -66,7 +68,7 @@ export function RelationsPage() {
     nav(`${P}/${id}`)
   }
   const lists = useMoreRows()
-  const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 64', '01/12/2026', '51 of 64', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...[...CIRCULARS, ...(lists?.CIRCULARS_BEFORE ?? [])].map((r) => [...r, ''])]
+  const circulars: string[][] = [...hrDocs(h.s.flags).filter((d) => d.kind === 'circular').map((d) => { const [t, tone] = readState(h.s.flags, d); return [d.subject, d.ref, `${audienceLabel(d.to)} · ${countOf(d.to)}`, d.date, d.by ? t.replace(' confirmed', '') : '—', d.by ? `${countOf(d.to) - Number(t.split(' ')[0])} not yet` : 'Sent', tone, `/hr/memos/${d.n}`] }), ...(circ ? [[NEW_CIRCULAR.title.replace(' from 04/01/2027', ''), 'MCG/ADM/2026/208', 'Kano branch · 89', '01/12/2026', '76 of 89', '13 not yet', 'warning', `${P}/circular/kano`]] : []), ...[...CIRCULARS, ...(lists?.CIRCULARS_BEFORE ?? [])].map((r) => [...r, ''])]
   let body: ReactNode
   if (loading) body = <Skeleton lines={3} kind={mobile ? 'list' : 'table'} />
   else if (tab === 'cases') {
@@ -154,16 +156,44 @@ export function IssueQuery() {
   const h = useHr()
   const nav = useNavigate()
   const mobile = useIsMobile()
-  const d = h.get<Record<'subject' | 'what' | 'by' | 'byTime', string>>('query:draft')
-  const [subject, setSubject] = useState(d?.subject ?? QUERY.subject)
-  const [what, setWhat] = useState(d?.what ?? QUERY.body)
-  const [by, setBy] = useState(d?.by ?? '04/12/2026')
+  const dir = useDirectory()
+  const [q] = useSearchParams()
+  const d = h.get<Partial<Record<'staff' | 'subject' | 'what' | 'by' | 'byTime' | 'copy' | 'file', string>>>('query:draft')
+  const [staff, setStaff] = useState(q.get('staff') ?? d?.staff ?? KUNLE)
+  const own = staff === KUNLE
+  const kept = !q.get('staff') || q.get('staff') === d?.staff
+  const [subject, setSubject] = useState((kept ? d?.subject : undefined) ?? (own ? QUERY.subject : ''))
+  const [what, setWhat] = useState((kept ? d?.what : undefined) ?? (own ? QUERY.body : ''))
+  const [by, setBy] = useState((kept ? d?.by : undefined) ?? (own ? '04/12/2026' : '09/12/2026'))
   const [byTime, setByTime] = useState(d?.byTime ?? '17:00')
+  const [copy, setCopy] = useState(kept ? d?.copy ?? '' : '')
+  const [file, setFile] = useState(kept ? d?.file : undefined)
   const [tried, setTried] = useState(false)
-  const send = () => { setTried(true); if (subject.trim() && what.trim() && by) { h.put('query:draft', undefined); h.put('query:subject', subject.trim()); h.put('query:by', `${dayDate(by)}, ${byTime}`); nav(`${P}/query/sent`, { replace: true }) } }
+  // Everyone HR can write to: not Funke herself, and not the two super admins she reports to.
+  const people = dir ? dir.directory(h.s.flags).filter((p) => /^MCG/.test(p.staffId) && !['Funke Adeyemi', 'Adebayo Okafor', 'Olumide Bankole'].includes(p.name)) : []
+  const person = people.find((p) => p.staffId === staff)
+  const first = own ? 'Kunle' : person?.name.split(' ')[0]
+  const head = own ? HEADS[0] : copy || (person ? headFor(person.name, person.dept) : '')
+  const soon = !own && !!by && by.split('/').reverse().join('') < '20261209'
+  const pick = (id: string) => {
+    setStaff(id); setCopy(''); setTried(false)
+    // The sample text is about Kunle's two days; anyone else starts with an empty form.
+    if (id === KUNLE) { if (!subject.trim() && !what.trim()) { setSubject(QUERY.subject); setWhat(QUERY.body); setBy('04/12/2026') } } else if (own) { if (subject === QUERY.subject) setSubject(''); if (what === QUERY.body) setWhat(''); setBy('09/12/2026') }
+  }
+  const send = () => {
+    setTried(true)
+    if (!subject.trim() || !what.trim() || !by || soon || (!own && !person)) return
+    h.put('query:draft', undefined)
+    if (own) { h.put('query:subject', subject.trim()); h.put('query:by', `${dayDate(by)}, ${byTime}`); return nav(`${P}/query/sent`, { replace: true }) }
+    const p = person!, list = queriesOf(h.s.flags), t = Date.now(), time = nowTime(), persona = personaOf(p.staffId), n = persona && nextNumber(h.s.flags)
+    const ref = `MCG/HRM/2026/${451 + list.length}`, id = `q-${t.toString(36)}`, until = `${dayDate(by)}, ${byTime}`
+    h.put('queries', [{ id, staffId: p.staffId, who: p.name, initials: p.initials, role: p.title, dept: p.dept, branch: p.branch, persona, memo: n, subject: subject.trim(), what: what.trim(), by: until, copy: head, file, ref, sent: `${HR_TODAY}, ${time}`, t } satisfies StaffQuery, ...list])
+    if (persona && n) h.setFlag(`hr:memo:${n}`, { n, ref, kind: 'memo', to: persona, subject: subject.trim(), body: `${what.trim()}\n\nPlease reply in writing by ${until}.`, by, file, at: t, date: HR_TODAY, time, query: id } satisfies HrDoc)
+    nav(`${P}/query/sent?case=${id}`, { replace: true })
+  }
   const btns = (
     <div className={mobile ? 'stack gsm' : 'row gsm'}>
-      <Btn v="secondary" block={mobile} onClick={() => { h.put('query:draft', { subject, what, by, byTime }); h.toast('Draft saved. Only you can see it.') }}>Save draft</Btn>
+      <Btn v="secondary" block={mobile} onClick={() => { h.put('query:draft', { staff, subject, what, by, byTime, copy, file }); h.toast('Draft saved. Only you can see it.') }}>Save draft</Btn>
       <Btn block={mobile} icon={<ChatTextIcon />} disabled={!h.s.online} onClick={send}>Issue query</Btn>
     </div>
   )
@@ -171,23 +201,26 @@ export function IssueQuery() {
     <Page title="Issue a query" back={P} backLabel="Employee relations" sub="The staff member replies in the app. The query and the reply are filed in their staff file.">
       <div className="hr-profile-grid">
         <section className="card pad-xl stack gmd">
-          <Select label="Staff member" required value="kunle" onChange={() => undefined} options={[{ value: 'kunle', label: 'Kunle Adebisi · Sales officer · Lagos HQ' }]} />
-          <Field label="Subject" required value={subject} onChange={setSubject} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
+          <Select label="Staff member" required value={staff} onChange={pick} error={tried && dir && !own && !person ? 'Select a staff member.' : undefined}
+            options={dir ? people.map((p) => ({ value: p.staffId, label: `${p.name} · ${p.title} · ${p.branch}`, sub: p.staffId })) : [{ value: KUNLE, label: 'Kunle Adebisi · Sales officer · Lagos HQ' }]} />
+          <Field label="Subject" required value={subject} onChange={setSubject} maxLength={120} error={tried && !subject.trim() ? 'Enter a subject.' : undefined} />
           <Field label="Description of the incident" required multiline value={what} onChange={setWhat} maxLength={2000} count error={tried && !what.trim() ? 'Describe what happened.' : undefined} />
-          <div className="stack g2xs">
-            <span className="label">Evidence</span>
-            <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="stack" style={{ minWidth: 0 }}><span className="body ellipsis">Attendance 24–25 Nov 2026.pdf</span><span className="small c2">From Attendance · no clock-in either day</span></span></div>
-          </div>
+          {own ? (
+            <div className="stack g2xs">
+              <span className="label">Evidence</span>
+              <div className="row gsm file-row"><PaperclipIcon aria-hidden /><span className="stack" style={{ minWidth: 0 }}><span className="body ellipsis">Attendance 24–25 Nov 2026.pdf</span><span className="small c2">From Attendance · no clock-in either day</span></span></div>
+            </div>
+          ) : <Upload label="Evidence (optional)" hint="PDF, JPG or PNG · up to 10 MB" file={file} onFile={(f) => setFile(f)} />}
           <div className="form-grid">
-            <DateField label="Reply by" required value={by} onChange={setBy} help="At least 48 hours, as your policy sets" />
+            <DateField label="Reply by" required value={by} onChange={setBy} help="At least 48 hours, as your policy sets" error={tried && soon ? 'Choose 09/12/2026 or later.' : undefined} />
             <Select label="Time" required value={byTime} onChange={setByTime} options={TIMES} />
-            <Select className="full" label="Copy to" required value="ngozi" onChange={() => undefined} options={[{ value: 'ngozi', label: 'Ngozi Eze · Head of Sales' }]} />
+            <Select className="full" label="Copy to" required value={head} onChange={setCopy} options={(own ? [HEADS[0]] : HEADS.filter((x) => !person || !x.startsWith(person.name + ' ·'))).map((x) => ({ value: x, label: x }))} />
           </div>
           {btns}
         </section>
         <div className="stack glg">
-          <InfoCard title="What Kunle receives" rows={[['Sent as', 'Memo MCG/HRM/2026/402 (on sending)'], ['Notified by', 'App, email and SMS'], ['Reply', 'In the app, with attachments'], ['If he does not reply', 'You can decide without his reply after the deadline']]} />
-          <Alert tone="info">Keep it to facts. Do not decide the outcome in the query — that comes after his reply.</Alert>
+          <InfoCard title={first ? `What ${first} receives` : 'What the staff member receives'} rows={[['Sent as', own ? 'Memo MCG/HRM/2026/402 (on sending)' : `Memo MCG/HRM/2026/${451 + queriesOf(h.s.flags).length} (on sending)`], ['Notified by', 'App, email and SMS'], ['Reply', own ? 'In the app, with attachments' : 'In writing, in the app'], [own ? 'If he does not reply' : 'If there is no reply', own ? 'You can decide without his reply after the deadline' : 'You can decide without the reply after the deadline']]} />
+          <Alert tone="info">Keep it to facts. Do not decide the outcome in the query — that comes after {own ? 'his' : 'the'} reply.</Alert>
         </div>
       </div>
     </Page>
@@ -196,12 +229,14 @@ export function IssueQuery() {
 
 export function QuerySent() {
   const h = useHr()
-  const by = h.get<string>('query:by') ?? 'Fri 04/12/2026, 17:00', about = h.get<string>('query:subject') ?? QUERY.subject
+  const [sp] = useSearchParams()
+  const q = queryOf(h.s.flags, sp.get('case') ?? '')
+  const by = q?.by ?? h.get<string>('query:by') ?? 'Fri 04/12/2026, 17:00', about = q?.subject ?? h.get<string>('query:subject') ?? QUERY.subject
   return (
     <Page title="Query" back={P} backLabel="Employee relations" width="narrow" noHeading>
-      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title="Query sent to Kunle Adebisi">He is notified by app, email and SMS (text message), and replies in the app. Ngozi Eze receives a copy.</ResultHead>
-      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">MCG/HRM/2026/402</span>], ['About', about], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">02/12/2026, 09:30</span>]]} />
-      <Btn block to={P}>Back to employee relations</Btn>
+      <ResultHead tone="success" icon={<CheckCircleIcon weight="fill" />} title={`Query sent to ${q?.who ?? 'Kunle Adebisi'}`}>{q ? `${q.who.split(' ')[0]} is notified by app, email and SMS (text message), and replies in the app. ${q.copy.split(' · ')[0]} receives a copy.` : 'He is notified by app, email and SMS (text message), and replies in the app. Ngozi Eze receives a copy.'}</ResultHead>
+      <Details variant="stacked-boxed" rows={[['Memo', <span className="num">{q?.ref ?? 'MCG/HRM/2026/402'}</span>], ['About', about], ['Reply by', <span className="num">{by}</span>], ['Sent', <span className="num">{q?.sent ?? '02/12/2026, 09:30'}</span>]]} />
+      <div className="stack gsm">{q && <Btn block to={`${P}/${q.id}`}>Open the case file</Btn>}<Btn block v={q ? 'secondary' : 'primary'} to={P}>Back to employee relations</Btn></div>
     </Page>
   )
 }
@@ -507,7 +542,7 @@ export function SendCircular() {
             <span className="label">Recipients</span>
             <RadioCards name="who" value={who} onChange={setWho} options={[{ value: 'all', label: 'All staff · 205' }, { value: 'some', label: 'Some groups' }]} />
           </div>
-          {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 64 staff' }]} />}
+          {who === 'some' && <Select label="Groups" required value="kano" onChange={() => undefined} options={[{ value: 'kano', label: 'Kano branch · 89 staff' }]} />}
           <div className="form-grid">
             <Select label="From" required value={approved ? 'md' : 'hr'} onChange={() => undefined} help={approved ? 'He approved it on 01/12/2026' : 'The MD has not approved this wording, so it goes out from HR'}
               options={[approved ? { value: 'md', label: 'Adebayo Okafor · Managing Director' } : { value: 'hr', label: 'Funke Adeyemi · HR manager' }]} />
@@ -534,9 +569,9 @@ export function CircularReads() {
   const foot = <TableFoot left={`Showing ${pg.range} of 13`} {...pg.foot} />
   const btn = <Btn v="secondary" icon={<BellIcon />} disabled={!h.s.online} onClick={remind}>Remind the 13</Btn>
   return (
-    <Page title="New closing time for the Kano branch" back={`${P}?tab=circulars`} backLabel="Circulars" sub="Sent 01/12/2026 to 64 staff · confirm by 11/12/2026" actions={!mobile ? btn : undefined}>
+    <Page title="New closing time for the Kano branch" back={`${P}?tab=circulars`} backLabel="Circulars" sub="Sent 01/12/2026 to 89 staff · confirm by 11/12/2026" actions={!mobile ? btn : undefined}>
       <div className={mobile ? 'kpi-grid two' : 'kpi-grid'}>
-        <Kpi label="Sent to" value={<span className="num">64</span>} icon={<UsersThreeIcon />} />
+        <Kpi label="Sent to" value={<span className="num">89</span>} icon={<UsersThreeIcon />} />
         <Kpi label="Confirmed" value={<span className="num">51 · 80%</span>} icon={<CheckCircleIcon />} />
         <Kpi label="Not yet" value={<span className="num">13</span>} icon={<HourglassMediumIcon />} />
       </div>

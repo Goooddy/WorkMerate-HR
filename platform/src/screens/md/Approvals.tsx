@@ -74,7 +74,7 @@ export function MdHome() {
         <>
           <DelegAlert />
           <div className="kpi-grid four md-kpis">
-            <Kpi label="Staff" value={<span className="num">207</span>} meta="Lagos 148 · Kano 59" icon={<UsersThreeIcon />} to="/md/people" />
+            <Kpi label="Staff" value={<span className="num">207</span>} meta="Lagos 118 · Kano 89" icon={<UsersThreeIcon />} to="/md/people" />
             <Kpi label="December payroll cost" value={<span className="num">₦74,060,224.07</span>} meta="Up 8.2% on November" icon={<MoneyIcon />} to="/md/reports/cost" />
             <Kpi label={waitLabel} value={<span className="num">{n}</span>} meta={<span className="num">{oldest}</span>} icon={<StampIcon />} to="/md/approvals" />
             <Kpi label="Compliance risk score" value={<span className="num">82 of 100</span>} meta="Low risk" icon={<GaugeIcon />} to="/md/compliance/risk" />

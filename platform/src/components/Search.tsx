@@ -179,7 +179,7 @@ function mdHits(s: AppState, has: (h: string) => boolean): Hit[] {
   if (has('Final settlement Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Final settlement · Tunde Bakare', sub: 'From Ibrahim Musa · 21/12/2026, 14:30', to: '/md/approvals/md-settle', icon: <FileTextIcon /> })
   if (has('Resignation Tunde Bakare memo')) out.push({ group: 'Memos', title: 'Resignation · Tunde Bakare', sub: 'Accepted by Ngozi Eze · 02/12/2026', to: '/md/memos', icon: <FileTextIcon /> })
   if (has('Sales team end-of-year review day memo MCG/SAL/2026/031')) out.push({ group: 'Memos', title: 'Sales team end-of-year review day', sub: 'MCG/SAL/2026/031 · signed for you', to: '/md/memos/031', icon: <FileTextIcon /> })
-  if (has('New closing time Kano branch circular MCG/ADM/2026/208')) out.push({ group: 'Memos', title: 'New closing time for the Kano branch', sub: 'Circular MCG/ADM/2026/208 · 57 of 59', to: '/md/memos/circular', icon: <MegaphoneIcon /> })
+  if (has('New closing time Kano branch circular MCG/ADM/2026/208')) out.push({ group: 'Memos', title: 'New closing time for the Kano branch', sub: 'Circular MCG/ADM/2026/208 · 87 of 89', to: '/md/memos/circular', icon: <MegaphoneIcon /> })
   MD_PAGES.forEach(([title, to, sec, k]) => { if (has(`${title} ${sec} ${k}`)) out.push({ group: 'Pages', title, sub: sec, to, icon: <ArrowRightIcon /> }) })
   return out
 }

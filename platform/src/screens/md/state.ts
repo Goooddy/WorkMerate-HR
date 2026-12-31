@@ -92,7 +92,7 @@ export function waitingList(s: AppState): Wait[] {
   return out
 }
 /** Admin accounts waiting for a super admin (M3 · 02). */
-export const accountsWaiting = (s: AppState) => [...MD_ITEMS.filter((it) => it.section === 'Admin users' && !(it.key === 'oluwaseun' && sampleReplaced(s.flags))), ...invitesOf(s.flags).filter((i) => i.role === 'auditor').map(inviteItem)].filter((it) => isWaiting(s, it))
+export const accountsWaiting = (s: AppState) => [...MD_ITEMS.filter((it) => it.section === 'Admin users' && !(it.key === 'oluwaseun' && sampleReplaced(s.flags))), ...invitesOf(s.flags).filter((i) => i.role !== 'employee').map(inviteItem)].filter((it) => isWaiting(s, it))
 
 /** In the story the MD signed memo 087 on 08/12. That only holds until someone acts on the memo in this demo room:
  *  then it is signed when he (or his stand-in) really signs it. */

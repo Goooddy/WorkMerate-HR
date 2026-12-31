@@ -26,6 +26,8 @@ export interface HrDoc {
   at: number
   date: string
   time: string
+  /** a query: the person writes a reply instead of confirming (src/data/queries.ts) */
+  query?: string
   /** people HR reminded, by the time it was sent */
   reminded?: string
 }
@@ -38,7 +40,7 @@ export const MEMO_TO: PersonaId[] = ['ngozi', 'bala', 'halima', 'kunle', 'zainab
 /** People with a login who get a circular. The other staff count as not confirmed yet. */
 const KANO: PersonaId[] = ['bala', 'zainab', 'halima', 'aisha', 'tunde', 'yetunde']
 const ALL: PersonaId[] = ['ngozi', ...KANO, 'kunle', 'peace', 'tolulope', 'ibrahim', 'chidi', 'amaka', 'chiamaka', 'adebayo', 'olumide']
-export const AUDIENCE = { kano: { label: 'Kano branch', n: 64 }, all: { label: 'All staff', n: 205 } }
+export const AUDIENCE = { kano: { label: 'Kano branch', n: 89 }, all: { label: 'All staff', n: 205 } }
 
 export const nameOf = (p: PersonaId) => `${PEOPLE[p].first} ${PEOPLE[p].last}`
 export const peopleOf = (to: Audience): PersonaId[] => (to === 'kano' ? KANO : to === 'all' ? ALL : [to])

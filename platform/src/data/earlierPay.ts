@@ -49,7 +49,7 @@ export function earlierSlips(s: AppState): Slip[] {
   const c = contractOf(s.flags, s.persona)
   if (!c || !pastPay(c) || c.start.slice(6) >= '2026') return []
   const pay = pastPay(c)!
-  const coop = COOP_MEMBERS[s.persona], loan = PAST_LOAN[c.id]
+  const less = s.plan === 'essentials', coop = less ? undefined : COOP_MEMBERS[s.persona], loan = less ? undefined : PAST_LOAN[c.id]
   const state = c.branch === 'Kano' ? 'Kano' : 'Lagos'
   const bht = pay.basic + pay.housing + pay.transport
   const pension = r2(bht * 0.08), nhf = paidNhf(c.id, '2025-12') ? r2(pay.basic * 0.025) : 0
@@ -82,7 +82,7 @@ export function earlierSlips(s: AppState): Slip[] {
         { k: 'Pension (8%)', v: naira(pension), note: '8% of your basic, housing and transport pay, sent to your Retirement Savings Account (RSA).' },
         ...(nhf ? [{ k: 'National Housing Fund (NHF), 2.5% of basic', v: naira(nhf), note: 'A savings fund for buying a home. You chose to join.' }] : []),
         ...(saving ? [{ k: 'Cooperative savings', v: naira(saving), note: 'Your monthly saving with McGeorge Staff Cooperative. The savings remain yours.' }] : []),
-        ...(repay ? [{ k: 'Staff loan repayment', v: naira(repay), note: n === loan.count ? `Payment ${n} of ${loan.count}. Loan fully repaid. No interest.` : `Payment ${n} of ${loan.count}. ${naira(loan.each * (loan.count - n))} outstanding after this month. No interest.` }] : []),
+        ...(repay && loan ? [{ k: 'Staff loan repayment', v: naira(repay), note: n === loan.count ? `Payment ${n} of ${loan.count}. Loan fully repaid. No interest.` : `Payment ${n} of ${loan.count}. ${naira(loan.each * (loan.count - n))} outstanding after this month. No interest.` }] : []),
       ],
       total: naira(off), net: naira(r2(gross - off)), foot: `McGeorge also paid ${naira(r2(bht * 0.1))} into your pension (10%).`,
     })

@@ -369,12 +369,12 @@ export const ACTING_SCOPES = [
 
 /* ---------------- Home (D1 · 03 / D1 · 09) ---------------- */
 export const HOD_HOME = {
-  ngozi: { meta: 'Friday 04/12/2026 · Sales · 90 staff in Lagos and Kano', off: ['4', '1 on leave · 3 sick'], late: ['2', 'Both in Kano'], roles: ['2', 'Sales officers, Kano'] },
-  bala: { meta: 'Friday 04/12/2026 · Operations · 41 staff in Kano and Lagos', off: ['3', '2 on leave · 1 sick'], late: ['1', 'Kano customer desk'], roles: ['1', 'Store keeper, Kano'] },
+  ngozi: { meta: 'Friday 04/12/2026 · Sales · 93 staff in Lagos and Kano', off: ['4', '1 on leave · 3 sick'], late: ['2', 'Both in Kano'], roles: ['2', 'Sales officers, Kano'] },
+  bala: { meta: 'Friday 04/12/2026 · Operations · 87 staff in Kano and Lagos', off: ['3', '2 on leave · 1 sick'], late: ['1', 'Kano customer desk'], roles: ['1', 'Store keeper, Kano'] },
 }
 
 /* ---------------- Team (D1 · 05 / D1 · 10) ---------------- */
-export interface Member { id: string; name: string; initials: string; title: string; branch: 'Lagos HQ' | 'Kano'; joined: string; left: string; status: 'Active' | 'On probation' | 'On leave today' | 'Leaving 31/12'; to?: string }
+export interface Member { id: string; name: string; initials: string; title: string; branch: 'Lagos HQ' | 'Kano'; joined: string; left: string; status: 'Active' | 'On probation' | 'On leave today' | 'Leaving 31/12' | 'Suspended'; to?: string }
 export const TEAM: Member[] = [
   { id: 'bisi', name: 'Bisi Alade', initials: 'BA', title: 'Sales supervisor', branch: 'Lagos HQ', joined: '11/02/2019', left: '12 days', status: 'Active' },
   { id: 'chiamaka', name: 'Chiamaka Okeke', initials: 'CO', title: 'Sales officer', branch: 'Lagos HQ', joined: '07/07/2022', left: '9 days', status: 'Active' },
@@ -384,7 +384,7 @@ export const TEAM: Member[] = [
   { id: 'yusuf', name: 'Yusuf Garba', initials: 'YG', title: 'Sales officer', branch: 'Kano', joined: '21/09/2020', left: '15 days', status: 'On leave today' },
   { id: 'tunde', name: 'Tunde Bakare', initials: 'TB', title: 'Sales officer', branch: 'Kano', joined: '08/01/2022', left: '5 days', status: 'Leaving 31/12' },
 ]
-export const STATUS_TONE: Record<string, string> = { Active: 'success', 'On probation': 'warning', 'On leave today': 'info', 'Leaving 31/12': 'neutral', Leaving: 'neutral' }
+export const STATUS_TONE: Record<string, string> = { Active: 'success', 'On probation': 'warning', 'On leave today': 'info', Suspended: 'error', 'Leaving 31/12': 'neutral', Leaving: 'neutral' }
 
 /** D1 · 79 Team member: Kunle in full; others built from the same pattern. */
 export const MEMBER_DETAIL: Record<string, { manager: string; grade: string; email: string; phone: string; leave: string; time: string; expenses: string; appraisal: string; plan?: boolean }> = {
@@ -472,7 +472,7 @@ export const TRANSFER_STAFF_SALES = [
 export const MOVE_TO_SALES = [
   { value: 'saleskano', label: 'Sales · Kano', sub: '2 vacant places at Grade 4' },
   { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 4', disabled: true },
-  { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 55 of 57 filled' },
+  { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 30 of 32 filled' },
 ]
 export const NEW_MANAGER_SALES = [
   { value: 'Bisi Alade', label: 'Bisi Alade', sub: 'Sales supervisor · Lagos HQ' },
@@ -494,7 +494,7 @@ export const TRANSFER_STAFF = [
   { value: 'aminat', label: 'Aminat Yusuf', sub: 'Customer service officer · Kano' },
 ]
 export const MOVE_TO = [
-  { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 55 of 57 filled' },
+  { value: 'opslag', label: 'Operations · Lagos HQ', sub: '2 vacant places at Grade 5 · 30 of 32 filled' },
   { value: 'opskano', label: 'Operations · Kano', sub: 'Where she works now', disabled: true },
   { value: 'saleslag', label: 'Sales · Lagos HQ', sub: 'No vacant place at Grade 4', disabled: true },
   { value: 'saleskano', label: 'Sales · Kano', sub: 'No vacant place at Grade 4', disabled: true },

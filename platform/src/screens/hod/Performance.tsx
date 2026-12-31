@@ -222,7 +222,7 @@ export function Transfer() {
         <Checks items={[
           sales
             ? { ok: true, title: `${dest?.label ?? ''} has an approved vacant place`, sub: dest?.sub ?? '' }
-            : { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '55 of 57 filled' },
+            : { ok: true, title: 'Lagos Operations has an approved vacant place', sub: '30 of 32 filled' },
           { ok: true, title: 'Same grade and pay', sub: staff === 'halima' ? 'Grade 5 · Step 2' : 'Grade 5 · Step 1' },
           ...(fatimaLeave ? [{ ok: false, title: 'Her leave on 14/12 – 18/12 is still waiting', sub: 'You can approve it separately' }] : []),
         ]} />

@@ -113,7 +113,7 @@ function PTable({ b }: { b: Extract<Block, { k: 'table' }> }) {
           </tr>
         })}</tbody>
       </table>
-      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />}
+      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length.toLocaleString('en-NG')}`} {...pg.foot} />}
     </div>
   )
 }
@@ -137,7 +137,7 @@ function PList({ b }: { b: Extract<Block, { k: 'list' }> }) {
           className={/^sign out$/i.test(r.t) ? 'danger' : undefined}
           end={under ? undefined : pill ? pill : r.end ? <span className="num">{r.end}</span> : undefined} onClick={k ? () => c.act(k) : undefined} />
       })}
-      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length}`} {...pg.foot} />}
+      {rows.length > PAGE && <TableFoot left={`Showing ${pg.range} of ${rows.length.toLocaleString('en-NG')}`} {...pg.foot} />}
     </div>
   )
 }

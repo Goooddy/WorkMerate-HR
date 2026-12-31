@@ -17,6 +17,8 @@ import {
   WB, MD_REMITTANCES, MD_CERTS, MD_RETURNS, MD_SECOND, MD_LIMITS, MD_RULE_TO, MD_ADMINS, MD_REPORTS, MD_COST, MD_AUDIT, MD_VISITS, TENDER, supportUntil,
 } from '../../data/md'
 import { endedFlag, inviteOf, invitesOf, requester, sampleReplaced, SAMPLE_INVITE } from '../../data/invites'
+import { invoices, type Invoice } from '../../data/invoices'
+import { naira as n2 } from '../../data/dates'
 import { shareVisits, visitRow } from '../../data/shares'
 import { useApp } from '../../store/app'
 import { companies } from '../../data/group'
@@ -39,7 +41,7 @@ export function MdPeople() {
   return (
     <Page title="People">
       <div className="kpi-grid">
-        <Kpi label="Staff" value={<span className="num">207</span>} meta="Lagos 148 · Kano 59" icon={<UsersThreeIcon />} />
+        <Kpi label="Staff" value={<span className="num">207</span>} meta="Lagos 118 · Kano 89" icon={<UsersThreeIcon />} />
         <Kpi label="December payroll cost" value={<span className="num">₦74,060,224.07</span>} meta="Up 8.2% on November" icon={<MoneyIcon />} to="/md/reports/cost" />
       </div>
       <section className="stack gsm">
@@ -53,7 +55,7 @@ export function MdPeople() {
       <section className="stack gsm">
         <h2 className="label c2">Everyone at McGeorge</h2>
         <div className="list card flush">
-          {[['Sales · Lagos HQ', '62 staff · Ngozi Eze'], ['Sales · Kano', '31 staff · Ngozi Eze'], ['Operations · Kano', '57 staff · Bala Usman'], ['Other departments', '57 staff · HR, Finance, Management and support']].map(([a, b]) => (
+          {[['Sales · Lagos HQ', '62 staff · Ngozi Eze'], ['Sales · Kano', '31 staff · Ngozi Eze'], ['Operations · Kano', '57 staff · Bala Usman'], ['Operations · Lagos HQ', '30 staff · Bala Usman'], ['Other departments', '27 staff · HR, Finance, Administration and Management']].map(([a, b]) => (
             <Row key={a} lead={<UsersThreeIcon />} leadPlain title={a} sub={b} chevron={false} />
           ))}
         </div>
@@ -375,7 +377,7 @@ export function MdAdmins() {
   const md = useMd()
   const acc = accountsWaiting(md.s)
   const isEnded = (key: string) => !!md.get<boolean>(endedFlag(key))
-  const invited = invitesOf(md.f).filter((i) => md.dec(i.key)?.status === 'approved').map((i) => ({ key: i.key, name: i.name, title: `Auditor, ${i.org}`, sub: `Read only · until ${i.ends}`, badge: 'Time-limited', tone: 'warning' }))
+  const invited = invitesOf(md.f).filter((i) => md.dec(i.key)?.status === 'approved').map((i) => ({ key: i.key, name: i.name, ...(i.role === 'staff' ? { title: i.what!, sub: `${i.org} · approved 03/12/2026`, badge: undefined, tone: undefined } : { title: `Auditor, ${i.org}`, sub: `Read only · until ${i.ends}`, badge: 'Time-limited', tone: 'warning' }) }))
   const rows = [...MD_ADMINS.filter((a) => !(a.key === 'oluwaseun' && sampleReplaced(md.f))), ...invited].filter((a) => { const it = itemOf(a.key, md.f); return !(it && isWaiting(md.s, it)) && !(it && md.dec(a.key)?.status === 'rejected') })
   return (
     <Page title="Admin users" sub={`${rows.length} people can see more than their own records. McGeorge must always have at least two super admins.`}>
@@ -383,7 +385,7 @@ export function MdAdmins() {
         {rows.map((a) => {
           const you = (a.key === 'adebayo' && !md.olumide) || (a.key === 'olumide' && md.olumide)
           const sub = a.key === 'adebayo' ? (md.olumide ? 'Client super admin' : a.sub) : a.key === 'olumide' ? (md.olumide ? 'Client super admin · you' : a.sub) : isEnded(a.key) ? 'Access ended' : a.sub
-          const auditor = a.key === 'oluwaseun' || a.key.startsWith('inv-')
+          const auditor = a.key === 'oluwaseun' || (a.key.startsWith('inv-') && inviteOf(md.f, a.key)?.role === 'auditor')
           return <Row key={a.key} title={`${a.name} · ${a.title}`} sub={<span className="num">{sub}{you && a.key === 'olumide' ? '' : ''}</span>} end={a.badge && !isEnded(a.key) ? <Badge tone={a.tone}>{a.badge}</Badge> : undefined}
             to={auditor ? '/md/admin-users/auditor' + (a.key === 'oluwaseun' ? '' : '?who=' + a.key) : undefined} chevron={auditor} />
         })}
@@ -450,7 +452,7 @@ export function MdPlan() {
   const mobile = useIsMobile()
   const group = !!md.account?.group
   const [ask, setAsk] = useState(false)
-  const btns = <><Btn block={mobile} v="secondary" onClick={() => md.toast('Invoices for 2026 are on their way to your email.')}>View invoices</Btn><Btn block={mobile} onClick={() => setAsk(true)}>Contact WorkMerate</Btn></>
+  const btns = <><Btn block={mobile} v="secondary" to="/md/plan/invoices">View invoices</Btn><Btn block={mobile} onClick={() => setAsk(true)}>Contact WorkMerate</Btn></>
   return (
     <Page title="Plan and billing" sub={group ? 'McGeorge Consulting Ltd and its subsidiaries' : 'McGeorge Consulting Ltd'} bar={mobile ? <div className="stack gsm">{btns}</div> : undefined}>
       <section className="card"><Details variant="stacked" rows={group ? [
@@ -470,6 +472,27 @@ export function MdPlan() {
       </section>}
       {!mobile && <div className="row gsm">{btns}</div>}
       {ask && <ContactWorkMerate onClose={() => setAsk(false)} />}
+    </Page>
+  )
+}
+/** WorkMerate's invoices for 2026 (no Figma frame; RESERVATIONS). */
+export function MdInvoices() {
+  const md = useMd()
+  const mobile = useIsMobile()
+  const group = !!md.account?.group
+  const rows = invoices()
+  const pay = (r: Invoice) => <Badge tone="success">{`Paid ${r.paid}`}</Badge>
+  return (
+    <Page title="Invoices" back="/md/plan" backLabel="Plan and billing" sub={group ? 'WorkMerate invoices for 2026 · McGeorge Consulting Ltd, before the group plan starts on 01/01/2027' : 'WorkMerate invoices for 2026 · ₦4,500 per active employee a month'}>
+      {mobile ? (
+        <div className="list card flush">{rows.map((r) => <Row key={r.no} title={<span className="num">{r.month} · {n2(r.amount)}</span>} sub={<span className="num">{r.no} · {r.staff} active employees · paid {r.paid}</span>} chevron={false} end={<Btn v="tertiary" size="sm" aria-label={`Download the ${r.month} invoice`} onClick={() => review('invoice', r.no)}>View</Btn>} />)}</div>
+      ) : (
+        <div className="table-card"><table className="table">
+          <thead><tr><th>Month</th><th>Invoice</th><th className="r">Active employees</th><th className="r">Amount</th><th>Status</th><th /></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.no}><td>{r.month}</td><td className="num">{r.no}</td><td className="num r">{r.staff}</td><td className="num r">{n2(r.amount)}</td><td className="num">{pay(r)}</td><td className="r"><Btn v="tertiary" size="sm" aria-label={`View the ${r.month} invoice`} onClick={() => review('invoice', r.no)}>View</Btn></td></tr>)}</tbody>
+        </table></div>
+      )}
+      <p className="small c2 num">12 invoices · {n2(rows.reduce((a, r) => a + r.amount, 0))} in 2026. The next invoice is on 01/01/2027.</p>
     </Page>
   )
 }

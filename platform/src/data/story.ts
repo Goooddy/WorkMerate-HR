@@ -78,7 +78,7 @@ export function homeFor(p: PersonaId, s: AppState): HomeData {
     default:
       return {
         date: DATE, ...leaveCard(s),
-        lastPay: '₦233,270.50', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips/2026-11',
+        lastPay: s.plan === 'essentials' ? moneyCards(s).lastPay : '₦233,270.50', lastPayMeta: 'November · paid 25/11', lastPayTo: '/payslips/2026-11',
         coop: '₦260,000.00', coopMeta: '₦20,000 a month', todo,
       }
   }

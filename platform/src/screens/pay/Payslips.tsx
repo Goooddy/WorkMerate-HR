@@ -15,6 +15,7 @@ import { contractOf } from '../../data/contracts'
 import { earlierSlips, FIRST_MONTH } from '../../data/earlierPay'
 import { maskedTaxId, taxOffice } from '../../data/ids'
 import { months2026, slips2026, sumOf } from '../../data/myPay'
+import { slipOnPlan } from '../../data/planSlip'
 import { payeWith } from './Reliefs'
 import { ResultHead } from '../common'
 import { download } from '../../docs'
@@ -75,9 +76,9 @@ export const SLIPS: Slip[] = [
   regular('2026-01', 'January', '23/01', ''),
 ]
 /** The paid months of 2026: the designed payslips for Halima, and each other person's own pay. */
-export const paidIn2026 = (s: State) => (s.persona === 'halima' ? SLIPS.filter((m) => !m.preview && !m.persona) : slips2026(s))
+export const paidIn2026 = (s: State) => (s.persona === 'halima' ? SLIPS.filter((m) => !m.preview && !m.persona).map((m) => slipOnPlan(m, s.plan)) : slips2026(s))
 /** What comes next, before it is paid: Halima's December and January, and Kunle's December. */
-export const previews = (s: State) => SLIPS.filter((m) => m.preview && (m.persona ?? 'halima') === s.persona)
+export const previews = (s: State) => SLIPS.filter((m) => m.preview && (m.persona ?? 'halima') === s.persona).map((m) => slipOnPlan(m, s.plan))
 /** The payslip with this id, or the latest one paid. */
 export const slipFor = (s: State, id: string): Slip | undefined => {
   const paid = paidIn2026(s)

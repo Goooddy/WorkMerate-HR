@@ -66,7 +66,7 @@ const OPS_OT: typeof OVERTIME_CLAIMS = [
   { who: 'Halima Bello', initials: 'HB', branch: 'Kano', time: '19:10', what: '2 h 10 min on Thu 03/12 · awaiting your action', status: 'Awaiting your action', tone: 'warning', kind: 'ot', to: '/hod/approvals/ot-halima' },
 ]
 const OPS_POSITIONS: Pos[] = [
-  { value: 'op-oo', label: 'Operations officer · Grade 5', sub: '2 vacant places at Lagos HQ', branch: 'Lagos HQ', approved: 57, filled: 55, vacant: 2, budget: '₦3,900,000.00', left: '₦7,800,000.00', pay: '₦285,000.00 – ₦325,000.00 a month', grade: 'Grade 5', role: 'Operations staff' },
+  { value: 'op-oo', label: 'Operations officer · Grade 5', sub: '2 vacant places at Lagos HQ', branch: 'Lagos HQ', approved: 32, filled: 30, vacant: 2, budget: '₦3,900,000.00', left: '₦7,800,000.00', pay: '₦285,000.00 – ₦325,000.00 a month', grade: 'Grade 5', role: 'Operations staff' },
   { value: 'op-cs', label: 'Customer service officer · Grade 4', sub: 'No vacant place · contact HR to add one', branch: 'Kano', approved: 7, filled: 7, vacant: 0, budget: '₦3,360,000.00', left: '₦7,800,000.00', pay: '₦200,000.00 – ₦280,000.00 a month', grade: 'Grade 4', role: 'Customer service officers' },
 ]
 const OPS_REQS = [
@@ -76,16 +76,16 @@ const OPS_REQS = [
 export const HOD_TEAM = {
   ngozi: {
     dept: 'Sales', head: 'Ngozi Eze, Head of Sales', team: TEAM, leave: TEAM_LEAVE as Leave[], taken: TEAM_LEAVE_TAKEN as Leave[], calendar: LEAVE_CALENDAR as Cal[], late: ATTENDANCE, onTime: SALES_ON_TIME, ot: OVERTIME_CLAIMS,
-    staff: { all: 90, 'Lagos HQ': 61, Kano: 29 }, active: 87, onLeave: 1, order: 'Lagos 61, Kano 29',
-    att: { in: 79, expected: 86, late: 'Both in Kano', off: ['4', '1 on leave · 3 sick'] },
+    staff: { all: 93, 'Lagos HQ': 62, Kano: 31 }, order: 'Lagos 62, Kano 31',
+    att: { in: 84, expected: 87, late: 'Both in Kano', off: ['4', '1 on leave · 3 sick'] },
     waitLeave: 'lv-chiamaka', leaveAlert: '21/12 to 23/12: 9 of 61 Lagos staff would be off if you approve Chiamaka Okeke. McGeorge requires at least 50 in Lagos before Christmas.',
     positions: POSITIONS, reasons: REASONS, reqs: REQUISITIONS, ref: 'MCG/SAL/2026/029', hiring: 'Sales has 2 vacant approved places for 2026, both in Kano. Requesting more goes to the MD through the 2027 headcount plan.',
     no: 'Hold Kano hiring until the January sales review. Share Tunde’s accounts between Aisha and Yusuf for now.', again: 'After the sales review on 15/01/2027',
   },
   bala: {
     dept: 'Operations', head: 'Bala Usman, Head of Operations', team: OPS_TEAM, leave: OPS_LEAVE, taken: OPS_TAKEN, calendar: OPS_CALENDAR, late: OPS_LATE, onTime: OPS_ON_TIME, ot: OPS_OT,
-    staff: { all: 41, 'Lagos HQ': 10, Kano: 31 }, active: 39, onLeave: 2, order: 'Kano 31, Lagos 10',
-    att: { in: 38, expected: 38, late: 'Kano customer desk', off: ['3', '2 on leave · 1 sick'] },
+    staff: { all: 87, 'Lagos HQ': 30, Kano: 57 }, order: 'Kano 57, Lagos 30',
+    att: { in: 83, expected: 83, late: 'Kano customer desk', off: ['3', '2 on leave · 1 sick'] },
     waitLeave: 'lv-halima', leaveAlert: '28/12 to 31/12: 3 of 7 in Customer service would be away if you approve Halima Bello. Aminat Yusuf covers her.',
     positions: OPS_POSITIONS, reasons: REASONS.filter((r) => r.value !== 'tunde' && r.value !== 'newacc'), reqs: OPS_REQS, ref: 'MCG/OPS/2026/101', hiring: 'Operations has 2 vacant approved places for 2026, both at Lagos HQ. Requesting more goes to the MD through the 2027 headcount plan.',
     no: 'Hold new roles in Operations until the January budget review.', again: 'After the budget review in January 2027',

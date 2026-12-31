@@ -10,6 +10,7 @@ import { invitesOf } from '../../data/invites'
 import { HR_APPROVALS, HR_MD_ITEMS, HR_NOTES, type HrItem } from '../../data/hr'
 import { actingRules } from '../../data/acting'
 import type { Note } from '../../data/notifications'
+import { queriesOf, replyOf } from '../../data/queries'
 import { memoLog, nameOf, roundOf, stepOf, hrDocs, peopleOf, questionOf } from '../../data/memos'
 import { FUNKE_BACK } from '../../data/rec'
 import { contractsOf, termsText } from '../../data/contracts'
@@ -156,7 +157,7 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
   const rules = actingRules(s.flags)
   if (rules.t) { const id = 'hr-acting-rules-' + rules.t; out.push({ id, icon: 'Flag', title: 'Rules for acting appointments changed', sub: `Signed by ${rules.by}`, time: 'Just now', to: '/hr/settings/company-rules', unread: !s.readNotes.includes(id) }) }
   // Super admins' answers on admin accounts.
-  for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor'], ...invitesOf(s.flags).map((i) => [i.key, i.name, 'auditor?who=' + i.key])]) {
+  for (const [w, who, to] of [['hauwa', 'Hauwa Sani', 'hauwa'], ['yetunde', 'Yetunde Bakare', 'yetunde'], ['oluwaseun', 'Oluwaseun Adebayo', 'auditor'], ...invitesOf(s.flags).map((i) => [i.key, i.name, i.role === 'staff' ? 'person?who=' + i.staffId : 'auditor?who=' + i.key])]) {
     const d = s.flags['md:dec:' + w] as { status: string; text?: string; t: number } | undefined
     if (!d) continue
     const ok = d.status === 'approved', id = `hr-acc-${w}-${d.t}`
@@ -167,6 +168,8 @@ export function hrNotes(s: AppState): (Note & { unread: boolean })[] {
     const id = `hr-ct-${c.id}-${c.signed}`
     out.push({ id, icon: 'CheckCircle', title: `${c.name} signed their contract`, sub: termsText(c), time: 'Just now', to: `/hr/staff/contracts/${c.id}`, unread: !s.readNotes.includes(id) })
   }
+  // Replies to queries HR issued.
+  for (const q of queriesOf(s.flags)) if (replyOf(s.flags, q.id)) { const id = `hr-query-${q.id}`; out.push({ id, icon: 'ChatText', title: `${q.who} replied to the query`, sub: q.subject, time: 'Just now', to: `/hr/relations/${q.id}`, unread: !s.readNotes.includes(id) }) }
   // Questions people asked about a memo or circular HR sent.
   for (const [n, title, people] of [['0170', 'Appraisal outcomes 2026: Sales', ['ngozi']] as const, ...hrDocs(s.flags).map((d) => [d.n, d.subject, peopleOf(d.to)] as const)]) for (const p of people) {
     const q = questionOf(s.flags, n, p)

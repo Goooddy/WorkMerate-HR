@@ -66,7 +66,7 @@ export function MdMemos() {
         </>
       ) : tab === 'sent' ? (
         <div className="list card flush">
-          <Row lead={<MegaphoneIcon />} leadPlain title={MD_CIRCULAR.title} sub={<span className="num">Circular {MD_CIRCULAR.ref} · 01/12/2026 · Kano staff{reminded ? ' · 2 reminded' : ''}</span>} end={<Badge tone="warning">57 of 59</Badge>} to="/md/memos/circular" />
+          <Row lead={<MegaphoneIcon />} leadPlain title={MD_CIRCULAR.title} sub={<span className="num">Circular {MD_CIRCULAR.ref} · 01/12/2026 · Kano staff{reminded ? ' · 2 reminded' : ''}</span>} end={<Badge tone="warning">87 of 89</Badge>} to="/md/memos/circular" />
         </div>
       ) : (
         <div className="card ap-empty"><Empty icon={<FileTextIcon />} title="No drafts">Memos you start and do not send are kept here.</Empty></div>
@@ -94,9 +94,9 @@ export function MdCircular() {
   const btn = <Btn block={mobile} disabled={reminded} onClick={() => { md.put('circReminded', true); md.toast('Reminder sent to Aminat Yusuf and Yusuf Garba.') }}>{reminded ? 'Reminded' : 'Remind the 2'}</Btn>
   return (
     <Page title={`Circular ${MD_CIRCULAR.ref}`} back="/md/memos?tab=sent" backLabel="Memos" bar={mobile ? btn : undefined}>
-      <section className="card"><Details variant="stacked" rows={[['Subject', MD_CIRCULAR.title], ['Sent', <span className="num">01/12/2026 · to 59 Kano staff · confirm by 11/12/2026</span>], ['Says', MD_CIRCULAR.says]]} /></section>
+      <section className="card"><Details variant="stacked" rows={[['Subject', MD_CIRCULAR.title], ['Sent', <span className="num">01/12/2026 · to 89 Kano staff · confirm by 11/12/2026</span>], ['Says', MD_CIRCULAR.says]]} /></section>
       <div className="kpi-grid">
-        <Kpi label="Confirmed" value={<span className="num">57 of 59</span>} meta="Halima Bello confirmed 04/12" icon={<EyeIcon />} />
+        <Kpi label="Confirmed" value={<span className="num">87 of 89</span>} meta="Halima Bello confirmed 04/12" icon={<EyeIcon />} />
         <Kpi label="Not yet" value={<span className="num">2</span>} meta="Past 11/12" icon={<ClipboardTextIcon />} />
       </div>
       <section className="stack gsm">

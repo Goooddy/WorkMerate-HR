@@ -14,11 +14,17 @@ import { download } from '../../docs'
 
 /* ================= Salary structures (F2 · 01, 11) ================= */
 const GRADES = [
+  ['Grade 1', 'Trainees and interns', '2', '₦80,000 – ₦90,000', '10', '01/01/2026'],
+  ['Grade 2', 'Office assistants, messengers', '3', '₦95,000 – ₦115,000', '14', '01/01/2026'],
   ['Grade 3', 'Support staff', '4', '₦120,000 – ₦150,000', '31', '01/01/2026'],
   ['Grade 4', 'Officers', '4', '₦200,000 – ₦280,000', '46', '01/01/2026'],
   ['Grade 5', 'Senior officers', '4', '₦295,000 – ₦340,000', '38', '01/01/2026'],
   ['Grade 6', 'Supervisors', '4', '₦380,000 – ₦450,000', '27', '01/01/2026'],
+  ['Grade 7', 'Senior sales officers, unit supervisors', '3', '₦480,000 – ₦540,000', '18', '01/01/2026'],
+  ['Grade 8', 'Unit managers', '3', '₦580,000 – ₦680,000', '12', '01/01/2026'],
   ['Grade 9', 'Heads of department', '3', '₦760,000 – ₦780,000', '9', '01/01/2026'],
+  ['Grade 10', 'Not in use', '—', 'Set when first used', '0', '—'],
+  ['Grade 11', 'Not in use', '—', 'Set when first used', '0', '—'],
   ['Grade 12', 'Management', '2', 'Set per person', '2', '01/01/2026'],
 ]
 export function PayStructures() {

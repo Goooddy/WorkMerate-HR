@@ -767,9 +767,9 @@ function History() {
 }
 
 /* ---------------- Add staff (H2 · 13 – 14) ---------------- */
-const BELLO = { first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', dept: 'Operations', branch: 'Lagos HQ', manager: 'Bala Usman', grade: 'Grade 3 · Step 2', start: '01/12/2026', probation: '6' }
+const BELLO = { first: 'Bello', last: 'Sule', phone: '+234 809 552 3318', email: 'bellosule@yahoo.com', dob: '12/05/1990', state: 'Oyo', position: 'Driver', dept: 'Operations', branch: 'Kano', manager: 'Bala Usman', grade: 'Grade 3 · Step 2', start: '01/12/2026', probation: '6' }
 const BLANK = { first: '', last: '', phone: '+234 ', email: '', dob: '', state: '', position: '', dept: '', branch: '', manager: '', grade: '', start: '', probation: '6' }
-const DEPTS = ['Operations', 'Sales', 'Finance', 'Human resources', 'Management']
+const DEPTS = ['Operations', 'Sales', 'Finance', 'Human resources', 'Administration', 'Management']
 export function AddStaff() {
   const h = useHr()
   const nav = useNavigate()

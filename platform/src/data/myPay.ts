@@ -32,11 +32,12 @@ function firstDays(start: string) {
 }
 
 /** January to November 2026, newest first. Empty for a new starter with no pay yet, and for anyone whose pay is not in the story. */
-export function months2026(s: Pick<AppState, 'flags' | 'persona'>): MonthPay[] {
+export function months2026(s: Pick<AppState, 'flags' | 'persona' | 'plan'>): MonthPay[] {
   const c = contractOf(s.flags, s.persona)
   if (!c?.pay || s.persona === 'aisha') return []
   const joined = `${c.start.slice(6)}-${c.start.slice(3, 5)}`
-  const loan = LOAN_BOOK[c.id as LoanId]
+  const less = s.plan === 'essentials' // no cooperative or loans on this plan
+  const loan = less ? undefined : LOAN_BOOK[c.id as LoanId]
   const out: MonthPay[] = []
   for (let m = NAMES.length; m >= 1; m--) {
     const id = `2026-${String(m).padStart(2, '0')}`
@@ -45,7 +46,7 @@ export function months2026(s: Pick<AppState, 'flags' | 'persona'>): MonthPay[] {
     const w = workOut({}, { contract: { ...c, nhf: paidNhf(c.id, id), coop: 0 }, month: id, days, rules: [], essentials: true })
     const [basic, housing, transport, other] = w.earnings.map((x) => x.n)
     const nhf = w.deductions.find((x) => x.k.startsWith('National'))?.n ?? 0
-    const coop = COOP_MEMBERS[s.persona]?.monthly ?? 0
+    const coop = less ? 0 : COOP_MEMBERS[s.persona]?.monthly ?? 0
     const n = loan?.start[0] === 2026 ? m - loan.start[1] + 1 : 0
     const repay = loan && n >= 1 && n <= loan.taken ? { kind: loan.kind, amount: loan.monthly, n, of: loan.months, left: loan.amount - loan.monthly * n } : undefined
     out.push({
@@ -67,7 +68,7 @@ export function taxSaved(c: Contract, amount: number, nhf: boolean) {
 }
 
 /** The 2026 payslips of everyone except Halima, whose payslips are designed (Figma E2). */
-export function slips2026(s: Pick<AppState, 'flags' | 'persona'>): Slip[] {
+export function slips2026(s: Pick<AppState, 'flags' | 'persona' | 'plan'>): Slip[] {
   const c = contractOf(s.flags, s.persona)
   const state = c?.branch === 'Kano' ? 'Kano' : 'Lagos'
   return months2026(s).map((m) => {
@@ -92,7 +93,7 @@ export function slips2026(s: Pick<AppState, 'flags' | 'persona'>): Slip[] {
 }
 
 /** The latest payslip, for the "Last net pay" card on each My Space home. */
-export function lastPay(s: Pick<AppState, 'flags' | 'persona'>) {
+export function lastPay(s: Pick<AppState, 'flags' | 'persona' | 'plan'>) {
   const m = months2026(s)[0]
   return { net: m ? naira(m.net) : '—', paid: m ? `Paid ${m.paid}` : 'No payslip yet' }
 }

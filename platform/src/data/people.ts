@@ -96,7 +96,7 @@ export const PEOPLE: Record<PersonaId, Persona> = {
     manager: 'Adebayo Okafor', managerTitle: 'Managing Director',
     email: 'ngozi.eze@mcgeorgeconsulting.com', personalEmail: 'ngozi.eze@gmail.com',
     phone: '+234 803 412 4521', phoneMasked: '+234 803 ••• 4521',
-    story: 'Head of Sales · 90 staff in Lagos and Kano',
+    story: 'Head of Sales · 93 staff in Lagos and Kano',
     coopMember: true, newStarter: false, leaving: false,
   },
   bala: {

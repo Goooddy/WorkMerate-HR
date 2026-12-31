@@ -1,7 +1,7 @@
 // Payroll and finance · page 3 (Figma "Role · Payroll and finance · 3"): loans and advances (F4), the cooperative
 // remittance (F10, C3 · 03), staff changes that affect pay (F11) and approved expenses (F8). Chidi Nwosu's second
 // approvals for the payouts share one screen (F4 · 20/24, F10 · 04, F8 · 07) with a "don't approve" form and a result.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { HandCoinsIcon, PiggyBankIcon, LockIcon, MoneyIcon } from '@phosphor-icons/react'
 import { Page } from '../../components/Shell'
@@ -491,26 +491,35 @@ export function SocietyDone() {
     rows={[['Bank reference', paid.ref], ['Journal', 'JV-2026-0322 · cooperative payable against the salaries bank account']]} back="/payroll/cooperative" backLabel="Cooperative" button="Back to cooperative" />
 }
 
-const COOP_DEC = [
-  ['Halima Bello', 'Operations · Kano', '₦20,000.00', '—', '₦20,000.00', 'Within one-third'],
-  ['Hauwa Sani', 'HR · Kano · new member', '₦20,000.00', '—', '₦20,000.00', 'New'],
-  ['Musa Lawal', 'Operations · Kano', '₦25,000.00', '₦17,500.00', '₦42,500.00', 'Within one-third'],
-  ['Grace Adamu', 'Operations · Kano', '₦15,000.00', '₦12,500.00', '₦27,500.00', 'Within one-third'],
-  ['Fatima Bako', 'Operations · Kano', '₦10,000.00', '₦8,750.00', '₦18,750.00', 'Within one-third'],
-]
+const COOP_FIRST = ['Halima Bello', 'Hauwa Sani', 'Musa Lawal', 'Grace Adamu', 'Fatima Bako']
+/** The society's 103 members with what December pay takes: the designed five first, then the others A to Z. */
+function useCoopDecember() {
+  const [rows, setRows] = useState<string[][]>()
+  useEffect(() => {
+    let on = true
+    import('../../portal/coopList').then(({ members, naira }) => {
+      const all = members(), first = COOP_FIRST.map((n) => all.find((m) => m.name === n)!)
+      const rest = all.filter((m) => !COOP_FIRST.includes(m.name)).sort((a, b) => a.name.localeCompare(b.name))
+      if (on) setRows([...first, ...rest].map((m) => { const l = m.loan?.monthly ?? 0, isNew = m.joined === '12/2026'; return [m.name, isNew ? `${m.job} · new member` : m.job, naira(m.monthly), l ? naira(l) : '—', naira(m.monthly + l), isNew ? 'New' : 'Within one-third'] }))
+    })
+    return () => { on = false }
+  }, [])
+  return rows
+}
 export function CoopDecember() {
   const p = usePay()
+  const list = useCoopDecember()
   if (p.locked) return <Locked title="Cooperative" />
   return (
     <Page title="Cooperative · December 2026" back="/payroll/cooperative" backLabel="Cooperative" sub="What the December pay run takes for the society. 103 members.">
       <TwoCol main={
-        <PayTable cols={[{ label: 'Member', w: '26%' }, { label: 'Savings', right: true }, { label: 'Loan repayment', right: true }, { label: 'Total', right: true }, { label: 'One-third check' }]}
-          rows={COOP_DEC.map((r) => {
+        !list ? <Skeleton kind="table" lines={6} /> : <PayTable cols={[{ label: 'Member', w: '26%' }, { label: 'Savings', right: true }, { label: 'Loan repayment', right: true }, { label: 'Total', right: true }, { label: 'One-third check' }]}
+          rows={list.map((r) => {
             const pill = <Badge tone={r[5] === 'New' ? 'info' : 'success'}>{r[5]}</Badge>
             return { key: r[0], title: r[0], sub: `${r[4]} · ${r[1]}`, end: pill, cells: [<Two a={r[0]} b={r[1]} />, r[2], r[3], r[4], pill] }
           })} />
       } aside={<Totals title="Totals" rows={[['Savings · 103 members', '₦1,035,000.00'], ['Society loan repayments · 24 members', '₦320,000.00']]} total={['Taken in December pay', '₦1,355,000.00']} />} />
-      <p className="small c2">… and 98 more. Society loans are approved by the society’s officers, not payroll; payroll only takes the repayments.</p>
+      <p className="small c2">Society loans are approved by the society’s officers, not payroll; payroll only takes the repayments.</p>
     </Page>
   )
 }

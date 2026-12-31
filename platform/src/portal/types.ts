@@ -85,6 +85,8 @@ export interface PageDef {
   tabs?: string[]
   /** The buttons beside the title are the same on every tab. */
   sameActs?: boolean
+  /** The page above shows one person (?who=), so going back keeps them. */
+  keepWho?: boolean
   /** shown when everything in the first list has been dealt with */
   empty?: string
   offline?: string
@@ -114,6 +116,8 @@ export interface PortalDef {
   hide?: (row: string, api: Api) => boolean
   /** changes to what a frame shows, once the story has moved on */
   tweak?: (side: Side, api: Api) => Side
+  /** Words to swap in the dialog that is open. */
+  ovWords?: (ov: string, api: Api) => Record<string, string> | undefined
   /** selects that don't filter the list under them */
   noFilter?: string[]
   /** runs beside every page of the portal (stand-ins for people who aren't signed in) */

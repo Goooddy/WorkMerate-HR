@@ -5,6 +5,7 @@ import { useApp, type AppState } from '../../store/app'
 import { usePresence, usePresenceKnown } from '../../store/sync'
 import { DEFAULT_REPLY, HR_TODAY, MINUTES, event, eventTime, roundOf, stepOf, upTo, type MemoEvent, type MemoQuestion } from '../../data/memos'
 import { hrDecision, type HrDecision } from '../hr/state'
+import { STAND_IN, queriesOf, replyOf } from '../../data/queries'
 import { clearedDecisions, memoEvents } from './Memo087'
 import { nowTime } from '../common'
 
@@ -37,6 +38,10 @@ export function MemoDriver() {
         const q = k.startsWith('memoq:') ? (f[k] as MemoQuestion | undefined) : undefined
         if (q && !q.reply && !here('funke') && now >= q.at + WAIT) return put({ [k]: { ...q, reply: DEFAULT_REPLY, repliedAt: `${HR_TODAY}, ${nowTime()}` } })
       }
+
+      // The reply to a query HR issued, when that person isn't signed in.
+      const asked = queriesOf(f).find((x) => !replyOf(f, x.id) && now >= x.t + WAIT && !(x.persona && here(x.persona)))
+      if (asked) return put({ [`hr:qreply:${asked.id}`]: { text: STAND_IN, at: `${HR_TODAY}, ${nowTime()}` } })
 
       if (!f['memo:087'] && !hrDecision(cur, 'memo-087')) return
       const log = memoEvents(f)

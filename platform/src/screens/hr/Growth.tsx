@@ -364,7 +364,7 @@ export function AddCourse() {
         <Field label="Course" required value={f.course} onChange={set('course')} error={req(f.course) ?? (tried && same ? `${same.course} is already in the plan for ${f.when}.` : undefined)} />
         <Field label="Provider" required value={f.provider} onChange={set('provider')} error={req(f.provider)} />
         <Select className={f.who === CHOSEN ? 'full' : undefined} label="Participants" required value={f.who} onChange={set('who')} error={req(f.who)} help="They can request this course from their own account" options={[
-          { value: LAGOS_ALL, label: 'All Lagos HQ staff', sub: '148 people' }, { value: KANO_ALL, label: 'All Kano branch staff', sub: '57 people' },
+          { value: LAGOS_ALL, label: 'All Lagos HQ staff', sub: '118 people' }, { value: KANO_ALL, label: 'All Kano branch staff', sub: '89 people' },
           { value: ONE_DEPT, label: 'One department', sub: 'Choose next' }, { value: CHOSEN, label: 'Choose people', sub: 'Search by name' },
         ]} />
         {f.who === ONE_DEPT && <Select label="Department" required value={dept} onChange={setDept} error={req(dept)} options={DEPTS.map((x) => ({ value: x, label: x }))} />}

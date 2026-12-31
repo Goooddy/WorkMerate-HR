@@ -90,7 +90,7 @@ export const payeOf = (t: Totals) => r2(t.paye.reduce((a, x) => a + x.n, 0))
 
 /** The staff report: where each company's people are. */
 export const placesOf = (id: string): [string, number][] => {
-  if (id === 'mcg') return [['Lagos HQ', 148], ['Kano branch', 59]]
+  if (id === 'mcg') return [['Lagos HQ', 118], ['Kano branch', 89]]
   if (id !== 'epc') return []
   return [OFFICE, ELEME].map((s) => [s, EPC_STAFF.filter((x) => x.site === s).length])
 }
